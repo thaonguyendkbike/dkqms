@@ -21,6 +21,8 @@ import {
   getIsoWeekInfo,
   getIsoWeekRange,
   getIsoWeeksInYear,
+  getMonthWeeks,
+  getMonthWeekOrNull,
   getWeekAndMonthFromDate,
   getWeekdayIndexMonFirst,
   parseFlexibleDate,
@@ -852,25 +854,9 @@ export function buildReportSnapshot(
   const allPlanningTasks = input.planningTasks || [];
   const getPlanWeekRange = (y: number, m: number, weekLabel?: string): { start: number; end: number } | null => {
     if (!weekLabel) return null;
-    const match = String(weekLabel).match(/(\d+)/);
-    if (!match) return null;
-    const wNum = Number(match[1]);
-    if (!wNum || wNum < 1 || wNum > 5) return null;
-    const firstDay = new Date(y, m - 1, 1);
-    const dow = firstDay.getDay();
-    let mon1Day = 1;
-    if (dow === 1) mon1Day = 1;
-    else if (dow === 2) mon1Day = 0;
-    else if (dow === 3) mon1Day = -1;
-    else if (dow === 4) mon1Day = -2;
-    else if (dow === 5) mon1Day = 4;
-    else if (dow === 6) mon1Day = 3;
-    else if (dow === 0) mon1Day = 2;
-    const mon = new Date(y, m - 1, mon1Day + (wNum - 1) * 7, 0, 0, 0, 0);
-    const sun = new Date(mon);
-    sun.setDate(mon.getDate() + 6);
-    sun.setHours(23, 59, 59, 999);
-    return { start: mon.getTime(), end: sun.getTime() };
+    const wk = getMonthWeekOrNull(y, m, weekLabel);
+    if (!wk) return null;
+    return { start: wk.startDate.getTime(), end: wk.endDate.getTime() };
   };
 
   const pStartMs = period.start.getTime();
@@ -1058,7 +1044,7 @@ export function buildReportSnapshot(
   const colLabels =
     period.type === 'week'
       ? [...WEEKDAY_LABELS_MON_FIRST]
-      : ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4', 'Tuần 5'];
+      : getMonthWeeks(period.year, period.value).map((w) => `Tuần ${w.weekNum}`);
   const getColIdx = (d: Date): number => {
     if (period.type === 'week') {
       return getWeekdayIndexMonFirst(d);
@@ -1066,8 +1052,8 @@ export function buildReportSnapshot(
     const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const wm = getWeekAndMonthFromDate(ymd);
     const wNum = Number(String(wm?.week || '').replace(/\D/g, ''));
-    if (wNum >= 1 && wNum <= 5) return wNum - 1;
-    return Math.min(4, Math.floor((d.getDate() - 1) / 7));
+    if (wNum >= 1 && wNum <= colLabels.length) return wNum - 1;
+    return Math.min(colLabels.length - 1, Math.floor((d.getDate() - 1) / 7));
   };
   const csMap = new Map<string, number[]>();
   const addCs = (label: string, dateStr?: string) => {

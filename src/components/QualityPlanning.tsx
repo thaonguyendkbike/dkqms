@@ -5,22 +5,22 @@
 
 import { useState, useMemo, FormEvent, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Calendar, 
-  CalendarRange, 
-  Sparkles, 
-  ShieldAlert, 
-  TrendingUp, 
-  CheckCircle2, 
-  RefreshCw, 
-  Plus, 
-  Trash2, 
-  Check, 
-  User, 
-  Wrench, 
-  Clock, 
-  ChevronRight, 
-  FileCheck, 
+import {
+  Calendar,
+  CalendarRange,
+  Sparkles,
+  ShieldAlert,
+  TrendingUp,
+  CheckCircle2,
+  RefreshCw,
+  Plus,
+  Trash2,
+  Check,
+  User,
+  Wrench,
+  Clock,
+  ChevronRight,
+  FileCheck,
   AlertTriangle,
   Info,
   Layers,
@@ -43,6 +43,13 @@ import { QualityStaff, DKBikeModel, Supplier, CAPA } from '../types';
 import { safeStorage as localStorage } from '../safeStorage';
 import { OQCRecord } from '../qualityTestData';
 import { DAILY_LOG_DATA, DailyLogRecord } from '../dailyLogsData';
+import {
+  getMonthWeeks,
+  getMonthWeekByNumber,
+  getMonthWeekDayColumns,
+  getWeekAndMonthFromDate as getWeekAndMonthFromDateUtil,
+  getLocalYmd,
+} from '../utils/dateUtils';
 
 // Danh sách nhân viên lấy làm chuẩn từ hệ thống DKBike
 const DEFAULT_STAFF: QualityStaff[] = [
@@ -102,7 +109,7 @@ function getSupplierSpecialists(supplierName: string): { sqc: string; iqc: strin
     return { sqc: 'Nguyễn Văn Diệm', iqc: 'Đoàn Anh Hùng' };
   }
   const nameL = supplierName.toLowerCase();
-  
+
   if (nameL.includes('tianping') || nameL.includes('thiên bình')) {
     return { sqc: 'Thao', iqc: 'Thao, Việt, Phấn' };
   }
@@ -160,7 +167,7 @@ function getSupplierSpecialists(supplierName: string): { sqc: string; iqc: strin
   if (nameL.includes('thiên hoá') || nameL.includes('thiên hóa') || nameL.includes('thien hoa')) {
     return { sqc: 'Thao', iqc: 'Lâm' };
   }
-  
+
   // Các nhà cung cấp cũ hệ thống giữ nguyên phân công mặc định
   if (nameL.includes('việt nhật') || nameL.includes('viet nhat')) {
     return { sqc: 'Nguyễn Văn Diệm', iqc: 'Đoàn Anh Hùng' };
@@ -174,7 +181,7 @@ function getSupplierSpecialists(supplierName: string): { sqc: string; iqc: strin
   if (nameL.includes('á châu') || nameL.includes('a chau')) {
     return { sqc: 'Đoàn Anh Hùng', iqc: 'Đoàn Anh Hùng' };
   }
-  
+
   return { sqc: 'Đoàn Anh Hùng', iqc: 'Kiểm định viên' };
 }
 
@@ -278,7 +285,7 @@ const getDefaultControlItems = (model: string) => {
 // Hàm động sinh các hạng mục kiểm soát PQC thiết lập dựa trên dữ liệu lỗi OQC thực tế của từng dòng xe
 const getDynamicControlItems = (model: string, matchingDefects: OQCRecord[]) => {
   const items: Array<{ id: string; type: 'incoming' | 'process'; name: string; frequencyDesc: string; explanation: string }> = [];
-  
+
   if (matchingDefects.length > 0) {
     // Sắp xếp các lỗi theo tần suất xuất hiện (failedCount) từ cao xuống thấp
     const sortedDefects = [...matchingDefects].sort((a, b) => {
@@ -294,16 +301,16 @@ const getDynamicControlItems = (model: string, matchingDefects: OQCRecord[]) => 
     top3Defects.forEach((rec, index) => {
       const defectLower = (rec.defectDetail || '').toLowerCase();
       // Phân loại lỗi thuộc về 'incoming' (linh kiện đầu vào) hay 'process' (thao tác lắp ráp) dựa trên từ khoá
-      const isIncoming = defectLower.includes('linh kiện') || 
-                         defectLower.includes('phụ tùng') ||
-                         defectLower.includes('bms') ||
-                         defectLower.includes('rắc cắm') ||
-                         defectLower.includes('pin') ||
-                         defectLower.includes('vỏ nhựa') ||
-                         defectLower.includes('ắc quy') ||
-                         defectLower.includes('đèn') ||
-                         defectLower.includes('má phanh');
-      
+      const isIncoming = defectLower.includes('linh kiện') ||
+        defectLower.includes('phụ tùng') ||
+        defectLower.includes('bms') ||
+        defectLower.includes('rắc cắm') ||
+        defectLower.includes('pin') ||
+        defectLower.includes('vỏ nhựa') ||
+        defectLower.includes('ắc quy') ||
+        defectLower.includes('đèn') ||
+        defectLower.includes('má phanh');
+
       items.push({
         id: `PQC-OQC-ERR-${rec.id || index}`,
         type: isIncoming ? 'incoming' : 'process',
@@ -423,8 +430,8 @@ function SearchableSelect({
     };
   }, [value]);
 
-  const activeFocusClass = focusColor === 'emerald' 
-    ? 'focus-within:ring-2 focus-within:ring-emerald-500/20 focus-within:border-emerald-500' 
+  const activeFocusClass = focusColor === 'emerald'
+    ? 'focus-within:ring-2 focus-within:ring-emerald-500/20 focus-within:border-emerald-500'
     : 'focus-within:ring-2 focus-within:ring-indigo-500/20 focus-within:border-indigo-500';
 
   const hoverOptionClass = focusColor === 'emerald'
@@ -438,10 +445,10 @@ function SearchableSelect({
   return (
     <div ref={containerRef} className={`relative text-xs inline-block text-left ${containerClassName || 'w-[240px]'}`}>
       {/* Hidden select for compatibility with any CSS selector-based automations or tests */}
-      <select 
-        value={value} 
+      <select
+        value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="sr-only" 
+        className="sr-only"
         tabIndex={-1}
         aria-hidden="true"
       >
@@ -481,7 +488,7 @@ function SearchableSelect({
       {isOpen && (
         <div className="absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg max-h-60 overflow-y-auto font-bold text-slate-700">
           <div className="py-1">
-            <div 
+            <div
               onClick={() => {
                 onChange('');
                 setSearch('');
@@ -504,9 +511,8 @@ function SearchableSelect({
                     setSearch(opt);
                     setIsOpen(false);
                   }}
-                  className={`px-3 py-2 cursor-pointer transition ${
-                    value === opt ? selectedOptionClass : `text-slate-700 ${hoverOptionClass}`
-                  }`}
+                  className={`px-3 py-2 cursor-pointer transition ${value === opt ? selectedOptionClass : `text-slate-700 ${hoverOptionClass}`
+                    }`}
                 >
                   {opt}
                 </div>
@@ -542,127 +548,110 @@ export function parseDateYearMonth(dateStr: string | undefined, defaultMonth: nu
   return { month: defaultMonth, year: defaultYear };
 }
 
-// Helper to get Monday Date object for a given week number in a month/year according to solar calendar
+const LEGACY_WEEKLY_TIMELINE = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
+const LEGACY_MONTHLY_TIMELINE = ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4', 'Tuần 5'];
+
+function getDefaultWeeklyTimeline(year: number, month: number, weekKey: string): string[] {
+  return getMonthWeekDayColumns(year, month, weekKey).map((col) => col.columnKey);
+}
+
+function getDefaultMonthlyTimeline(year: number, month: number): string[] {
+  return getMonthWeeks(year, month).map((w) => `Tuần ${w.weekNum}`);
+}
+
+function normalizeLoadedWeeklyTimeline(
+  loaded: string[] | undefined,
+  year: number,
+  month: number,
+  weekKey: string
+): string[] {
+  const canonical = getDefaultWeeklyTimeline(year, month, weekKey);
+  if (!Array.isArray(loaded) || loaded.length === 0) return canonical;
+  if (
+    loaded.length === LEGACY_WEEKLY_TIMELINE.length &&
+    loaded.every((v, idx) => v === LEGACY_WEEKLY_TIMELINE[idx])
+  ) {
+    return canonical;
+  }
+  return loaded;
+}
+
+function normalizeLoadedMonthlyTimeline(
+  loaded: string[] | undefined,
+  year: number,
+  month: number
+): string[] {
+  const canonical = getDefaultMonthlyTimeline(year, month);
+  if (!Array.isArray(loaded) || loaded.length === 0) return canonical;
+  if (
+    loaded.length === LEGACY_MONTHLY_TIMELINE.length &&
+    loaded.every((v, idx) => v === LEGACY_MONTHLY_TIMELINE[idx])
+  ) {
+    return canonical;
+  }
+  return loaded;
+}
+
+// Helper to get start Date object for a given week number strictly inside month/year
 export function getMondayOfWeek(year: number, month: number, weekNum: number): Date {
-  const firstDayOfMonth = new Date(year, month - 1, 1);
-  const dow = firstDayOfMonth.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
-  
-  let mon1Day: number;
-  if (dow === 1) mon1Day = 1;
-  else if (dow === 2) mon1Day = 0;
-  else if (dow === 3) mon1Day = -1;
-  else if (dow === 4) mon1Day = -2;
-  else if (dow === 5) mon1Day = 4;
-  else if (dow === 6) mon1Day = 3;
-  else if (dow === 0) mon1Day = 2;
-  else mon1Day = 1;
-
-  return new Date(year, month - 1, mon1Day + (weekNum - 1) * 7);
+  return getMonthWeekByNumber(year, month, weekNum).startDate;
 }
 
-// Helper to get start and end date of a week in a month
+// Helper to get start and end date of a week strictly inside a month
 export function getWeekDates(year: number, month: number, weekKey: string): string {
-  const weekNum = parseInt((weekKey || 'W1').replace(/\D/g, '')) || 1;
-  const monTarget = getMondayOfWeek(year, month, weekNum);
-  const sunTarget = new Date(monTarget);
-  sunTarget.setDate(monTarget.getDate() + 6);
-
-  const pad = (n: number) => n.toString().padStart(2, '0');
-  const startStr = `${pad(monTarget.getDate())}/${pad(monTarget.getMonth() + 1)}`;
-  const endStr = `${pad(sunTarget.getDate())}/${pad(sunTarget.getMonth() + 1)}`;
-
-  return `${startStr} - ${endStr}`;
+  return getMonthWeekByNumber(year, month, weekKey).rangeLabel;
 }
 
-// Helper to get exact date (DD/MM) for a weekday in a given week, month, year
+// Helper to get exact date (DD/MM) for a column in a given week, month, year (never spills outside month)
 export function getExactDateForWeekDay(year: number, month: number, weekKey: string, dayIndex: number, timeLabel?: string): string {
-  const weekNum = parseInt((weekKey || 'W1').replace(/\D/g, '')) || 1;
-  const monTarget = getMondayOfWeek(year, month, weekNum);
-
-  // Determine day offset (0 = Mon, 1 = Tue, ..., 6 = Sun)
-  let dayOffset = dayIndex;
+  const cols = getMonthWeekDayColumns(year, month, weekKey);
   if (timeLabel) {
+    // 1. Exact columnKey match (covers both standard weekdays and merged columns like 'CN (01/11)')
+    const exactMatch = cols.find((c) => c.columnKey === timeLabel);
+    if (exactMatch) return exactMatch.dateLabel;
+
+    // 2. Embedded DD/MM in label (e.g. 'CN (01/11)' or 'Thứ 2 (30/11)')
+    const embeddedDate = timeLabel.match(/(\d{1,2}\/\d{1,2})/);
+    if (embeddedDate) return embeddedDate[1];
+
+    // 3. Match by Vietnamese weekday name against actual days in this week
     const norm = timeLabel.trim().toLowerCase();
-    if (norm.includes('thứ 2') || norm.includes('thứ hai') || norm === 't2') dayOffset = 0;
-    else if (norm.includes('thứ 3') || norm.includes('thứ ba') || norm === 't3') dayOffset = 1;
-    else if (norm.includes('thứ 4') || norm.includes('thứ tư') || norm === 't4') dayOffset = 2;
-    else if (norm.includes('thứ 5') || norm.includes('thứ năm') || norm === 't5') dayOffset = 3;
-    else if (norm.includes('thứ 6') || norm.includes('thứ sáu') || norm === 't6') dayOffset = 4;
-    else if (norm.includes('thứ 7') || norm.includes('thứ bảy') || norm === 't7') dayOffset = 5;
-    else if (norm.includes('chủ nhật') || norm.includes('cn')) dayOffset = 6;
+    let targetDow: number | null = null;
+    if (norm.includes('thứ 2') || norm.includes('thứ hai') || norm === 't2') targetDow = 1;
+    else if (norm.includes('thứ 3') || norm.includes('thứ ba') || norm === 't3') targetDow = 2;
+    else if (norm.includes('thứ 4') || norm.includes('thứ tư') || norm === 't4') targetDow = 3;
+    else if (norm.includes('thứ 5') || norm.includes('thứ năm') || norm === 't5') targetDow = 4;
+    else if (norm.includes('thứ 6') || norm.includes('thứ sáu') || norm === 't6') targetDow = 5;
+    else if (norm.includes('thứ 7') || norm.includes('thứ bảy') || norm === 't7') targetDow = 6;
+    else if (norm.includes('chủ nhật') || norm === 'cn') targetDow = 0;
+
+    if (targetDow !== null) {
+      const dowMatch = cols.find((c) => c.dow === targetDow);
+      return dowMatch ? dowMatch.dateLabel : '';
+    }
+    return '';
   }
 
-  const targetDate = new Date(monTarget);
-  targetDate.setDate(monTarget.getDate() + dayOffset);
-
-  const pad = (n: number) => n.toString().padStart(2, '0');
-  const dStr = pad(targetDate.getDate());
-  const mStr = pad(targetDate.getMonth() + 1);
-
-  return `${dStr}/${mStr}`;
+  return cols[dayIndex]?.dateLabel || '';
 }
 
-// Helper to get a sample target YYYY-MM-DD date within a week
+// Helper to get a sample target YYYY-MM-DD date strictly within a week
 export function getDateInWeek(year: number, month: number, weekKey: string): string {
-  const weekNum = parseInt((weekKey || 'W1').replace(/\D/g, '')) || 1;
-  const monTarget = getMondayOfWeek(year, month, weekNum);
-  const targetDate = new Date(monTarget);
-  targetDate.setDate(monTarget.getDate() + 2); // Wednesday of target week
-
+  const week = getMonthWeekByNumber(year, month, weekKey);
+  const midDay = Math.floor((week.startDay + week.endDay) / 2);
   const pad = (n: number) => n.toString().padStart(2, '0');
-  return `${targetDate.getFullYear()}-${pad(targetDate.getMonth() + 1)}-${pad(targetDate.getDate())}`;
+  return `${year}-${pad(month)}-${pad(midDay)}`;
 }
 
-// Helper to determine week of month (W1-W5) from a date string
+// Helper to determine week of month (W1-W5) from a date string using canonical month-week rule
 export function getWeekFromDateString(dateStr: string | undefined): string {
   if (!dateStr || typeof dateStr !== 'string') return 'W1';
-  const clean = dateStr.trim();
-  let day = 1;
-  let month = 8;
-  let year = 2026;
-
-  const matchesYMD = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-  const matchesDMY = clean.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-  if (matchesYMD) {
-    day = Number(matchesYMD[3]);
-    month = Number(matchesYMD[2]);
-    year = Number(matchesYMD[1]);
-  } else if (matchesDMY) {
-    day = Number(matchesDMY[1]);
-    month = Number(matchesDMY[2]);
-    year = Number(matchesDMY[3]);
-  } else {
-    const parts = clean.split(/[-/. ]+/);
-    if (parts.length >= 3) {
-      if (parts[0].length === 4) {
-        day = Number(parts[2]) || 1;
-        month = Number(parts[1]) || 8;
-        year = Number(parts[0]) || 2026;
-      } else {
-        day = Number(parts[0]) || 1;
-        month = Number(parts[1]) || 8;
-        year = Number(parts[2]) || 2026;
-      }
-    }
-  }
-
-  const target = new Date(year, month - 1, day);
-
-  for (let w = 1; w <= 5; w++) {
-    const mon = getMondayOfWeek(year, month, w);
-    const sun = new Date(mon);
-    sun.setDate(mon.getDate() + 6);
-
-    if (w === 1 && target < mon) return 'W1';
-    if (w === 5 && target > sun) return 'W5';
-    if (target >= mon && target <= sun) return `W${w}`;
-  }
-
-  return 'W1';
+  const info = getWeekAndMonthFromDateUtil(dateStr);
+  return info.week.replace(/^T/i, 'W');
 }
 
-export default function QualityPlanning({ 
-  modelsProp, 
+export default function QualityPlanning({
+  modelsProp,
   suppliersProp,
   weeklyPlans,
   setWeeklyPlans,
@@ -670,8 +659,8 @@ export default function QualityPlanning({
   setMonthlyPlans,
   planningTasksProp,
   setPlanningTasksProp
-}: { 
-  modelsProp?: any[]; 
+}: {
+  modelsProp?: any[];
   suppliersProp?: any[];
   weeklyPlans?: any[];
   setWeeklyPlans?: (plans: any[]) => void;
@@ -683,13 +672,24 @@ export default function QualityPlanning({
   const currentDate = new Date();
   const defaultYear = currentDate.getFullYear();
   const defaultMonth = currentDate.getMonth() + 1;
-  const defaultWeek = getWeekFromDateString(currentDate.toISOString());
+  const defaultWeek = getWeekFromDateString(getLocalYmd(currentDate));
 
   const [planningMode, setPlanningMode] = useState<'weekly' | 'monthly'>('weekly');
   const [forceRefresh, setForceRefresh] = useState(0);
   const [selectedMonth, setSelectedMonth] = useState<number>(defaultMonth);
   const [selectedYear, setSelectedYear] = useState<number>(defaultYear);
   const [selectedWeek, setSelectedWeek] = useState<string>(defaultWeek);
+  const weeksInSelectedMonth = useMemo(
+    () => getMonthWeeks(selectedYear, selectedMonth),
+    [selectedYear, selectedMonth]
+  );
+
+  useEffect(() => {
+    const wNum = parseInt((selectedWeek || 'W1').replace(/\D/g, ''), 10) || 1;
+    if (wNum > weeksInSelectedMonth.length) {
+      setSelectedWeek(`W${weeksInSelectedMonth.length}`);
+    }
+  }, [selectedYear, selectedMonth, selectedWeek, weeksInSelectedMonth.length]);
   const [fpyTarget, setFpyTarget] = useState<number>(98.5); // % chỉ tiêu sản phẩm đạt ngay từ lần đầu cho OQC
   const [oqcRecords, setOqcRecords] = useState<OQCRecord[]>(() => {
     try {
@@ -889,7 +889,7 @@ export default function QualityPlanning({
       }
       const saved = localStorage.getItem(suffixKey);
       if (saved) return cleanMonthlySampleData(allKey, JSON.parse(saved));
-    } catch (e) {}
+    } catch (e) { }
     return fallback();
   };
 
@@ -939,23 +939,32 @@ export default function QualityPlanning({
 
   // 5. Weekly Timeline Support State
   const [weeklyTimeline, setWeeklyTimelineState] = useState<string[]>(() =>
-    loadPlanningPeriodData(
-      'dk_weekly_timelines_all',
-      `dk_weekly_timeline_${weekSuffix}`,
-      'dk_weekly_timeline',
-      weekSuffix,
-      () => ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật']
+    normalizeLoadedWeeklyTimeline(
+      loadPlanningPeriodData(
+        'dk_weekly_timelines_all',
+        `dk_weekly_timeline_${weekSuffix}`,
+        'dk_weekly_timeline',
+        weekSuffix,
+        () => getDefaultWeeklyTimeline(defaultYear, defaultMonth, defaultWeek)
+      ),
+      defaultYear,
+      defaultMonth,
+      defaultWeek
     )
   );
 
   // 6. Monthly Timeline Support State
   const [monthlyTimeline, setMonthlyTimelineState] = useState<string[]>(() =>
-    loadPlanningPeriodData(
-      'dk_monthly_timelines_all',
-      `dk_monthly_timeline_${monthSuffix}`,
-      'dk_monthly_timeline',
-      monthSuffix,
-      () => ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4', 'Tuần 5']
+    normalizeLoadedMonthlyTimeline(
+      loadPlanningPeriodData(
+        'dk_monthly_timelines_all',
+        `dk_monthly_timeline_${monthSuffix}`,
+        'dk_monthly_timeline',
+        monthSuffix,
+        () => getDefaultMonthlyTimeline(defaultYear, defaultMonth)
+      ),
+      defaultYear,
+      defaultMonth
     )
   );
 
@@ -998,21 +1007,30 @@ export default function QualityPlanning({
       )
     );
     setWeeklyTimelineState(
-      loadPlanningPeriodData(
-        'dk_weekly_timelines_all',
-        `dk_weekly_timeline_${weekSuffix}`,
-        'dk_weekly_timeline',
-        weekSuffix,
-        () => ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật']
+      normalizeLoadedWeeklyTimeline(
+        loadPlanningPeriodData(
+          'dk_weekly_timelines_all',
+          `dk_weekly_timeline_${weekSuffix}`,
+          'dk_weekly_timeline',
+          weekSuffix,
+          () => getDefaultWeeklyTimeline(selectedYear, selectedMonth, selectedWeek)
+        ),
+        selectedYear,
+        selectedMonth,
+        selectedWeek
       )
     );
     setMonthlyTimelineState(
-      loadPlanningPeriodData(
-        'dk_monthly_timelines_all',
-        `dk_monthly_timeline_${monthSuffix}`,
-        'dk_monthly_timeline',
-        monthSuffix,
-        () => ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4', 'Tuần 5']
+      normalizeLoadedMonthlyTimeline(
+        loadPlanningPeriodData(
+          'dk_monthly_timelines_all',
+          `dk_monthly_timeline_${monthSuffix}`,
+          'dk_monthly_timeline',
+          monthSuffix,
+          () => getDefaultMonthlyTimeline(selectedYear, selectedMonth)
+        ),
+        selectedYear,
+        selectedMonth
       )
     );
   }, [selectedYear, selectedMonth, selectedWeek, masterModelNames, masterSupplierNames, weekSuffix, monthSuffix]);
@@ -1027,19 +1045,19 @@ export default function QualityPlanning({
     try {
       window.dispatchEvent(new CustomEvent('dk_planning_reload_state', { detail: { key, value: JSON.stringify(data) } }));
       window.dispatchEvent(new Event('storage'));
-    } catch (err) {}
+    } catch (err) { }
   };
 
   const setWeeklyAssembly = (updateFnOrValue: any) => {
     setWeeklyAssemblyState(prev => {
       const nextVal = typeof updateFnOrValue === 'function' ? updateFnOrValue(prev) : updateFnOrValue;
       localStorage.setItem(`dk_weekly_assembly_${weekSuffix}`, JSON.stringify(nextVal));
-      
+
       const savedDictStr = localStorage.getItem('dk_weekly_assemblies_all');
       let savedDict = {};
       try {
         if (savedDictStr) savedDict = JSON.parse(savedDictStr);
-      } catch (e) {}
+      } catch (e) { }
       const targetVal = { ...savedDict, [weekSuffix]: nextVal };
       saveAndSync('dk_weekly_assemblies_all', targetVal);
       return nextVal;
@@ -1050,12 +1068,12 @@ export default function QualityPlanning({
     setMonthlyAssemblyState(prev => {
       const nextVal = typeof updateFnOrValue === 'function' ? updateFnOrValue(prev) : updateFnOrValue;
       localStorage.setItem(`dk_monthly_assembly_${monthSuffix}`, JSON.stringify(nextVal));
-      
+
       const savedDictStr = localStorage.getItem('dk_monthly_assemblies_all');
       let savedDict = {};
       try {
         if (savedDictStr) savedDict = JSON.parse(savedDictStr);
-      } catch (e) {}
+      } catch (e) { }
       const targetVal = { ...savedDict, [monthSuffix]: nextVal };
       saveAndSync('dk_monthly_assemblies_all', targetVal);
       return nextVal;
@@ -1066,12 +1084,12 @@ export default function QualityPlanning({
     setWeeklySupplyState(prev => {
       const nextVal = typeof updateFnOrValue === 'function' ? updateFnOrValue(prev) : updateFnOrValue;
       localStorage.setItem(`dk_weekly_supply_${weekSuffix}`, JSON.stringify(nextVal));
-      
+
       const savedDictStr = localStorage.getItem('dk_weekly_supplies_all');
       let savedDict = {};
       try {
         if (savedDictStr) savedDict = JSON.parse(savedDictStr);
-      } catch (e) {}
+      } catch (e) { }
       const targetVal = { ...savedDict, [weekSuffix]: nextVal };
       saveAndSync('dk_weekly_supplies_all', targetVal);
       return nextVal;
@@ -1082,12 +1100,12 @@ export default function QualityPlanning({
     setMonthlySupplyState(prev => {
       const nextVal = typeof updateFnOrValue === 'function' ? updateFnOrValue(prev) : updateFnOrValue;
       localStorage.setItem(`dk_monthly_supply_${monthSuffix}`, JSON.stringify(nextVal));
-      
+
       const savedDictStr = localStorage.getItem('dk_monthly_supplies_all');
       let savedDict = {};
       try {
         if (savedDictStr) savedDict = JSON.parse(savedDictStr);
-      } catch (e) {}
+      } catch (e) { }
       const targetVal = { ...savedDict, [monthSuffix]: nextVal };
       saveAndSync('dk_monthly_supplies_all', targetVal);
       return nextVal;
@@ -1099,12 +1117,12 @@ export default function QualityPlanning({
       const nextVal = typeof updateFnOrValue === 'function' ? updateFnOrValue(prev) : updateFnOrValue;
       localStorage.setItem(`dk_weekly_timeline_${weekSuffix}`, JSON.stringify(nextVal));
       localStorage.setItem('dk_weekly_timeline', JSON.stringify(nextVal));
-      
+
       const savedDictStr = localStorage.getItem('dk_weekly_timelines_all');
       let savedDict = {};
       try {
         if (savedDictStr) savedDict = JSON.parse(savedDictStr);
-      } catch (e) {}
+      } catch (e) { }
       const targetVal = { ...savedDict, [weekSuffix]: nextVal };
       saveAndSync('dk_weekly_timelines_all', targetVal);
       return nextVal;
@@ -1116,12 +1134,12 @@ export default function QualityPlanning({
       const nextVal = typeof updateFnOrValue === 'function' ? updateFnOrValue(prev) : updateFnOrValue;
       localStorage.setItem(`dk_monthly_timeline_${monthSuffix}`, JSON.stringify(nextVal));
       localStorage.setItem('dk_monthly_timeline', JSON.stringify(nextVal));
-      
+
       const savedDictStr = localStorage.getItem('dk_monthly_timelines_all');
       let savedDict = {};
       try {
         if (savedDictStr) savedDict = JSON.parse(savedDictStr);
-      } catch (e) {}
+      } catch (e) { }
       const targetVal = { ...savedDict, [monthSuffix]: nextVal };
       saveAndSync('dk_monthly_timelines_all', targetVal);
       return nextVal;
@@ -1291,7 +1309,7 @@ export default function QualityPlanning({
         }
       });
     }
-    
+
     // 2. Thu thập từ customPqcItems hiện có của tất cả dòng máy để làm gợi ý cho xưởng
     Object.keys(customPqcItems || {}).forEach(model => {
       const items = customPqcItems[model];
@@ -1338,7 +1356,7 @@ export default function QualityPlanning({
   const [pqcModalMode, setPqcModalMode] = useState<'add' | 'edit'>('add');
   const [pqcActiveModel, setPqcActiveModel] = useState<string>('');
   const [pqcActiveItemIndex, setPqcActiveItemIndex] = useState<number | null>(null);
-  
+
   const [pqcFormType, setPqcFormType] = useState<'incoming' | 'process'>('incoming');
   const [pqcFormName, setPqcFormName] = useState('');
   const [pqcFormFrequency, setPqcFormFrequency] = useState('');
@@ -1376,13 +1394,13 @@ export default function QualityPlanning({
     const curType = pqcFormType;
 
     setCustomPqcItems(prev => {
-      const modelItems = prev[pqcActiveModel] !== undefined 
-        ? [...prev[pqcActiveModel]] 
+      const modelItems = prev[pqcActiveModel] !== undefined
+        ? [...prev[pqcActiveModel]]
         : [...getDefaultControlItems(pqcActiveModel)];
 
       const newItem = {
         id: pqcModalMode === 'edit' && pqcActiveItemIndex !== null && modelItems[pqcActiveItemIndex]
-          ? modelItems[pqcActiveItemIndex].id 
+          ? modelItems[pqcActiveItemIndex].id
           : `PQC-CUSTOM-${Date.now()}`,
         type: curType,
         name: trimmedName,
@@ -1404,8 +1422,8 @@ export default function QualityPlanning({
 
     // Tự động lưu hoặc cập nhật vào thư viện lịch sử thiết lập riêng
     setPqcSavedHistoryTemplates(prev => {
-      const existingIdx = prev.findIndex(item => 
-        (item.name || '').trim().toLowerCase() === trimmedName.toLowerCase() && 
+      const existingIdx = prev.findIndex(item =>
+        (item.name || '').trim().toLowerCase() === trimmedName.toLowerCase() &&
         item.type === curType
       );
 
@@ -1436,10 +1454,10 @@ export default function QualityPlanning({
   const handleDeletePqcItem = (model: string, index: number) => {
     if (window.confirm('Bạn có chắc chắn muốn xóa hạng mục kiểm soát PQC này?')) {
       setCustomPqcItems(prev => {
-        const modelItems = prev[model] !== undefined 
-          ? [...prev[model]] 
+        const modelItems = prev[model] !== undefined
+          ? [...prev[model]]
           : [...getDefaultControlItems(model)];
-        
+
         modelItems.splice(index, 1);
         return {
           ...prev,
@@ -1475,7 +1493,7 @@ export default function QualityPlanning({
   const handleAddModel = () => {
     if (!newModelInput.trim()) return;
     const m = newModelInput.trim();
-    
+
     // Kiểm tra dòng xe bắt buộc phải thuộc danh sách master
     const isValid = masterModelNames.some(name => name.toLowerCase() === m.toLowerCase());
     if (!isValid) {
@@ -1815,7 +1833,7 @@ export default function QualityPlanning({
       try {
         const parsed = JSON.parse(value);
         let updated = false;
-        
+
         const currentStates = stateRef.current;
 
         if (key === 'dk_custom_pqc_items') {
@@ -1879,13 +1897,15 @@ export default function QualityPlanning({
             updated = true;
           }
         } else if (key === `dk_weekly_timeline_${weekSuffix}` || (key === 'dk_weekly_timelines_all' && parsed[weekSuffix])) {
-          const targetVal = key === `dk_weekly_timeline_${weekSuffix}` ? parsed : parsed[weekSuffix];
+          const rawTargetVal = key === `dk_weekly_timeline_${weekSuffix}` ? parsed : parsed[weekSuffix];
+          const targetVal = normalizeLoadedWeeklyTimeline(rawTargetVal, selectedYear, selectedMonth, selectedWeek);
           if (JSON.stringify(currentStates.weeklyTimeline) !== JSON.stringify(targetVal)) {
             setWeeklyTimelineState(targetVal);
             updated = true;
           }
         } else if (key === `dk_monthly_timeline_${monthSuffix}` || (key === 'dk_monthly_timelines_all' && parsed[monthSuffix])) {
-          const targetVal = key === `dk_monthly_timeline_${monthSuffix}` ? parsed : parsed[monthSuffix];
+          const rawTargetVal = key === `dk_monthly_timeline_${monthSuffix}` ? parsed : parsed[monthSuffix];
+          const targetVal = normalizeLoadedMonthlyTimeline(rawTargetVal, selectedYear, selectedMonth);
           if (JSON.stringify(currentStates.monthlyTimeline) !== JSON.stringify(targetVal)) {
             setMonthlyTimelineState(targetVal);
             updated = true;
@@ -1895,7 +1915,7 @@ export default function QualityPlanning({
         if (updated) {
           setForceRefresh(prev => prev + 1);
         }
-      } catch (err) {}
+      } catch (err) { }
     };
 
     window.addEventListener('storage', handleStorageChange);
@@ -1930,22 +1950,22 @@ export default function QualityPlanning({
       const notesLower = (t.notes || '').toLowerCase().trim();
       const refLower = (t.modelOrSupplier || '').toLowerCase().trim();
 
-      const isPtsp = titleLower.includes('ptsp') || 
-                     titleLower.includes('phát triển') || 
-                     titleLower.includes('mẫu xe') || 
-                     titleLower.includes('xe mẫu') || 
-                     titleLower.includes('r&d') || 
-                     notesLower.includes('ptsp') || 
-                     notesLower.includes('phát triển') || 
-                     refLower.includes('ptsp');
+      const isPtsp = titleLower.includes('ptsp') ||
+        titleLower.includes('phát triển') ||
+        titleLower.includes('mẫu xe') ||
+        titleLower.includes('xe mẫu') ||
+        titleLower.includes('r&d') ||
+        notesLower.includes('ptsp') ||
+        notesLower.includes('phát triển') ||
+        refLower.includes('ptsp');
 
       if (t.section === 'backlog' && isPtsp) {
         changed = true;
         // Trưởng phòng QLCL Nguyễn Xuân Thao chịu trách nhiệm chính về mảng PTSP
-        return { 
-          ...t, 
-          section: 'ptsp' as const, 
-          assignee: t.assignee === 'Đoàn Anh Hùng' ? 'Nguyễn Xuân Thao' : t.assignee 
+        return {
+          ...t,
+          section: 'ptsp' as const,
+          assignee: t.assignee === 'Đoàn Anh Hùng' ? 'Nguyễn Xuân Thao' : t.assignee
         };
       }
       return t;
@@ -1996,7 +2016,7 @@ export default function QualityPlanning({
   const modelProductionTotals = useMemo(() => {
     const totals: { [model: string]: number } = {};
     const dataset = (planningMode === 'weekly' ? weeklyAssembly : monthlyAssembly) || {};
-    
+
     Object.keys(dataset).forEach(model => {
       let sum = 0;
       if (Array.isArray(timelineKeys)) {
@@ -2065,12 +2085,12 @@ export default function QualityPlanning({
     const label = planningMode === 'weekly' ? `Tuần ${selectedWeek} Tháng ${selectedMonth}/${selectedYear}` : `Tháng ${selectedMonth}/${selectedYear}`;
     if (window.confirm(`Bạn có chắc muốn xóa trắng toàn bộ dữ liệu kế hoạch lắp ráp & nhập hàng của ${label} không?`)) {
       if (planningMode === 'weekly') {
-        const defaultWTimeline = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
+        const defaultWTimeline = getDefaultWeeklyTimeline(selectedYear, selectedMonth, selectedWeek);
         setWeeklyTimeline(defaultWTimeline);
         setWeeklyAssembly({});
         setWeeklySupply({});
       } else {
-        const defaultMTimeline = ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4', 'Tuần 5'];
+        const defaultMTimeline = getDefaultMonthlyTimeline(selectedYear, selectedMonth);
         setMonthlyTimeline(defaultMTimeline);
         setMonthlyAssembly({});
         setMonthlySupply({});
@@ -2088,7 +2108,7 @@ export default function QualityPlanning({
   const generatedPqcPlan = useMemo(() => {
     return Object.keys(modelProductionTotals || {}).map(model => {
       const prodQty = modelProductionTotals[model] || 0;
-      
+
       // Khớp chéo cảnh báo lỗi thực tế từ dữ liệu OQC nhập liệu phía trước
       const modelDefects = oqcRecords.filter(rec => {
         if (!rec.model || !model) return false;
@@ -2116,8 +2136,8 @@ export default function QualityPlanning({
       }
 
       // Lấy từ custom hoặc sinh động dựa trên lỗi OQC thực tế
-      const finalItems = customPqcItems[model] !== undefined 
-        ? customPqcItems[model] 
+      const finalItems = customPqcItems[model] !== undefined
+        ? customPqcItems[model]
         : getDynamicControlItems(model, modelDefects);
 
       return {
@@ -2138,7 +2158,7 @@ export default function QualityPlanning({
       const prodQty = modelProductionTotals[model] || 0;
       // Do OQC cần sát hạch 100% xe ráp được, số lượng cần test là 100% của sản lượng lắp ráp.
       const oqcTestQty = prodQty;
-      
+
       // Sắp xếp người phụ trách sát hạch viên OQC
       let inspector = 'Liễu Tùng Lâm';
       if (model && (model.includes('Roma') || model.includes('EZ3'))) {
@@ -2156,8 +2176,8 @@ export default function QualityPlanning({
         fpyTarget: `${specificFpy}%`,
         rawFpyTarget: specificFpy,
         assignee: inspector,
-        auditCriteria: model && (model.includes('Gogo') || model.includes('Volt') || model.includes('V2') || model.includes('V1')) 
-          ? 'Kiểm tra tỳ lực BMS & đoản mạch nguồn tích hợp sạc nhanh' 
+        auditCriteria: model && (model.includes('Gogo') || model.includes('Volt') || model.includes('V2') || model.includes('V1'))
+          ? 'Kiểm tra tỳ lực BMS & đoản mạch nguồn tích hợp sạc nhanh'
           : 'Thử phuốc giảm chấn cổ & sát hạch phanh thủy lực dốc cao'
       };
     });
@@ -2180,7 +2200,7 @@ export default function QualityPlanning({
             const parts = text.split('/');
             const matName = parts[0] ? parts[0].trim() : 'Linh kiện gốc';
             const qtyVal = parts[1] ? (parseInt(parts[1].replace(/[^0-9]/g, '')) || 100) : 100;
-            
+
             // Phân công phụ trách chuyên biệt dựa trên bản đồ phân công 2026 mới
             const specs = getSupplierSpecialists(supplier);
             const assignee = specs.iqc;
@@ -2205,7 +2225,7 @@ export default function QualityPlanning({
   // Trích lọc các hoạt động can thiệp chất lượng tại nhà xưởng đối tác để ngăn ngừa lỗi dập cục bộ, bavia rỉ sét
   const generatedSqcPlan = useMemo(() => {
     const uniqueSuppliersWithDeliveries = Array.from(new Set(generatedIqcSupplyPlan.map(x => x.supplier))) as string[];
-    
+
     return uniqueSuppliersWithDeliveries.map((sup, idx) => {
       const specs = getSupplierSpecialists(sup);
       let assignee = specs.sqc;
@@ -2315,10 +2335,10 @@ export default function QualityPlanning({
       // Loại bỏ các tác vụ tự động sinh trước đó ở cùng kỳ tháng/năm để tránh trùng lặp chồng lấn số liệu cũ
       const filtered = prev.filter(t => {
         const isCurrentPeriod = (t.month === selectedMonth && t.year === selectedYear);
-        const isAutoTask = t.title.startsWith('[Tự động PQC]') || 
-                           t.title.startsWith('[Tự động OQC]') || 
-                           t.title.startsWith('[Tự động IQC]') || 
-                           t.title.startsWith('[Tự động SQC]');
+        const isAutoTask = t.title.startsWith('[Tự động PQC]') ||
+          t.title.startsWith('[Tự động OQC]') ||
+          t.title.startsWith('[Tự động IQC]') ||
+          t.title.startsWith('[Tự động SQC]');
         return !(isCurrentPeriod && isAutoTask);
       });
 
@@ -2331,7 +2351,7 @@ export default function QualityPlanning({
   const handleSyncPlansToReportsSystem = (quiet = false) => {
     const normWeek = selectedWeek.replace('W', 'T');
     const targetsToPush: any[] = [];
-    
+
     // 1. OQC Targets (from generatedOqcPlan)
     generatedOqcPlan.forEach((plan, idx) => {
       if (plan.prodQty > 0) {
@@ -2441,7 +2461,7 @@ export default function QualityPlanning({
           });
         }
       }
-    } catch (_) {}
+    } catch (_) { }
 
     if (targetsToPush.length === 0) {
       if (!quiet) alert("⚠️ Không biên soạn được chỉ tiêu kiểm soát nào! Vui lòng cập nhật số lượng lắp ráp hoặc giao nhận linh kiện trước.");
@@ -2734,7 +2754,7 @@ export default function QualityPlanning({
 
     const today = new Date();
     const dateStrLoc = `Lạng Sơn, ngày ${today.getDate().toString().padStart(2, '0')} tháng ${(today.getMonth() + 1).toString().padStart(2, '0')} năm ${today.getFullYear()}`;
-    const curPeriodLabel = planningMode === 'weekly' 
+    const curPeriodLabel = planningMode === 'weekly'
       ? `TUẦN ${selectedWeek} - THÁNG ${selectedMonth}/${selectedYear}`
       : `THÁNG ${selectedMonth}/${selectedYear}`;
 
@@ -2814,7 +2834,8 @@ export default function QualityPlanning({
     const excelTimelineHeaders = timelineKeys.map((t, idx) => {
       if (planningMode === 'weekly') {
         const dStr = getExactDateForWeekDay(selectedYear, selectedMonth, selectedWeek, idx, t);
-        return `${t} (${dStr})`;
+        if (dStr && !t.includes(dStr)) return `${t} (${dStr})`;
+        return t;
       }
       return t;
     });
@@ -2890,28 +2911,28 @@ export default function QualityPlanning({
     rowTracker1.push({ type: 'spacer' });
 
     // Section VI: Endorsement/Ký duyệt
-    aoaData1.push(["Người lập biểu mẫu (KCS xác thực)", ...new Array(Math.floor(totalCols1/2)-1).fill(""), "Trưởng phòng QLCL (Thẩm duyệt số liệu)", ...new Array(Math.ceil(totalCols1/2)-1).fill(""), "Ban Giám Đốc Nhà Máy (Phê duyệt)"]);
+    aoaData1.push(["Người lập biểu mẫu (KCS xác thực)", ...new Array(Math.floor(totalCols1 / 2) - 1).fill(""), "Trưởng phòng QLCL (Thẩm duyệt số liệu)", ...new Array(Math.ceil(totalCols1 / 2) - 1).fill(""), "Ban Giám Đốc Nhà Máy (Phê duyệt)"]);
     rowTracker1.push({ type: 'signature-label' });
-    addMerge1(aoaData1.length - 1, 0, aoaData1.length - 1, Math.floor(totalCols1/2)-1);
-    addMerge1(aoaData1.length - 1, Math.floor(totalCols1/2), aoaData1.length - 1, totalCols1 - 3);
+    addMerge1(aoaData1.length - 1, 0, aoaData1.length - 1, Math.floor(totalCols1 / 2) - 1);
+    addMerge1(aoaData1.length - 1, Math.floor(totalCols1 / 2), aoaData1.length - 1, totalCols1 - 3);
     addMerge1(aoaData1.length - 1, totalCols1 - 2, aoaData1.length - 1, totalCols1 - 1);
 
-    aoaData1.push(["(Ký và ghi rõ họ tên)", ...new Array(Math.floor(totalCols1/2)-1).fill(""), "(Ký và ghi rõ họ tên)", ...new Array(Math.ceil(totalCols1/2)-1).fill(""), "(Phê duyệt / Chỉ đạo)"]);
+    aoaData1.push(["(Ký và ghi rõ họ tên)", ...new Array(Math.floor(totalCols1 / 2) - 1).fill(""), "(Ký và ghi rõ họ tên)", ...new Array(Math.ceil(totalCols1 / 2) - 1).fill(""), "(Phê duyệt / Chỉ đạo)"]);
     rowTracker1.push({ type: 'signature-sub' });
-    addMerge1(aoaData1.length - 1, 0, aoaData1.length - 1, Math.floor(totalCols1/2)-1);
-    addMerge1(aoaData1.length - 1, Math.floor(totalCols1/2), aoaData1.length - 1, totalCols1 - 3);
+    addMerge1(aoaData1.length - 1, 0, aoaData1.length - 1, Math.floor(totalCols1 / 2) - 1);
+    addMerge1(aoaData1.length - 1, Math.floor(totalCols1 / 2), aoaData1.length - 1, totalCols1 - 3);
     addMerge1(aoaData1.length - 1, totalCols1 - 2, aoaData1.length - 1, totalCols1 - 1);
 
     aoaData1.push(new Array(totalCols1).fill(""));
     rowTracker1.push({ type: 'spacer-sig' });
-    addMerge1(aoaData1.length - 1, 0, aoaData1.length - 1, Math.floor(totalCols1/2)-1);
-    addMerge1(aoaData1.length - 1, Math.floor(totalCols1/2), aoaData1.length - 1, totalCols1 - 3);
+    addMerge1(aoaData1.length - 1, 0, aoaData1.length - 1, Math.floor(totalCols1 / 2) - 1);
+    addMerge1(aoaData1.length - 1, Math.floor(totalCols1 / 2), aoaData1.length - 1, totalCols1 - 3);
     addMerge1(aoaData1.length - 1, totalCols1 - 2, aoaData1.length - 1, totalCols1 - 1);
 
-    aoaData1.push(["Chuyên viên QMS Core", ...new Array(Math.floor(totalCols1/2)-1).fill(""), "NGUYỄN XUÂN THAO", ...new Array(Math.ceil(totalCols1/2)-1).fill(""), "BAN GIÁM ĐỐC DKBIKE"]);
+    aoaData1.push(["Chuyên viên QMS Core", ...new Array(Math.floor(totalCols1 / 2) - 1).fill(""), "NGUYỄN XUÂN THAO", ...new Array(Math.ceil(totalCols1 / 2) - 1).fill(""), "BAN GIÁM ĐỐC DKBIKE"]);
     rowTracker1.push({ type: 'signature-name' });
-    addMerge1(aoaData1.length - 1, 0, aoaData1.length - 1, Math.floor(totalCols1/2)-1);
-    addMerge1(aoaData1.length - 1, Math.floor(totalCols1/2), aoaData1.length - 1, totalCols1 - 3);
+    addMerge1(aoaData1.length - 1, 0, aoaData1.length - 1, Math.floor(totalCols1 / 2) - 1);
+    addMerge1(aoaData1.length - 1, Math.floor(totalCols1 / 2), aoaData1.length - 1, totalCols1 - 3);
     addMerge1(aoaData1.length - 1, totalCols1 - 2, aoaData1.length - 1, totalCols1 - 1);
 
     const colWidths1 = [
@@ -2988,7 +3009,7 @@ export default function QualityPlanning({
       generatedPqcPlan.forEach(plan => {
         const firstCtrl = plan.controlItems[0];
         const nextCtrls = plan.controlItems.slice(1);
-        
+
         aoaData2.push([
           plan.model,
           plan.prodQty,
@@ -3287,7 +3308,7 @@ export default function QualityPlanning({
           });
         }
       }
-    } catch (_) {}
+    } catch (_) { }
 
     if (activeCapas.length === 0) {
       aoaData3.push(["-", "Tuyệt vời! Không có hồ sơ CAPA lỗi sụt sạt nào chưa xử lý dứt điểm trong kỳ này.", "", "", "", "", "", ""]);
@@ -3451,7 +3472,7 @@ export default function QualityPlanning({
           activeEcos = parsed;
         }
       }
-    } catch (_) {}
+    } catch (_) { }
 
     const ecoTasksForExport = currentMonthTasks.filter(t => t.section === 'eco');
 
@@ -3623,7 +3644,7 @@ export default function QualityPlanning({
     setNewTaskAssignee(task.assignee);
     setNewTaskPriority(task.priority);
     setNewTaskDeadline(task.deadline || `${selectedYear}-${selectedMonth.toString().padStart(2, '0')}-28`);
-    
+
     const rawRef = task.modelOrSupplier || '';
     setNewTaskRef(rawRef);
 
@@ -3676,7 +3697,7 @@ export default function QualityPlanning({
     const calculatedWeek = planningMode === 'weekly' ? selectedWeek : getWeekFromDateString(finalDeadline);
 
     const newTask: QualityTask = {
-      id: `T-USER-${Math.floor(100+Math.random()*900)}`,
+      id: `T-USER-${Math.floor(100 + Math.random() * 900)}`,
       section: newTaskSection,
       title: newTaskTitle,
       assignee: newTaskAssignee,
@@ -3815,8 +3836,8 @@ export default function QualityPlanning({
                 content: newTaskTitle,
                 assignee: newTaskAssignee,
                 deadline: newTaskDeadline,
-                date: newTaskDeadline.includes('-') && newTaskDeadline.split('-').length === 3 
-                  ? newTaskDeadline.split('-').reverse().join('/') 
+                date: newTaskDeadline.includes('-') && newTaskDeadline.split('-').length === 3
+                  ? newTaskDeadline.split('-').reverse().join('/')
                   : newTaskDeadline,
                 category: refStr
               };
@@ -4089,7 +4110,7 @@ export default function QualityPlanning({
               window.dispatchEvent(new Event('storage'));
             }
           }
-        } catch (_) {}
+        } catch (_) { }
         setForceRefresh(prev => prev + 1);
         return;
       }
@@ -4106,7 +4127,7 @@ export default function QualityPlanning({
               window.dispatchEvent(new Event('storage'));
             }
           }
-        } catch (_) {}
+        } catch (_) { }
         setForceRefresh(prev => prev + 1);
         return;
       }
@@ -4123,7 +4144,7 @@ export default function QualityPlanning({
               window.dispatchEvent(new Event('storage'));
             }
           }
-        } catch (_) {}
+        } catch (_) { }
         setForceRefresh(prev => prev + 1);
         return;
       }
@@ -4139,7 +4160,7 @@ export default function QualityPlanning({
             saveAndSync('dk_daily_logs', updated);
             window.dispatchEvent(new Event('storage'));
           }
-        } catch (_) {}
+        } catch (_) { }
         setForceRefresh(prev => prev + 1);
         return;
       }
@@ -4156,7 +4177,7 @@ export default function QualityPlanning({
               window.dispatchEvent(new Event('storage'));
             }
           }
-        } catch (_) {}
+        } catch (_) { }
         setForceRefresh(prev => prev + 1);
         return;
       }
@@ -4318,7 +4339,7 @@ export default function QualityPlanning({
           });
         }
       }
-    } catch (_) {}
+    } catch (_) { }
 
     // 2. Đồng bộ từ dk_projects / dk_ptsp_tasks - ĐÃ HỦY ĐỒNG BỘ theo yêu cầu của anh Thao để nhập thủ công
 
@@ -4333,31 +4354,29 @@ export default function QualityPlanning({
           if (item.statusPercent !== "100%") {
             const logDate = item.deadline || item.date;
             const { month: logMonth, year: logYear } = parseDateYearMonth(logDate, selectedMonth, selectedYear);
-            const logWeek = item.week || (logDate ? getWeekFromDateString(logDate) : 'W1');
+            const logWeek = logDate
+              ? getWeekFromDateString(logDate)
+              : String(item.week || 'W1').replace(/^T/i, 'W');
 
             let isMatch = false;
             if (planningMode === 'monthly') {
               isMatch = (logMonth === prevMonth && logYear === prevYear);
             } else {
               // planningMode === 'weekly'
+              const selWNum = parseInt((selectedWeek || 'W1').replace(/\D/g, ''), 10) || 1;
               let prevWeek = 'W1';
               let prevWeekMonth = selectedMonth;
               let prevWeekYear = selectedYear;
-              if (selectedWeek === 'W2') prevWeek = 'W1';
-              else if (selectedWeek === 'W3') prevWeek = 'W2';
-              else if (selectedWeek === 'W4') prevWeek = 'W3';
-              else if (selectedWeek === 'W5') prevWeek = 'W4';
-              else if (selectedWeek === 'W1') {
-                prevWeek = 'W5';
+              if (selWNum > 1) {
+                prevWeek = `W${selWNum - 1}`;
+              } else {
                 prevWeekMonth = selectedMonth === 1 ? 12 : selectedMonth - 1;
                 prevWeekYear = selectedMonth === 1 ? selectedYear - 1 : selectedYear;
+                const prevMonthWeeks = getMonthWeeks(prevWeekYear, prevWeekMonth);
+                prevWeek = `W${prevMonthWeeks.length}`;
               }
 
-              if (selectedWeek === 'W1') {
-                isMatch = (logMonth === prevWeekMonth && logYear === prevWeekYear && (logWeek === 'W5' || logWeek === 'W4'));
-              } else {
-                isMatch = (logMonth === prevWeekMonth && logYear === prevWeekYear && logWeek === prevWeek);
-              }
+              isMatch = (logMonth === prevWeekMonth && logYear === prevWeekYear && logWeek === prevWeek);
             }
 
             if (isMatch) {
@@ -4378,7 +4397,7 @@ export default function QualityPlanning({
           }
         });
       }
-    } catch (_) {}
+    } catch (_) { }
 
     // 5. Đồng bộ tất cả các công việc thay đổi kỹ thuật ECO nằm trong kỳ kế hoạch
     try {
@@ -4415,7 +4434,7 @@ export default function QualityPlanning({
           });
         }
       }
-    } catch (_) {}
+    } catch (_) { }
 
     return list;
   }, [selectedMonth, selectedYear, forceRefresh, tasks, planningMode, selectedWeek]);
@@ -4505,7 +4524,7 @@ export default function QualityPlanning({
 
   return (
     <div className="space-y-8 pb-12" id="qms_quality_planning_workbench">
-      
+
       {/* 1. TIÊU ĐỀ LỚN & VÙNG QUẢN LÝ TRẠNG THÁI CHUNG */}
       <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2">
@@ -4531,26 +4550,24 @@ export default function QualityPlanning({
 
       {/* THANH ĐIỀU CHỈNH CHẾ ĐỘ HOẠT ĐỘNG */}
       <div className="bg-slate-100/80 border border-slate-200 p-2.5 rounded-2xl flex flex-col md:flex-row gap-4 justify-between items-center">
-        
+
         {/* Toggle Weekly vs Monthly */}
         <div className="flex bg-slate-200 p-1 rounded-xl w-full md:w-auto">
           <button
             onClick={() => setPlanningMode('weekly')}
-            className={`flex-1 md:flex-initial flex items-center justify-center gap-2 px-6 py-2 rounded-lg text-xs font-black tracking-tight transition-all uppercase cursor-pointer ${
-              planningMode === 'weekly' 
-                ? 'bg-indigo-600 text-white shadow-sm' 
+            className={`flex-1 md:flex-initial flex items-center justify-center gap-2 px-6 py-2 rounded-lg text-xs font-black tracking-tight transition-all uppercase cursor-pointer ${planningMode === 'weekly'
+                ? 'bg-indigo-600 text-white shadow-sm'
                 : 'text-slate-600 hover:bg-slate-300/60'
-            }`}
+              }`}
           >
             <Calendar className="w-4 h-4" /> Kế hoạch Tuần (Weekly)
           </button>
           <button
             onClick={() => setPlanningMode('monthly')}
-            className={`flex-1 md:flex-initial flex items-center justify-center gap-2 px-6 py-2 rounded-lg text-xs font-black tracking-tight transition-all uppercase cursor-pointer ${
-              planningMode === 'monthly' 
-                ? 'bg-indigo-600 text-white shadow-sm' 
+            className={`flex-1 md:flex-initial flex items-center justify-center gap-2 px-6 py-2 rounded-lg text-xs font-black tracking-tight transition-all uppercase cursor-pointer ${planningMode === 'monthly'
+                ? 'bg-indigo-600 text-white shadow-sm'
                 : 'text-slate-600 hover:bg-slate-300/60'
-            }`}
+              }`}
           >
             <CalendarRange className="w-4 h-4" /> Kế hoạch Tháng (Monthly)
           </button>
@@ -4558,11 +4575,11 @@ export default function QualityPlanning({
 
         {/* Tham số cài đặt phụ */}
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto justify-end">
-          
+
           <div className="flex items-center gap-2 text-xs">
             <span className="font-bold text-slate-500">Mục tiêu FPY đột phá (OQC):</span>
-            <input 
-              type="number" 
+            <input
+              type="number"
               step="0.1"
               min="90"
               max="100"
@@ -4604,14 +4621,11 @@ export default function QualityPlanning({
                 onChange={(e) => setSelectedWeek(e.target.value)}
                 className="px-3 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg text-slate-700 font-mono"
               >
-                {[1, 2, 3, 4, 5].map((w) => {
-                  const range = getWeekDates(selectedYear, selectedMonth, `W${w}`);
-                  return (
-                    <option key={w} value={`W${w}`}>
-                      Tuần {w} (T{w}) [{range}]
-                    </option>
-                  );
-                })}
+                {weeksInSelectedMonth.map((w) => (
+                  <option key={w.weekNum} value={w.wKey}>
+                    Tuần {w.weekNum} ({w.tKey}) [{w.rangeLabel}]
+                  </option>
+                ))}
               </select>
             )}
           </div>
@@ -4638,7 +4652,7 @@ export default function QualityPlanning({
       {/* THÀNH PHẦN 1: FORM NHẬP LIỆU (EDITABLE SPEADSHEET INPUT GRIDS) */}
       {/* ========================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8" id="thanh_phan_1_input_grids">
-        
+
         {/* GRIDS A: KẾ HOẠCH SẢN XUẤT - LẮP RÁP (ASSEMBLE PRODUCTION PLAN) */}
         <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col">
           <div className="bg-slate-900 text-white p-4 flex justify-between items-center">
@@ -4648,7 +4662,7 @@ export default function QualityPlanning({
               </div>
               <div>
                 <h2 className="text-sm font-black uppercase tracking-wider">Kế Hoạch Lắp Ráp Xe Thành Phẩm</h2>
-                <p className="text-[10.5px] text-slate-400">Timeline: {planningMode === 'weekly' ? 'Từng ngày trong tuần (T2 - CN)' : 'Từng tuần trong tháng (T1 - T5)'}</p>
+                <p className="text-[10.5px] text-slate-400">Timeline: {planningMode === 'weekly' ? `Từng ngày trong tuần (${getWeekDates(selectedYear, selectedMonth, selectedWeek)})` : `Từng tuần trong tháng (T1 - T${weeksInSelectedMonth.length})`}</p>
               </div>
             </div>
             <div className="text-xs font-mono font-bold bg-indigo-950 px-2.5 py-1 text-indigo-400 border border-indigo-900 rounded-md">
@@ -4666,23 +4680,23 @@ export default function QualityPlanning({
                 placeholder="-- Chọn Dòng Xe (Master) --"
                 focusColor="indigo"
               />
-              <button 
+              <button
                 onClick={handleAddModel}
                 className="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-black flex items-center gap-1 transition-all cursor-pointer shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" /> Thêm xe
               </button>
             </div>
-            
+
             <div className="flex items-center gap-2">
-              <input 
-                type="text" 
-                placeholder="Mốc TG mới..." 
+              <input
+                type="text"
+                placeholder="Mốc TG mới..."
                 value={newTimelineInput}
                 onChange={(e) => setNewTimelineInput(e.target.value)}
                 className="px-2 py-1.5 bg-white border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:outline-hidden font-bold max-w-[120px]"
               />
-              <button 
+              <button
                 onClick={handleAddColumn}
                 className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-black flex items-center gap-1 transition-all cursor-pointer"
               >
@@ -4704,24 +4718,25 @@ export default function QualityPlanning({
                     <th className="py-2.5 text-xs font-black text-slate-500 uppercase tracking-wider min-w-[130px]">Model Xe</th>
                     {timelineKeys.map((time, idx) => {
                       const exactDate = planningMode === 'weekly' ? getExactDateForWeekDay(selectedYear, selectedMonth, selectedWeek, idx, time) : '';
+                      const displayLabel = exactDate ? time.replace(new RegExp(`\\s*\\(${exactDate.replace('/', '\\/')}\\)$`), '') : time;
                       return (
                         <th key={time} className="py-2 px-1 text-xs font-black text-slate-600 uppercase tracking-wider text-center bg-slate-50/50">
                           <div className="flex flex-col items-center justify-center gap-0.5 p-1 bg-slate-100/60 rounded">
-                            <span className="text-[11px] font-black text-slate-800">{time}</span>
+                            <span className="text-[11px] font-black text-slate-800">{displayLabel}</span>
                             {exactDate && (
                               <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-1.5 py-0.2 rounded-md tracking-tight">
                                 {exactDate}
                               </span>
                             )}
                             <div className="flex items-center gap-1 mt-0.5">
-                              <button 
+                              <button
                                 onClick={() => handleRenameColumn(time)}
                                 className="text-indigo-600 hover:text-indigo-800 p-0.5 hover:bg-indigo-50 rounded transition"
                                 title="Sửa cột mốc thời gian"
                               >
                                 <Settings className="w-2.5 h-2.5" />
                               </button>
-                              <button 
+                              <button
                                 onClick={() => handleDeleteColumn(time)}
                                 className="text-rose-600 hover:text-rose-800 p-0.5 hover:bg-rose-50 rounded transition"
                                 title="Xoá cột mốc thời gian"
@@ -4745,14 +4760,14 @@ export default function QualityPlanning({
                           <div className="flex items-center justify-between gap-1 group">
                             <span className="truncate max-w-[110px]" title={model}>{model}</span>
                             <div className="flex items-center gap-0.5 opacity-40 group-hover:opacity-100 transition duration-150">
-                              <button 
+                              <button
                                 onClick={() => handleRenameModel(model)}
                                 className="text-slate-500 hover:text-indigo-600 p-0.5 rounded"
                                 title="Sửa tên mẫu xe"
                               >
                                 <Settings className="w-2.5 h-2.5" />
                               </button>
-                              <button 
+                              <button
                                 onClick={() => handleDeleteModel(model)}
                                 className="text-slate-400 hover:text-rose-600 p-0.5 rounded"
                                 title="Xoá dòng xe"
@@ -4767,16 +4782,15 @@ export default function QualityPlanning({
                           const hasData = val > 0;
                           return (
                             <td key={time} className="py-0.5 px-0.5 bg-slate-50/20">
-                              <input 
-                                type="number" 
+                              <input
+                                type="number"
                                 min="0"
                                 value={val}
                                 onChange={(e) => handleAssemblyChange(model, time, e.target.value)}
-                                className={`w-full py-1 text-center rounded focus:outline-hidden transition font-black font-mono border text-[11px] ${
-                                  hasData 
-                                    ? 'bg-emerald-500 text-white border-emerald-600 shadow-xs focus:bg-emerald-600' 
+                                className={`w-full py-1 text-center rounded focus:outline-hidden transition font-black font-mono border text-[11px] ${hasData
+                                    ? 'bg-emerald-500 text-white border-emerald-600 shadow-xs focus:bg-emerald-600'
                                     : 'bg-white border-slate-200 text-slate-500 focus:border-indigo-500 hover:bg-slate-50'
-                                }`}
+                                  }`}
                               />
                             </td>
                           );
@@ -4841,7 +4855,7 @@ export default function QualityPlanning({
                 focusColor="emerald"
                 className="w-[260px]"
               />
-              <button 
+              <button
                 onClick={handleAddSupplier}
                 className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-black flex items-center gap-1 transition-all cursor-pointer shrink-0"
               >
@@ -4865,24 +4879,25 @@ export default function QualityPlanning({
                     <th className="py-2.5 text-xs font-black text-slate-500 uppercase tracking-wider min-w-[130px]">Nhà Cung Cấp</th>
                     {timelineKeys.map((time, idx) => {
                       const exactDate = planningMode === 'weekly' ? getExactDateForWeekDay(selectedYear, selectedMonth, selectedWeek, idx, time) : '';
+                      const displayLabel = exactDate ? time.replace(new RegExp(`\\s*\\(${exactDate.replace('/', '\\/')}\\)$`), '') : time;
                       return (
                         <th key={time} className="py-2 px-1 text-xs font-black text-slate-600 uppercase tracking-wider text-center bg-slate-50/50">
                           <div className="flex flex-col items-center justify-center gap-0.5 p-1 bg-slate-100/60 rounded">
-                            <span className="text-[11px] font-black text-slate-800">{time}</span>
+                            <span className="text-[11px] font-black text-slate-800">{displayLabel}</span>
                             {exactDate && (
                               <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.2 rounded-md tracking-tight">
                                 {exactDate}
                               </span>
                             )}
                             <div className="flex items-center gap-1 mt-0.5">
-                              <button 
+                              <button
                                 onClick={() => handleRenameColumn(time)}
                                 className="text-emerald-700 hover:text-emerald-900 p-0.5 hover:bg-emerald-50 rounded transition"
                                 title="Sửa cột mốc thời gian"
                               >
                                 <Settings className="w-2.5 h-2.5" />
                               </button>
-                              <button 
+                              <button
                                 onClick={() => handleDeleteColumn(time)}
                                 className="text-rose-600 hover:text-rose-800 p-0.5 hover:bg-rose-50 rounded transition"
                                 title="Xoá cột mốc thời gian"
@@ -4910,14 +4925,14 @@ export default function QualityPlanning({
                               </span>
                             </div>
                             <div className="flex items-center gap-0.5 opacity-40 group-hover:opacity-100 transition duration-150 shrink-0">
-                              <button 
+                              <button
                                 onClick={() => handleRenameSupplier(supplier)}
                                 className="text-slate-500 hover:text-emerald-600 p-0.5 rounded"
                                 title="Sửa tên nhà cung cấp"
                               >
                                 <Settings className="w-2.5 h-2.5" />
                               </button>
-                              <button 
+                              <button
                                 onClick={() => handleDeleteSupplier(supplier)}
                                 className="text-slate-400 hover:text-rose-600 p-0.5 rounded"
                                 title="Xoá nhà cung cấp"
@@ -4932,16 +4947,15 @@ export default function QualityPlanning({
                           const hasData = cellText.trim() !== '';
                           return (
                             <td key={time} className="py-0.5 px-0.5 bg-slate-50/20">
-                              <input 
-                                type="text" 
+                              <input
+                                type="text"
                                 placeholder="Trống"
                                 value={cellText}
                                 onChange={(e) => handleSupplyChange(supplier, time, e.target.value)}
-                                className={`w-full py-1 px-1.5 text-center rounded focus:outline-hidden transition font-black border text-[10.5px] font-sans ${
-                                  hasData 
-                                    ? 'bg-amber-400 text-amber-950 border-amber-500 shadow-xs focus:bg-amber-300' 
+                                className={`w-full py-1 px-1.5 text-center rounded focus:outline-hidden transition font-black border text-[10.5px] font-sans ${hasData
+                                    ? 'bg-amber-400 text-amber-950 border-amber-500 shadow-xs focus:bg-amber-300'
                                     : 'bg-white border-slate-200 text-slate-500 focus:border-emerald-500 hover:bg-slate-50'
-                                }`}
+                                  }`}
                               />
                             </td>
                           );
@@ -5005,102 +5019,102 @@ export default function QualityPlanning({
 
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[700px]">
-              <thead>
-                <tr className="border-b border-rose-100 bg-rose-50/20 text-xs">
-                  <th className="py-2 px-3 font-bold text-slate-500 w-[180px]">Model Sản Phẩm</th>
-                  <th className="py-2 px-3 font-bold text-center text-slate-500 w-[110px]">Mẻ ráp</th>
-                  <th className="py-2 px-3 font-bold text-slate-500">Hạng mục & tiêu chí PQC thiết lập riêng</th>
-                  <th className="py-2 px-3 font-bold text-slate-500 w-[150px]">Người phụ trách</th>
-                  <th className="py-2 px-3 font-bold text-slate-500 w-[180px]">Phòng ngừa lỗi lịch sử</th>
-                </tr>
-              </thead>
-              <tbody className="text-xs divide-y divide-slate-100 font-semibold text-slate-700">
-                {generatedPqcPlan.map((plan) => (
-                  <tr key={plan.model} className="hover:bg-slate-50 transition border-l-4 border-l-indigo-500">
-                    <td className="py-4 px-3 font-extrabold text-slate-800 align-top">
-                      <div className="font-extrabold text-indigo-950 text-sm">{plan.model}</div>
-                      <div className="text-[10px] text-indigo-500 uppercase font-bold mt-1 tracking-wider">Line PQC Active</div>
-                      <button
-                        onClick={() => handleOpenAddPqcItem(plan.model)}
-                        className="mt-3.5 inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 hover:text-indigo-950 border border-indigo-250 hover:border-indigo-350 rounded font-bold text-[10px] shadow-2xs transition-all cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5 shrink-0" /> Thêm hạng mục
-                      </button>
-                    </td>
-                    <td className="py-4 px-3 text-center font-mono font-bold text-slate-600 align-top">
-                      <span className="px-2 py-1 bg-slate-100 text-slate-700 rounded-md text-xs font-bold border border-slate-200">
-                        {plan.prodQty} xe
-                      </span>
-                    </td>
-                    <td className="py-4 px-3">
-                      <div className="space-y-2.5">
-                        {plan.controlItems.map((item, idx) => (
-                          <div key={idx} className="p-2.5 bg-slate-50/70 border border-slate-200/60 rounded-lg flex flex-col md:flex-row md:items-start justify-between gap-2.5 hover:border-indigo-200 hover:bg-indigo-50/10 transition-all group">
-                            <div className="space-y-1 flex-1">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                {item.type === 'incoming' ? (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-750 border border-emerald-200 rounded text-[9.5px] font-black uppercase font-sans">
-                                    <Cpu className="w-3 h-3 shrink-0" /> KT LK vào chuyền
-                                  </span>
-                                ) : (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-indigo-50 text-indigo-750 border border-indigo-200 rounded text-[9.5px] font-black uppercase font-sans">
-                                    <Wrench className="w-3 h-3 shrink-0" /> KT công đoạn
-                                  </span>
-                                )}
-                                <span className="font-black text-slate-800 text-xs">{item.name}</span>
-                              </div>
-                              <p className="text-[11.5px] text-slate-500 font-normal leading-relaxed">{item.explanation}</p>
-                            </div>
-                            <div className="shrink-0 flex items-center md:flex-col md:items-end justify-between md:justify-start gap-1.5">
-                              <span className="inline-flex items-center justify-center text-[10px] font-black uppercase px-2 py-1 rounded bg-amber-50 border border-amber-250 text-amber-900 whitespace-nowrap font-sans shrink-0">
-                                ⏱️ {item.frequencyDesc}
-                              </span>
-                              <div className="flex gap-1 mt-0.5 opacity-80 group-hover:opacity-100 transition-opacity">
-                                <button
-                                  onClick={() => handleOpenEditPqcItem(plan.model, idx, item)}
-                                  className="p-1 text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded border border-transparent hover:border-indigo-200 transition cursor-pointer"
-                                  title="Sửa nội dung"
-                                >
-                                  <Edit className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                  onClick={() => handleDeletePqcItem(plan.model, idx)}
-                                  className="p-1 text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded border border-transparent hover:border-rose-200 transition cursor-pointer"
-                                  title="Xóa hạng mục"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </td>
-                    <td className="py-4 px-3 align-top">
-                      <div className="flex items-center gap-1.5 mt-1">
-                        <div className="w-5 h-5 rounded-full bg-indigo-100 flex items-center justify-center text-[10px] font-black text-indigo-700 uppercase">
-                          HV
-                        </div>
-                        <span className="text-slate-700 font-extrabold">{plan.assignee}</span>
-                      </div>
-                    </td>
-                    <td className="py-4 px-3 align-top">
-                      {plan.defectAlert ? (
-                        <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-900 rounded-lg space-y-1">
-                          <div className="flex items-center gap-1.5 text-[10px] font-black text-rose-700 uppercase">
-                            <ShieldAlert className="w-3.5 h-3.5 shrink-0 animate-pulse text-rose-600" />
-                            Đã gán tần suất cao:
-                          </div>
-                          <p className="text-[11px] text-slate-700 font-semibold leading-snug">{plan.defectAlert}</p>
-                        </div>
-                      ) : (
-                        <span className="text-slate-400 font-normal block mt-1 leading-snug">Đạt chuẩn SOP, không có lỗi cũ.</span>
-                      )}
-                    </td>
+                <thead>
+                  <tr className="border-b border-rose-100 bg-rose-50/20 text-xs">
+                    <th className="py-2 px-3 font-bold text-slate-500 w-[180px]">Model Sản Phẩm</th>
+                    <th className="py-2 px-3 font-bold text-center text-slate-500 w-[110px]">Mẻ ráp</th>
+                    <th className="py-2 px-3 font-bold text-slate-500">Hạng mục & tiêu chí PQC thiết lập riêng</th>
+                    <th className="py-2 px-3 font-bold text-slate-500 w-[150px]">Người phụ trách</th>
+                    <th className="py-2 px-3 font-bold text-slate-500 w-[180px]">Phòng ngừa lỗi lịch sử</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="text-xs divide-y divide-slate-100 font-semibold text-slate-700">
+                  {generatedPqcPlan.map((plan) => (
+                    <tr key={plan.model} className="hover:bg-slate-50 transition border-l-4 border-l-indigo-500">
+                      <td className="py-4 px-3 font-extrabold text-slate-800 align-top">
+                        <div className="font-extrabold text-indigo-950 text-sm">{plan.model}</div>
+                        <div className="text-[10px] text-indigo-500 uppercase font-bold mt-1 tracking-wider">Line PQC Active</div>
+                        <button
+                          onClick={() => handleOpenAddPqcItem(plan.model)}
+                          className="mt-3.5 inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 hover:text-indigo-950 border border-indigo-250 hover:border-indigo-350 rounded font-bold text-[10px] shadow-2xs transition-all cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5 shrink-0" /> Thêm hạng mục
+                        </button>
+                      </td>
+                      <td className="py-4 px-3 text-center font-mono font-bold text-slate-600 align-top">
+                        <span className="px-2 py-1 bg-slate-100 text-slate-700 rounded-md text-xs font-bold border border-slate-200">
+                          {plan.prodQty} xe
+                        </span>
+                      </td>
+                      <td className="py-4 px-3">
+                        <div className="space-y-2.5">
+                          {plan.controlItems.map((item, idx) => (
+                            <div key={idx} className="p-2.5 bg-slate-50/70 border border-slate-200/60 rounded-lg flex flex-col md:flex-row md:items-start justify-between gap-2.5 hover:border-indigo-200 hover:bg-indigo-50/10 transition-all group">
+                              <div className="space-y-1 flex-1">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  {item.type === 'incoming' ? (
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-750 border border-emerald-200 rounded text-[9.5px] font-black uppercase font-sans">
+                                      <Cpu className="w-3 h-3 shrink-0" /> KT LK vào chuyền
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-indigo-50 text-indigo-750 border border-indigo-200 rounded text-[9.5px] font-black uppercase font-sans">
+                                      <Wrench className="w-3 h-3 shrink-0" /> KT công đoạn
+                                    </span>
+                                  )}
+                                  <span className="font-black text-slate-800 text-xs">{item.name}</span>
+                                </div>
+                                <p className="text-[11.5px] text-slate-500 font-normal leading-relaxed">{item.explanation}</p>
+                              </div>
+                              <div className="shrink-0 flex items-center md:flex-col md:items-end justify-between md:justify-start gap-1.5">
+                                <span className="inline-flex items-center justify-center text-[10px] font-black uppercase px-2 py-1 rounded bg-amber-50 border border-amber-250 text-amber-900 whitespace-nowrap font-sans shrink-0">
+                                  ⏱️ {item.frequencyDesc}
+                                </span>
+                                <div className="flex gap-1 mt-0.5 opacity-80 group-hover:opacity-100 transition-opacity">
+                                  <button
+                                    onClick={() => handleOpenEditPqcItem(plan.model, idx, item)}
+                                    className="p-1 text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded border border-transparent hover:border-indigo-200 transition cursor-pointer"
+                                    title="Sửa nội dung"
+                                  >
+                                    <Edit className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    onClick={() => handleDeletePqcItem(plan.model, idx)}
+                                    className="p-1 text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded border border-transparent hover:border-rose-200 transition cursor-pointer"
+                                    title="Xóa hạng mục"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </td>
+                      <td className="py-4 px-3 align-top">
+                        <div className="flex items-center gap-1.5 mt-1">
+                          <div className="w-5 h-5 rounded-full bg-indigo-100 flex items-center justify-center text-[10px] font-black text-indigo-700 uppercase">
+                            HV
+                          </div>
+                          <span className="text-slate-700 font-extrabold">{plan.assignee}</span>
+                        </div>
+                      </td>
+                      <td className="py-4 px-3 align-top">
+                        {plan.defectAlert ? (
+                          <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-900 rounded-lg space-y-1">
+                            <div className="flex items-center gap-1.5 text-[10px] font-black text-rose-700 uppercase">
+                              <ShieldAlert className="w-3.5 h-3.5 shrink-0 animate-pulse text-rose-600" />
+                              Đã gán tần suất cao:
+                            </div>
+                            <p className="text-[11px] text-slate-700 font-semibold leading-snug">{plan.defectAlert}</p>
+                          </div>
+                        ) : (
+                          <span className="text-slate-400 font-normal block mt-1 leading-snug">Đạt chuẩn SOP, không có lỗi cũ.</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -5143,10 +5157,10 @@ export default function QualityPlanning({
                     </td>
                     <td className="py-3 px-3 text-center font-mono text-indigo-700 font-extrabold">
                       <div className="flex items-center justify-center gap-1">
-                        <input 
-                          type="number" 
-                          step="0.1" 
-                          min="90" 
+                        <input
+                          type="number"
+                          step="0.1"
+                          min="90"
                           max="100"
                           value={plan.rawFpyTarget}
                           onChange={(e) => updateModelFpyTarget(plan.model, parseFloat(e.target.value) || fpyTarget)}
@@ -5176,7 +5190,7 @@ export default function QualityPlanning({
 
         {/* 2.3 IQC & SQC PLAN TABLE CARD */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-          
+
           {/* IQC: KIỂM LINH KIỆN ĐẦU VÀO */}
           <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden xl:col-span-2">
             <div className="bg-slate-900 text-white p-3 flex justify-between items-center px-4">
@@ -5233,7 +5247,7 @@ export default function QualityPlanning({
                                     autoFocus
                                   />
                                 </div>
-                                
+
                                 <div className="flex items-center justify-between gap-2">
                                   {/* Dropdown gợi ý mẫu cũ đã lưu */}
                                   <div className="relative">
@@ -5244,7 +5258,7 @@ export default function QualityPlanning({
                                     >
                                       📋 Chọn nhanh từ mẫu ({savedIqcNoteTemplates.length}) ▾
                                     </button>
-                                    
+
                                     {showNoteTemplateDropdown && (
                                       <div className="absolute left-0 mt-1 w-72 max-h-[220px] overflow-y-auto bg-white border border-slate-200 rounded-lg shadow-xl z-30 divide-y divide-slate-100 text-[11px] font-normal font-sans">
                                         <div className="p-2 text-[9px] font-black text-slate-400 uppercase tracking-wider bg-slate-50 flex items-center justify-between">
@@ -5269,7 +5283,7 @@ export default function QualityPlanning({
                                               >
                                                 {tmpl}
                                               </button>
-                                              
+
                                               <button
                                                 type="button"
                                                 onClick={(e) => {
@@ -5315,7 +5329,7 @@ export default function QualityPlanning({
                                 </div>
                               </div>
                             ) : (
-                              <div 
+                              <div
                                 onClick={() => {
                                   setEditingIqcRowId(iqc.id);
                                   setIqcRowNoteText(noteVal);
@@ -5491,8 +5505,8 @@ export default function QualityPlanning({
                 setNewTaskTitle('');
                 setNewTaskRef('');
                 setNewTaskPriority('Medium');
-                const defaultDate = planningMode === 'weekly' 
-                  ? getDateInWeek(selectedYear, selectedMonth, selectedWeek) 
+                const defaultDate = planningMode === 'weekly'
+                  ? getDateInWeek(selectedYear, selectedMonth, selectedWeek)
                   : `${selectedYear}-${selectedMonth.toString().padStart(2, '0')}-28`;
                 setNewTaskDeadline(defaultDate);
                 setShowAddTaskModal(true);
@@ -5507,11 +5521,11 @@ export default function QualityPlanning({
 
 
         {/* 5 COLUMNS SECTION LAYOUT */}
-        <div className={boardLayout === 'scroll' 
+        <div className={boardLayout === 'scroll'
           ? "flex overflow-x-auto pb-4 gap-5 scrollbar-thin scrollbar-thumb-indigo-500/30 scrollbar-track-slate-100 w-full"
           : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4"
         }>
-          
+
           {/* SECTION 1: CÔNG VIỆC TỒN ĐỌNG (BACKLOGS) */}
           <div className={`${boardLayout === 'scroll' ? 'w-80 shrink-0' : ''} bg-slate-50/80 rounded-2xl border border-slate-200/80 p-4 space-y-4`}>
             <div className="flex justify-between items-center bg-slate-900 text-white p-2.5 rounded-xl border border-slate-800 tracking-tight shadow-xs">
@@ -5520,7 +5534,7 @@ export default function QualityPlanning({
                 <h3 className="text-xs font-extrabold uppercase">1. Công việc tồn đọng</h3>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <button 
+                <button
                   onClick={() => setZoomedColumn('backlog')}
                   className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-white transition cursor-pointer"
                   title="Phóng to bảng công việc tồn đọng"
@@ -5540,11 +5554,11 @@ export default function QualityPlanning({
                 </div>
               ) : (
                 backlogTasks.map(task => (
-                  <TaskCard 
-                    key={task.id} 
-                    task={task} 
-                    onToggle={handleToggleTaskStatus} 
-                    onDelete={handleDeleteTask} 
+                  <TaskCard
+                    key={task.id}
+                    task={task}
+                    onToggle={handleToggleTaskStatus}
+                    onDelete={handleDeleteTask}
                     onEdit={handleOpenEditModal}
                   />
                 ))
@@ -5560,7 +5574,7 @@ export default function QualityPlanning({
                 <h3 className="text-xs font-extrabold uppercase">2. Biên bản CAPA mở</h3>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <button 
+                <button
                   onClick={() => setZoomedColumn('capa')}
                   className="p-1 hover:bg-rose-900 rounded text-rose-400 hover:text-white transition cursor-pointer"
                   title="Phóng to bảng CAPA"
@@ -5580,11 +5594,11 @@ export default function QualityPlanning({
                 </div>
               ) : (
                 openCapaTasks.map(task => (
-                  <TaskCard 
-                    key={task.id} 
-                    task={task} 
-                    onToggle={handleToggleTaskStatus} 
-                    onDelete={handleDeleteTask} 
+                  <TaskCard
+                    key={task.id}
+                    task={task}
+                    onToggle={handleToggleTaskStatus}
+                    onDelete={handleDeleteTask}
                     onEdit={handleOpenEditModal}
                   />
                 ))
@@ -5600,7 +5614,7 @@ export default function QualityPlanning({
                 <h3 className="text-xs font-extrabold uppercase">3. Phát triển xe mới</h3>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <button 
+                <button
                   onClick={() => setZoomedColumn('ptsp')}
                   className="p-1 hover:bg-indigo-900 rounded text-indigo-300 hover:text-white transition cursor-pointer"
                   title="Phóng to bảng PTSP"
@@ -5620,11 +5634,11 @@ export default function QualityPlanning({
                 </div>
               ) : (
                 ptspTasks.map(task => (
-                  <TaskCard 
-                    key={task.id} 
-                    task={task} 
-                    onToggle={handleToggleTaskStatus} 
-                    onDelete={handleDeleteTask} 
+                  <TaskCard
+                    key={task.id}
+                    task={task}
+                    onToggle={handleToggleTaskStatus}
+                    onDelete={handleDeleteTask}
                     onEdit={handleOpenEditModal}
                   />
                 ))
@@ -5640,7 +5654,7 @@ export default function QualityPlanning({
                 <h3 className="text-xs font-extrabold uppercase" style={{ color: '#ffffff' }}>4. Phối hợp liên ban</h3>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <button 
+                <button
                   onClick={() => setZoomedColumn('coordination')}
                   className="p-1 hover:bg-emerald-900 rounded text-emerald-400 hover:text-white transition cursor-pointer"
                   title="Phóng to bảng liên ban"
@@ -5660,11 +5674,11 @@ export default function QualityPlanning({
                 </div>
               ) : (
                 coordinationTasks.map(task => (
-                  <TaskCard 
-                    key={task.id} 
-                    task={task} 
-                    onToggle={handleToggleTaskStatus} 
-                    onDelete={handleDeleteTask} 
+                  <TaskCard
+                    key={task.id}
+                    task={task}
+                    onToggle={handleToggleTaskStatus}
+                    onDelete={handleDeleteTask}
                     onEdit={handleOpenEditModal}
                   />
                 ))
@@ -5680,7 +5694,7 @@ export default function QualityPlanning({
                 <h3 className="text-xs font-extrabold uppercase">5. Cải tiến kỹ thuật (ECO)</h3>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <button 
+                <button
                   onClick={() => setZoomedColumn('eco')}
                   className="p-1 hover:bg-cyan-900 rounded text-cyan-400 hover:text-white transition cursor-pointer"
                   title="Phóng to bảng ECO"
@@ -5700,11 +5714,11 @@ export default function QualityPlanning({
                 </div>
               ) : (
                 ecoTasks.map(task => (
-                  <TaskCard 
-                    key={task.id} 
-                    task={task} 
-                    onToggle={handleToggleTaskStatus} 
-                    onDelete={handleDeleteTask} 
+                  <TaskCard
+                    key={task.id}
+                    task={task}
+                    onToggle={handleToggleTaskStatus}
+                    onDelete={handleDeleteTask}
                     onEdit={handleOpenEditModal}
                   />
                 ))
@@ -5719,7 +5733,7 @@ export default function QualityPlanning({
       <AnimatePresence>
         {showAddTaskModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-            <motion.div 
+            <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
@@ -5729,7 +5743,7 @@ export default function QualityPlanning({
                 <h3 className="text-sm font-black uppercase tracking-wider flex items-center gap-2">
                   {editingTask ? <Edit className="w-4 h-4" /> : <Plus className="w-4 h-4" />} {editingTask ? 'Cập nhật tác vụ chất lượng' : 'Khai báo tác vụ chất lượng mới'}
                 </h3>
-                <button 
+                <button
                   onClick={() => {
                     setShowAddTaskModal(false);
                     setEditingTask(null);
@@ -5876,7 +5890,7 @@ export default function QualityPlanning({
       <AnimatePresence>
         {showPqcModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-            <motion.div 
+            <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
@@ -5884,10 +5898,10 @@ export default function QualityPlanning({
             >
               <div className="bg-indigo-900 text-white p-4 -mx-6 -mt-6 flex justify-between items-center">
                 <h3 className="text-sm font-black uppercase tracking-wider flex items-center gap-2">
-                  <Workflow className="w-4 h-4" /> 
+                  <Workflow className="w-4 h-4" />
                   {pqcModalMode === 'add' ? 'Thêm mới hạng mục kiểm soát PQC' : 'Cập nhật hạng mục kiểm soát PQC'}
                 </h3>
-                <button 
+                <button
                   type="button"
                   onClick={() => setShowPqcModal(false)}
                   className="p-1 text-slate-400 hover:text-white rounded-lg transition"
@@ -5908,22 +5922,20 @@ export default function QualityPlanning({
                     <button
                       type="button"
                       onClick={() => setPqcFormType('incoming')}
-                      className={`px-3 py-2 text-xs font-bold rounded-lg border flex items-center justify-center gap-2 transition-all ${
-                        pqcFormType === 'incoming'
+                      className={`px-3 py-2 text-xs font-bold rounded-lg border flex items-center justify-center gap-2 transition-all ${pqcFormType === 'incoming'
                           ? 'bg-emerald-50 text-emerald-800 border-emerald-400 font-black'
                           : 'bg-white border-slate-250 text-slate-605 hover:bg-slate-50'
-                      }`}
+                        }`}
                     >
                       <Cpu className="w-4 h-4 text-emerald-600" /> KT LK vào chuyền (Incoming)
                     </button>
                     <button
                       type="button"
                       onClick={() => setPqcFormType('process')}
-                      className={`px-3 py-2 text-xs font-bold rounded-lg border flex items-center justify-center gap-2 transition-all ${
-                        pqcFormType === 'process'
+                      className={`px-3 py-2 text-xs font-bold rounded-lg border flex items-center justify-center gap-2 transition-all ${pqcFormType === 'process'
                           ? 'bg-indigo-50 text-indigo-800 border-indigo-400 font-black'
                           : 'bg-white border-slate-250 text-slate-605 hover:bg-slate-50'
-                      }`}
+                        }`}
                     >
                       <Wrench className="w-4 h-4 text-indigo-600" /> KT công đoạn (Process)
                     </button>
@@ -5976,8 +5988,8 @@ export default function QualityPlanning({
                     </div>
                     <div className="max-h-[145px] overflow-y-auto space-y-1.5 pr-1 font-semibold">
                       {pqcHistorySuggestions.slice(0, 10).map((tpl, tIdx) => {
-                        const isSavedHistory = Array.isArray(pqcSavedHistoryTemplates) && pqcSavedHistoryTemplates.some(hist => 
-                          (hist.name || '').trim().toLowerCase() === (tpl.name || '').trim().toLowerCase() && 
+                        const isSavedHistory = Array.isArray(pqcSavedHistoryTemplates) && pqcSavedHistoryTemplates.some(hist =>
+                          (hist.name || '').trim().toLowerCase() === (tpl.name || '').trim().toLowerCase() &&
                           hist.type === tpl.type
                         );
 
@@ -6016,9 +6028,9 @@ export default function QualityPlanning({
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  setPqcSavedHistoryTemplates(prev => 
+                                  setPqcSavedHistoryTemplates(prev =>
                                     prev.filter(hist => !(
-                                      (hist.name || '').trim().toLowerCase() === (tpl.name || '').trim().toLowerCase() && 
+                                      (hist.name || '').trim().toLowerCase() === (tpl.name || '').trim().toLowerCase() &&
                                       hist.type === tpl.type
                                     ))
                                   );
@@ -6064,7 +6076,7 @@ export default function QualityPlanning({
           if (!details) return null;
           return (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md">
-              <motion.div 
+              <motion.div
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
@@ -6086,7 +6098,7 @@ export default function QualityPlanning({
                       <p className="text-xs text-slate-500 font-semibold">Xem bốc lớp tác vụ kích thước rộng rãi, bố cục lưới chi tiết chuẩn chỉ.</p>
                     </div>
                   </div>
-                  <button 
+                  <button
                     onClick={() => setZoomedColumn(null)}
                     className="p-2 hover:bg-slate-100 rounded-xl font-bold text-slate-650 hover:text-slate-950 transition duration-150 cursor-pointer flex items-center gap-1.5 border border-transparent hover:border-slate-200 text-xs uppercase"
                   >
@@ -6094,8 +6106,8 @@ export default function QualityPlanning({
                   </button>
                 </div>
 
-                <ZoomedColumnContent 
-                  details={details} 
+                <ZoomedColumnContent
+                  details={details}
                   zoomedColumn={zoomedColumn}
                   onToggle={handleToggleTaskStatus}
                   onDelete={handleDeleteTask}
@@ -6119,13 +6131,12 @@ function TaskCard({ task, onToggle, onDelete, onEdit }: { task: QualityTask; onT
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-xs hover:shadow-md transition-all duration-200 relative group space-y-2.5">
       <div className="flex justify-between items-center gap-2">
-        <span className={`px-2 py-0.5 text-[9px] font-black uppercase rounded-md font-mono border ${
-          task.priority === 'High' 
-            ? 'bg-rose-50 border-rose-300 text-rose-700 animate-pulse' 
-            : task.priority === 'Medium' 
-              ? 'bg-amber-50 border-amber-300 text-amber-700' 
+        <span className={`px-2 py-0.5 text-[9px] font-black uppercase rounded-md font-mono border ${task.priority === 'High'
+            ? 'bg-rose-50 border-rose-300 text-rose-700 animate-pulse'
+            : task.priority === 'Medium'
+              ? 'bg-amber-50 border-amber-300 text-amber-700'
               : 'bg-slate-100 border-slate-300 text-slate-600'
-        }`}>
+          }`}>
           {task.priority === 'High' ? 'Khẩn cấp' : task.priority === 'Medium' ? 'Trung' : 'Thường'}
         </span>
 
@@ -6169,13 +6180,12 @@ function TaskCard({ task, onToggle, onDelete, onEdit }: { task: QualityTask; onT
 
         <button
           onClick={() => onToggle(task.id)}
-          className={`px-3 py-1 text-[10px] font-black rounded-lg transition-all border flex items-center gap-1 cursor-pointer ${
-            task.status === 'Completed'
+          className={`px-3 py-1 text-[10px] font-black rounded-lg transition-all border flex items-center gap-1 cursor-pointer ${task.status === 'Completed'
               ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
               : task.status === 'In_Progress'
                 ? 'bg-amber-50 text-amber-850 border-amber-300 animate-pulse'
                 : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100/80'
-          }`}
+            }`}
         >
           {task.status === 'Completed' ? (
             <>
@@ -6197,24 +6207,24 @@ function TaskCard({ task, onToggle, onDelete, onEdit }: { task: QualityTask; onT
 }
 
 // Sub Component: Zoomed Column content with live search
-function ZoomedColumnContent({ 
-  details, 
+function ZoomedColumnContent({
+  details,
   zoomedColumn,
-  onToggle, 
-  onDelete, 
-  onEdit 
-}: { 
-  details: { title: string; tasks: QualityTask[]; icon: any }; 
+  onToggle,
+  onDelete,
+  onEdit
+}: {
+  details: { title: string; tasks: QualityTask[]; icon: any };
   zoomedColumn: 'backlog' | 'capa' | 'ptsp' | 'coordination' | 'eco';
-  onToggle: (id: string) => void; 
-  onDelete: (id: string) => void; 
+  onToggle: (id: string) => void;
+  onDelete: (id: string) => void;
   onEdit: (task: QualityTask) => void;
 }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
-  
+
   const filteredTasks = useMemo(() => {
-    return details.tasks.filter(t => 
+    return details.tasks.filter(t =>
       (t.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (t.assignee || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (t.modelOrSupplier || '').toLowerCase().includes(searchTerm.toLowerCase())
@@ -6258,7 +6268,7 @@ function ZoomedColumnContent({
       } else if (zoomedColumn === 'coordination') {
         const titleLower = (task.title || '').toLowerCase();
         const refLower = (task.modelOrSupplier || '').toLowerCase();
-        
+
         if (titleLower.includes('mua hàng') || refLower.includes('mua hàng') || titleLower.includes('ncc') || refLower.includes('nhà cung cấp')) {
           groupName = 'Phòng Mua Hàng (Purchasing) & Nhà Cung Cấp';
         } else if (titleLower.includes('kỹ thuật') || titleLower.includes('ptsp') || titleLower.includes('r&d') || titleLower.includes('thiết kế') || titleLower.includes('phát triển')) {
@@ -6360,17 +6370,17 @@ function ZoomedColumnContent({
     <div className="flex-1 flex flex-col overflow-hidden space-y-4">
       {/* Search Filter bar */}
       <div className="flex flex-col sm:flex-row items-center gap-3">
-        <input 
-          type="text" 
-          placeholder="Lọc nhanh tác vụ chất lượng (Tìm theo tiêu đề, người phụ trách, model...)" 
+        <input
+          type="text"
+          placeholder="Lọc nhanh tác vụ chất lượng (Tìm theo tiêu đề, người phụ trách, model...)"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="flex-1 w-full px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-705 bg-slate-50/50 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
         />
         <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 justify-end">
           {searchTerm && (
-            <button 
-              onClick={() => setSearchTerm('')} 
+            <button
+              onClick={() => setSearchTerm('')}
               className="px-3 py-1.5 text-xs font-bold text-slate-500 hover:text-slate-900 border border-slate-200 rounded-lg bg-white transition hover:bg-slate-50 cursor-pointer"
             >
               Xoá lọc
@@ -6380,11 +6390,10 @@ function ZoomedColumnContent({
           <div className="bg-slate-100 p-0.5 rounded-lg flex items-center border border-slate-200 shrink-0">
             <button
               onClick={() => setViewMode('grid')}
-              className={`px-2.5 py-1 rounded-md text-xs font-black transition flex items-center gap-1 cursor-pointer ${
-                viewMode === 'grid'
+              className={`px-2.5 py-1 rounded-md text-xs font-black transition flex items-center gap-1 cursor-pointer ${viewMode === 'grid'
                   ? 'bg-white text-indigo-700 shadow-xs'
                   : 'text-slate-500 hover:text-slate-800'
-              }`}
+                }`}
               title="Xem dạng lưới"
             >
               <LayoutGrid className="w-3.5 h-3.5" />
@@ -6392,11 +6401,10 @@ function ZoomedColumnContent({
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`px-2.5 py-1 rounded-md text-xs font-black transition flex items-center gap-1 cursor-pointer ${
-                viewMode === 'list'
+              className={`px-2.5 py-1 rounded-md text-xs font-black transition flex items-center gap-1 cursor-pointer ${viewMode === 'list'
                   ? 'bg-white text-indigo-700 shadow-xs'
                   : 'text-slate-500 hover:text-slate-800'
-              }`}
+                }`}
               title="Xem dạng danh sách"
             >
               <List className="w-3.5 h-3.5" />
@@ -6428,11 +6436,11 @@ function ZoomedColumnContent({
               {viewMode === 'grid' ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {group.tasks.map(task => (
-                    <TaskCard 
-                      key={task.id} 
-                      task={task} 
-                      onToggle={onToggle} 
-                      onDelete={onDelete} 
+                    <TaskCard
+                      key={task.id}
+                      task={task}
+                      onToggle={onToggle}
+                      onDelete={onDelete}
                       onEdit={onEdit}
                     />
                   ))}
@@ -6455,13 +6463,12 @@ function ZoomedColumnContent({
                         <tr key={task.id} className="hover:bg-slate-50/50 transition duration-150">
                           {/* Priority */}
                           <td className="whitespace-nowrap px-4 py-3">
-                            <span className={`inline-flex px-1.5 py-0.5 text-[8.5px] font-black uppercase rounded-md font-mono border ${
-                              task.priority === 'High' 
-                                ? 'bg-rose-50 border-rose-200 text-rose-700' 
-                                : task.priority === 'Medium' 
-                                  ? 'bg-amber-50 border-amber-200 text-amber-700' 
+                            <span className={`inline-flex px-1.5 py-0.5 text-[8.5px] font-black uppercase rounded-md font-mono border ${task.priority === 'High'
+                                ? 'bg-rose-50 border-rose-200 text-rose-700'
+                                : task.priority === 'Medium'
+                                  ? 'bg-amber-50 border-amber-200 text-amber-700'
                                   : 'bg-slate-50 border-slate-200 text-slate-600'
-                            }`}>
+                              }`}>
                               {task.priority === 'High' ? 'Khẩn cấp' : task.priority === 'Medium' ? 'Trung' : 'Thường'}
                             </span>
                           </td>
@@ -6481,13 +6488,12 @@ function ZoomedColumnContent({
                           <td className="whitespace-nowrap px-4 py-3">
                             <button
                               onClick={() => onToggle(task.id)}
-                              className={`px-2.5 py-1 text-[9.5px] font-black rounded-md transition-all border flex items-center gap-1 cursor-pointer ${
-                                task.status === 'Completed'
+                              className={`px-2.5 py-1 text-[9.5px] font-black rounded-md transition-all border flex items-center gap-1 cursor-pointer ${task.status === 'Completed'
                                   ? 'bg-emerald-50 text-emerald-800 border-emerald-350'
                                   : task.status === 'In_Progress'
                                     ? 'bg-amber-50 text-amber-850 border-amber-350'
                                     : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100/80'
-                              }`}
+                                }`}
                             >
                               {task.status === 'Completed' ? (
                                 <>

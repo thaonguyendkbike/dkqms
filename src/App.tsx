@@ -7,7 +7,13 @@ import { useState, useMemo, memo, useCallback, FormEvent, useEffect, useRef, Fra
 import { safeStorage, safeStorage as localStorage, sanitizeFirestorePayload, restoreFirestorePayload, onSafeStorageReady, waitForSafeStoragePreload } from './safeStorage';
 import { calculateAQLSample } from './utils/aqlUtils';
 import { exportIqcRecordToExcel, getAqlGroupName } from './utils/iqcLineItems';
-import { getLocalYmd, parseFlexibleDate, getWeekAndMonthFromDate as getWeekAndMonthFromDateUtil } from './utils/dateUtils';
+import {
+  getLocalYmd,
+  parseFlexibleDate,
+  getWeekAndMonthFromDate as getWeekAndMonthFromDateUtil,
+  getMonthWeekByNumber,
+  getMonthWeekDatesLabel,
+} from './utils/dateUtils';
 import { ReportsHub } from './reports/ReportsHub';
 import {
   CHUNKED_KEYS,
@@ -680,20 +686,7 @@ export function standardizeDate(dateStr: string): string {
 }
 
 export function getMondayOfWeek(year: number, month: number, weekNum: number): Date {
-  const firstDayOfMonth = new Date(year, month - 1, 1);
-  const dow = firstDayOfMonth.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
-
-  let mon1Day: number;
-  if (dow === 1) mon1Day = 1;
-  else if (dow === 2) mon1Day = 0;
-  else if (dow === 3) mon1Day = -1;
-  else if (dow === 4) mon1Day = -2;
-  else if (dow === 5) mon1Day = 4;
-  else if (dow === 6) mon1Day = 3;
-  else if (dow === 0) mon1Day = 2;
-  else mon1Day = 1;
-
-  return new Date(year, month - 1, mon1Day + (weekNum - 1) * 7);
+  return getMonthWeekByNumber(year, month, weekNum).startDate;
 }
 
 export function parseLogDate(dateStr: string): Date | null {
@@ -720,29 +713,7 @@ export function getWeekAndMonthFromDate(dateStr: string): { week: string; month:
 }
 
 export function getWeekDatesForMonthYear(year: number, month: number, weekKey: string): string {
-  const weekNum = parseInt((weekKey || 'T1').replace(/\D/g, '')) || 1;
-  const firstDayOfMonth = new Date(year, month - 1, 1);
-  const dow = firstDayOfMonth.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
-
-  let mon1Day: number;
-  if (dow === 1) mon1Day = 1;
-  else if (dow === 2) mon1Day = 0;
-  else if (dow === 3) mon1Day = -1;
-  else if (dow === 4) mon1Day = -2;
-  else if (dow === 5) mon1Day = 4;
-  else if (dow === 6) mon1Day = 3;
-  else if (dow === 0) mon1Day = 2;
-  else mon1Day = 1;
-
-  const monTarget = new Date(year, month - 1, mon1Day + (weekNum - 1) * 7);
-  const sunTarget = new Date(monTarget);
-  sunTarget.setDate(monTarget.getDate() + 6);
-
-  const pad = (n: number) => n.toString().padStart(2, '0');
-  const startStr = `${pad(monTarget.getDate())}/${pad(monTarget.getMonth() + 1)}`;
-  const endStr = `${pad(sunTarget.getDate())}/${pad(sunTarget.getMonth() + 1)}`;
-
-  return `${startStr} - ${endStr}`;
+  return getMonthWeekDatesLabel(year, month, weekKey) || getMonthWeekByNumber(year, month, weekKey).rangeLabel;
 }
 
 export function getLastName(fullName: string): string {

@@ -1,5 +1,11 @@
 import React, { useState, useEffect, FormEvent, useMemo, useCallback, useRef } from 'react';
-import { getLocalYmd, getWeekAndMonthFromDate } from '../utils/dateUtils';
+import {
+  getLocalYmd,
+  getWeekAndMonthFromDate,
+  getMonthWeeks,
+  getMonthWeekByNumber,
+  getMonthWeekShortRangeLabel,
+} from '../utils/dateUtils';
 // flushSync removed (Change 1: replaced with regular setState for smoother UX)
 import XLSXStyle from 'xlsx-js-style';
 import * as htmlToImage from 'html-to-image';
@@ -1672,48 +1678,13 @@ function standardizeDate(dateStr: string): string {
 }
 
 function getMondayOfWeek(year: number, month: number, weekNum: number): Date {
-  const firstDayOfMonth = new Date(year, month - 1, 1);
-  const dow = firstDayOfMonth.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
-
-  let mon1Day: number;
-  if (dow === 1) mon1Day = 1;
-  else if (dow === 2) mon1Day = 0;
-  else if (dow === 3) mon1Day = -1;
-  else if (dow === 4) mon1Day = -2;
-  else if (dow === 5) mon1Day = 4;
-  else if (dow === 6) mon1Day = 3;
-  else if (dow === 0) mon1Day = 2;
-  else mon1Day = 1;
-
-  return new Date(year, month - 1, mon1Day + (weekNum - 1) * 7);
+  return getMonthWeekByNumber(year, month, weekNum).startDate;
 }
 
 // getWeekAndMonthFromDate imported from ../utils/dateUtils
 
 function getWeekDatesForReporting(year: number, month: number, weekNum: number): string {
-  const firstDayOfMonth = new Date(year, month - 1, 1);
-  const dow = firstDayOfMonth.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
-
-  let mon1Day: number;
-  if (dow === 1) mon1Day = 1;
-  else if (dow === 2) mon1Day = 0;
-  else if (dow === 3) mon1Day = -1;
-  else if (dow === 4) mon1Day = -2;
-  else if (dow === 5) mon1Day = 4;
-  else if (dow === 6) mon1Day = 3;
-  else if (dow === 0) mon1Day = 2;
-  else mon1Day = 1;
-
-  const monTarget = new Date(year, month - 1, mon1Day + (weekNum - 1) * 7);
-  const sunTarget = new Date(monTarget);
-  sunTarget.setDate(monTarget.getDate() + 6);
-
-  const pad = (n: number) => n.toString().padStart(2, '0');
-  const startStr = pad(monTarget.getDate());
-  const endStr = pad(sunTarget.getDate());
-  const mStr = pad(monTarget.getMonth() + 1);
-
-  return `${startStr}-${endStr}/${mStr}`;
+  return getMonthWeekShortRangeLabel(year, month, weekNum) || getMonthWeekByNumber(year, month, weekNum).shortRangeLabel;
 }
 
 export default function QualityInspectionRecords({
@@ -13158,7 +13129,7 @@ return (
 
             {reportTimeFilter === 'week' && (
               <div className="flex gap-1.5 flex-wrap">
-                {['All', ...[1, 2, 3, 4, 5].map(w => `Tuần ${w} (${getWeekDatesForReporting(2026, 4, w)})`)].map((p) => (
+                {['All', ...getMonthWeeks(2026, 4).map(w => `Tuần ${w.weekNum} (${w.shortRangeLabel})`)].map((p) => (
                   <button
                     key={p}
                     onClick={() => setReportPeriod(p)}
@@ -18999,14 +18970,11 @@ return (
                       onChange={(e) => setExportKcsWeek(e.target.value)}
                       className="w-full bg-slate-950 text-white border border-slate-800 p-2 rounded outline-none font-bold focus:border-amber-500 cursor-pointer"
                     >
-                      {[1, 2, 3, 4, 5].map((w) => {
-                        const range = getWeekDatesForReporting(2026, exportKcsMonth, w);
-                        return (
-                          <option key={w} value={`T${w}`}>
-                            Tuần {w} ({range})
-                          </option>
-                        );
-                      })}
+                      {getMonthWeeks(exportKcsYear, exportKcsMonth).map((w) => (
+                        <option key={w.weekNum} value={w.tKey}>
+                          Tuần {w.weekNum} ({w.shortRangeLabel})
+                        </option>
+                      ))}
                     </select>
                   </div>
                 )}
