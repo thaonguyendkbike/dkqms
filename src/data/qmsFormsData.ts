@@ -29,6 +29,7 @@ export interface QmsFormTemplate {
     title: string;
     headerGroups?: QmsFormTableHeaderGroup[];
     headers: string[];
+    colWidths?: string[];
     rows: (string | number)[][];
     notes?: string;
   }[];
@@ -343,7 +344,8 @@ export const QMS_FORM_TEMPLATES: QmsFormTemplate[] = [
           'KẾT LUẬN XUẤT KHO\n(✓ Cho xuất / ✗ Giữ/Đổi)',
           'MÔ TẢ LỖI PHÁT HIỆN &\nCHỮ KÝ XÁC NHẬN ĐÃ XỬ LÝ'
         ],
-        rows: Array.from({ length: 15 }, (_, idx) => [
+        colWidths: ['4%', '15%', '18%', '6%', '6%', '6%', '6%', '6%', '6%', '10%', '17%'],
+        rows: Array.from({ length: 18 }, (_, idx) => [
           String(idx + 1),
           '',
           '',

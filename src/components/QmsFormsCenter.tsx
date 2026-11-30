@@ -198,7 +198,17 @@ export default function QmsFormsCenter({
   const allFormTemplates = useMemo(() => {
     return QMS_FORM_TEMPLATES.map(tpl => {
       if (customTemplatesMap[tpl.id]) {
-        return customTemplatesMap[tpl.id];
+        const custom = customTemplatesMap[tpl.id];
+        return {
+          ...custom,
+          tables: custom.tables.map((ct, idx) => {
+            const factoryTbl = tpl.tables[idx];
+            if (!ct.colWidths && factoryTbl?.colWidths && factoryTbl.colWidths.length === ct.headers.length) {
+              return { ...ct, colWidths: factoryTbl.colWidths };
+            }
+            return ct;
+          })
+        };
       }
       return tpl;
     });
@@ -664,25 +674,44 @@ export default function QmsFormsCenter({
       return '';
     }
 
+    const hasColWidths = Boolean(tbl.colWidths && tbl.colWidths.length === tbl.headers.length);
+
     if (tbl.headerGroups && tbl.headerGroups.length > 0) {
       const skipped = getRowSpanSkippedCols(tbl.headerGroups);
+      let colCursor = 0;
       const row1 = `<tr style="${bgStyle}">${tbl.headerGroups
         .map((g, idx) => {
-          const sttWidth = idx === 0 && g.colSpan === 1 && isFirstColStt ? `width:${isCompact ? '22px' : '32px'};` : '';
-          return `<th colspan="${g.colSpan}" rowspan="${g.rowSpan || 1}" style="${thStyle}${sttWidth}">${escapeHtml(g.label).replace(/\n/g, '<br/>')}</th>`;
+          const curStart = colCursor;
+          colCursor += g.colSpan;
+          const colW =
+            hasColWidths && g.colSpan === 1 && tbl.colWidths?.[curStart]
+              ? `width:${tbl.colWidths[curStart]};`
+              : idx === 0 && g.colSpan === 1 && isFirstColStt
+                ? `width:${isCompact ? '26px' : '32px'};`
+                : '';
+          return `<th colspan="${g.colSpan}" rowspan="${g.rowSpan || 1}" style="${thStyle}${colW}">${escapeHtml(g.label).replace(/\n/g, '<br/>')}</th>`;
         })
         .join('')}</tr>`;
       const row2 = `<tr style="${bgStyle}">${tbl.headers
         .map((h, hIdx) => {
           if (skipped.has(hIdx)) return '';
-          return `<th style="${thStyle}">${escapeHtml(h).replace(/\n/g, '<br/>')}</th>`;
+          const colW = hasColWidths && tbl.colWidths?.[hIdx] ? `width:${tbl.colWidths[hIdx]};` : '';
+          return `<th style="${thStyle}${colW}">${escapeHtml(h).replace(/\n/g, '<br/>')}</th>`;
         })
         .join('')}</tr>`;
       return `<thead>${row1}${row2}</thead>`;
     }
 
     return `<thead><tr style="${bgStyle}">${tbl.headers
-      .map((h, hIdx) => `<th style="${thStyle}${hIdx === 0 && isFirstColStt ? `width:${isCompact ? '22px' : '34px'};` : ''}">${escapeHtml(h).replace(/\n/g, '<br/>')}</th>`)
+      .map((h, hIdx) => {
+        const colW =
+          hasColWidths && tbl.colWidths?.[hIdx]
+            ? `width:${tbl.colWidths[hIdx]};`
+            : hIdx === 0 && isFirstColStt
+              ? `width:${isCompact ? '26px' : '34px'};`
+              : '';
+        return `<th style="${thStyle}${colW}">${escapeHtml(h).replace(/\n/g, '<br/>')}</th>`;
+      })
       .join('')}</tr></thead>`;
   };
 
@@ -691,6 +720,7 @@ export default function QmsFormsCenter({
     const filled = getFilledDataForForm(form);
     const isLandscape = form.orientation === 'landscape';
     const isCompactTable = !isLandscape && form.tables.some(t => t.headers.length >= 9);
+    const isDenseCompactTable = isCompactTable && form.tables.some(t => t.rows.length >= 18);
 
     const iframe = document.createElement('iframe');
     iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:1024px;height:768px;border:0;opacity:0;pointer-events:none;z-index:-9999;';
@@ -749,10 +779,15 @@ export default function QmsFormsCenter({
       .map((tbl, tIdx) => {
         const isFirstColStt = Boolean(tbl.headers[0] && tbl.headers[0].trim().toUpperCase() === 'STT');
         const isHeaderless = (!tbl.headerGroups || tbl.headerGroups.length === 0) && tbl.headers.length === 0;
+        const hasColWidths = Boolean(tbl.colWidths && tbl.colWidths.length === tbl.headers.length);
+        const colgroupHtml = hasColWidths
+          ? `<colgroup>${tbl.colWidths!.map((w) => `<col style="width:${w};"/>`).join('')}</colgroup>`
+          : '';
         return `
           <div class="table-section">
             <div class="section-title">${escapeHtml(tbl.title)}</div>
-            <table class="qms-table${isHeaderless ? ' headerless-box-table' : ''}">
+            <table class="qms-table${isHeaderless ? ' headerless-box-table' : ''}${hasColWidths ? ' fixed-col-table' : ''}">
+              ${colgroupHtml}
               ${renderTableTheadHtml(tbl, isFirstColStt, false, isCompactTable)}
               <tbody>
                 ${tbl.rows
@@ -975,6 +1010,9 @@ export default function QmsFormsCenter({
       border-collapse: collapse;
       font-size: ${isCompactTable ? '8.5px' : isLandscape ? '9.5px' : '11px'};
     }
+    table.qms-table.fixed-col-table {
+      table-layout: fixed;
+    }
     table.qms-table tr {
       page-break-inside: avoid;
       break-inside: avoid;
@@ -993,7 +1031,7 @@ export default function QmsFormsCenter({
       line-height: 1.2;
     }
     table.qms-table tbody td {
-      height: 29px;
+      height: ${isDenseCompactTable ? '23px' : '29px'};
       vertical-align: middle;
     }
     ` : ''}
@@ -1230,10 +1268,16 @@ export default function QmsFormsCenter({
       form.tables.forEach((t, tIdx) => {
         const isFirstColStt = Boolean(t.headers[0] && t.headers[0].trim().toUpperCase() === 'STT');
         const isHeaderless = (!t.headerGroups || t.headerGroups.length === 0) && t.headers.length === 0;
+        const hasColWidths = Boolean(t.colWidths && t.colWidths.length === t.headers.length);
+        const colgroupWordHtml = hasColWidths
+          ? `<colgroup>${t.colWidths!.map((w) => `<col style="width:${w};"/>`).join('')}</colgroup>`
+          : '';
+        const wordCompactRowHeight = t.rows.length >= 18 ? '15pt' : '18pt';
         tablesHtml += `
           <div style="margin:8pt 0 6pt 0;">
             <p style="font-size:9.5pt; font-weight:bold; text-transform:uppercase; margin:0 0 3pt 0; font-family:'Times New Roman', serif;">${escapeHtml(t.title)}</p>
-            <table style="width:100%; border-collapse:collapse; font-size:${isCompactWord ? '7.5pt' : isLandscape ? '8pt' : '9pt'}; font-family:'Times New Roman', serif;" border="1" cellpadding="${isCompactWord ? '2' : '4'}">
+            <table style="width:100%; border-collapse:collapse;${hasColWidths ? ' table-layout:fixed;' : ''} font-size:${isCompactWord ? '7.5pt' : isLandscape ? '8pt' : '9pt'}; font-family:'Times New Roman', serif;" border="1" cellpadding="${isCompactWord ? '2' : '4'}">
+              ${colgroupWordHtml}
               ${renderTableTheadHtml(t, isFirstColStt, true, isCompactWord)}
               <tbody>
                 ${t.rows.map((row, rIdx) => `
@@ -1243,15 +1287,16 @@ export default function QmsFormsCenter({
           const cellVal = resolveDisplayCellText(filled.tableCells[cellKey], cell);
           const isHeaderlessLabel = isHeaderless && row.length === 2 && cIdx === 0 && String(cell ?? '').trim() !== '';
           const isHeaderlessBox = isHeaderless && row.length === 1;
+          const colWStyle = hasColWidths && t.colWidths?.[cIdx] ? ` width:${t.colWidths[cIdx]};` : '';
           const extraCellStyle = isHeaderlessLabel
             ? ' width:165pt; background-color:#f8fafc; font-weight:bold;'
             : isHeaderlessBox
               ? ' height:44pt;'
               : isCompactWord
-                ? ' height:18pt;'
+                ? ` height:${wordCompactRowHeight};`
                 : '';
           return `
-                        <td style="padding:${isCompactWord ? '2.5pt 2.5pt' : '3.5pt 4pt'}; border:1pt solid #000; text-align:${cIdx === 0 && isFirstColStt ? 'center' : 'left'}; vertical-align:${isHeaderless ? 'top' : 'middle'};${extraCellStyle}">
+                        <td style="padding:${isCompactWord ? '2pt 2.5pt' : '3.5pt 4pt'}; border:1pt solid #000; text-align:${cIdx === 0 && isFirstColStt ? 'center' : 'left'}; vertical-align:${isHeaderless ? 'top' : 'middle'};${colWStyle}${extraCellStyle}">
                           ${renderFormattedCellHtml(cellVal, true)}
                         </td>
                       `;
@@ -2402,12 +2447,20 @@ export default function QmsFormsCenter({
                   const isFirstColStt = Boolean(tbl.headers[0] && tbl.headers[0].trim().toUpperCase() === 'STT');
                   const isHeaderless = (!tbl.headerGroups || tbl.headerGroups.length === 0) && tbl.headers.length === 0;
                   const skippedCols = getRowSpanSkippedCols(tbl.headerGroups);
+                  const hasColWidths = Boolean(tbl.colWidths && tbl.colWidths.length === tbl.headers.length);
                   return (
                     <div key={tIdx} className="my-3">
                       <h4 className="section-title text-[11.5px] font-bold text-black uppercase mb-1.5">
                         {tbl.title}
                       </h4>
-                      <table className={`qms-table w-full border-collapse border border-black ${previewForm.orientation === 'landscape' ? 'text-[10px]' : 'text-[11px]'}`}>
+                      <table className={`qms-table w-full border-collapse border border-black ${hasColWidths ? 'table-fixed' : ''} ${previewForm.orientation === 'landscape' ? 'text-[10px]' : tbl.headers.length >= 9 ? 'text-[9.5px]' : 'text-[11px]'}`}>
+                        {hasColWidths && (
+                          <colgroup>
+                            {tbl.colWidths!.map((w, wIdx) => (
+                              <col key={wIdx} style={{ width: w }} />
+                            ))}
+                          </colgroup>
+                        )}
                         {!isHeaderless && (
                           <thead>
                             {tbl.headerGroups && tbl.headerGroups.length > 0 && (
@@ -2417,7 +2470,7 @@ export default function QmsFormsCenter({
                                     key={gIdx}
                                     colSpan={g.colSpan}
                                     rowSpan={g.rowSpan || 1}
-                                    className={`border border-black p-1 text-center whitespace-pre-line ${gIdx === 0 && g.colSpan === 1 && isFirstColStt ? 'w-9' : ''}`}
+                                    className={`border border-black p-1 text-center whitespace-pre-line ${!hasColWidths && gIdx === 0 && g.colSpan === 1 && isFirstColStt ? 'w-9' : ''}`}
                                   >
                                     {g.label}
                                   </th>
@@ -2428,7 +2481,7 @@ export default function QmsFormsCenter({
                               {tbl.headers.map((h, hIdx) => {
                                 if (skippedCols.has(hIdx)) return null;
                                 return (
-                                  <th key={hIdx} className={`border border-black p-1 text-center whitespace-pre-line ${hIdx === 0 && isFirstColStt ? 'w-10' : ''}`}>
+                                  <th key={hIdx} className={`border border-black p-1 text-center whitespace-pre-line ${!hasColWidths && hIdx === 0 && isFirstColStt ? 'w-10' : ''}`}>
                                     {h}
                                   </th>
                                 );
@@ -2454,7 +2507,7 @@ export default function QmsFormsCenter({
                                   <td
                                     key={cIdx}
                                     className={`border border-black ${isCompactCol ? 'p-1' : 'p-1.5'} align-top ${cIdx === 0 && isFirstColStt
-                                        ? `text-center ${isCompactCol ? 'w-8' : 'w-10'} font-bold`
+                                        ? `text-center ${!hasColWidths ? (isCompactCol ? 'w-8' : 'w-10') : ''} font-bold`
                                         : isHeaderlessLabel
                                           ? 'text-left w-56 font-bold bg-slate-50 text-slate-800'
                                           : 'text-left'
