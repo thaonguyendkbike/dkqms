@@ -322,6 +322,441 @@ export const extractEcountVoucherNo = (content: string): string => {
   return m ? m[0].toUpperCase().replace(/\s+/, ' ') : '';
 };
 
+// ======================= NẠP HÀNG LOẠT CHI TIẾT TỪ EXCEL ECOUNT (TÌNH HÌNH MUA HÀNG) =======================
+
+export interface EcountBulkVoucherGroup {
+  voucherKey: string;       // e.g. "02/01/2026 -3"
+  date: string;             // "DD/MM/YYYY"
+  supplierName: string;
+  content: string;
+  ecountVoucherNo: string;  // e.g. "PNK 01001"
+  notePic: string;          // Cột Ghi chú cuối cùng (vd: "Lỷ")
+  items: IQCLineItem[];
+  totalQty: number;
+  checkedQty: number;
+}
+
+export interface EcountBulkParseResult {
+  vouchers: EcountBulkVoucherGroup[];
+  totalInputRows: number;
+  totalValidLines: number;
+  excludedExpenseLines: number;
+  skippedRows: number;
+}
+
+export interface EcountBulkMatchedEntry {
+  voucher: EcountBulkVoucherGroup;
+  matchedRecordId: string | null;
+  matchedRecord: IQCRecord | null;
+  matchReason: 'exact_date_content' | 'pnk_match' | 'date_supplier_qty' | 'new';
+  alreadyHasItems: boolean;
+}
+
+const normalizeCompareStr = (s: string | undefined | null): string =>
+  String(s || '')
+    .toLowerCase()
+    .normalize('NFC')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const normalizeCompactStr = (s: string | undefined | null): string =>
+  normalizeCompareStr(s).replace(/[\s,.\-_()\[\]/\\]+/g, '');
+
+const formatExcelDateToDmy = (val: any): { rawKey: string; dateDmy: string } => {
+  if (val === null || val === undefined) return { rawKey: '', dateDmy: '' };
+  if (typeof val === 'number' && val > 25000 && val < 90000) {
+    // Excel serial date (days since 1899-12-30)
+    const utcMs = Math.round((val - 25569) * 86400 * 1000);
+    const d = new Date(utcMs);
+    const dd = String(d.getUTCDate()).padStart(2, '0');
+    const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const yyyy = d.getUTCFullYear();
+    const dmy = `${dd}/${mm}/${yyyy}`;
+    return { rawKey: dmy, dateDmy: dmy };
+  }
+  const str = String(val).trim();
+  if (!str) return { rawKey: '', dateDmy: '' };
+
+  // DD/MM/YYYY -3 or DD-MM-YYYY -3
+  const dmyMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+  if (dmyMatch) {
+    const dd = dmyMatch[1].padStart(2, '0');
+    const mm = dmyMatch[2].padStart(2, '0');
+    const yyyy = dmyMatch[3].length === 2 ? `20${dmyMatch[3]}` : dmyMatch[3];
+    return { rawKey: str.replace(/\s+/g, ' '), dateDmy: `${dd}/${mm}/${yyyy}` };
+  }
+  // YYYY/MM/DD or YYYY-MM-DD
+  const ymdMatch = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+  if (ymdMatch) {
+    const dd = ymdMatch[3].padStart(2, '0');
+    const mm = ymdMatch[2].padStart(2, '0');
+    const yyyy = ymdMatch[1];
+    return { rawKey: str.replace(/\s+/g, ' '), dateDmy: `${dd}/${mm}/${yyyy}` };
+  }
+  return { rawKey: str.replace(/\s+/g, ' '), dateDmy: '' };
+};
+
+const normalizeRecordDateDmy = (dateStr: string | undefined): string => {
+  return formatExcelDateToDmy(dateStr || '').dateDmy;
+};
+
+/**
+ * Phân tích bảng Excel / TSV chi tiết mua hàng xuất từ Ecount ("Tình hình mua hàng").
+ * Định dạng chuẩn:
+ * Ngày | Mã mặt hàng | Tên mặt hàng | Thông số | Đơn vị | Số lượng | Đơn giá | Số tiền trước thuế |
+ * Ghi chú | Ghi chú 1 | Ghi chú 2 | Tiếng TQ | Tên khách hàng/nhà cung cấp | Nội dung | Ghi chú
+ */
+export const parseEcountBulkDetailRows = (rawRows: any[][]): EcountBulkParseResult => {
+  if (!Array.isArray(rawRows) || rawRows.length === 0) {
+    return { vouchers: [], totalInputRows: 0, totalValidLines: 0, excludedExpenseLines: 0, skippedRows: 0 };
+  }
+
+  // Mặc định theo đúng thứ tự 15 cột file Excel Ecount của anh Thao
+  let colMap = {
+    date: 0,
+    partCode: 1,
+    partName: 2,
+    spec: 3,
+    unit: 4,
+    qty: 5,
+    lineNote: 8,
+    supplierName: 12,
+    content: 13,
+    tailNote: 14,
+  };
+
+  let dataStartRow = 0;
+
+  // Dò dòng tiêu đề tự động (hỗ trợ cả file có 1-5 dòng tiêu đề công ty ở trên)
+  for (let r = 0; r < Math.min(rawRows.length, 15); r++) {
+    const row = rawRows[r] || [];
+    const lowers = row.map((c) => normalizeCompareStr(c));
+    const hasCode = lowers.some((c) => c.includes('mã mặt hàng') || c === 'mã hàng' || c.includes('mã hàng'));
+    const hasName = lowers.some((c) => c.includes('tên mặt hàng') || c.includes('tên hàng'));
+    if (hasCode && hasName) {
+      const findFirst = (pred: (s: string) => boolean, fallback: number) => {
+        const idx = lowers.findIndex(pred);
+        return idx >= 0 ? idx : fallback;
+      };
+      const dateIdx = findFirst((c) => c === 'ngày' || c.includes('ngày'), 0);
+      const codeIdx = findFirst((c) => c.includes('mã mặt hàng') || c === 'mã hàng' || c.includes('mã hàng'), 1);
+      const nameIdx = findFirst((c) => c.includes('tên mặt hàng') || c.includes('tên hàng'), 2);
+      const specIdx = findFirst((c) => c.includes('thông số') || c.includes('quy cách'), -1);
+      const unitIdx = findFirst((c) => c === 'đơn vị' || c.includes('đơn vị') || c === 'đvt', -1);
+      const qtyIdx = findFirst((c) => c === 'số lượng' || c.includes('số lượng') || c === 'sl', 5);
+      const supIdx = findFirst(
+        (c) => c.includes('nhà cung cấp') || c.includes('khách hàng') || c === 'ncc',
+        -1
+      );
+      const contentIdx = findFirst((c) => c === 'nội dung' || c.includes('nội dung'), -1);
+
+      // Có thể có 2 cột "Ghi chú": cột trước Nội dung (ghi chú dòng) và cột sau Nội dung (người lập / ghi chú phiếu)
+      let lineNoteIdx = -1;
+      let tailNoteIdx = -1;
+      lowers.forEach((c, idx) => {
+        if (c === 'ghi chú' || c === 'note') {
+          if (contentIdx >= 0 && idx > contentIdx) tailNoteIdx = idx;
+          else if (lineNoteIdx < 0) lineNoteIdx = idx;
+        }
+      });
+
+      colMap = {
+        date: dateIdx,
+        partCode: codeIdx,
+        partName: nameIdx,
+        spec: specIdx,
+        unit: unitIdx,
+        qty: qtyIdx,
+        lineNote: lineNoteIdx,
+        supplierName: supIdx,
+        content: contentIdx,
+        tailNote: tailNoteIdx,
+      };
+      dataStartRow = r + 1;
+      break;
+    }
+  }
+
+  const groupOrder: string[] = [];
+  const groupMap = new Map<string, {
+    voucherKey: string;
+    date: string;
+    supplierName: string;
+    content: string;
+    ecountVoucherNo: string;
+    notePic: string;
+    items: IQCLineItem[];
+  }>();
+
+  let prevRawDate = '';
+  let prevDateDmy = '';
+  let prevSupplier = '';
+  let prevContent = '';
+  let prevTailNote = '';
+
+  let totalInputRows = 0;
+  let totalValidLines = 0;
+  let excludedExpenseLines = 0;
+  let skippedRows = 0;
+
+  for (let r = dataStartRow; r < rawRows.length; r++) {
+    const row = rawRows[r];
+    if (!Array.isArray(row) || row.every((c) => c === null || c === undefined || String(c).trim() === '')) {
+      continue;
+    }
+    totalInputRows++;
+
+    const rawDateCell = colMap.date >= 0 ? row[colMap.date] : '';
+    const parsedDate = formatExcelDateToDmy(rawDateCell);
+    const partCode = String(colMap.partCode >= 0 ? (row[colMap.partCode] ?? '') : '').replace(/\s+Fn$/i, '').trim();
+    const partName = String(colMap.partName >= 0 ? (row[colMap.partName] ?? '') : '').replace(/\s+Fn$/i, '').trim();
+    const specRaw = String(colMap.spec >= 0 ? (row[colMap.spec] ?? '') : '').trim();
+    const lineNoteRaw = String(colMap.lineNote >= 0 ? (row[colMap.lineNote] ?? '') : '').trim();
+    const unit = String(colMap.unit >= 0 ? (row[colMap.unit] ?? '') : '').trim();
+    const qtyRaw = colMap.qty >= 0 ? row[colMap.qty] : 0;
+    const qty = typeof qtyRaw === 'number' ? qtyRaw : parseNum(String(qtyRaw ?? ''));
+    const supRaw = String(colMap.supplierName >= 0 ? (row[colMap.supplierName] ?? '') : '').trim();
+    const contentRaw = String(colMap.content >= 0 ? (row[colMap.content] ?? '') : '').trim();
+    const tailNoteRaw = String(colMap.tailNote >= 0 ? (row[colMap.tailNote] ?? '') : '').trim();
+
+    // Bỏ qua dòng tổng cộng / tiểu tổng của Ecount
+    const firstCellLower = normalizeCompareStr(rawDateCell);
+    const codeLower = normalizeCompareStr(partCode);
+    const nameLower = normalizeCompareStr(partName);
+    if (
+      /^(tổng|total|cộng|tiểu tổng|subtotal)/i.test(firstCellLower) ||
+      /^(tổng|total|cộng|tiểu tổng|subtotal)/i.test(codeLower) ||
+      /^(tổng|total|cộng|tiểu tổng|subtotal)/i.test(nameLower)
+    ) {
+      skippedRows++;
+      continue;
+    }
+
+    if (!partCode && !partName) {
+      skippedRows++;
+      continue;
+    }
+
+    // Tự động loại bỏ mã L777777777 / Chi phí khác (thuế, thuê xe, bốc xếp...)
+    if (isExcludedEcountExpenseLine(partCode, partName)) {
+      excludedExpenseLines++;
+      continue;
+    }
+
+    // Hỗ trợ dòng gộp ô (merged cell): nếu ô Ngày/NCC/Nội dung trống trên dòng tiếp theo của cùng phiếu thì kế thừa dòng trước
+    const rawDateKey = parsedDate.rawKey || prevRawDate;
+    const dateDmy = parsedDate.dateDmy || prevDateDmy;
+    const supplierName = supRaw || (!parsedDate.rawKey ? prevSupplier : '');
+    const content = contentRaw || (!parsedDate.rawKey ? prevContent : '');
+    const notePic = tailNoteRaw || (!parsedDate.rawKey ? prevTailNote : '');
+
+    if (parsedDate.rawKey) {
+      prevRawDate = parsedDate.rawKey;
+      prevDateDmy = parsedDate.dateDmy;
+      prevSupplier = supplierName;
+      prevContent = content;
+      prevTailNote = notePic;
+    }
+
+    const voucherKey = rawDateKey || `${dateDmy}|${normalizeCompareStr(supplierName)}|${normalizeCompareStr(content)}`;
+    const groupId = `${normalizeCompareStr(voucherKey)}||${normalizeCompactStr(supplierName)}||${normalizeCompareStr(content)}`;
+
+    let grp = groupMap.get(groupId);
+    if (!grp) {
+      grp = {
+        voucherKey,
+        date: dateDmy,
+        supplierName,
+        content,
+        ecountVoucherNo: extractEcountVoucherNo(content),
+        notePic,
+        items: [],
+      };
+      groupMap.set(groupId, grp);
+      groupOrder.push(groupId);
+    } else {
+      if (!grp.supplierName && supplierName) grp.supplierName = supplierName;
+      if (!grp.content && content) {
+        grp.content = content;
+        grp.ecountVoucherNo = extractEcountVoucherNo(content);
+      }
+      if (!grp.notePic && notePic) grp.notePic = notePic;
+    }
+
+    const spec = [specRaw, lineNoteRaw].filter(Boolean).join(' · ');
+    grp.items.push({
+      lineNo: grp.items.length + 1,
+      partCode,
+      partName,
+      spec,
+      unit,
+      qty: Math.abs(qty),
+      aqlGroup: getAqlGroupName(partName || partCode),
+      sampleQty: 0,
+      failedQty: 0,
+      defectType: '',
+      defectDetail: '',
+      result: 'Đạt',
+      imageUrls: [],
+    });
+    totalValidLines++;
+  }
+
+  const vouchers: EcountBulkVoucherGroup[] = groupOrder
+    .map((gid) => {
+      const g = groupMap.get(gid)!;
+      const calcItems = recalcIqcItemsAql(g.items);
+      const sum = summarizeIqcItems(calcItems);
+      return {
+        voucherKey: g.voucherKey,
+        date: g.date,
+        supplierName: g.supplierName,
+        content: g.content,
+        ecountVoucherNo: g.ecountVoucherNo,
+        notePic: g.notePic,
+        items: calcItems,
+        totalQty: sum.totalQty,
+        checkedQty: sum.checkedQty,
+      };
+    })
+    .filter((v) => v.items.length > 0);
+
+  return {
+    vouchers,
+    totalInputRows,
+    totalValidLines,
+    excludedExpenseLines,
+    skippedRows,
+  };
+};
+
+/** Đọc file Excel (.xlsx/.xls/.csv) thành mảng 2 chiều rồi phân tích thành danh sách phiếu Ecount */
+export const parseEcountBulkDetailWorkbook = (arrayBuffer: ArrayBuffer): EcountBulkParseResult => {
+  const wb = XLSXStyle.read(arrayBuffer, { type: 'array' });
+  const firstSheetName = wb.SheetNames[0];
+  if (!firstSheetName) {
+    return { vouchers: [], totalInputRows: 0, totalValidLines: 0, excludedExpenseLines: 0, skippedRows: 0 };
+  }
+  const ws = wb.Sheets[firstSheetName];
+  const rows = XLSXStyle.utils.sheet_to_json<any[]>(ws, { header: 1, raw: true, defval: '' });
+  return parseEcountBulkDetailRows(rows);
+};
+
+/** Phân tích dữ liệu TSV dán trực tiếp từ Excel (Ctrl+C -> Ctrl+V) */
+export const parseEcountBulkDetailTsv = (text: string): EcountBulkParseResult => {
+  if (!text || !text.trim()) {
+    return { vouchers: [], totalInputRows: 0, totalValidLines: 0, excludedExpenseLines: 0, skippedRows: 0 };
+  }
+  const rows = text
+    .split(/\r?\n/)
+    .filter((l) => l.trim().length > 0)
+    .map((l) => (l.includes('\t') ? l.split('\t') : l.split(',')));
+  return parseEcountBulkDetailRows(rows);
+};
+
+const suppliersLooselyMatch = (a: string, b: string): boolean => {
+  const na = normalizeCompactStr(a);
+  const nb = normalizeCompactStr(b);
+  if (!na || !nb) return false;
+  if (na === nb) return true;
+  if (na.length >= 5 && nb.length >= 5 && (na.includes(nb) || nb.includes(na))) return true;
+  // Trích tên trong ngoặc đơn (vd "(CTy Thiên Bình)" hoặc "(UMV)")
+  const extractParen = (s: string) => {
+    const m = String(s || '').match(/\(([^)]+)\)/);
+    return m ? normalizeCompactStr(m[1]) : '';
+  };
+  const pa = extractParen(a);
+  const pb = extractParen(b);
+  if (pa.length >= 3 && (nb.includes(pa) || (pb && (pa.includes(pb) || pb.includes(pa))))) return true;
+  if (pb.length >= 3 && na.includes(pb)) return true;
+  return false;
+};
+
+/**
+ * Khớp danh sách phiếu chi tiết tách từ Excel Ecount với các phiếu IQC hiện có trong hệ thống (1-1, không trùng ghép).
+ */
+export const matchBulkEcountVouchersToIqc = (
+  vouchers: EcountBulkVoucherGroup[],
+  existingRecords: IQCRecord[]
+): EcountBulkMatchedEntry[] => {
+  const usedIds = new Set<string>();
+
+  const indexedExisting = existingRecords.map((rec) => ({
+    rec,
+    dateDmy: normalizeRecordDateDmy(rec.date),
+    contentNorm: normalizeCompareStr(rec.content),
+    pnk: (rec.ecountVoucherNo || extractEcountVoucherNo(rec.content) || '').toUpperCase().trim(),
+  }));
+
+  return vouchers.map((v) => {
+    const vContentNorm = normalizeCompareStr(v.content);
+    const vPnk = (v.ecountVoucherNo || '').toUpperCase().trim();
+    const vDate = v.date;
+
+    const pickUnused = (
+      pred: (e: typeof indexedExisting[number]) => boolean
+    ): IQCRecord | null => {
+      // Ưu tiên phiếu chưa có items trước nếu trùng nhiều ứng viên
+      const candidates = indexedExisting.filter((e) => !usedIds.has(e.rec.id) && pred(e));
+      if (candidates.length === 0) return null;
+      const withoutItems = candidates.find((c) => !c.rec.items || c.rec.items.length === 0);
+      return (withoutItems || candidates[0]).rec;
+    };
+
+    // Priority 1: Khớp chính xác Ngày + Nội dung
+    let matched: IQCRecord | null = null;
+    let reason: EcountBulkMatchedEntry['matchReason'] = 'new';
+
+    if (vDate && vContentNorm) {
+      matched = pickUnused((e) => e.dateDmy === vDate && e.contentNorm === vContentNorm);
+      if (matched) reason = 'exact_date_content';
+    }
+
+    // Priority 2: Khớp mã phiếu PNK + (cùng ngày HOẶC cùng NCC)
+    if (!matched && vPnk) {
+      matched = pickUnused(
+        (e) =>
+          e.pnk === vPnk &&
+          ((Boolean(vDate) && e.dateDmy === vDate) || suppliersLooselyMatch(e.rec.supplierName, v.supplierName))
+      );
+      if (matched) reason = 'pnk_match';
+    }
+
+    // Priority 3: Khớp Ngày + NCC + (Tổng SL khớp hoặc nội dung chứa nhau)
+    if (!matched && vDate && v.supplierName) {
+      matched = pickUnused(
+        (e) =>
+          e.dateDmy === vDate &&
+          suppliersLooselyMatch(e.rec.supplierName, v.supplierName) &&
+          (Math.abs((Number(e.rec.totalQty) || 0) - v.totalQty) <= 1 ||
+            (Boolean(vContentNorm) &&
+              Boolean(e.contentNorm) &&
+              (e.contentNorm.includes(vContentNorm) || vContentNorm.includes(e.contentNorm))))
+      );
+      if (matched) reason = 'date_supplier_qty';
+    }
+
+    if (matched) {
+      usedIds.add(matched.id);
+      return {
+        voucher: v,
+        matchedRecordId: matched.id,
+        matchedRecord: matched,
+        matchReason: reason,
+        alreadyHasItems: Boolean(matched.items && matched.items.length > 0),
+      };
+    }
+
+    return {
+      voucher: v,
+      matchedRecordId: null,
+      matchedRecord: null,
+      matchReason: 'new',
+      alreadyHasItems: false,
+    };
+  });
+};
+
 // ======================= XUẤT EXCEL TỪNG PHIẾU (IN BIÊN BẢN) =======================
 export const exportIqcRecordToExcel = (record: IQCRecord) => {
   const items: IQCLineItem[] = record.items && record.items.length > 0

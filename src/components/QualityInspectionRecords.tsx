@@ -71,6 +71,7 @@ import { safeStorage } from '../safeStorage';
 import { trackDeletedId, trackDeletedIdsBatch } from '../App';
 import { compressImageFile } from '../imageCompressor';
 import IqcLineItemsEditor from './IqcLineItemsEditor';
+import IqcBulkExcelDetailModal from './IqcBulkExcelDetailModal';
 import { IQCLineItem } from '../qualityTestData';
 import { applyIqcItemsToRecord, getIqcLineUnits, extractEcountVoucherNo, exportIqcRecordToExcel, summarizeIqcItems, getAqlGroupName } from '../utils/iqcLineItems';
 import { Supplier, PTSPTask, MarketDefect, CAPA, SupplierProductionAudit, MonthlyPlan } from '../types';
@@ -4177,6 +4178,7 @@ export default function QualityInspectionRecords({
 
   // Ecount integration states
   const [showEcountSyncModal, setShowEcountSyncModal] = useState(false);
+  const [showBulkExcelDetailModal, setShowBulkExcelDetailModal] = useState(false);
   const [ecountDataList, setEcountDataList] = useState<EcountRow[]>(() =>
     ECOUNT_PRELOADED_DATA.map(item => ({ ...item }))
   );
@@ -8206,6 +8208,14 @@ return (
               title="Đồng bộ nạp dữ liệu kiểm nhập từ Ecount"
             >
               <RefreshCw className="w-3.5 h-3.5" /> Nhập Ecount
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowBulkExcelDetailModal(true)}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+              title="Tải 1 file Excel Chi tiết mua hàng Ecount để tự động nạp chi tiết linh kiện cho hàng loạt phiếu IQC"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5" /> Nạp chi tiết Excel
             </button>
           </div>
         )}
@@ -17340,6 +17350,18 @@ return (
         </div>
       </div>
     )}
+
+    {/* MODAL: Nạp hàng loạt Chi tiết Linh kiện IQC từ Excel Ecount */}
+    <IqcBulkExcelDetailModal
+      open={showBulkExcelDetailModal}
+      onClose={() => setShowBulkExcelDetailModal(false)}
+      iqcRecords={iqcRecords}
+      suppliers={suppliers}
+      onApplyRecords={(updatedRecords, summaryMsg) => {
+        saveIqcRecords(updatedRecords);
+        alert(summaryMsg);
+      }}
+    />
 
     {/* MODAL: Excel/TSV Bulk IQC Importer */}
     {showImportIqcModal && (

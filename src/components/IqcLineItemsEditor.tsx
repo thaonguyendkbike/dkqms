@@ -150,7 +150,21 @@ const IqcLineItemsEditor: React.FC<IqcLineItemsEditorProps> = ({ items, onChange
           <textarea
             value={pasteText}
             onChange={e => setPasteText(e.target.value)}
-            placeholder={'Bôi đen các dòng chi tiết linh kiện (có hoặc không có dòng tiêu đề) → Ctrl+C → dán vào đây (Ctrl+V).\nThứ tự cột: STT\tMã hàng\tTên mặt hàng\tĐơn vị\tSố lượng\tGia mua\tThành tiền\tGhi chú\tQ. lý'}
+            onPaste={e => {
+              if (items.length === 0) {
+                const pasted = e.clipboardData?.getData('text') || '';
+                if (pasted.trim()) {
+                  const parsed = parseEcountVoucherDetail(pasted);
+                  if (parsed.length > 0) {
+                    e.preventDefault();
+                    onChange(recalcIqcItemsAql(parsed));
+                    setPasteText('');
+                    setShowPaste(false);
+                  }
+                }
+              }
+            }}
+            placeholder={'Bôi đen các dòng chi tiết linh kiện (có hoặc không có dòng tiêu đề) → Ctrl+C → dán vào đây (Ctrl+V, tự nạp ngay khi phiếu đang trống).\nThứ tự cột: STT\tMã hàng\tTên mặt hàng\tĐơn vị\tSố lượng\tGia mua\tThành tiền\tGhi chú\tQ. lý'}
             className="w-full h-24 text-[11px] font-mono border border-slate-200 rounded p-1.5 focus:outline-none focus:border-indigo-500"
           />
           <div className="flex justify-end gap-1.5">
