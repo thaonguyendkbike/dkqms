@@ -647,6 +647,7 @@ export interface WeeklyPlan {
   approveDate?: string;
   directorFeedback?: string;
   targets: PlanTarget[];
+  updatedAt?: string;
 }
 
 export interface MonthlyPlan {
@@ -658,6 +659,7 @@ export interface MonthlyPlan {
   approveDate?: string;
   directorFeedback?: string;
   targets: PlanTarget[];
+  updatedAt?: string;
 }
 
 // ==========================================

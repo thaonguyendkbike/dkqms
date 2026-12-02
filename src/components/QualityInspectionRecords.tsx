@@ -2025,18 +2025,39 @@ export default function QualityInspectionRecords({
   // Performance: Debounce timer refs for plan linkage effects (Tối ưu 3)
   const weeklyPlanLinkageTimerRef = useRef<any>(null);
   const monthlyPlanLinkageTimerRef = useRef<any>(null);
+  const weeklyPlansRef = useRef(weeklyPlans);
+  const monthlyPlansRef = useRef(monthlyPlans);
+  const suppliersRef = useRef(suppliers);
+  const modelsRef = useRef(models);
+  weeklyPlansRef.current = weeklyPlans;
+  monthlyPlansRef.current = monthlyPlans;
+  suppliersRef.current = suppliers;
+  modelsRef.current = models;
 
-  // Bidirectional automated linkage: Update weekly plans based on real-time IQC/PQC/OQC/SQC records
-  // Performance: Debounced 2s to avoid cascade re-renders (Tối ưu 3)
+  // Bidirectional automated linkage: Update weekly plans ONLY when this device locally mutated IQC/PQC/OQC/SQC records
+  // (Never re-triggers on remote onSnapshot updates of weeklyPlans/records -> prevents multi-device ping-pong sync loops!)
   React.useEffect(() => {
-    if (!weeklyPlans || !setWeeklyPlans || weeklyPlans.length === 0) return;
+    const currentWeeklyPlans = weeklyPlansRef.current;
+    if (!currentWeeklyPlans || !setWeeklyPlans || currentWeeklyPlans.length === 0) return;
+    const hasLocalInspectionMutation =
+      safeStorage.getItem('dk_iqc_records_is_dirty') === 'true' ||
+      safeStorage.getItem('dk_pqc_records_is_dirty') === 'true' ||
+      safeStorage.getItem('dk_oqc_records_is_dirty') === 'true' ||
+      safeStorage.getItem('dk_supplier_production_audits_is_dirty') === 'true';
+    if (!hasLocalInspectionMutation) return;
+
     if (weeklyPlanLinkageTimerRef.current) clearTimeout(weeklyPlanLinkageTimerRef.current);
     weeklyPlanLinkageTimerRef.current = setTimeout(() => {
+      const latestWeeklyPlans = weeklyPlansRef.current;
+      const latestSuppliers = suppliersRef.current;
+      const latestModels = modelsRef.current;
+      if (!latestWeeklyPlans || latestWeeklyPlans.length === 0) return;
 
+      const nowIso = new Date().toISOString();
       let planChanged = false;
-      const updatedWeeklyPlans = weeklyPlans.map(plan => {
-        let targetsChanged = false;
-        const updatedTargets = plan.targets.map(target => {
+      const updatedWeeklyPlans = latestWeeklyPlans.map(plan => {
+        let planTargetsChanged = false;
+        const updatedTargets = (plan.targets || []).map(target => {
           const isIqc = target.category === 'IQC' || target.content.includes('[IQC]');
           const isPqc = target.category === 'PQC' || target.content.includes('[PQC]');
           const isOqc = target.category === 'OQC' || target.content.includes('[OQC]');
@@ -2044,9 +2065,10 @@ export default function QualityInspectionRecords({
 
           let newActual = target.actualValue;
           let newAchieved = target.achieved;
+          let targetChanged = false;
 
           if (isIqc) {
-            const supCandidate = suppliers.find(s =>
+            const supCandidate = latestSuppliers.find(s =>
               target.content.toLowerCase().includes(s.name.toLowerCase()) ||
               target.explanation.toLowerCase().includes(s.name.toLowerCase())
             );
@@ -2069,12 +2091,12 @@ export default function QualityInspectionRecords({
                 if (newActual !== autoActual || newAchieved !== autoAchieved) {
                   newActual = autoActual;
                   newAchieved = autoAchieved;
-                  targetsChanged = true;
+                  targetChanged = true;
                 }
               }
             }
           } else if (isPqc) {
-            const modelCandidate = models.find(m =>
+            const modelCandidate = latestModels.find(m =>
               target.content.toLowerCase().includes(m.name.toLowerCase()) ||
               target.explanation.toLowerCase().includes(m.name.toLowerCase())
             );
@@ -2096,12 +2118,12 @@ export default function QualityInspectionRecords({
                 if (newActual !== autoActual || newAchieved !== autoAchieved) {
                   newActual = autoActual;
                   newAchieved = autoAchieved;
-                  targetsChanged = true;
+                  targetChanged = true;
                 }
               }
             }
           } else if (isOqc) {
-            const modelCandidate = models.find(m =>
+            const modelCandidate = latestModels.find(m =>
               target.content.toLowerCase().includes(m.name.toLowerCase())
             );
 
@@ -2124,12 +2146,12 @@ export default function QualityInspectionRecords({
                 if (newActual !== autoActual || newAchieved !== autoAchieved) {
                   newActual = autoActual;
                   newAchieved = autoAchieved;
-                  targetsChanged = true;
+                  targetChanged = true;
                 }
               }
             }
           } else if (isSqc) {
-            const supCandidate = suppliers.find(s =>
+            const supCandidate = latestSuppliers.find(s =>
               target.content.toLowerCase().includes(s.name.toLowerCase()) ||
               target.explanation.toLowerCase().includes(s.name.toLowerCase())
             );
@@ -2151,21 +2173,22 @@ export default function QualityInspectionRecords({
                 if (newActual !== autoActual || newAchieved !== autoAchieved) {
                   newActual = autoActual;
                   newAchieved = autoAchieved;
-                  targetsChanged = true;
+                  targetChanged = true;
                 }
               }
             }
           }
 
-          if (targetsChanged) {
+          if (targetChanged) {
+            planTargetsChanged = true;
             return { ...target, actualValue: newActual, achieved: newAchieved };
           }
           return target;
         });
 
-        if (targetsChanged) {
+        if (planTargetsChanged) {
           planChanged = true;
-          return { ...plan, targets: updatedTargets };
+          return { ...plan, targets: updatedTargets, updatedAt: nowIso };
         }
         return plan;
       });
@@ -2176,19 +2199,31 @@ export default function QualityInspectionRecords({
 
     }, 2000); // end debounce
     return () => { if (weeklyPlanLinkageTimerRef.current) clearTimeout(weeklyPlanLinkageTimerRef.current); };
-  }, [iqcRecords, pqcRecords, oqcRecords, supplierProductionAudits, weeklyPlans, setWeeklyPlans, suppliers, models]);
+  }, [iqcRecords, pqcRecords, oqcRecords, supplierProductionAudits, setWeeklyPlans]);
 
-  // Automated linkage for monthly plans
-  // Performance: Debounced 2s to avoid cascade re-renders (Tối ưu 3)
+  // Automated linkage for monthly plans ONLY when this device locally mutated IQC/PQC/OQC/SQC records
   React.useEffect(() => {
-    if (!monthlyPlans || !setMonthlyPlans || monthlyPlans.length === 0) return;
+    const currentMonthlyPlans = monthlyPlansRef.current;
+    if (!currentMonthlyPlans || !setMonthlyPlans || currentMonthlyPlans.length === 0) return;
+    const hasLocalInspectionMutation =
+      safeStorage.getItem('dk_iqc_records_is_dirty') === 'true' ||
+      safeStorage.getItem('dk_pqc_records_is_dirty') === 'true' ||
+      safeStorage.getItem('dk_oqc_records_is_dirty') === 'true' ||
+      safeStorage.getItem('dk_supplier_production_audits_is_dirty') === 'true';
+    if (!hasLocalInspectionMutation) return;
+
     if (monthlyPlanLinkageTimerRef.current) clearTimeout(monthlyPlanLinkageTimerRef.current);
     monthlyPlanLinkageTimerRef.current = setTimeout(() => {
+      const latestMonthlyPlans = monthlyPlansRef.current;
+      const latestSuppliers = suppliersRef.current;
+      const latestModels = modelsRef.current;
+      if (!latestMonthlyPlans || latestMonthlyPlans.length === 0) return;
 
+      const nowIso = new Date().toISOString();
       let planChanged = false;
-      const updatedMonthlyPlans = monthlyPlans.map(plan => {
-        let targetsChanged = false;
-        const updatedTargets = plan.targets.map(target => {
+      const updatedMonthlyPlans = latestMonthlyPlans.map(plan => {
+        let planTargetsChanged = false;
+        const updatedTargets = (plan.targets || []).map(target => {
           const isIqc = target.category === 'IQC' || target.content.includes('[IQC]');
           const isPqc = target.category === 'PQC' || target.content.includes('[PQC]');
           const isOqc = target.category === 'OQC' || target.content.includes('[OQC]');
@@ -2196,9 +2231,10 @@ export default function QualityInspectionRecords({
 
           let newActual = target.actualValue;
           let newAchieved = target.achieved;
+          let targetChanged = false;
 
           if (isIqc) {
-            const supCandidate = suppliers.find(s =>
+            const supCandidate = latestSuppliers.find(s =>
               target.content.toLowerCase().includes(s.name.toLowerCase()) ||
               target.explanation.toLowerCase().includes(s.name.toLowerCase())
             );
@@ -2221,12 +2257,12 @@ export default function QualityInspectionRecords({
                 if (newActual !== autoActual || newAchieved !== autoAchieved) {
                   newActual = autoActual;
                   newAchieved = autoAchieved;
-                  targetsChanged = true;
+                  targetChanged = true;
                 }
               }
             }
           } else if (isPqc) {
-            const modelCandidate = models.find(m =>
+            const modelCandidate = latestModels.find(m =>
               target.content.toLowerCase().includes(m.name.toLowerCase()) ||
               target.explanation.toLowerCase().includes(m.name.toLowerCase())
             );
@@ -2248,12 +2284,12 @@ export default function QualityInspectionRecords({
                 if (newActual !== autoActual || newAchieved !== autoAchieved) {
                   newActual = autoActual;
                   newAchieved = autoAchieved;
-                  targetsChanged = true;
+                  targetChanged = true;
                 }
               }
             }
           } else if (isOqc) {
-            const modelCandidate = models.find(m =>
+            const modelCandidate = latestModels.find(m =>
               target.content.toLowerCase().includes(m.name.toLowerCase())
             );
 
@@ -2276,12 +2312,12 @@ export default function QualityInspectionRecords({
                 if (newActual !== autoActual || newAchieved !== autoAchieved) {
                   newActual = autoActual;
                   newAchieved = autoAchieved;
-                  targetsChanged = true;
+                  targetChanged = true;
                 }
               }
             }
           } else if (isSqc) {
-            const supCandidate = suppliers.find(s =>
+            const supCandidate = latestSuppliers.find(s =>
               target.content.toLowerCase().includes(s.name.toLowerCase()) ||
               target.explanation.toLowerCase().includes(s.name.toLowerCase())
             );
@@ -2303,21 +2339,22 @@ export default function QualityInspectionRecords({
                 if (newActual !== autoActual || newAchieved !== autoAchieved) {
                   newActual = autoActual;
                   newAchieved = autoAchieved;
-                  targetsChanged = true;
+                  targetChanged = true;
                 }
               }
             }
           }
 
-          if (targetsChanged) {
+          if (targetChanged) {
+            planTargetsChanged = true;
             return { ...target, actualValue: newActual, achieved: newAchieved };
           }
           return target;
         });
 
-        if (targetsChanged) {
+        if (planTargetsChanged) {
           planChanged = true;
-          return { ...plan, targets: updatedTargets };
+          return { ...plan, targets: updatedTargets, updatedAt: nowIso };
         }
         return plan;
       });
@@ -2328,7 +2365,7 @@ export default function QualityInspectionRecords({
 
     }, 2000); // end debounce
     return () => { if (monthlyPlanLinkageTimerRef.current) clearTimeout(monthlyPlanLinkageTimerRef.current); };
-  }, [iqcRecords, pqcRecords, oqcRecords, supplierProductionAudits, monthlyPlans, setMonthlyPlans, suppliers, models]);
+  }, [iqcRecords, pqcRecords, oqcRecords, supplierProductionAudits, setMonthlyPlans]);
 
   // States for defect analyses custom additions & editing
   const [customDefectAnalyses, setCustomDefectAnalyses] = useState<Record<string, {
@@ -5325,6 +5362,7 @@ export default function QualityInspectionRecords({
       const lines = iqcImportText.split('\n');
       const parsedRecords: IQCRecord[] = [];
       let skippedCount = 0;
+      const importBatchTs = Date.now();
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
@@ -5375,7 +5413,7 @@ export default function QualityInspectionRecords({
         const finalSupplierName = matchedSupplier ? matchedSupplier.name : supplierNameVal;
 
         parsedRecords.push({
-          id: `IQC-${Date.now().toString().slice(-4)}${i}`,
+          id: `IQC-${importBatchTs}-${i}`,
           date: dateVal,
           supplierId: finalSupplierId,
           supplierName: finalSupplierName,
