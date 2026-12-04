@@ -316,10 +316,10 @@ export const getIqcLineUnits = (r: IQCRecord): { total: number; failed: number }
   return { total: 1, failed: isFailed ? 1 : 0 };
 };
 
-/** Tách số phiếu Ecount "PNK 11005" từ nội dung */
+/** Tách và chuẩn hóa số phiếu Ecount "PNK 11005" từ nội dung (hỗ trợ PNK01001, PNK 01001, PNK-01001) */
 export const extractEcountVoucherNo = (content: string): string => {
-  const m = (content || '').match(/PNK\s*\d+/i);
-  return m ? m[0].toUpperCase().replace(/\s+/, ' ') : '';
+  const m = (content || '').match(/PNK[\s\-_:.]*(\d+)/i);
+  return m ? `PNK ${m[1]}` : '';
 };
 
 // ======================= NẠP HÀNG LOẠT CHI TIẾT TỪ EXCEL ECOUNT (TÌNH HÌNH MUA HÀNG) =======================

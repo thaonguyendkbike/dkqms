@@ -73,6 +73,7 @@ import { trackDeletedId, trackDeletedIdsBatch } from '../App';
 import { compressImageFile } from '../imageCompressor';
 import IqcLineItemsEditor from './IqcLineItemsEditor';
 import IqcBulkExcelDetailModal from './IqcBulkExcelDetailModal';
+import IqcDuplicatePnkModal, { findDuplicateMissingDetailIqcByPnk } from './IqcDuplicatePnkModal';
 import { IQCLineItem } from '../qualityTestData';
 import { applyIqcItemsToRecord, getIqcLineUnits, extractEcountVoucherNo, exportIqcRecordToExcel, summarizeIqcItems, getAqlGroupName, normalizeRecordDateDmy } from '../utils/iqcLineItems';
 import { Supplier, PTSPTask, MarketDefect, CAPA, SupplierProductionAudit, MonthlyPlan } from '../types';
@@ -3373,6 +3374,11 @@ export default function QualityInspectionRecords({
     () => iqcRecords.filter((r) => !r.items || r.items.length === 0).length,
     [iqcRecords]
   );
+  const iqcDuplicateMissingPnkEntries = useMemo(
+    () => findDuplicateMissingDetailIqcByPnk(iqcRecords),
+    [iqcRecords]
+  );
+  const [showDuplicatePnkModal, setShowDuplicatePnkModal] = useState(false);
 
   const iqcPageSize = 20;
   const iqcTotalPages = useMemo(() => Math.max(1, Math.ceil(filteredIqc.length / iqcPageSize)), [filteredIqc.length]);
@@ -8657,6 +8663,18 @@ return (
                 title="Lọc nhanh các phiếu IQC chưa có dòng chi tiết linh kiện"
               >
                 Chưa có chi tiết ({iqcMissingDetailCount})
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowDuplicatePnkModal(true)}
+                className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border transition flex items-center gap-1 cursor-pointer ${
+                  iqcDuplicateMissingPnkEntries.length > 0
+                    ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
+                    : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200'
+                }`}
+                title="Kiểm tra các phiếu chưa có chi tiết (0 dòng) có bị trùng mã PNK với phiếu đã nhập chi tiết hay không"
+              >
+                Trùng mã PNK ({iqcDuplicateMissingPnkEntries.length})
               </button>
               {(iqcFilterMonth !== 'All' || iqcFilterSupplier !== 'All' || iqcFilterResult !== 'All' || iqcFilterWeek !== 'All' || iqcFilterDetailStatus !== 'All' || iqcSearch !== '') && (
                 <button
@@ -17388,6 +17406,23 @@ return (
       onApplyRecords={(updatedRecords, summaryMsg) => {
         saveIqcRecords(updatedRecords);
         alert(summaryMsg);
+      }}
+    />
+
+    {/* MODAL: Rà soát trùng mã PNK giữa phiếu chưa có chi tiết & phiếu đã nhập chi tiết */}
+    <IqcDuplicatePnkModal
+      open={showDuplicatePnkModal}
+      onClose={() => setShowDuplicatePnkModal(false)}
+      entries={iqcDuplicateMissingPnkEntries}
+      totalMissingDetailCount={iqcMissingDetailCount}
+      onDeleteMissingIds={(idsToDelete) => {
+        if (!idsToDelete.length) return;
+        const delSet = new Set(idsToDelete);
+        trackDeletedIdsBatch('dk_iqc_records', idsToDelete);
+        const remaining = iqcRecords.filter((r) => !delSet.has(r.id));
+        saveIqcRecords(remaining);
+        setSelectedIqcIds((prev) => prev.filter((id) => !delSet.has(id)));
+        alert(`Đã xóa ${idsToDelete.length} phiếu IQC 0 dòng bị trùng mã PNK và đồng bộ lên Cloud!`);
       }}
     />
 
