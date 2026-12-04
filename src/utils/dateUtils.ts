@@ -25,11 +25,11 @@ export function formatDateShortVi(d: Date): string {
 
 export function parseFlexibleDate(dateStr?: string | null): Date | null {
   if (!dateStr || typeof dateStr !== 'string') return null;
-  const clean = dateStr.trim();
+  const clean = dateStr.replace(/[\uFEFF\u00A0\u200B]/g, ' ').trim();
   if (!clean) return null;
 
-  // YYYY-MM-DD or YYYY/MM/DD (optionally with time)
-  const ymd = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  // YYYY-MM-DD, YYYY/MM/DD, YYYY.MM.DD (optionally with time or Ecount suffix like "-3")
+  const ymd = clean.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
   if (ymd) {
     const y = Number(ymd[1]);
     const m = Number(ymd[2]);
@@ -39,8 +39,8 @@ export function parseFlexibleDate(dateStr?: string | null): Date | null {
     }
   }
 
-  // DD/MM/YYYY or DD-MM-YYYY
-  const dmy = clean.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
+  // DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY (optionally with suffix like "-3")
+  const dmy = clean.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
   if (dmy) {
     const d = Number(dmy[1]);
     const m = Number(dmy[2]);
@@ -52,7 +52,7 @@ export function parseFlexibleDate(dateStr?: string | null): Date | null {
   }
 
   // DD/MM or DD-MM (fallback to current year)
-  const dm = clean.match(/^(\d{1,2})[-/](\d{1,2})$/);
+  const dm = clean.match(/^(\d{1,2})[-/.](\d{1,2})$/);
   if (dm) {
     const d = Number(dm[1]);
     const m = Number(dm[2]);

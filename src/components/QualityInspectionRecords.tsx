@@ -1,6 +1,7 @@
 import React, { useState, useEffect, FormEvent, useMemo, useCallback, useRef } from 'react';
 import {
   getLocalYmd,
+  parseFlexibleDate,
   getWeekAndMonthFromDate,
   getMonthWeeks,
   getMonthWeekByNumber,
@@ -73,7 +74,7 @@ import { compressImageFile } from '../imageCompressor';
 import IqcLineItemsEditor from './IqcLineItemsEditor';
 import IqcBulkExcelDetailModal from './IqcBulkExcelDetailModal';
 import { IQCLineItem } from '../qualityTestData';
-import { applyIqcItemsToRecord, getIqcLineUnits, extractEcountVoucherNo, exportIqcRecordToExcel, summarizeIqcItems, getAqlGroupName } from '../utils/iqcLineItems';
+import { applyIqcItemsToRecord, getIqcLineUnits, extractEcountVoucherNo, exportIqcRecordToExcel, summarizeIqcItems, getAqlGroupName, normalizeRecordDateDmy } from '../utils/iqcLineItems';
 import { Supplier, PTSPTask, MarketDefect, CAPA, SupplierProductionAudit, MonthlyPlan } from '../types';
 import { DailyLogRecord } from '../dailyLogsData';
 import { db, auth } from '../firebase';
@@ -3316,21 +3317,11 @@ export default function QualityInspectionRecords({
   // Helper to compare dates of IQC records
   const parseDateToNumber = (dateStr: string): number => {
     if (!dateStr) return 0;
-    let year = 2026;
-    let month = 1;
-    let day = 1;
-    if (dateStr.includes('-')) {
-      const parts = dateStr.split('-');
-      year = Number(parts[0]) || 2026;
-      month = Number(parts[1]) || 1;
-      day = Number(parts[2]) || 1;
-    } else if (dateStr.includes('/')) {
-      const parts = dateStr.split('/');
-      day = Number(parts[0]) || 1;
-      month = Number(parts[1]) || 1;
-      year = Number(parts[2]) || 2026;
+    const d = parseFlexibleDate(dateStr);
+    if (d) {
+      return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
     }
-    return year * 10000 + month * 100 + day;
+    return 0;
   };
 
   // Filtered lists (automatically sorted from newest to oldest)
@@ -5325,7 +5316,7 @@ export default function QualityInspectionRecords({
 
       return {
         id: `IQC-EC-${Date.now().toString().slice(-4)}${index}`,
-        date: row.date,
+        date: normalizeRecordDateDmy(row.date) || row.date,
         supplierId: finalSupplierId,
         supplierName: finalSupplierName,
         content: row.content,

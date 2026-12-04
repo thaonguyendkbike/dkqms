@@ -12,11 +12,13 @@ import {
 } from 'lucide-react';
 import { IQCRecord } from '../qualityTestData';
 import { Supplier } from '../types';
+import { getLocalDmy } from '../utils/dateUtils';
 import {
   applyIqcItemsToRecord,
   EcountBulkMatchedEntry,
   EcountBulkParseResult,
   matchBulkEcountVouchersToIqc,
+  normalizeRecordDateDmy,
   parseEcountBulkDetailTsv,
   parseEcountBulkDetailWorkbook,
 } from '../utils/iqcLineItems';
@@ -69,23 +71,36 @@ export default function IqcBulkExcelDetailModal({
 
   const stats = useMemo(() => {
     let matchedWillUpdate = 0;
+    let matchedDateRepairOnly = 0;
     let matchedSkippedHasItems = 0;
     let newCount = 0;
+    let missingDateCount = 0;
     matchedEntries.forEach((e) => {
+      if (!e.voucher.date) missingDateCount++;
       if (e.matchedRecordId) {
-        if (e.alreadyHasItems && !overwriteExistingItems) matchedSkippedHasItems++;
-        else matchedWillUpdate++;
+        if (e.alreadyHasItems && !overwriteExistingItems) {
+          const existingHasValidDate = Boolean(normalizeRecordDateDmy(e.matchedRecord?.date));
+          if (!existingHasValidDate && e.voucher.date) {
+            matchedDateRepairOnly++;
+          } else {
+            matchedSkippedHasItems++;
+          }
+        } else {
+          matchedWillUpdate++;
+        }
       } else {
         newCount++;
       }
     });
     return {
       totalVouchers: matchedEntries.length,
-      matchedTotal: matchedWillUpdate + matchedSkippedHasItems,
+      matchedTotal: matchedWillUpdate + matchedDateRepairOnly + matchedSkippedHasItems,
       matchedWillUpdate,
+      matchedDateRepairOnly,
       matchedSkippedHasItems,
       newCount,
-      willApplyTotal: matchedWillUpdate + (createNewIfUnmatched ? newCount : 0),
+      missingDateCount,
+      willApplyTotal: matchedWillUpdate + matchedDateRepairOnly + (createNewIfUnmatched ? newCount : 0),
     };
   }, [matchedEntries, overwriteExistingItems, createNewIfUnmatched]);
 
@@ -172,12 +187,15 @@ export default function IqcBulkExcelDetailModal({
     if (!parseResult || stats.willApplyTotal === 0) return;
 
     const updatesById = new Map<string, EcountBulkMatchedEntry>();
+    const dateRepairOnlyById = new Map<string, string>();
     const newEntries: EcountBulkMatchedEntry[] = [];
 
     matchedEntries.forEach((entry) => {
       if (entry.matchedRecordId) {
         if (!entry.alreadyHasItems || overwriteExistingItems) {
           updatesById.set(entry.matchedRecordId, entry);
+        } else if (!normalizeRecordDateDmy(entry.matchedRecord?.date) && entry.voucher.date) {
+          dateRepairOnlyById.set(entry.matchedRecordId, entry.voucher.date);
         }
       } else if (createNewIfUnmatched) {
         newEntries.push(entry);
@@ -186,21 +204,33 @@ export default function IqcBulkExcelDetailModal({
 
     const updatedExisting = iqcRecords.map((rec) => {
       const match = updatesById.get(rec.id);
-      if (!match) return rec;
-      const withItems = applyIqcItemsToRecord(rec, match.voucher.items);
-      return {
-        ...withItems,
-        ecountVoucherNo: withItems.ecountVoucherNo || match.voucher.ecountVoucherNo || undefined,
-      };
+      if (match) {
+        const withItems = applyIqcItemsToRecord(rec, match.voucher.items);
+        const cleanDate = match.voucher.date || normalizeRecordDateDmy(withItems.date) || withItems.date;
+        return {
+          ...withItems,
+          date: cleanDate,
+          ecountVoucherNo: withItems.ecountVoucherNo || match.voucher.ecountVoucherNo || undefined,
+        };
+      }
+      const repairDate = dateRepairOnlyById.get(rec.id);
+      if (repairDate) {
+        return {
+          ...rec,
+          date: repairDate,
+        };
+      }
+      return rec;
     });
 
     const batchTs = Date.now();
+    const fallbackTodayDmy = getLocalDmy();
     const createdRecords: IQCRecord[] = newEntries.map((entry, idx) => {
       const v = entry.voucher;
       const sup = findSupplierMatch(v.supplierName);
       const baseRec: IQCRecord = {
         id: `IQC-EC-${batchTs.toString().slice(-6)}-${idx + 1}`,
-        date: v.date || new Date().toLocaleDateString('vi-VN'),
+        date: v.date || fallbackTodayDmy,
         supplierId: sup.id,
         supplierName: sup.name,
         content: v.content || v.voucherKey,
@@ -221,6 +251,7 @@ export default function IqcBulkExcelDetailModal({
     const nextRecords = [...createdRecords, ...updatedExisting];
     const summaryParts: string[] = [];
     if (updatesById.size > 0) summaryParts.push(`cập nhật chi tiết ${updatesById.size} phiếu đã có`);
+    if (dateRepairOnlyById.size > 0) summaryParts.push(`bổ sung lại Ngày cho ${dateRepairOnlyById.size} phiếu bị thiếu ngày`);
     if (createdRecords.length > 0) summaryParts.push(`tạo mới ${createdRecords.length} phiếu`);
     if (stats.matchedSkippedHasItems > 0) summaryParts.push(`giữ nguyên ${stats.matchedSkippedHasItems} phiếu đã có chi tiết`);
 
@@ -379,7 +410,7 @@ export default function IqcBulkExcelDetailModal({
                   <div className="text-[10px] font-bold uppercase text-emerald-700">Khớp phiếu IQC đã có</div>
                   <div className="text-lg font-black text-emerald-800">{stats.matchedTotal.toLocaleString('vi-VN')} phiếu</div>
                   <div className="text-[10px] text-emerald-700">
-                    Sẽ điền: {stats.matchedWillUpdate} · giữ nguyên: {stats.matchedSkippedHasItems}
+                    Sẽ điền: {stats.matchedWillUpdate}{stats.matchedDateRepairOnly > 0 ? ` · bổ sung ngày: ${stats.matchedDateRepairOnly}` : ''} · giữ nguyên: {stats.matchedSkippedHasItems}
                   </div>
                 </div>
                 <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-2.5">

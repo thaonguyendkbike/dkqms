@@ -364,39 +364,85 @@ const normalizeCompactStr = (s: string | undefined | null): string =>
 
 const formatExcelDateToDmy = (val: any): { rawKey: string; dateDmy: string } => {
   if (val === null || val === undefined) return { rawKey: '', dateDmy: '' };
-  if (typeof val === 'number' && val > 25000 && val < 90000) {
-    // Excel serial date (days since 1899-12-30)
-    const utcMs = Math.round((val - 25569) * 86400 * 1000);
+
+  // 1. JS Date object (khi Excel/XLSX đọc ô định dạng ngày)
+  if (val instanceof Date && !Number.isNaN(val.getTime())) {
+    const dd = String(val.getDate()).padStart(2, '0');
+    const mm = String(val.getMonth() + 1).padStart(2, '0');
+    const yyyy = val.getFullYear();
+    const dmy = `${dd}/${mm}/${yyyy}`;
+    return { rawKey: dmy, dateDmy: dmy };
+  }
+
+  // 2. Excel serial date number (e.g. 46024 -> 02/01/2026)
+  const tryExcelSerial = (num: number): { rawKey: string; dateDmy: string } | null => {
+    if (!Number.isFinite(num) || num <= 25000 || num >= 90000) return null;
+    const utcMs = Math.round((num - 25569) * 86400 * 1000);
     const d = new Date(utcMs);
+    if (Number.isNaN(d.getTime())) return null;
     const dd = String(d.getUTCDate()).padStart(2, '0');
     const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
     const yyyy = d.getUTCFullYear();
     const dmy = `${dd}/${mm}/${yyyy}`;
     return { rawKey: dmy, dateDmy: dmy };
+  };
+
+  if (typeof val === 'number') {
+    const fromNum = tryExcelSerial(val);
+    if (fromNum) return fromNum;
   }
-  const str = String(val).trim();
+
+  const str = String(val)
+    .replace(/[\uFEFF\u00A0\u200B\r\n]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (!str) return { rawKey: '', dateDmy: '' };
 
-  // DD/MM/YYYY -3 or DD-MM-YYYY -3
-  const dmyMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
-  if (dmyMatch) {
-    const dd = dmyMatch[1].padStart(2, '0');
-    const mm = dmyMatch[2].padStart(2, '0');
-    const yyyy = dmyMatch[3].length === 2 ? `20${dmyMatch[3]}` : dmyMatch[3];
-    return { rawKey: str.replace(/\s+/g, ' '), dateDmy: `${dd}/${mm}/${yyyy}` };
+  // Numeric string representing Excel serial date (e.g. "46024" or "46024.5")
+  if (/^\d{5}(\.\d+)?$/.test(str)) {
+    const fromSerialStr = tryExcelSerial(Number(str));
+    if (fromSerialStr) return fromSerialStr;
   }
-  // YYYY/MM/DD or YYYY-MM-DD
-  const ymdMatch = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+
+  // 3. YYYY/MM/DD, YYYY-MM-DD, YYYY.MM.DD (kể cả có hậu tố Ecount như "2026/01/02 -3")
+  const ymdMatch = str.match(/(?:^|\D)(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?:\D|$)/);
   if (ymdMatch) {
-    const dd = ymdMatch[3].padStart(2, '0');
-    const mm = ymdMatch[2].padStart(2, '0');
-    const yyyy = ymdMatch[1];
-    return { rawKey: str.replace(/\s+/g, ' '), dateDmy: `${dd}/${mm}/${yyyy}` };
+    const y = Number(ymdMatch[1]);
+    const m = Number(ymdMatch[2]);
+    const d = Number(ymdMatch[3]);
+    if (y >= 2000 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      return {
+        rawKey: str,
+        dateDmy: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`,
+      };
+    }
   }
-  return { rawKey: str.replace(/\s+/g, ' '), dateDmy: '' };
+
+  // 4. DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY (kể cả "02/01/2026 -3" hoặc US "12/23/2026" tự hoán đổi)
+  const dmyMatch = str.match(/(?:^|\D)(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})(?:\D|$)/);
+  if (dmyMatch) {
+    let d = Number(dmyMatch[1]);
+    let m = Number(dmyMatch[2]);
+    const rawY = dmyMatch[3];
+    const y = rawY.length === 2 ? 2000 + Number(rawY) : Number(rawY);
+    if (d <= 12 && m > 12 && m <= 31) {
+      // Tự nhận diện định dạng Mỹ MM/DD/YYYY từ Excel
+      const tmp = d;
+      d = m;
+      m = tmp;
+    }
+    if (y >= 2000 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      return {
+        rawKey: str,
+        dateDmy: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`,
+      };
+    }
+  }
+
+  return { rawKey: str, dateDmy: '' };
 };
 
-const normalizeRecordDateDmy = (dateStr: string | undefined): string => {
+export const normalizeRecordDateDmy = (dateStr: string | undefined): string => {
   return formatExcelDateToDmy(dateStr || '').dateDmy;
 };
 
@@ -438,7 +484,25 @@ export const parseEcountBulkDetailRows = (rawRows: any[][]): EcountBulkParseResu
         const idx = lowers.findIndex(pred);
         return idx >= 0 ? idx : fallback;
       };
-      const dateIdx = findFirst((c) => c === 'ngày' || c.includes('ngày'), 0);
+      // Ưu tiên khớp chính xác cột Ngày/Ngày-Số/Date trước khi tìm cột chứa chữ 'ngày' bất kỳ
+      const exactDateIdx = lowers.findIndex(
+        (c) =>
+          c === 'ngày' ||
+          c === 'ngày-số' ||
+          c === 'ngày/số' ||
+          c === 'ngày - số' ||
+          c === 'ngày / số' ||
+          c === 'ngày ct' ||
+          c === 'ngày chứng từ' ||
+          c === 'ngày nhập' ||
+          c === 'date' ||
+          c === 'slip date' ||
+          c === 'voucher date'
+      );
+      const dateIdx =
+        exactDateIdx >= 0
+          ? exactDateIdx
+          : findFirst((c) => c.includes('ngày') || c.includes('date'), 0);
       const codeIdx = findFirst((c) => c.includes('mã mặt hàng') || c === 'mã hàng' || c.includes('mã hàng'), 1);
       const nameIdx = findFirst((c) => c.includes('tên mặt hàng') || c.includes('tên hàng'), 2);
       const specIdx = findFirst((c) => c.includes('thông số') || c.includes('quy cách'), -1);
@@ -474,6 +538,38 @@ export const parseEcountBulkDetailRows = (rawRows: any[][]): EcountBulkParseResu
       };
       dataStartRow = r + 1;
       break;
+    }
+  }
+
+  // Tự kiểm tra cột Ngày trên 25 dòng dữ liệu đầu: nếu colMap.date không đọc được ngày nào,
+  // tự động quét toàn bộ các cột để tìm đúng cột thực sự chứa dữ liệu Ngày (tránh lệch cột khi file Excel có cột STT/trống ở đầu)
+  const probeLimit = Math.min(rawRows.length, dataStartRow + 25);
+  const countValidDatesInCol = (colIdx: number): number => {
+    if (colIdx < 0) return 0;
+    let hits = 0;
+    for (let r = dataStartRow; r < probeLimit; r++) {
+      const cell = rawRows[r]?.[colIdx];
+      if (formatExcelDateToDmy(cell).dateDmy) hits++;
+    }
+    return hits;
+  };
+  if (countValidDatesInCol(colMap.date) === 0) {
+    let bestCol = colMap.date;
+    let bestHits = 0;
+    const maxCols = Math.max(
+      15,
+      ...rawRows.slice(dataStartRow, probeLimit).map((r) => (Array.isArray(r) ? r.length : 0))
+    );
+    for (let c = 0; c < maxCols; c++) {
+      if (c === colMap.qty || c === colMap.partCode || c === colMap.partName) continue;
+      const hits = countValidDatesInCol(c);
+      if (hits > bestHits) {
+        bestHits = hits;
+        bestCol = c;
+      }
+    }
+    if (bestHits > 0) {
+      colMap.date = bestCol;
     }
   }
 
@@ -632,14 +728,36 @@ export const parseEcountBulkDetailRows = (rawRows: any[][]): EcountBulkParseResu
 
 /** Đọc file Excel (.xlsx/.xls/.csv) thành mảng 2 chiều rồi phân tích thành danh sách phiếu Ecount */
 export const parseEcountBulkDetailWorkbook = (arrayBuffer: ArrayBuffer): EcountBulkParseResult => {
-  const wb = XLSXStyle.read(arrayBuffer, { type: 'array' });
+  const wb = XLSXStyle.read(arrayBuffer, { type: 'array', cellDates: false });
   const firstSheetName = wb.SheetNames[0];
   if (!firstSheetName) {
     return { vouchers: [], totalInputRows: 0, totalValidLines: 0, excludedExpenseLines: 0, skippedRows: 0 };
   }
   const ws = wb.Sheets[firstSheetName];
-  const rows = XLSXStyle.utils.sheet_to_json<any[]>(ws, { header: 1, raw: true, defval: '' });
-  return parseEcountBulkDetailRows(rows);
+  const rawRows = XLSXStyle.utils.sheet_to_json<any[]>(ws, { header: 1, raw: true, defval: '' });
+  const fmtRows = XLSXStyle.utils.sheet_to_json<any[]>(ws, { header: 1, raw: false, defval: '' });
+
+  // Hợp nhất ưu điểm của cả 2 chế độ: giữ số lượng chính xác từ raw:true, nhưng với ô ngày bị format đặc biệt hoặc rỗng ở raw thì lấy chuỗi hiển thị từ raw:false
+  const mergedRows = rawRows.map((row, rIdx) => {
+    const fRow = fmtRows[rIdx] || [];
+    const maxLen = Math.max(row.length, fRow.length);
+    const out: any[] = new Array(maxLen);
+    for (let c = 0; c < maxLen; c++) {
+      const rv = row[c];
+      const fv = fRow[c];
+      if (rv === '' || rv === null || rv === undefined) {
+        out[c] = fv ?? '';
+      } else if (typeof rv === 'number' && typeof fv === 'string' && formatExcelDateToDmy(fv).dateDmy) {
+        // Ô Excel định dạng Date (số serial ở raw, chuỗi DD/MM/YYYY ở formatted) -> ưu tiên chuỗi hiển thị để giữ đúng ngày người dùng thấy trong Excel
+        out[c] = fv;
+      } else {
+        out[c] = rv;
+      }
+    }
+    return out;
+  });
+
+  return parseEcountBulkDetailRows(mergedRows);
 };
 
 /** Phân tích dữ liệu TSV dán trực tiếp từ Excel (Ctrl+C -> Ctrl+V) */
@@ -703,7 +821,7 @@ export const matchBulkEcountVouchersToIqc = (
       return (withoutItems || candidates[0]).rec;
     };
 
-    // Priority 1: Khớp chính xác Ngày + Nội dung
+    // Priority 1: Khớp chính xác Ngày + Nội dung (hoặc chính xác Nội dung khi phiếu cũ bị thiếu/trống ngày)
     let matched: IQCRecord | null = null;
     let reason: EcountBulkMatchedEntry['matchReason'] = 'new';
 
@@ -711,13 +829,17 @@ export const matchBulkEcountVouchersToIqc = (
       matched = pickUnused((e) => e.dateDmy === vDate && e.contentNorm === vContentNorm);
       if (matched) reason = 'exact_date_content';
     }
+    if (!matched && vContentNorm && vContentNorm.length >= 10) {
+      matched = pickUnused((e) => !e.dateDmy && e.contentNorm === vContentNorm);
+      if (matched) reason = 'exact_date_content';
+    }
 
-    // Priority 2: Khớp mã phiếu PNK + (cùng ngày HOẶC cùng NCC)
+    // Priority 2: Khớp mã phiếu PNK + (cùng ngày HOẶC cùng NCC HOẶC phiếu cũ thiếu ngày)
     if (!matched && vPnk) {
       matched = pickUnused(
         (e) =>
           e.pnk === vPnk &&
-          ((Boolean(vDate) && e.dateDmy === vDate) || suppliersLooselyMatch(e.rec.supplierName, v.supplierName))
+          (!e.dateDmy || (Boolean(vDate) && e.dateDmy === vDate) || suppliersLooselyMatch(e.rec.supplierName, v.supplierName))
       );
       if (matched) reason = 'pnk_match';
     }
