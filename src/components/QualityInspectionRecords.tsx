@@ -2578,6 +2578,7 @@ export default function QualityInspectionRecords({
   const [oqcFilterYear, setOqcFilterYear] = useState<string>('All');
   const [oqcListFilter, setOqcListFilter] = useState<'all' | 'fail'>('fail');
   const [iqcFilterWeek, setIqcFilterWeek] = useState<string>('All');
+  const [iqcFilterDetailStatus, setIqcFilterDetailStatus] = useState<'All' | 'missing' | 'has_detail'>('All');
   const [pqcFilterWeek, setPqcFilterWeek] = useState<string>('All');
   const [oqcFilterWeek, setOqcFilterWeek] = useState<string>('All');
   const [isCapturingOqc, setIsCapturingOqc] = useState(false);
@@ -2597,7 +2598,7 @@ export default function QualityInspectionRecords({
 
   useEffect(() => {
     setIqcCurrentPage(1);
-  }, [iqcSearch, iqcFilterSupplier, iqcFilterResult, iqcFilterWeek, iqcFilterMonth]);
+  }, [iqcSearch, iqcFilterSupplier, iqcFilterResult, iqcFilterWeek, iqcFilterMonth, iqcFilterDetailStatus]);
 
   // Supplier Production Audits state
   const [supplierAuditSearch, setSupplierAuditSearch] = useState('');
@@ -3344,6 +3345,9 @@ export default function QualityInspectionRecords({
       const matchesResult = iqcFilterResult === 'All' || r.result === iqcFilterResult;
       if (!matchesResult) return false;
 
+      if (iqcFilterDetailStatus === 'missing' && r.items && r.items.length > 0) return false;
+      if (iqcFilterDetailStatus === 'has_detail' && (!r.items || r.items.length === 0)) return false;
+
       if (isWeekAll && isMonthAll) return true;
 
       const dateInfo = r.date ? getWeekAndMonthFromDate(r.date) : null;
@@ -3363,7 +3367,12 @@ export default function QualityInspectionRecords({
       }
       return (b.id || '').localeCompare(a.id || '');
     });
-  }, [iqcRecords, iqcSearch, iqcFilterSupplier, iqcFilterResult, iqcFilterWeek, iqcFilterMonth]);
+  }, [iqcRecords, iqcSearch, iqcFilterSupplier, iqcFilterResult, iqcFilterWeek, iqcFilterMonth, iqcFilterDetailStatus]);
+
+  const iqcMissingDetailCount = useMemo(
+    () => iqcRecords.filter((r) => !r.items || r.items.length === 0).length,
+    [iqcRecords]
+  );
 
   const iqcPageSize = 20;
   const iqcTotalPages = useMemo(() => Math.max(1, Math.ceil(filteredIqc.length / iqcPageSize)), [filteredIqc.length]);
@@ -8636,8 +8645,20 @@ return (
               <Filter className="w-3.5 h-3.5 text-blue-600" />
               <h4 className="text-[11px] font-black uppercase text-slate-700 tracking-wider">Bộ lọc tìm kiếm IQC</h4>
             </div>
-            <div className="flex items-center gap-2">
-              {(iqcFilterMonth !== 'All' || iqcFilterSupplier !== 'All' || iqcFilterResult !== 'All' || iqcFilterWeek !== 'All' || iqcSearch !== '') && (
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={() => setIqcFilterDetailStatus((prev) => (prev === 'missing' ? 'All' : 'missing'))}
+                className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border transition flex items-center gap-1 cursor-pointer ${
+                  iqcFilterDetailStatus === 'missing'
+                    ? 'bg-amber-600 text-white border-amber-700 shadow-xs'
+                    : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'
+                }`}
+                title="Lọc nhanh các phiếu IQC chưa có dòng chi tiết linh kiện"
+              >
+                Chưa có chi tiết ({iqcMissingDetailCount})
+              </button>
+              {(iqcFilterMonth !== 'All' || iqcFilterSupplier !== 'All' || iqcFilterResult !== 'All' || iqcFilterWeek !== 'All' || iqcFilterDetailStatus !== 'All' || iqcSearch !== '') && (
                 <button
                   type="button"
                   onClick={() => {
@@ -8645,6 +8666,7 @@ return (
                     setIqcFilterSupplier('All');
                     setIqcFilterResult('All');
                     setIqcFilterWeek('All');
+                    setIqcFilterDetailStatus('All');
                     setIqcSearch('');
                   }}
                   className="text-[11px] font-bold text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer mr-2"
@@ -8668,7 +8690,7 @@ return (
           </div>
 
           {isIqcFilterExpanded && (
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-2 sm:gap-4 bg-slate-50 p-2.5 sm:p-4 rounded-xl border border-slate-100 transition-all">
+            <div className="grid grid-cols-2 md:grid-cols-6 gap-2 sm:gap-4 bg-slate-50 p-2.5 sm:p-4 rounded-xl border border-slate-100 transition-all">
               <div className="col-span-2 md:col-span-1 space-y-0.5 sm:space-y-1">
                 <label className="text-[8.5px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
                   <Search className="w-3 h-3 text-emerald-500" /> Từ khóa tìm kiếm
@@ -8744,6 +8766,21 @@ return (
                   <option value="T3">Tuần 3 (T3)</option>
                   <option value="T4">Tuần 4 (T4)</option>
                   <option value="T5">Tuần 5 (T5)</option>
+                </select>
+              </div>
+
+              <div className="col-span-1 space-y-0.5 sm:space-y-1">
+                <label className="text-[8.5px] sm:text-[10px] font-bold text-slate-550 uppercase tracking-wider flex items-center gap-1">
+                  <List className="w-3 h-3 text-amber-500" /> Chi tiết linh kiện
+                </label>
+                <select
+                  value={iqcFilterDetailStatus}
+                  onChange={(e) => setIqcFilterDetailStatus(e.target.value as 'All' | 'missing' | 'has_detail')}
+                  className="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 sm:py-2 text-xs focus:outline-none focus:border-emerald-600 font-bold text-slate-700 pointer-events-auto cursor-pointer"
+                >
+                  <option value="All">Tất cả phiếu</option>
+                  <option value="missing">Chưa có chi tiết (0 dòng)</option>
+                  <option value="has_detail">Đã có chi tiết (&gt;0 dòng)</option>
                 </select>
               </div>
             </div>
