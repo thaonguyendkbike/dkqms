@@ -133,6 +133,21 @@ export const ReportsHub: React.FC<ReportsHubProps> = ({
   const exportMenuRef = useRef<HTMLDivElement | null>(null);
   const [editingDailyLog, setEditingDailyLog] = useState<DailyLogRecord | null>(null);
   const [editingPlanningTask, setEditingPlanningTask] = useState<QualityTask | null>(null);
+  const [showMissingDateModal, setShowMissingDateModal] = useState(false);
+  const [missingDateSourceFilter, setMissingDateSourceFilter] = useState<string>('ALL');
+
+  const jumpToInvalidIqcRecords = () => {
+    setShowMissingDateModal(false);
+    try {
+      sessionStorage.setItem('dk_iqc_open_invalid_dates', '1');
+    } catch { }
+    onNavigateTab('quality_inspection_records');
+    setTimeout(() => {
+      try {
+        window.dispatchEvent(new CustomEvent('dk_iqc_open_invalid_dates'));
+      } catch { }
+    }, 80);
+  };
 
   useEffect(() => {
     if (!showExportMenu) return;
@@ -667,19 +682,44 @@ export const ReportsHub: React.FC<ReportsHubProps> = ({
           </div>
 
           {/* Missing Date Warning */}
-          {snapshot.missingDateCount > 0 && (
-            <div className="bg-amber-50 border-2 border-amber-200 rounded-xl px-4 py-2.5 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span className="font-extrabold">Lưu ý dữ liệu:</span> Có{' '}
-                <strong>{snapshot.missingDateCount}</strong> bản ghi thiếu hoặc sai định dạng ngày nên không thể xếp vào kỳ báo cáo này (
-                {snapshot.missingDateRecords
-                  .slice(0, 4)
-                  .map((m) => `${m.source}: ${m.code}`)
-                  .join(', ')}
-                {snapshot.missingDateCount > 4 ? `, ...` : ''}).
+          {snapshot.missingDateCount > 0 && (() => {
+            const invalidIqcCount = snapshot.missingDateRecords.filter((m) => m.source === 'IQC').length;
+            return (
+              <div className="bg-amber-50 border-2 border-amber-200 rounded-xl px-4 py-2.5 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="font-extrabold">Lưu ý dữ liệu:</span> Có{' '}
+                  <strong>{snapshot.missingDateCount}</strong> bản ghi thiếu hoặc sai định dạng ngày nên không thể xếp vào kỳ báo cáo này (
+                  {snapshot.missingDateRecords
+                    .slice(0, 4)
+                    .map((m) => `${m.source}: ${m.code}`)
+                    .join(', ')}
+                  {snapshot.missingDateCount > 4 ? `, ...` : ''}).
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMissingDateSourceFilter('ALL');
+                      setShowMissingDateModal(true);
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[11px] cursor-pointer transition"
+                  >
+                    Xem chi tiết ({snapshot.missingDateCount})
+                  </button>
+                  {invalidIqcCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={jumpToInvalidIqcRecords}
+                      className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] cursor-pointer transition"
+                      title="Mở phân hệ IQC và lọc sẵn các phiếu bị thiếu/sai định dạng ngày để xử lý"
+                    >
+                      Mở IQC lỗi ngày ({invalidIqcCount}) ↗
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* 8 Large-Number KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -2012,6 +2052,130 @@ export const ReportsHub: React.FC<ReportsHubProps> = ({
           </div>
         </div>
       )}
+
+      {/* Modal: Missing / Invalid Date Records Inspector */}
+      {showMissingDateModal && (() => {
+        const sourceCounts = snapshot.missingDateRecords.reduce<Record<string, number>>((acc, rec) => {
+          acc[rec.source] = (acc[rec.source] || 0) + 1;
+          return acc;
+        }, {});
+        const sources = Object.keys(sourceCounts);
+        const filteredMissing =
+          missingDateSourceFilter === 'ALL'
+            ? snapshot.missingDateRecords
+            : snapshot.missingDateRecords.filter((r) => r.source === missingDateSourceFilter);
+        const invalidIqcCount = sourceCounts['IQC'] || 0;
+
+        return (
+          <div
+            className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowMissingDateModal(false);
+            }}
+          >
+            <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-2xl w-full max-w-4xl max-h-[86vh] flex flex-col overflow-hidden">
+              <div className="bg-amber-950 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+                <div>
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
+                    DKBike QLCL • Rà soát dữ liệu báo cáo
+                  </div>
+                  <h3 className="text-sm font-extrabold">
+                    Danh sách {snapshot.missingDateCount} bản ghi thiếu hoặc sai định dạng ngày
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowMissingDateModal(false)}
+                  className="p-1.5 rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-200 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="px-5 py-3 bg-amber-50/70 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setMissingDateSourceFilter('ALL')}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer transition ${
+                      missingDateSourceFilter === 'ALL'
+                        ? 'bg-amber-700 text-white border-amber-800'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                    }`}
+                  >
+                    Tất cả ({snapshot.missingDateCount})
+                  </button>
+                  {sources.map((src) => (
+                    <button
+                      key={src}
+                      type="button"
+                      onClick={() => setMissingDateSourceFilter(src)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer transition ${
+                        missingDateSourceFilter === src
+                          ? 'bg-amber-700 text-white border-amber-800'
+                          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                      }`}
+                    >
+                      {src} ({sourceCounts[src]})
+                    </button>
+                  ))}
+                </div>
+                {invalidIqcCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={jumpToInvalidIqcRecords}
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition shadow-xs"
+                  >
+                    Mở Hồ sơ IQC lọc sẵn {invalidIqcCount} phiếu để sửa / xóa ↗
+                  </button>
+                )}
+              </div>
+
+              <div className="overflow-y-auto flex-1">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead className="sticky top-0 bg-slate-100 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-600">
+                    <tr>
+                      <th className="py-2 px-3 w-12 text-center">STT</th>
+                      <th className="py-2 px-3 w-28">Phân hệ</th>
+                      <th className="py-2 px-3 w-40">Mã bản ghi</th>
+                      <th className="py-2 px-3 w-40">Giá trị ngày đang lưu</th>
+                      <th className="py-2 px-3">Nội dung tóm tắt</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredMissing.map((item, idx) => (
+                      <tr key={`${item.source}-${item.code}-${idx}`} className="hover:bg-amber-50/40">
+                        <td className="py-2 px-3 text-center text-slate-400 font-mono">{idx + 1}</td>
+                        <td className="py-2 px-3 font-bold text-slate-700 whitespace-nowrap">{item.source}</td>
+                        <td className="py-2 px-3 font-mono font-bold text-indigo-700 whitespace-nowrap">{item.code}</td>
+                        <td className="py-2 px-3 whitespace-nowrap">
+                          <span className="inline-block px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-mono font-bold text-[11px]">
+                            {item.rawDate || '(Trống)'}
+                          </span>
+                        </td>
+                        <td className="py-2 px-3 text-slate-700">{item.summary}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600 shrink-0">
+                <span>
+                  Gợi ý: Các phiếu IQC có ngày trống hoặc chữ lạ thường phát sinh từ dòng ngắt/trống khi dán bảng Ecount. Anh có thể mở tab IQC để tự động khôi phục ngày theo mã PNK, gán ngày hàng loạt hoặc xóa dòng rác.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowMissingDateModal(false)}
+                  className="ml-3 px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold cursor-pointer shrink-0"
+                >
+                  Đóng
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };

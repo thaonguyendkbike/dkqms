@@ -22289,7 +22289,10 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     <button
                       type="button"
                       onClick={() => {
-                        setActiveTab('quality_records');
+                        try {
+                          sessionStorage.setItem('dk_open_oqc_part_codes', '1');
+                        } catch { }
+                        setActiveTab('quality_inspection_records');
                         setQcMainSubTab('oqc');
                         setTimeout(() => {
                           try {

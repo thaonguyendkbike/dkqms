@@ -1,6 +1,7 @@
 import React, { useState, useEffect, FormEvent, useMemo, useCallback, useRef } from 'react';
 import {
   getLocalYmd,
+  getLocalDmy,
   parseFlexibleDate,
   getWeekAndMonthFromDate,
   getMonthWeeks,
@@ -2579,7 +2580,8 @@ export default function QualityInspectionRecords({
   const [oqcFilterYear, setOqcFilterYear] = useState<string>('All');
   const [oqcListFilter, setOqcListFilter] = useState<'all' | 'fail'>('fail');
   const [iqcFilterWeek, setIqcFilterWeek] = useState<string>('All');
-  const [iqcFilterDetailStatus, setIqcFilterDetailStatus] = useState<'All' | 'missing' | 'has_detail'>('All');
+  const [iqcFilterDetailStatus, setIqcFilterDetailStatus] = useState<'All' | 'missing' | 'has_detail' | 'invalid_date'>('All');
+  const [iqcBulkDateInput, setIqcBulkDateInput] = useState<string>('');
   const [pqcFilterWeek, setPqcFilterWeek] = useState<string>('All');
   const [oqcFilterWeek, setOqcFilterWeek] = useState<string>('All');
   const [isCapturingOqc, setIsCapturingOqc] = useState(false);
@@ -3211,11 +3213,33 @@ export default function QualityInspectionRecords({
       setQcMainSubTab('oqc');
       setOqcSubView('part_codes');
     };
+    const handleOpenInvalidIqcDates = () => {
+      setQcMainSubTab('iqc');
+      setIqcFilterMonth('All');
+      setIqcFilterWeek('All');
+      setIqcFilterSupplier('All');
+      setIqcFilterResult('All');
+      setIqcSearch('');
+      setIqcFilterDetailStatus('invalid_date');
+    };
+    // Kiểm tra cờ chuyển hướng lưu tạm khi component mới mount từ tab khác
+    try {
+      if (sessionStorage.getItem('dk_open_oqc_part_codes') === '1') {
+        sessionStorage.removeItem('dk_open_oqc_part_codes');
+        handleOpenPartCodesView();
+      }
+      if (sessionStorage.getItem('dk_iqc_open_invalid_dates') === '1') {
+        sessionStorage.removeItem('dk_iqc_open_invalid_dates');
+        handleOpenInvalidIqcDates();
+      }
+    } catch { }
     window.addEventListener('dk_oqc_part_codes_updated', handleRemotePartCodes);
     window.addEventListener('dk_open_oqc_part_codes', handleOpenPartCodesView);
+    window.addEventListener('dk_iqc_open_invalid_dates', handleOpenInvalidIqcDates);
     return () => {
       window.removeEventListener('dk_oqc_part_codes_updated', handleRemotePartCodes);
       window.removeEventListener('dk_open_oqc_part_codes', handleOpenPartCodesView);
+      window.removeEventListener('dk_iqc_open_invalid_dates', handleOpenInvalidIqcDates);
     };
   }, []);
 
@@ -3361,6 +3385,7 @@ export default function QualityInspectionRecords({
 
       if (iqcFilterDetailStatus === 'missing' && r.items && r.items.length > 0) return false;
       if (iqcFilterDetailStatus === 'has_detail' && (!r.items || r.items.length === 0)) return false;
+      if (iqcFilterDetailStatus === 'invalid_date' && parseFlexibleDate(r.date)) return false;
 
       if (isWeekAll && isMonthAll) return true;
 
@@ -3387,6 +3412,95 @@ export default function QualityInspectionRecords({
     () => iqcRecords.filter((r) => !r.items || r.items.length === 0).length,
     [iqcRecords]
   );
+  const iqcInvalidDateCount = useMemo(
+    () => iqcRecords.filter((r) => !parseFlexibleDate(r.date)).length,
+    [iqcRecords]
+  );
+  const iqcAutoFixDateCandidates = useMemo(() => {
+    const pnkDateMap = new Map<string, string>();
+    for (const rec of iqcRecords) {
+      const validDt = parseFlexibleDate(rec.date);
+      if (!validDt) continue;
+      const pnk = (
+        rec.ecountVoucherNo ||
+        extractEcountVoucherNo(rec.content) ||
+        extractEcountVoucherNo(rec.itemSummary) ||
+        ''
+      ).toUpperCase().trim();
+      if (pnk && !pnkDateMap.has(pnk)) {
+        pnkDateMap.set(pnk, getLocalDmy(validDt));
+      }
+    }
+
+    const extractExplicitDateFromText = (txt?: string): string => {
+      if (!txt) return '';
+      const mYmd = txt.match(/(?:^|\D)(20\d{2})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?:\D|$)/);
+      if (mYmd) {
+        const dt = parseFlexibleDate(`${mYmd[1]}-${mYmd[2]}-${mYmd[3]}`);
+        if (dt) return getLocalDmy(dt);
+      }
+      const mDmy = txt.match(/(?:^|\D)(\d{1,2})[\/\-.](\d{1,2})[\/\-.](20\d{2})(?:\D|$)/);
+      if (mDmy) {
+        const dt = parseFlexibleDate(`${mDmy[1]}/${mDmy[2]}/${mDmy[3]}`);
+        if (dt) return getLocalDmy(dt);
+      }
+      return '';
+    };
+
+    const candidates = new Map<string, { dateDmy: string; source: string }>();
+    for (const rec of iqcRecords) {
+      if (parseFlexibleDate(rec.date)) continue;
+      const pnk = (
+        rec.ecountVoucherNo ||
+        extractEcountVoucherNo(rec.content) ||
+        extractEcountVoucherNo(rec.itemSummary) ||
+        ''
+      ).toUpperCase().trim();
+      if (pnk && pnkDateMap.has(pnk)) {
+        candidates.set(rec.id, { dateDmy: pnkDateMap.get(pnk)!, source: `Mã ${pnk}` });
+        continue;
+      }
+      const fromContent = extractExplicitDateFromText(rec.content) || extractExplicitDateFromText(rec.itemSummary);
+      if (fromContent) {
+        candidates.set(rec.id, { dateDmy: fromContent, source: 'Nội dung phiếu' });
+      }
+    }
+    return candidates;
+  }, [iqcRecords]);
+
+  const handleAutoRecoverInvalidIqcDates = () => {
+    if (iqcAutoFixDateCandidates.size === 0) return;
+    const count = iqcAutoFixDateCandidates.size;
+    if (!window.confirm(`Tự động điền lại Ngày cho ${count} phiếu IQC dựa theo mã PNK / nội dung phiếu và đồng bộ lên Cloud?`)) {
+      return;
+    }
+    const updated = iqcRecords.map((rec) => {
+      const fix = iqcAutoFixDateCandidates.get(rec.id);
+      if (!fix) return rec;
+      return { ...rec, date: fix.dateDmy };
+    });
+    saveIqcRecords(updated);
+    alert(`Đã tự động khôi phục ngày chuẩn DD/MM/YYYY cho ${count} phiếu IQC và đồng bộ lên Cloud!`);
+  };
+
+  const handleBulkAssignIqcDate = () => {
+    if (selectedIqcIds.length === 0) return;
+    const parsed = parseFlexibleDate(iqcBulkDateInput);
+    if (!parsed) {
+      alert('Vui lòng chọn ngày hợp lệ trước khi bấm Gán ngày hàng loạt!');
+      return;
+    }
+    const targetDmy = getLocalDmy(parsed);
+    if (!window.confirm(`Gán ngày ${targetDmy} cho ${selectedIqcIds.length} phiếu IQC đang chọn và đồng bộ lên Cloud?`)) {
+      return;
+    }
+    const selectedSet = new Set(selectedIqcIds);
+    const updated = iqcRecords.map((rec) => (selectedSet.has(rec.id) ? { ...rec, date: targetDmy } : rec));
+    saveIqcRecords(updated);
+    setSelectedIqcIds([]);
+    alert(`Đã cập nhật ngày ${targetDmy} cho ${selectedSet.size} phiếu IQC!`);
+  };
+
   const iqcDuplicateMissingPnkEntries = useMemo(
     () => findDuplicateMissingDetailIqcByPnk(iqcRecords),
     [iqcRecords]
@@ -5239,12 +5353,19 @@ export default function QualityInspectionRecords({
     };
 
     let hasParsedHeader = false;
+    const hasTabsInPayload = text.includes('\t');
 
     for (let idx = 0; idx < lines.length; idx++) {
       const line = lines[idx].trim();
       if (!line) continue;
 
-      const cols = line.includes('\t') ? line.split('\t') : line.split(',');
+      // Khi dữ liệu dán dạng bảng tab (Excel/Ecount), bỏ qua dòng ngắt giữa ô không có dấu tab để tránh sinh phiếu rác sai ngày
+      if (hasTabsInPayload && !line.includes('\t')) continue;
+
+      const cols = hasTabsInPayload ? line.split('\t') : line.split(',');
+
+      const firstNonEmpty = (cols.find((c) => c.trim() !== '') || '').trim();
+      if (/^(tổng|total|cộng|sub-?total)/i.test(firstNonEmpty)) continue;
 
       const isHeader = cols.some(c => {
         const cl = c.toLowerCase();
@@ -8665,6 +8786,20 @@ return (
               <h4 className="text-[11px] font-black uppercase text-slate-700 tracking-wider">Bộ lọc tìm kiếm IQC</h4>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
+              {(iqcInvalidDateCount > 0 || iqcFilterDetailStatus === 'invalid_date') && (
+                <button
+                  type="button"
+                  onClick={() => setIqcFilterDetailStatus((prev) => (prev === 'invalid_date' ? 'All' : 'invalid_date'))}
+                  className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border transition flex items-center gap-1 cursor-pointer ${
+                    iqcFilterDetailStatus === 'invalid_date'
+                      ? 'bg-rose-600 text-white border-rose-700 shadow-xs'
+                      : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
+                  }`}
+                  title="Lọc nhanh các phiếu IQC bị thiếu hoặc sai định dạng ngày (không xếp được vào kỳ báo cáo)"
+                >
+                  Thiếu/sai ngày ({iqcInvalidDateCount})
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setIqcFilterDetailStatus((prev) => (prev === 'missing' ? 'All' : 'missing'))}
@@ -8806,26 +8941,62 @@ return (
                 </label>
                 <select
                   value={iqcFilterDetailStatus}
-                  onChange={(e) => setIqcFilterDetailStatus(e.target.value as 'All' | 'missing' | 'has_detail')}
+                  onChange={(e) => setIqcFilterDetailStatus(e.target.value as 'All' | 'missing' | 'has_detail' | 'invalid_date')}
                   className="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 sm:py-2 text-xs focus:outline-none focus:border-emerald-600 font-bold text-slate-700 pointer-events-auto cursor-pointer"
                 >
                   <option value="All">Tất cả phiếu</option>
                   <option value="missing">Chưa có chi tiết (0 dòng)</option>
                   <option value="has_detail">Đã có chi tiết (&gt;0 dòng)</option>
+                  <option value="invalid_date">Thiếu / sai ngày ({iqcInvalidDateCount})</option>
                 </select>
               </div>
             </div>
           )}
         </div>
 
+        {/* Banner xử lý nhanh phiếu thiếu/sai ngày */}
+        {iqcFilterDetailStatus === 'invalid_date' && iqcInvalidDateCount > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-950 shadow-xs mt-3">
+            <div className="text-xs leading-relaxed">
+              <span className="font-extrabold">Đang lọc {filteredIqc.length}/{iqcInvalidDateCount} phiếu IQC thiếu hoặc sai định dạng ngày.</span>{' '}
+              Anh có thể bấm <b>Sửa (✏️)</b> từng phiếu, tích chọn nhiều phiếu để <b>Gán ngày hàng loạt</b> hoặc <b>Xóa hàng loạt</b> nếu là dòng rác khi dán Ecount.
+            </div>
+            {iqcAutoFixDateCandidates.size > 0 && (
+              <button
+                type="button"
+                onClick={handleAutoRecoverInvalidIqcDates}
+                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg cursor-pointer shadow-xs transition shrink-0"
+              >
+                Tự động khôi phục ngày ({iqcAutoFixDateCandidates.size} phiếu)
+              </button>
+            )}
+          </div>
+        )}
+
         {/* IQC Bulk Action Indicator Bar */}
         {selectedIqcIds.length > 0 && (
-          <div className="flex items-center justify-between bg-red-50 border border-red-200 rounded-xl p-3 text-red-900 font-sans shadow-xs animate-in fade-in duration-200 mt-4 mb-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-red-50 border border-red-200 rounded-xl p-3 text-red-900 font-sans shadow-xs animate-in fade-in duration-200 mt-4 mb-2">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
               <span className="text-xs font-bold">Đang chọn {selectedIqcIds.length} bản ghi IQC</span>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 py-1">
+                <input
+                  type="date"
+                  value={iqcBulkDateInput}
+                  onChange={(e) => setIqcBulkDateInput(e.target.value)}
+                  className="text-[11px] font-bold text-slate-700 focus:outline-none cursor-pointer"
+                  title="Chọn ngày muốn gán hàng loạt cho các phiếu đang tích"
+                />
+                <button
+                  type="button"
+                  onClick={handleBulkAssignIqcDate}
+                  className="px-2.5 py-0.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold rounded cursor-pointer transition"
+                >
+                  Gán ngày ({selectedIqcIds.length})
+                </button>
+              </div>
               <button
                 type="button"
                 onClick={() => setSelectedIqcIds([])}
@@ -8915,7 +9086,18 @@ return (
                               {r.id}
                             </button>
                           </td>
-                          <td className="py-2 px-1.5 md:p-2.5 text-slate-600 font-semibold text-center whitespace-nowrap text-[10px] md:text-xs">{r.date}</td>
+                          <td className="py-2 px-1.5 md:p-2.5 text-slate-600 font-semibold text-center whitespace-nowrap text-[10px] md:text-xs">
+                            {parseFlexibleDate(r.date) ? (
+                              r.date
+                            ) : (
+                              <span
+                                className="inline-block px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-mono font-bold text-[10px]"
+                                title="Thiếu hoặc sai định dạng ngày — bấm Sửa để cập nhật"
+                              >
+                                {r.date || '(Trống)'}
+                              </span>
+                            )}
+                          </td>
                           <td className="py-2 px-1.5 md:p-2.5">
                             <span className="font-extrabold text-slate-850 block leading-tight text-[10.5px] sm:text-[11px] md:text-xs">{r.supplierName}</span>
                             <span className="text-[9px] sm:text-[10px] text-slate-400 font-bold tracking-wider">{r.supplierId}</span>

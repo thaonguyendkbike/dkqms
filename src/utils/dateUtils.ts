@@ -23,32 +23,83 @@ export function formatDateShortVi(d: Date): string {
   return getLocalDmy(d);
 }
 
-export function parseFlexibleDate(dateStr?: string | null): Date | null {
-  if (!dateStr || typeof dateStr !== 'string') return null;
-  const clean = dateStr.replace(/[\uFEFF\u00A0\u200B]/g, ' ').trim();
-  if (!clean) return null;
+function makeSafeLocalDate(y: number, m: number, d: number): Date | null {
+  if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return null;
+  if (y < 2000 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+  const dt = new Date(y, m - 1, d, 12, 0, 0, 0);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+  return dt;
+}
 
-  // YYYY-MM-DD, YYYY/MM/DD, YYYY.MM.DD (optionally with time or Ecount suffix like "-3")
-  const ymd = clean.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
-  if (ymd) {
-    const y = Number(ymd[1]);
-    const m = Number(ymd[2]);
-    const d = Number(ymd[3]);
-    if (y >= 2000 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-      return new Date(y, m - 1, d, 12, 0, 0, 0);
-    }
+function tryExcelSerialDate(num: number): Date | null {
+  if (!Number.isFinite(num) || num <= 25000 || num >= 90000) return null;
+  const utcMs = Math.round((num - 25569) * 86400 * 1000);
+  const utcDate = new Date(utcMs);
+  if (Number.isNaN(utcDate.getTime())) return null;
+  return makeSafeLocalDate(utcDate.getUTCFullYear(), utcDate.getUTCMonth() + 1, utcDate.getUTCDate());
+}
+
+export function parseFlexibleDate(dateStr?: string | number | Date | null): Date | null {
+  if (dateStr === null || dateStr === undefined) return null;
+
+  if (dateStr instanceof Date) {
+    if (Number.isNaN(dateStr.getTime())) return null;
+    return makeSafeLocalDate(dateStr.getFullYear(), dateStr.getMonth() + 1, dateStr.getDate());
   }
 
-  // DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY (optionally with suffix like "-3")
-  const dmy = clean.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
+  if (typeof dateStr === 'number') {
+    return tryExcelSerialDate(dateStr);
+  }
+
+  if (typeof dateStr !== 'string') return null;
+  const clean = dateStr.replace(/[\uFEFF\u00A0\u200B\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!clean) return null;
+
+  // Excel serial date stored as string (e.g. "46024" or "46024.5")
+  if (/^\d{5}(\.\d+)?$/.test(clean)) {
+    const fromSerial = tryExcelSerialDate(Number(clean));
+    if (fromSerial) return fromSerial;
+  }
+
+  // Compact YYYYMMDD (e.g. "20260102" or "20260102 -3")
+  const compactYmd = clean.match(/(?:^|\D)(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?:\D|$)/);
+  if (compactYmd) {
+    const dt = makeSafeLocalDate(Number(compactYmd[1]), Number(compactYmd[2]), Number(compactYmd[3]));
+    if (dt) return dt;
+  }
+
+  // Vietnamese textual date: "Ngày 02 tháng 01 năm 2026"
+  const viText = clean.match(/ng[aà]y\s*(\d{1,2})\s*th[aá]ng\s*(\d{1,2})\s*n[aă]m\s*(\d{2,4})/i);
+  if (viText) {
+    const d = Number(viText[1]);
+    const m = Number(viText[2]);
+    const rawY = viText[3];
+    const y = rawY.length === 2 ? 2000 + Number(rawY) : Number(rawY);
+    const dt = makeSafeLocalDate(y, m, d);
+    if (dt) return dt;
+  }
+
+  // YYYY-MM-DD, YYYY/MM/DD, YYYY.MM.DD (optionally with time, prefix, or Ecount suffix like "-3")
+  const ymd = clean.match(/(?:^|\D)(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:\D|$)/);
+  if (ymd) {
+    const dt = makeSafeLocalDate(Number(ymd[1]), Number(ymd[2]), Number(ymd[3]));
+    if (dt) return dt;
+  }
+
+  // DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY, DD/MM/YY (including Ecount suffix "-3" and US MM/DD/YYYY auto-swap)
+  const dmy = clean.match(/(?:^|\D)(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})(?:\D|$)/);
   if (dmy) {
-    const d = Number(dmy[1]);
-    const m = Number(dmy[2]);
+    let d = Number(dmy[1]);
+    let m = Number(dmy[2]);
     const rawY = dmy[3];
     const y = rawY.length === 2 ? 2000 + Number(rawY) : Number(rawY);
-    if (y >= 2000 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-      return new Date(y, m - 1, d, 12, 0, 0, 0);
+    if (d <= 12 && m > 12 && m <= 31) {
+      const tmp = d;
+      d = m;
+      m = tmp;
     }
+    const dt = makeSafeLocalDate(y, m, d);
+    if (dt) return dt;
   }
 
   // DD/MM or DD-MM (fallback to current year)
@@ -57,14 +108,14 @@ export function parseFlexibleDate(dateStr?: string | null): Date | null {
     const d = Number(dm[1]);
     const m = Number(dm[2]);
     const y = new Date().getFullYear();
-    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-      return new Date(y, m - 1, d, 12, 0, 0, 0);
-    }
+    const dt = makeSafeLocalDate(y, m, d);
+    if (dt) return dt;
   }
 
   const fallback = new Date(clean);
   if (!Number.isNaN(fallback.getTime())) {
-    return new Date(fallback.getFullYear(), fallback.getMonth(), fallback.getDate(), 12, 0, 0, 0);
+    const dt = makeSafeLocalDate(fallback.getFullYear(), fallback.getMonth() + 1, fallback.getDate());
+    if (dt) return dt;
   }
   return null;
 }
