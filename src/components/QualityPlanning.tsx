@@ -354,6 +354,7 @@ export interface QualityTask {
   month?: number;
   year?: number;
   week?: string;
+  updatedAt?: string;
 }
 
 export const getInitialQmsPlanningTasks = (month: number, year: number): QualityTask[] => {
@@ -1036,13 +1037,14 @@ export default function QualityPlanning({
 
   // --- UNIFIED WRAPPED SETTERS THAT SAVE SYNCHRONOUSLY TO PREVENT RACE CONDITIONS ---
   const saveAndSync = (key: string, data: any) => {
-    localStorage.setItem(key, JSON.stringify(data));
+    const serialized = JSON.stringify(data);
+    localStorage.setItem(key, serialized);
     localStorage.setItem(`${key}_is_dirty`, 'true');
     if (typeof (window as any).syncToServer === 'function') {
       (window as any).syncToServer(key, data);
     }
     try {
-      window.dispatchEvent(new CustomEvent('dk_planning_reload_state', { detail: { key, value: JSON.stringify(data) } }));
+      window.dispatchEvent(new CustomEvent('dk_planning_reload_state', { detail: { key, value: serialized, skipDuplicateSync: true } }));
       window.dispatchEvent(new Event('storage'));
     } catch (err) { }
   };
@@ -1743,6 +1745,25 @@ export default function QualityPlanning({
 
   const skipNextTaskSyncRef = useRef(false);
 
+  // Chỉ lưu & đồng bộ lên Cloud khi có thao tác thực sự của người dùng (KHÔNG bao giờ tự đẩy mảng rỗng/dữ liệu mẫu lúc mới mount)
+  const commitTasksUpdate = (updater: QualityTask[] | ((prev: QualityTask[]) => QualityTask[])) => {
+    const baseList = Array.isArray(stateRef.current?.tasks) ? stateRef.current.tasks : tasks;
+    const nextTasks = typeof updater === 'function' ? updater(baseList) : updater;
+    if (stateRef.current) {
+      stateRef.current.tasks = nextTasks;
+    }
+    skipNextTaskSyncRef.current = true;
+    setTasks(nextTasks);
+    try {
+      saveAndSync('dk_qms_quality_planning_tasks', nextTasks);
+      if (typeof setPlanningTasksProp === 'function') {
+        setPlanningTasksProp(nextTasks);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   // Lắng nghe dữ liệu mới được đẩy từ bên ngoài qua props (ví dụ Firestore onSnapshot từ thiết bị khác)
   useEffect(() => {
     if (Array.isArray(planningTasksProp) && planningTasksProp.length > 0) {
@@ -1753,24 +1774,6 @@ export default function QualityPlanning({
       }
     }
   }, [planningTasksProp]);
-
-  useEffect(() => {
-    try {
-      if (skipNextTaskSyncRef.current) {
-        skipNextTaskSyncRef.current = false;
-        return;
-      }
-      const serialized = JSON.stringify(tasks);
-      if (localStorage.getItem('dk_qms_quality_planning_tasks') !== serialized) {
-        saveAndSync('dk_qms_quality_planning_tasks', tasks);
-        if (typeof setPlanningTasksProp === 'function') {
-          setPlanningTasksProp(tasks);
-        }
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }, [tasks, setPlanningTasksProp]);
 
   const stateRef = useRef({
     customPqcItems,
@@ -2330,7 +2333,7 @@ export default function QualityPlanning({
       return;
     }
 
-    setTasks(prev => {
+    commitTasksUpdate(prev => {
       // Loại bỏ các tác vụ tự động sinh trước đó ở cùng kỳ tháng/năm để tránh trùng lặp chồng lấn số liệu cũ
       const filtered = prev.filter(t => {
         const isCurrentPeriod = (t.month === selectedMonth && t.year === selectedYear);
@@ -2341,7 +2344,8 @@ export default function QualityPlanning({
         return !(isCurrentPeriod && isAutoTask);
       });
 
-      return [...filtered, ...newTasksToSync];
+      const stampedNew = newTasksToSync.map(t => ({ ...t, updatedAt: new Date().toISOString() }));
+      return [...filtered, ...stampedNew];
     });
 
     alert(`✅ Đã cập nhật & đồng bộ thành công ${newTasksToSync.length} tác vụ chuyên môn (PQC/OQC/IQC/SQC) tự động sinh vào Bảng Phân Tác Vụ QMS của Tháng ${selectedMonth}/${selectedYear} ở bên dưới!`);
@@ -3696,7 +3700,7 @@ export default function QualityPlanning({
     const calculatedWeek = planningMode === 'weekly' ? selectedWeek : getWeekFromDateString(finalDeadline);
 
     const newTask: QualityTask = {
-      id: `T-USER-${Math.floor(100 + Math.random() * 900)}`,
+      id: `T-USER-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       section: newTaskSection,
       title: newTaskTitle,
       assignee: newTaskAssignee,
@@ -3706,10 +3710,11 @@ export default function QualityPlanning({
       modelOrSupplier: refStr || undefined,
       month: selectedMonth,
       year: selectedYear,
-      week: calculatedWeek
+      week: calculatedWeek,
+      updatedAt: new Date().toISOString()
     };
 
-    setTasks(prev => [newTask, ...prev]);
+    commitTasksUpdate(prev => [newTask, ...prev]);
     setNewTaskTitle('');
     setNewTaskRef('');
     setNewTaskModel('');
@@ -3878,7 +3883,7 @@ export default function QualityPlanning({
       }
     } else {
       // Custom task
-      setTasks(prev => prev.map(t => {
+      commitTasksUpdate(prev => prev.map(t => {
         if (t.id === id) {
           const { month: dMonth, year: dYear } = parseDateYearMonth(newTaskDeadline, selectedMonth, selectedYear);
           const dWeek = getWeekFromDateString(newTaskDeadline);
@@ -3893,7 +3898,8 @@ export default function QualityPlanning({
             status: newTaskStatus,
             month: dMonth,
             year: dYear,
-            week: dWeek
+            week: dWeek,
+            updatedAt: new Date().toISOString()
           };
         }
         return t;
@@ -4086,10 +4092,10 @@ export default function QualityPlanning({
       return;
     }
 
-    setTasks(prev => prev.map(t => {
+    commitTasksUpdate(prev => prev.map(t => {
       if (t.id === id) {
         const nextStatus = t.status === 'Pending' ? 'In_Progress' : (t.status === 'In_Progress' ? 'Completed' : 'Pending');
-        return { ...t, status: nextStatus };
+        return { ...t, status: nextStatus, updatedAt: new Date().toISOString() };
       }
       return t;
     }));
@@ -4184,7 +4190,7 @@ export default function QualityPlanning({
       if (typeof (window as any).trackDeletedId === 'function') {
         (window as any).trackDeletedId('dk_qms_quality_planning_tasks', id);
       }
-      setTasks(prev => prev.filter(t => t.id !== id));
+      commitTasksUpdate(prev => prev.filter(t => t.id !== id));
     }
   };
 
@@ -4216,21 +4222,23 @@ export default function QualityPlanning({
       return;
     }
 
-    const clonedTasks = prevUncompletedTasks.map(t => {
+    const carryTs = Date.now();
+    const clonedTasks = prevUncompletedTasks.map((t, idx) => {
       const dline = `${selectedYear}-${selectedMonth.toString().padStart(2, '0')}-28`;
       return {
         ...t,
-        id: `T-CARRY-${Math.floor(100 + Math.random() * 900)}`,
+        id: `T-CARRY-${carryTs}-${idx + 1}`,
         title: `[Tồn đọng chuyển tiếp từ T${prevMonth}] ${t.title}`,
         status: 'Pending' as const,
         month: selectedMonth,
         year: selectedYear,
         week: getWeekFromDateString(dline),
-        deadline: dline
+        deadline: dline,
+        updatedAt: new Date().toISOString()
       };
     });
 
-    setTasks(prev => {
+    commitTasksUpdate(prev => {
       // Ngăn trùng tác vụ chuyển tiếp
       const filtered = prev.filter(p => !p.title.startsWith(`[Tồn đọng chuyển tiếp từ T${prevMonth}]`));
       return [...clonedTasks, ...filtered];
@@ -4279,7 +4287,7 @@ export default function QualityPlanning({
 
     const finalDeadline = `${selectedYear}-${selectedMonth.toString().padStart(2, '0')}-28`;
     const newTask: QualityTask = {
-      id: `T-REC-${Math.floor(100 + Math.random() * 900)}`,
+      id: `T-REC-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       section,
       title,
       assignee,
@@ -4289,10 +4297,11 @@ export default function QualityPlanning({
       modelOrSupplier,
       month: selectedMonth,
       year: selectedYear,
-      week: getWeekFromDateString(finalDeadline)
+      week: getWeekFromDateString(finalDeadline),
+      updatedAt: new Date().toISOString()
     };
 
-    setTasks(prev => [newTask, ...prev]);
+    commitTasksUpdate(prev => [newTask, ...prev]);
     alert(`Đã phân bổ kế hoạch phòng ngừa dứt điểm lỗi "${record.defectDetail}" cho dòng xe ${record.model} thành công!`);
   };
 

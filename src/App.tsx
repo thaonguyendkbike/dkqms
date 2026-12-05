@@ -2081,6 +2081,9 @@ export function App() {
   const lastKnownOqcCloudDeletedIds = useRef<string[]>([]);
   const lastKnownCloudOqcCount = useRef<number>(0);
   const hasCompletedInitialCloudLoad = useRef<boolean>(false);
+  const subcollectionListenersReadyRef = useRef<boolean>(false);
+  const knownCloudExistsRef = useRef<Set<string>>(new Set());
+  const syncToServerRef = useRef<(key: string, data: any) => void>(() => {});
   const syncRetryTimer = useRef<NodeJS.Timeout | null>(null);
 
   const MAX_FIRESTORE_SAFE_CHUNK_BYTES = 700000;
@@ -3230,13 +3233,35 @@ export function App() {
         let totalChunksForKey = 0;
 
         let finalVal = val;
-        if (!CHUNKED_KEYS.includes(key) && Array.isArray(val) && lastSyncedValues.current[key]) {
-          try {
-            const baseline = JSON.parse(lastSyncedValues.current[key]);
-            if (Array.isArray(baseline) && baseline.length > 0) {
-              finalVal = smartMergeArrays(baseline, val, key);
+        if (!CHUNKED_KEYS.includes(key) && Array.isArray(val)) {
+          let baselineArr: any[] | null = null;
+          if (lastSyncedValues.current[key]) {
+            try {
+              const parsedBaseline = JSON.parse(lastSyncedValues.current[key]);
+              if (Array.isArray(parsedBaseline) && parsedBaseline.length > 0) {
+                baselineArr = parsedBaseline;
+              }
+            } catch (e) { }
+          } else if (SUBCOLLECTION_KEYS.includes(key)) {
+            // Chốt chặn an toàn tuyệt đối: nếu chưa từng nạp baseline từ Cloud mà chuẩn bị ghi lên Firestore,
+            // bắt buộc đọc bản Cloud hiện tại và hợp nhất (smartMergeArrays) để không bao giờ ghi đè mất dữ liệu mới từ máy khác.
+            try {
+              const liveSnap = await getDoc(docRef);
+              if (liveSnap.exists()) {
+                const liveAssembled = await assembleCloudKeyData(key, liveSnap.data());
+                if (!liveAssembled.failed && Array.isArray(liveAssembled.data) && liveAssembled.data.length > 0) {
+                  baselineArr = liveAssembled.data;
+                  lastSyncedValues.current[key] = JSON.stringify(liveAssembled.data);
+                  knownCloudExistsRef.current.add(key);
+                }
+              }
+            } catch (liveErr) {
+              console.warn(`[Cloud Sync Pre-Write Fetch Warning] for ${key}:`, liveErr);
             }
-          } catch (e) { }
+          }
+          if (baselineArr && baselineArr.length > 0) {
+            finalVal = smartMergeArrays(baselineArr, val, key);
+          }
         }
 
         const shouldWriteChunked =
@@ -3562,7 +3587,11 @@ export function App() {
             const isExplicitlyDirty = localStorage.getItem(`${key}_is_dirty`) === 'true';
             const localSaved = safeStorage.getItem(key) || localStorage.getItem(key);
             let hasUnsyncedData = false;
-            if (!isExplicitlyDirty && hasCompletedInitialCloudLoad.current && SYNCABLE_STARTUP_KEYS.has(key) && localSaved) {
+            const isDeferredCloudKey = SUBCOLLECTION_KEYS.includes(key) || CHUNKED_KEYS.includes(key);
+            const canInferEmptyCloud =
+              !knownCloudExistsRef.current.has(key) &&
+              (!isDeferredCloudKey || subcollectionListenersReadyRef.current);
+            if (!isExplicitlyDirty && hasCompletedInitialCloudLoad.current && canInferEmptyCloud && SYNCABLE_STARTUP_KEYS.has(key) && localSaved) {
               try {
                 const parsed = parseStoredSyncValue(key, localSaved);
                 const hasNonEmptyLocal = Array.isArray(parsed)
@@ -4312,6 +4341,7 @@ export function App() {
   };
 
   // Expose to window so any component (like QualityPlanning.tsx) can call this directly without monkey patching!
+  syncToServerRef.current = syncToServer;
   useEffect(() => {
     (window as any).syncToServer = syncToServer;
     (window as any).trackDeletedId = trackDeletedId;
@@ -4448,6 +4478,8 @@ export function App() {
 
     const loadFromFirestore = async () => {
       hasCompletedInitialCloudLoad.current = false;
+      subcollectionListenersReadyRef.current = false;
+      knownCloudExistsRef.current.clear();
       // Timeout an toàn 15s khởi động tránh treo trạng thái syncing (không đánh dấu initialCloudLoad hoàn tất)
       const startupTimeout = setTimeout(() => {
         setSyncSource('local');
@@ -4644,9 +4676,15 @@ export function App() {
             if (rawData !== null) {
               serverData[key] = rawData;
               rawServerData[key] = rawData;
+              knownCloudExistsRef.current.add(key);
               if (SUBCOLLECTION_KEYS.includes(key)) {
                 legacyRootData[key] = rawData;
                 if (Array.isArray(rawData)) {
+                  const sanitizedBaseline = key === 'dk_daily_logs'
+                    ? sanitizeDailyLogs(rawData)
+                    : (key === 'dk_defects' ? sanitizeDefects(rawData) : rawData);
+                  // Ghi nhận ngay baseline từ Cloud cho SUBCOLLECTION_KEYS để Startup Sync không bao giờ tưởng nhầm Cloud rỗng rồi đẩy cache cũ đè lên!
+                  lastSyncedValues.current[key] = JSON.stringify(sanitizedBaseline);
                   registerSubcollectionKnownServerIds(key, rawData);
                   if (key === 'dk_daily_logs') {
                     registerDailyLogsServerSnapshot(rawData);
@@ -5103,6 +5141,7 @@ export function App() {
         initializedListenerKeys.add(listenerKey);
         if (!initialHydrationCompleted && initializedListenerKeys.size >= totalListeners) {
           initialHydrationCompleted = true;
+          subcollectionListenersReadyRef.current = true;
           hasCompletedInitialCloudLoad.current = true;
           setSyncSource('firestore');
           setSyncStatus('idle');
@@ -9913,12 +9952,13 @@ export function App() {
   // Lắng nghe sự kiện lưu dữ liệu thời gian thực từ QualityPlanning (CustomEvent dk_planning_reload_state)
   useEffect(() => {
     const handlePlanningReload = (e: any) => {
-      const { key, value } = e.detail || {};
+      const { key, value, skipDuplicateSync } = e.detail || {};
       if (key === 'dk_qms_quality_planning_tasks' && value) {
         try {
           const parsed = JSON.parse(value);
           if (Array.isArray(parsed)) {
             const isRemoteOrIdentical =
+              Boolean(skipDuplicateSync) ||
               isRemoteUpdateRef.current[key] ||
               (lastSyncedValues.current[key] !== undefined && isFunctionallyIdentical(value, lastSyncedValues.current[key], key));
             setPlanningTasks(parsed);
@@ -9926,7 +9966,7 @@ export function App() {
             if (!isRemoteOrIdentical) {
               safeStorage.setItem('dk_qms_quality_planning_tasks_is_dirty', 'true');
               if (localDirtyKeys.current) localDirtyKeys.current.add('dk_qms_quality_planning_tasks');
-              syncToServer('dk_qms_quality_planning_tasks', parsed);
+              syncToServerRef.current('dk_qms_quality_planning_tasks', parsed);
             }
           }
         } catch (err) { }
@@ -9935,6 +9975,7 @@ export function App() {
           const parsed = JSON.parse(value);
           if (Array.isArray(parsed)) {
             const isRemoteOrIdentical =
+              Boolean(skipDuplicateSync) ||
               isRemoteUpdateRef.current[key] ||
               (lastSyncedValues.current[key] !== undefined && isFunctionallyIdentical(value, lastSyncedValues.current[key], key));
             setCapas(parsed);
@@ -9942,7 +9983,7 @@ export function App() {
             if (!isRemoteOrIdentical) {
               safeStorage.setItem('dk_capas_is_dirty', 'true');
               if (localDirtyKeys.current) localDirtyKeys.current.add('dk_capas');
-              syncToServer('dk_capas', parsed);
+              syncToServerRef.current('dk_capas', parsed);
             }
           }
         } catch (err) { }
