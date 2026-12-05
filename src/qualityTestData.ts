@@ -103,6 +103,8 @@ export interface OqcColorChangeRecord {
 }
 
 export * from './oqcPartCodesData';
+import type { DKBikeModel } from './types';
+import { INITIAL_OQC_PART_CODES, OqcPartCodeItem } from './oqcPartCodesData';
 
 export const INITIAL_IQC_DATA: IQCRecord[] = [];
 export const INITIAL_PQC_DATA: PQCRecord[] = [];
@@ -146,5 +148,44 @@ export function deduplicateOqcPartCodes<T extends Record<string, any>>(records: 
     }
   });
   return Array.from(seen.values());
+}
+
+/**
+ * Suy ra danh sách Dòng xe (DKBikeModel[]) chuẩn duy nhất từ Bảng mã xe & Màu sắc OQC (dk_oqc_part_codes).
+ * Mọi dropdown chọn Model xe trên toàn hệ thống (CAPA, ECO, Phản ánh KH, BM-KTTD-01, Kế hoạch, IQC/PQC/OQC, /lk...)
+ * đều dùng chung nguồn chuẩn duy nhất này.
+ */
+export function deriveMasterModelsFromOqcPartCodes(
+  partCodes?: OqcPartCodeItem[] | null
+): DKBikeModel[] {
+  const source =
+    Array.isArray(partCodes) && partCodes.length > 0
+      ? deduplicateOqcPartCodes(partCodes)
+      : deduplicateOqcPartCodes(INITIAL_OQC_PART_CODES);
+
+  const uniqueMap = new Map<string, { name: string; code: string }>();
+  source.forEach((item) => {
+    const rawName = String(item?.model || '').trim();
+    if (!rawName) return;
+    const key = rawName.toLowerCase().replace(/\s+/g, ' ');
+    if (!uniqueMap.has(key)) {
+      uniqueMap.set(key, {
+        name: rawName,
+        code: String(item?.partCode || '').trim(),
+      });
+    }
+  });
+
+  const sorted = Array.from(uniqueMap.values()).sort((a, b) =>
+    a.name.localeCompare(b.name, 'vi', { numeric: true, sensitivity: 'base' })
+  );
+
+  return sorted.map((entry, idx) => ({
+    id: `MDL-${String(idx + 1).padStart(2, '0')}`,
+    name: entry.name,
+    code: entry.code || undefined,
+    status: 'Đang sản xuất',
+    releaseYear: 2026,
+  }));
 }
 

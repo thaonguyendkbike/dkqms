@@ -132,7 +132,10 @@ import {
   PQCRecord,
   OQCRecord,
   OqcColorChangeRecord,
-  deduplicateOqcPartCodes
+  OqcPartCodeItem,
+  INITIAL_OQC_PART_CODES,
+  deduplicateOqcPartCodes,
+  deriveMasterModelsFromOqcPartCodes
 } from './qualityTestData';
 import {
   PROD_OVERVIEW_TARGETS,
@@ -2955,7 +2958,6 @@ export function App() {
         else if (key === 'dk_projects') setProjects(serverRecords);
         else if (key === 'dk_copqs') setCopqs(serverRecords);
         else if (key === 'dk_custom_forms') setCustomForms(serverRecords);
-        else if (key === 'dk_models') setModels(mergeMasterModels(serverRecords, INITIAL_MODELS));
         else if (key === 'dk_dealers') setDealers(serverRecords);
         else if (key === 'dk_equipments') setEquipments(serverRecords);
         else if (key === 'dk_maintenance_logs') setMaintenanceLogs(serverRecords);
@@ -3037,7 +3039,6 @@ export function App() {
         else if (key === 'dk_projects') setProjects(mergedList);
         else if (key === 'dk_copqs') setCopqs(mergedList);
         else if (key === 'dk_custom_forms') setCustomForms(mergedList);
-        else if (key === 'dk_models') setModels(mergeMasterModels(mergedList, INITIAL_MODELS));
         else if (key === 'dk_dealers') setDealers(mergedList);
         else if (key === 'dk_equipments') setEquipments(mergedList);
         else if (key === 'dk_maintenance_logs') setMaintenanceLogs(mergedList);
@@ -4923,26 +4924,7 @@ export function App() {
       if (serverData.dk_custom_forms !== undefined && Array.isArray(serverData.dk_custom_forms)) {
         setCustomForms(resolveStartupArrayState('dk_custom_forms', serverData.dk_custom_forms));
       }
-      const isModelsDirty = localStorage.getItem('dk_models_is_dirty') === 'true';
-      if (serverData.dk_models !== undefined && Array.isArray(serverData.dk_models)) {
-        const localSaved = safeStorage.getItem('dk_models') || localStorage.getItem('dk_models');
-        let localParsed: any[] = [];
-        try { localParsed = localSaved ? JSON.parse(localSaved) : []; } catch (e) { }
-        if (!isModelsDirty) {
-          const merged = mergeMasterModels(serverData.dk_models, localParsed.length > 0 ? localParsed : INITIAL_MODELS);
-          const mergedStr = JSON.stringify(merged);
-          setModels(merged);
-          safeStorage.setItem('dk_models', mergedStr);
-          lastSyncedValues.current['dk_models'] = mergedStr;
-          lastSeenValues.current['dk_models'] = mergedStr;
-        } else {
-          // Bảo vệ dữ liệu bẩn của người dùng: Hợp nhất dữ liệu cục bộ với Cloud và đồng bộ
-          const merged = mergeMasterModels(localParsed, serverData.dk_models);
-          setModels(merged);
-          safeStorage.setItem('dk_models', JSON.stringify(merged));
-          syncToServer('dk_models', merged);
-        }
-      }
+      // Danh mục dòng xe (models) được suy ra trực tiếp 100% từ Bảng mã xe OQC (dk_oqc_part_codes)
       if (serverData.dk_dealers !== undefined && Array.isArray(serverData.dk_dealers)) {
         setDealers(resolveStartupArrayState('dk_dealers', serverData.dk_dealers));
       }
@@ -5789,8 +5771,6 @@ export function App() {
             : list;
           if (key === 'dk_staff') {
             finalList = list.length > 0 ? list : sanitizeMasterStaff(list);
-          } else if (key === 'dk_models') {
-            finalList = list.length > 0 ? list : INITIAL_MODELS;
           }
           const finalSerialized = JSON.stringify(finalList);
           safeStorage.setItem(key, finalSerialized);
@@ -5810,10 +5790,6 @@ export function App() {
             setSupplierProductionAudits(finalList);
           } else if (key === 'dk_oqc_handover_list') {
             setOqcHandoverList(finalList);
-          } else if (key === 'dk_models') {
-            if (list.length > 0) {
-              setModels(finalList);
-            }
           } else if (key === 'dk_copqs') {
             setCopqs(finalList);
           } else if (key === 'dk_ptsp_models') {
@@ -6603,7 +6579,65 @@ export function App() {
       }
     }
   }, [firebaseUser, staff]);
-  const [models, setModels] = useState<DKBikeModel[]>(() => getSavedState('dk_models', INITIAL_MODELS));
+  // Nguồn chuẩn duy nhất cho danh sách Dòng xe toàn hệ thống: Bảng mã xe & Màu sắc OQC (dk_oqc_part_codes)
+  const [oqcPartCodesMaster, setOqcPartCodesMaster] = useState<OqcPartCodeItem[]>(() => {
+    try {
+      const saved = safeStorage.getItem('dk_oqc_part_codes');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return deduplicateOqcPartCodes(parsed);
+        }
+      }
+    } catch { }
+    return deduplicateOqcPartCodes(INITIAL_OQC_PART_CODES);
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const reloadFromStorage = () => {
+      try {
+        const saved = safeStorage.getItem('dk_oqc_part_codes');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            const clean = deduplicateOqcPartCodes(parsed);
+            setOqcPartCodesMaster((prev) =>
+              JSON.stringify(prev) === JSON.stringify(clean) ? prev : clean
+            );
+          }
+        }
+      } catch { }
+    };
+    const handleUpdated = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (Array.isArray(detail) && detail.length > 0) {
+        const clean = deduplicateOqcPartCodes(detail);
+        setOqcPartCodesMaster((prev) =>
+          JSON.stringify(prev) === JSON.stringify(clean) ? prev : clean
+        );
+      } else {
+        reloadFromStorage();
+      }
+    };
+    const handleCrossTab = (e: Event) => {
+      const key = (e as CustomEvent)?.detail?.key;
+      if (!key || key === 'dk_oqc_part_codes') reloadFromStorage();
+    };
+    window.addEventListener('dk_oqc_part_codes_updated', handleUpdated);
+    window.addEventListener('dk_storage_cross_tab_sync', handleCrossTab);
+    window.addEventListener('dk_safe_storage_ready', reloadFromStorage);
+    return () => {
+      window.removeEventListener('dk_oqc_part_codes_updated', handleUpdated);
+      window.removeEventListener('dk_storage_cross_tab_sync', handleCrossTab);
+      window.removeEventListener('dk_safe_storage_ready', reloadFromStorage);
+    };
+  }, []);
+
+  const models = useMemo<DKBikeModel[]>(
+    () => deriveMasterModelsFromOqcPartCodes(oqcPartCodesMaster),
+    [oqcPartCodesMaster]
+  );
   const [dealers, setDealers] = useState<Dealer[]>(() => {
     const saved = getSavedState('dk_dealers', INITIAL_DEALERS);
     const merged: Dealer[] = Array.isArray(saved) ? [...saved] : [];
@@ -8581,7 +8615,6 @@ export function App() {
         setFmea([]);
         setQcDetailedTasks([]);
         setStaff([]);
-        setModels([]);
         setEquipments([]);
         setMaintenanceLogs([]);
         setEquipmentIncidents([]);
@@ -8861,11 +8894,7 @@ export function App() {
             break;
           }
           case 'model': {
-            const updated = models.filter(m => m.id !== id);
-            setModels(updated);
-            safeStorage.setItem('dk_models', JSON.stringify(updated));
-            safeStorage.setItem('dk_models_is_dirty', 'true');
-            syncToServer('dk_models', updated);
+            alert('Danh mục Dòng xe hiện được quản lý tập trung tại Bảng mã xe OQC (Kiểm tra chất lượng → OQC → Bảng mã xe).');
             break;
           }
           case 'dealer': {
@@ -9336,11 +9365,10 @@ export function App() {
     }
   }, [staff]);
 
+  // Phản chiếu thụ động sang safeStorage('dk_models') để tương thích mọi trình đọc cũ, KHÔNG ghi đè Cloud vì nguồn chuẩn là dk_oqc_part_codes
   useEffect(() => {
     safeStorage.setItem('dk_models', JSON.stringify(models));
-    if (localStorage.getItem('dk_models_is_dirty') === 'true') {
-      syncToServer('dk_models', models);
-    }
+    try { localStorage.setItem('dk_models_is_dirty', 'false'); } catch { }
   }, [models]);
 
   useEffect(() => {
@@ -9796,10 +9824,10 @@ export function App() {
       setShowSidebar(false);
     }
   };
-  const [masterSubTab, setMasterSubTab] = useState<'staff' | 'supplier' | 'model' | 'dealer'>(() => {
+  const [masterSubTab, setMasterSubTab] = useState<'staff' | 'supplier' | 'dealer'>(() => {
     try {
       const saved = localStorage.getItem('dk_master_sub_tab');
-      if (saved === 'staff' || saved === 'supplier' || saved === 'model' || saved === 'dealer') return saved;
+      if (saved === 'staff' || saved === 'supplier' || saved === 'dealer') return saved;
     } catch (e) { }
     return 'staff';
   });
@@ -22234,7 +22262,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 <div>
                   <h2 className="text-xl font-extrabold text-slate-800">Hệ Thống Quản Lý Danh Sách Gốc (Master Directories System)</h2>
                   <p className="text-xs text-slate-500">
-                    Cơ sở dữ liệu tập trung quản lý Nhân sự, Nhà cung cấp và các Dòng xe Model điện DKBike. Tất cả các mô-đun trong QMS đều đồng bộ dữ liệu trực tiếp từ đây.
+                    Cơ sở dữ liệu tập trung quản lý Nhân sự, Nhà cung cấp và Đại lý / Khách hàng DKBike. Danh mục Dòng xe Model toàn hệ thống đồng bộ trực tiếp từ <strong>Bảng mã xe OQC</strong>.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2 items-center">
@@ -22252,17 +22280,27 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       Nhà Cung Cấp ({suppliers.length})
                     </button>
                     <button
-                      onClick={() => setMasterSubTab('model')}
-                      className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${masterSubTab === 'model' ? 'bg-indigo-600 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}
-                    >
-                      Model Xe ({models.length})
-                    </button>
-                    <button
                       onClick={() => setMasterSubTab('dealer')}
                       className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${masterSubTab === 'dealer' ? 'bg-indigo-600 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}
                       id="master_tab_dealers"
                     >
                       Đại Lý / Khách Hàng ({dealers.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTab('quality_records');
+                        setQcMainSubTab('oqc');
+                        setTimeout(() => {
+                          try {
+                            window.dispatchEvent(new CustomEvent('dk_open_oqc_part_codes'));
+                          } catch { }
+                        }, 80);
+                      }}
+                      className="px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
+                      title="Danh sách Model xe toàn hệ thống lấy trực tiếp từ Bảng mã xe OQC — bấm để mở Bảng mã xe OQC"
+                    >
+                      Bảng mã xe OQC ({models.length} dòng xe) ↗
                     </button>
                   </div>
 
@@ -22651,136 +22689,6 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                </div>
-              )}
-
-              {masterSubTab === 'model' && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in" id="master_model_sub">
-
-                  {/* Addition Form Card */}
-                  <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm h-fit">
-                    <h3 className="font-extrabold text-slate-800 text-sm uppercase tracking-tight mb-4 border-b pb-2 flex items-center gap-2 text-indigo-600">
-                      <Plus className="w-4 h-4" /> Khởi Tạo Model Mới
-                    </h3>
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (!newModelName.trim()) {
-                          alert("Vui lòng nhập tên Model dòng xe!");
-                          return;
-                        }
-                        const nextIdNum = models.length > 0 ? Math.max(...models.map(m => parseInt(m.id.replace('MDL-', '')) || 0)) + 1 : 1;
-                        const newId = `MDL-${nextIdNum.toString().padStart(2, '0')}`;
-                        const newModel = {
-                          id: newId,
-                          name: newModelName.trim(),
-                          status: newModelStatus,
-                          releaseYear: Number(newModelYear) || 2026
-                        };
-                        const updatedModels = [...models, newModel];
-                        setModels(updatedModels);
-                        safeStorage.setItem('dk_models', JSON.stringify(updatedModels));
-                        safeStorage.setItem('dk_models_is_dirty', 'true');
-                        syncToServer('dk_models', updatedModels);
-                        setNewModelName('');
-                        setNewModelStatus('Đang sản xuất');
-                        setNewModelYear(2026);
-                        alert(`Đã khai sinh Model xe điện ${newModelName.trim()} thành công với mã ${newId}!`);
-                      }}
-                      className="space-y-3.5 text-xs text-slate-700 font-semibold"
-                    >
-                      <div>
-                        <label className="block text-[10px] text-slate-400 uppercase font-black mb-1">Mã Model xe</label>
-                        <input
-                          type="text"
-                          disabled
-                          value={`MDL-${(models.length > 0 ? Math.max(...models.map(m => parseInt(m.id.replace('MDL-', '')) || 0)) + 1 : 1).toString().padStart(2, '0')} (Tự động cấp)`}
-                          className="w-full bg-slate-100 border border-slate-200 rounded p-2 text-slate-500 font-mono text-[11px]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[10px] text-slate-400 uppercase font-black mb-1">Tên Dòng Model Điện (Ví dụ: DK Gogo, S3 V2)</label>
-                        <input
-                          type="text"
-                          value={newModelName}
-                          onChange={(e) => setNewModelName(e.target.value)}
-                          placeholder="Tên xe điện mới"
-                          className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 font-bold focus:bg-white text-xs"
-                          required
-                        />
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <label className="block text-[10px] text-slate-400 uppercase font-black mb-1">Năm sản xuất</label>
-                          <input
-                            type="number"
-                            value={newModelYear}
-                            onChange={(e) => setNewModelYear(Number(e.target.value))}
-                            placeholder="2026"
-                            className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 text-xs"
-                            required
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[10px] text-slate-400 uppercase font-black mb-1">Trạng thái phát triển</label>
-                          <select
-                            value={newModelStatus}
-                            onChange={(e) => setNewModelStatus(e.target.value as any)}
-                            className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-850 text-xs"
-                          >
-                            <option value="Đang sản xuất">Đang sản xuất</option>
-                            <option value="Sắp ra mắt">Sắp ra mắt</option>
-                            <option value="R&D">PTSP R&D</option>
-                          </select>
-                        </div>
-                      </div>
-                      <button
-                        type="submit"
-                        className="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg transition-transform hover:scale-[1.02] shadow cursor-pointer mt-2"
-                      >
-                        Thêm Model Mới ✓
-                      </button>
-                    </form>
-                  </div>
-
-                  {/* Listings Grid */}
-                  <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-                    <h3 className="font-extrabold text-slate-800 text-sm uppercase tracking-tight mb-4 border-b pb-2 flex items-center justify-between text-slate-700">
-                      <span>Dòng xe Model đang hoạt động ({models.length})</span>
-                      <span className="text-[10px] text-slate-400 italic">Danh mục tham chiếu KCS, OQC, PQC và PTSP</span>
-                    </h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                      {models.map((model) => (
-                        <div key={model.id} className="p-3 text-center bg-slate-50/50 rounded-xl border border-slate-150 relative group hover:border-indigo-400 hover:bg-white transition flex flex-col items-center justify-between">
-                          <span className="px-1.5 py-0.5 bg-slate-200 text-slate-600 rounded text-[8px] font-mono font-bold mt-1 inline-block uppercase leading-none">{model.id}</span>
-                          <h4 className="font-black text-slate-850 text-xs mt-2 text-center truncate w-full">{model.name}</h4>
-                          <div className="mt-3 flex items-center gap-1.5">
-                            <span className={`w-1.5 h-1.5 rounded-full ${model.status === 'Đang sản xuất' ? 'bg-green-500' : model.status === 'Sắp ra mắt' ? 'bg-amber-400' : 'bg-indigo-500'}`}></span>
-                            <span className="text-[9px] font-bold text-slate-400 uppercase">{model.status}</span>
-                          </div>
-                          <div className="mt-1 text-[9px] text-slate-400 font-mono">Đời xe: {model.releaseYear}</div>
-
-                          <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition flex gap-1">
-                            <button
-                              onClick={() => handleOpenEditModal('model', model)}
-                              className="text-indigo-600 hover:bg-slate-100 p-1 bg-white hover:text-indigo-800 rounded border border-slate-200 shadow-2xs pointer-events-auto cursor-pointer"
-                              title="Sửa xe"
-                            >
-                              <Pencil className="w-2.5 h-2.5" />
-                            </button>
-                            <button
-                              onClick={() => handleDeleteItem('model', model.id)}
-                              className="text-rose-600 hover:bg-rose-50 p-1 bg-white hover:text-rose-850 rounded border border-slate-200 shadow-2xs pointer-events-auto cursor-pointer"
-                              title="Xóa xe"
-                            >
-                              <Trash2 className="w-2.5 h-2.5" />
-                            </button>
                           </div>
                         </div>
                       ))}
@@ -23286,11 +23194,6 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       break;
                     }
                     case 'model': {
-                      const updatedModels = models.map(m => m.id === data.id ? data : m);
-                      setModels(updatedModels);
-                      safeStorage.setItem('dk_models', JSON.stringify(updatedModels));
-                      safeStorage.setItem('dk_models_is_dirty', 'true');
-                      syncToServer('dk_models', updatedModels);
                       break;
                     }
                     case 'dealer':

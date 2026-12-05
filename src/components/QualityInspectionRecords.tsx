@@ -3163,6 +3163,10 @@ export default function QualityInspectionRecords({
     const serialized = JSON.stringify(cleanList);
     safeStorage.setItem('dk_oqc_part_codes', serialized);
     safeStorage.setItem('dk_oqc_part_codes_is_dirty', 'true');
+    // Thông báo tức thì cho App.tsx & các phân hệ khác cập nhật danh sách Model xe từ Bảng mã xe OQC
+    try {
+      window.dispatchEvent(new CustomEvent('dk_oqc_part_codes_updated', { detail: cleanList }));
+    } catch { }
 
     // Đồng bộ 1 document duy nhất lên Cloud (tiết kiệm tối đa quota Firestore)
     if (auth.currentUser && safeStorage.getItem('dk_firebase_quota_exceeded') !== 'true') {
@@ -3197,12 +3201,21 @@ export default function QualityInspectionRecords({
     const handleRemotePartCodes = (e: Event) => {
       const detail = (e as CustomEvent).detail;
       if (Array.isArray(detail) && detail.length > 0) {
-        setOqcPartCodes(normalizeOqcPartCodesList(detail));
+        const nextNormalized = normalizeOqcPartCodesList(detail);
+        setOqcPartCodes((prev) =>
+          JSON.stringify(prev) === JSON.stringify(nextNormalized) ? prev : nextNormalized
+        );
       }
     };
+    const handleOpenPartCodesView = () => {
+      setQcMainSubTab('oqc');
+      setOqcSubView('part_codes');
+    };
     window.addEventListener('dk_oqc_part_codes_updated', handleRemotePartCodes);
+    window.addEventListener('dk_open_oqc_part_codes', handleOpenPartCodesView);
     return () => {
       window.removeEventListener('dk_oqc_part_codes_updated', handleRemotePartCodes);
+      window.removeEventListener('dk_open_oqc_part_codes', handleOpenPartCodesView);
     };
   }, []);
 

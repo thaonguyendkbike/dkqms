@@ -41,7 +41,7 @@ import {
 import XLSXStyle from 'xlsx-js-style';
 import { QualityStaff, DKBikeModel, Supplier, CAPA } from '../types';
 import { safeStorage as localStorage } from '../safeStorage';
-import { OQCRecord } from '../qualityTestData';
+import { OQCRecord, deriveMasterModelsFromOqcPartCodes } from '../qualityTestData';
 import { DAILY_LOG_DATA, DailyLogRecord } from '../dailyLogsData';
 import {
   getMonthWeeks,
@@ -727,18 +727,17 @@ export default function QualityPlanning({
       return Array.from(new Set(modelsProp.map((m: any) => m.name || m.id).filter(Boolean)));
     }
     try {
-      const saved = localStorage.getItem('dk_models');
-      if (saved) {
-        const parsed = JSON.parse(saved);
+      const savedPartCodes = localStorage.getItem('dk_oqc_part_codes');
+      if (savedPartCodes) {
+        const parsed = JSON.parse(savedPartCodes);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return Array.from(new Set(parsed.map((m: any) => m.name || m.id).filter(Boolean)));
+          return deriveMasterModelsFromOqcPartCodes(parsed).map(m => m.name);
         }
       }
     } catch (e) {
-      console.error('Error loading Master Models in QualityPlanning', e);
+      console.error('Error loading Master Models from dk_oqc_part_codes in QualityPlanning', e);
     }
-    // Fallback if empty to static list
-    return DEFAULT_MODELS.map(m => m.name);
+    return deriveMasterModelsFromOqcPartCodes(null).map(m => m.name);
   });
 
   // Master Suppliers from 'dk_suppliers' or suppliersProp
@@ -806,16 +805,16 @@ export default function QualityPlanning({
     }
 
     try {
-      const savedModels = localStorage.getItem('dk_models');
-      if (savedModels) {
-        const parsed = JSON.parse(savedModels);
+      const savedPartCodes = localStorage.getItem('dk_oqc_part_codes');
+      if (savedPartCodes) {
+        const parsed = JSON.parse(savedPartCodes);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const newVal = Array.from(new Set(parsed.map((m: any) => m.name || m.id).filter(Boolean)));
+          const newVal = deriveMasterModelsFromOqcPartCodes(parsed).map(m => m.name);
           setMasterModelNames(prev => isStringArrayEqual(prev, newVal) ? prev : newVal);
         }
       }
     } catch (e) {
-      console.error('Error refreshing Master Models in QualityPlanning', e);
+      console.error('Error refreshing Master Models from dk_oqc_part_codes in QualityPlanning', e);
     }
 
     try {
