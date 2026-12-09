@@ -337,30 +337,6 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
     );
   }, [filteredSheets, searchTerm]);
 
-  // Thống kê KPI tổng quan
-  const kpiStats = useMemo(() => {
-    let totalItems = 0;
-    let passItems = 0;
-    let needFixOrFailItems = 0;
-    let pendingItems = 0;
-
-    filteredSheets.forEach((sheet) => {
-      const st = computeSheetStats(sheet.items);
-      totalItems += st.total;
-      passItems += st.pass;
-      needFixOrFailItems += st.needFix + st.fail;
-      pendingItems += st.pendingCount;
-    });
-
-    return {
-      totalSheets: filteredSheets.length,
-      totalItems,
-      passItems,
-      needFixOrFailItems,
-      pendingItems
-    };
-  }, [filteredSheets]);
-
   // --- Mở Modal Tạo mới ---
   const openCreateModal = () => {
     if (!canEdit) {
@@ -1154,32 +1130,6 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
 
   return (
     <div className="space-y-4">
-      {/* KPI tổng quan */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs">
-          <div className="text-[11px] font-bold text-slate-500">Tổng số phiếu đánh giá</div>
-          <div className="text-2xl font-black text-slate-900 mt-0.5 font-mono">{kpiStats.totalSheets}</div>
-          <div className="text-[11px] text-slate-500 mt-0.5">
-            Tổng cộng <strong>{kpiStats.totalItems}</strong> linh kiện mẫu
-          </div>
-        </div>
-        <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 shadow-2xs">
-          <div className="text-[11px] font-bold text-emerald-700">Linh kiện Đạt</div>
-          <div className="text-2xl font-black text-emerald-700 mt-0.5 font-mono">{kpiStats.passItems}</div>
-          <div className="text-[11px] text-emerald-600 mt-0.5">Đủ điều kiện chốt mẫu chuẩn</div>
-        </div>
-        <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 shadow-2xs">
-          <div className="text-[11px] font-bold text-amber-800">Cần chỉnh sửa / Không đạt</div>
-          <div className="text-2xl font-black text-rose-700 mt-0.5 font-mono">{kpiStats.needFixOrFailItems}</div>
-          <div className="text-[11px] text-amber-700 mt-0.5">Tự động đưa vào BBXN Việt–Trung</div>
-        </div>
-        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 shadow-2xs">
-          <div className="text-[11px] font-bold text-slate-600">Chưa phát / Dùng chung</div>
-          <div className="text-2xl font-black text-slate-800 mt-0.5 font-mono">{kpiStats.pendingItems}</div>
-          <div className="text-[11px] text-slate-500 mt-0.5">Theo dõi bổ sung mẫu hoặc dùng chung</div>
-        </div>
-      </div>
-
       {/* Thanh công cụ chính */}
       <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">

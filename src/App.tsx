@@ -14957,7 +14957,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 }`}
               id="nav_qms_workflow"
             >
-              <Workflow className={`w-5 h-5 shrink-0 ${activeTab === 'qms_workflow' ? 'text-white' : 'text-cyan-500'}`} />
+              <Workflow className={`w-5 h-5 shrink-0 ${activeTab === 'qms_workflow' ? 'text-white' : 'text-indigo-500'}`} />
               Sơ đồ Quy trình QMS
             </button>
 
@@ -14967,7 +14967,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 }`}
               id="nav_kpi_dashboard"
             >
-              <Target className={`w-5 h-5 shrink-0 ${activeTab === 'kpi_dashboard' ? 'text-white' : 'text-amber-500'}`} />
+              <Target className={`w-5 h-5 shrink-0 ${activeTab === 'kpi_dashboard' ? 'text-white' : 'text-indigo-500'}`} />
               Chỉ tiêu & KPI Phòng QLCL
             </button>
 
@@ -14977,7 +14977,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 }`}
               id="nav_tasks"
             >
-              <ShieldCheck className="w-5 h-5 shrink-0" />
+              <ShieldCheck className={`w-5 h-5 shrink-0 ${activeTab === 'tasks' ? 'text-white' : 'text-indigo-500'}`} />
               Hồ sơ khắc phục CAPA ({capas.length})
             </button>
 
@@ -14987,7 +14987,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 }`}
               id="nav_daily_logs"
             >
-              <Clock className={`w-5 h-5 shrink-0 ${activeTab === 'daily_logs' ? 'text-white' : 'text-amber-500'}`} />
+              <Clock className={`w-5 h-5 shrink-0 ${activeTab === 'daily_logs' ? 'text-white' : 'text-indigo-500'}`} />
               Báo cáo ngày QLCL ({dailyLogs.length})
             </button>
 
@@ -15009,7 +15009,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 }`}
               id="nav_quality_inspection_records"
             >
-              <Wrench className={`w-5 h-5 shrink-0 ${activeTab === 'quality_inspection_records' ? 'text-white' : 'text-emerald-500 animate-pulse'}`} />
+              <Wrench className={`w-5 h-5 shrink-0 ${activeTab === 'quality_inspection_records' ? 'text-white' : 'text-indigo-500 animate-pulse'}`} />
               Nhập liệu IQC - PQC - OQC
             </button>
 
@@ -15019,7 +15019,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 }`}
               id="nav_suppliers"
             >
-              <Building2 className={`w-5 h-5 shrink-0 ${activeTab === 'suppliers' ? 'text-white' : 'text-blue-500'}`} />
+              <Building2 className={`w-5 h-5 shrink-0 ${activeTab === 'suppliers' ? 'text-white' : 'text-indigo-500'}`} />
               Nhà cung cấp & PPM
             </button>
 
@@ -15039,7 +15039,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 }`}
               id="nav_defects"
             >
-              <Car className={`w-5 h-5 shrink-0 ${activeTab === 'defects' ? 'text-white' : 'text-orange-500'}`} />
+              <Car className={`w-5 h-5 shrink-0 ${activeTab === 'defects' ? 'text-white' : 'text-indigo-500'}`} />
               Phản ánh Thị trường
             </button>
 
@@ -15049,7 +15049,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 }`}
               id="nav_ecos"
             >
-              <Sliders className={`w-5 h-5 shrink-0 ${activeTab === 'ecos' ? 'text-white' : 'text-rose-500'}`} />
+              <Sliders className={`w-5 h-5 shrink-0 ${activeTab === 'ecos' ? 'text-white' : 'text-indigo-500'}`} />
               Thay đổi kỹ thuật ECO
             </button>
 
@@ -15059,7 +15059,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 }`}
               id="nav_machinery_maintenance"
             >
-              <Wrench className={`w-5 h-5 shrink-0 ${activeTab === 'machinery_maintenance' ? 'text-white' : 'text-amber-500'}`} />
+              <Wrench className={`w-5 h-5 shrink-0 ${activeTab === 'machinery_maintenance' ? 'text-white' : 'text-indigo-500'}`} />
               <span className="flex-1">Thiết bị</span>
               {equipmentIncidents.filter(i => i.status !== 'Resolved').length > 0 && (
                 <span className="bg-rose-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full leading-none animate-pulse">
@@ -15074,7 +15074,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 }`}
               id="nav_copq"
             >
-              <PiggyBank className={`w-5 h-5 shrink-0 ${activeTab === 'copq' ? 'text-white' : 'text-emerald-550'}`} />
+              <PiggyBank className={`w-5 h-5 shrink-0 ${activeTab === 'copq' ? 'text-white' : 'text-indigo-500'}`} />
               Chi phí Chất lượng ({totalCOPQ} Tr)
             </button>
 
