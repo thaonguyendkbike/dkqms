@@ -3859,8 +3859,8 @@ export function App() {
           details = `Sai hỏng: ${item.failureMode || 'Chưa rõ'} (RPN: ${item.rpn || 0})`;
           date = item.dateAnalyzed || '';
         } else if (key === 'dk_ptsp_sample_evaluations') {
-          displayTitle = `Mẫu PTSP: ${item.partName || 'Linh kiện mẫu'} — ${item.supplierName || 'NCC'} [${item.id || itemId}]`;
-          details = `Model: ${item.appliedModels || 'Chung'}. Kết luận: ${item.conclusion || 'Đang thử nghiệm'}`;
+          displayTitle = `Phiếu mẫu PTSP: ${item.title || item.partName || 'Đánh giá LK'} — ${item.supplierName || 'NCC'} [${item.id || itemId}]`;
+          details = `Model: ${item.modelName || item.appliedModels || 'Chung'} (${Array.isArray(item.items) ? item.items.length : 1} LK). Kết luận: ${item.overallConclusion || item.conclusion || 'Đang thử nghiệm'}`;
           date = item.evaluationDate || '';
         } else if (key === 'dk_capas') {
           displayTitle = `CAPA: ${item.title || item.Issue || 'Hồ sơ'} [${item.CAPAID || itemId}]`;
@@ -5992,7 +5992,7 @@ export function App() {
     if (localDirtyKeys.current) localDirtyKeys.current.add('dk_ptsp_sample_evaluations');
     syncToServer('dk_ptsp_sample_evaluations', updated);
     triggerToast(
-      isEdit ? `Đã cập nhật phiếu đánh giá mẫu ${item.id}` : `Đã lưu đánh giá linh kiện mẫu: ${item.partName} (${item.id})`,
+      isEdit ? `Đã cập nhật phiếu đánh giá mẫu ${item.id} (${item.items?.length || 0} LK)` : `Đã lưu phiếu đánh giá mẫu: ${item.title || item.id} (${item.items?.length || 0} LK)`,
       'success'
     );
     return true;

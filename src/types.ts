@@ -371,17 +371,7 @@ export interface PtspModelWorkspaceRecord {
   updatedAt: string;
 }
 
-// 7C. ĐÁNH GIÁ LINH KIỆN MẪU TỪ NHÀ CUNG CẤP CHÀO HÀNG (PTSP)
-export type PtspSampleCriterionStatus = 'Đạt' | 'Không đạt' | 'Cần cải tiến' | 'Không áp dụng';
-
-export interface PtspSampleCriterion {
-  id: string;
-  name: string;
-  requirement: string;
-  actualResult: string;
-  status: PtspSampleCriterionStatus;
-}
-
+// 7C. ĐÁNH GIÁ LINH KIỆN MẪU TỪ NHÀ CUNG CẤP CHÀO HÀNG (PTSP - ĐA LINH KIỆN & BBXN VIỆT-TRUNG)
 export type PtspSampleConclusion =
   | 'Đạt - Đề xuất chọn'
   | 'Đạt có điều kiện / Cần cải tiến'
@@ -394,26 +384,63 @@ export type PtspSampleRound =
   | 'Mẫu lần 3+'
   | 'Mẫu đối chứng';
 
-export interface PtspSamplePartEvaluation {
+export type PtspSampleItemDeliveryStatus =
+  | 'Đã nhận mẫu'
+  | 'Chưa phát / Chưa có mẫu'
+  | 'Dùng chung model khác';
+
+export type PtspSampleItemResult =
+  | 'Đạt'
+  | 'Cần chỉnh sửa'
+  | 'Không đạt'
+  | 'Chưa đánh giá';
+
+export interface PtspSamplePartLineItem {
   id: string;
-  evaluationDate: string;
-  partCategory: string;
-  partName: string;
-  partCode?: string;
-  appliedModels: string;
-  supplierName: string;
-  supplierContact?: string;
-  sampleQty: number;
-  sampleRound: PtspSampleRound;
-  evaluator: string;
-  criteria: PtspSampleCriterion[];
-  pros?: string;
-  cons?: string;
-  conclusion: PtspSampleConclusion;
-  recommendation?: string;
-  images: string[];
+  partNameCn?: string; // 名称 (Tên tiếng Trung)
+  partName: string; // Tên linh kiện
+  unit: string; // Đơn vị (Cái, Bộ, Sợi...)
+  unitCn?: string; // 单位 (个, 套, 副, 根...)
+  plannedQty?: number | ''; // 总数 SL
+  receivedQty?: number | ''; // Thực nhận
+  deliveryStatus: PtspSampleItemDeliveryStatus;
+  commonModelNote?: string; // VD: Chưa có mẫu / Dùng chung Gogo / 通用GOGO
+  result: PtspSampleItemResult;
+  evaluationContent: string; // Đánh giá / Nội dung vấn đề (内容)
+  qualityRequirement?: string; // Yêu cầu chất lượng / Trạng thái mới (质量要求 / 新状态)
+  note?: string; // Ghi chú (备注)
+  imagesOld: string[]; // Hình ảnh mẫu / Trạng thái cũ (Firebase Storage URLs)
+  imagesNew: string[]; // Hình ảnh yêu cầu / Trạng thái mới (Firebase Storage URLs)
+}
+
+export interface PtspSamplePartEvaluation {
+  id: string; // Mã biên bản / Mã phiếu (VD: BBXN-2026-EZ5-01)
+  title: string; // Tiêu đề đợt đánh giá (VD: DK - Danh sách LK mẫu xe EZ5)
+  modelName: string; // Model / Dòng xe áp dụng (VD: DK EZ5)
+  evaluationDate: string; // Ngày lập biên bản (YYYY-MM-DD)
+  receivedDate?: string; // Ngày thực nhận mẫu (YYYY-MM-DD)
+  orderCode?: string; // Đơn đặt hàng
+  supplierName: string; // Nhà cung cấp (Bên B)
+  supplierRep?: string; // Đại diện & Bộ phận Bên B
+  supplierContact?: string; // Điện thoại / Email / Báo giá Bên B
+  evaluator: string; // Đại diện Bên A / Người đánh giá
+  overallConclusion: PtspSampleConclusion;
+  generalNotes?: string;
+  items: PtspSamplePartLineItem[];
   createdAt: string;
   updatedAt: string;
+  // Các trường legacy giữ optional để tương thích ngược dữ liệu cũ (nếu có)
+  appliedModels?: string;
+  partCategory?: string;
+  partName?: string;
+  partCode?: string;
+  sampleQty?: number;
+  sampleRound?: PtspSampleRound;
+  pros?: string;
+  cons?: string;
+  conclusion?: PtspSampleConclusion;
+  recommendation?: string;
+  images?: string[];
 }
 
 // ==========================================
