@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
   ExternalLink,
   FileText,
+  FlaskConical,
   Gauge,
   Link2,
   ListChecks,
@@ -26,13 +27,22 @@ import {
   PtspNewPartItem,
   PtspRoadTestItem,
   PtspSampleCheckItem,
+  PtspSamplePartEvaluation,
   PtspSopGateItem
 } from '../types';
+import PtspSampleEvaluationsTab from './PtspSampleEvaluationsTab';
 
 interface PtspWorkspaceProps {
   modelsList: PtspModelWorkspaceRecord[];
   onSaveModelsList: (nextList: PtspModelWorkspaceRecord[]) => void;
   canEdit: boolean;
+  sampleEvaluations?: PtspSamplePartEvaluation[];
+  onSaveSampleEvaluation?: (item: PtspSamplePartEvaluation, isEdit: boolean) => boolean;
+  onDeleteSampleEvaluation?: (id: string) => void;
+  suppliers?: string[];
+  allModels?: string[];
+  defaultEvaluator?: string;
+  triggerToast?: (msg: string, type?: 'success' | 'info' | 'error') => void;
 }
 
 const createDefaultSampleChecks = (): PtspSampleCheckItem[] => [
@@ -113,7 +123,19 @@ export const DEFAULT_PTSP_MODELS: PtspModelWorkspaceRecord[] = [
   }
 ];
 
-export default function PtspWorkspace({ modelsList, onSaveModelsList, canEdit }: PtspWorkspaceProps) {
+export default function PtspWorkspace({
+  modelsList,
+  onSaveModelsList,
+  canEdit,
+  sampleEvaluations = [],
+  onSaveSampleEvaluation,
+  onDeleteSampleEvaluation,
+  suppliers = [],
+  allModels = [],
+  defaultEvaluator = 'Nguyễn Xuân Thao',
+  triggerToast
+}: PtspWorkspaceProps) {
+  const [mainTab, setMainTab] = useState<'models' | 'sample_parts'>('models');
   const [selectedId, setSelectedId] = useState<string>(() => modelsList[0]?.id || '');
   const [subTab, setSubTab] = useState<'sample_issues' | 'specs_docs' | 'sop'>('sample_issues');
 
@@ -458,7 +480,7 @@ export default function PtspWorkspace({ modelsList, onSaveModelsList, canEdit }:
             Công ty TNHH Xe điện DK Việt Nhật (DKBike) • Đánh giá xe mẫu theo chuẩn, theo dõi Pilot Run &amp; Chốt điều kiện SOP.
           </p>
         </div>
-        {canEdit && (
+        {canEdit && mainTab === 'models' && (
           <button
             type="button"
             onClick={openCreateModel}
@@ -470,7 +492,49 @@ export default function PtspWorkspace({ modelsList, onSaveModelsList, canEdit }:
         )}
       </div>
 
-      {/* Bộ chọn danh sách Model PTSP */}
+      {/* Thanh chuyển Tab cấp 1 của PTSP */}
+      <div className="flex flex-col sm:flex-row border border-slate-300 gap-1.5 bg-slate-100 p-1.5 rounded-xl shadow-xs">
+        <button
+          type="button"
+          onClick={() => setMainTab('models')}
+          className={`flex-1 py-2.5 px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            mainTab === 'models'
+              ? 'bg-indigo-600 text-white shadow-sm border border-indigo-700'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+          }`}
+        >
+          <Bike className="w-4 h-4 shrink-0" />
+          <span>Hồ sơ Model PTSP &amp; SOP ({modelsList.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setMainTab('sample_parts')}
+          className={`flex-1 py-2.5 px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            mainTab === 'sample_parts'
+              ? 'bg-indigo-600 text-white shadow-sm border border-indigo-700'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+          }`}
+        >
+          <FlaskConical className="w-4 h-4 shrink-0" />
+          <span>Đánh giá Linh kiện mẫu — NCC chào hàng ({sampleEvaluations.length})</span>
+        </button>
+      </div>
+
+      {mainTab === 'sample_parts' && onSaveSampleEvaluation && onDeleteSampleEvaluation ? (
+        <PtspSampleEvaluationsTab
+          evaluations={sampleEvaluations}
+          onSaveEvaluation={onSaveSampleEvaluation}
+          onDeleteEvaluation={onDeleteSampleEvaluation}
+          canEdit={canEdit}
+          ptspModelNames={modelsList.map((m) => m.modelName).filter(Boolean)}
+          allModels={allModels}
+          suppliers={suppliers}
+          defaultEvaluator={defaultEvaluator}
+          triggerToast={triggerToast}
+        />
+      ) : (
+        <>
+          {/* Bộ chọn danh sách Model PTSP */}
       <div className="flex flex-wrap items-center gap-2">
         {modelsList.map((m) => {
           const isActive = selectedModel?.id === m.id;
@@ -1218,6 +1282,8 @@ export default function PtspWorkspace({ modelsList, onSaveModelsList, canEdit }:
               </div>
             </div>
           )}
+        </>
+      )}
         </>
       )}
 

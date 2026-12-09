@@ -120,7 +120,7 @@ import {
   INITIAL_EQUIPMENT_INCIDENTS,
   INITIAL_DEALERS
 } from './initialData';
-import { Task, KPI, Supplier, CAPA, PTSPProject, PTSPTask, MarketDefect, ECOChange, COPQMetric, CustomForm, QualityStaff, DKBikeModel, PlanTarget, WeeklyPlan, MonthlyPlan, EquipmentItem, MaintenanceLog, EquipmentIncident, FabricationRepairJob, SupplierProductionAudit, Dealer, ImprovementAction, PartEvaluation, ReportNote, QmsBmSyncRecord, PtspModelWorkspaceRecord } from './types';
+import { Task, KPI, Supplier, CAPA, PTSPProject, PTSPTask, MarketDefect, ECOChange, COPQMetric, CustomForm, QualityStaff, DKBikeModel, PlanTarget, WeeklyPlan, MonthlyPlan, EquipmentItem, MaintenanceLog, EquipmentIncident, FabricationRepairJob, SupplierProductionAudit, Dealer, ImprovementAction, PartEvaluation, ReportNote, QmsBmSyncRecord, PtspModelWorkspaceRecord, PtspSamplePartEvaluation } from './types';
 import { DAILY_LOG_DATA, DailyLogRecord } from './dailyLogsData';
 import { INITIAL_PTSP_TASKS } from './ptspTasksData';
 import {
@@ -2849,6 +2849,7 @@ export function App() {
       dk_weekly_plans: 'Kế hoạch QLCL tuần',
       dk_monthly_plans: 'Kế hoạch QLCL tháng',
       dk_ptsp_tasks: 'Phân hệ PTSP (Phát triển sản phẩm)',
+      dk_ptsp_sample_evaluations: 'Đánh giá linh kiện mẫu PTSP (NCC chào hàng)',
       dk_capas: 'Hồ sơ khắc phục CAPA',
       dk_ecos: 'Yêu cầu thay đổi kỹ thuật ECO',
       dk_daily_logs: 'Nhật trình công việc hằng ngày',
@@ -2944,6 +2945,7 @@ export function App() {
         else if (key === 'dk_weekly_plans') setWeeklyPlans(serverRecords);
         else if (key === 'dk_monthly_plans') setMonthlyPlans(serverRecords);
         else if (key === 'dk_ptsp_tasks') setPtspTasks(resequencePtspTasks(serverRecords));
+        else if (key === 'dk_ptsp_sample_evaluations') setPtspSampleEvaluations(serverRecords);
         else if (key === 'dk_capas') setCapas(serverRecords);
         else if (key === 'dk_ecos') setEcos(serverRecords);
         else if (key === 'dk_daily_logs') setDailyLogs(serverRecords);
@@ -3025,6 +3027,7 @@ export function App() {
         else if (key === 'dk_weekly_plans') setWeeklyPlans(mergedList);
         else if (key === 'dk_monthly_plans') setMonthlyPlans(mergedList);
         else if (key === 'dk_ptsp_tasks') setPtspTasks(resequencePtspTasks(mergedList));
+        else if (key === 'dk_ptsp_sample_evaluations') setPtspSampleEvaluations(mergedList);
         else if (key === 'dk_capas') setCapas(mergedList);
         else if (key === 'dk_ecos') setEcos(mergedList);
         else if (key === 'dk_daily_logs') setDailyLogs(mergedList);
@@ -3855,6 +3858,10 @@ export function App() {
           displayTitle = `FMEA: ${item.processName || 'Quy trình'} [${item.fmeaId || itemId}]`;
           details = `Sai hỏng: ${item.failureMode || 'Chưa rõ'} (RPN: ${item.rpn || 0})`;
           date = item.dateAnalyzed || '';
+        } else if (key === 'dk_ptsp_sample_evaluations') {
+          displayTitle = `Mẫu PTSP: ${item.partName || 'Linh kiện mẫu'} — ${item.supplierName || 'NCC'} [${item.id || itemId}]`;
+          details = `Model: ${item.appliedModels || 'Chung'}. Kết luận: ${item.conclusion || 'Đang thử nghiệm'}`;
+          date = item.evaluationDate || '';
         } else if (key === 'dk_capas') {
           displayTitle = `CAPA: ${item.title || item.Issue || 'Hồ sơ'} [${item.CAPAID || itemId}]`;
           details = `Nguyên nhân: ${item.rootCause || item.RootCause || 'Đang phân tích'}. PIC: ${item.assignee || item.Owner || 'Thao'}`;
@@ -4419,7 +4426,7 @@ export function App() {
       });
 
       const localKeys = [
-        'dk_tasks', 'dk_weekly_plans', 'dk_monthly_plans', 'dk_ptsp_tasks',
+        'dk_tasks', 'dk_weekly_plans', 'dk_monthly_plans', 'dk_ptsp_tasks', 'dk_ptsp_sample_evaluations',
         'dk_capas', 'dk_ecos', 'dk_daily_logs', 'dk_iqc_records',
         'dk_pqc_records', 'dk_oqc_records', 'dk_staff', 'dk_dealers',
         'dk_defects', 'dk_part_evaluations', 'dk_report_notes', 'dk_qms_bm_records', 'dk_fmea', 'dk_improvement_actions', 'dk_oqc_handover_list',
@@ -4442,6 +4449,7 @@ export function App() {
             else if (k === 'dk_weekly_plans') setWeeklyPlans(sanitizedParsed);
             else if (k === 'dk_monthly_plans') setMonthlyPlans(sanitizedParsed);
             else if (k === 'dk_ptsp_tasks') setPtspTasks(resequencePtspTasks(sanitizedParsed));
+            else if (k === 'dk_ptsp_sample_evaluations') setPtspSampleEvaluations(sanitizedParsed);
             else if (k === 'dk_capas') setCapas(sanitizedParsed);
             else if (k === 'dk_ecos') setEcos(sanitizedParsed);
             else if (k === 'dk_daily_logs') setDailyLogs(sanitizedParsed);
@@ -4952,6 +4960,9 @@ export function App() {
       if (serverData.dk_ptsp_models !== undefined && Array.isArray(serverData.dk_ptsp_models)) {
         setPtspModels(resolveStartupArrayState('dk_ptsp_models', serverData.dk_ptsp_models));
       }
+      if (serverData.dk_ptsp_sample_evaluations !== undefined && Array.isArray(serverData.dk_ptsp_sample_evaluations)) {
+        setPtspSampleEvaluations(resolveStartupArrayState('dk_ptsp_sample_evaluations', serverData.dk_ptsp_sample_evaluations));
+      }
       if (serverData.dk_staff_kpi_evaluations !== undefined && typeof serverData.dk_staff_kpi_evaluations === 'object' && !Array.isArray(serverData.dk_staff_kpi_evaluations) && localStorage.getItem('dk_staff_kpi_evaluations_is_dirty') !== 'true') {
         setStaffKpiEvaluations(serverData.dk_staff_kpi_evaluations);
         safeStorage.setItem('dk_staff_kpi_evaluations', JSON.stringify(serverData.dk_staff_kpi_evaluations));
@@ -5348,6 +5359,7 @@ export function App() {
           else if (key === 'dk_weekly_plans') setWeeklyPlans(finalDisplayData);
           else if (key === 'dk_monthly_plans') setMonthlyPlans(finalDisplayData);
           else if (key === 'dk_ptsp_tasks') setPtspTasks(resequencePtspTasks(finalDisplayData));
+          else if (key === 'dk_ptsp_sample_evaluations') setPtspSampleEvaluations(finalDisplayData);
           else if (key === 'dk_qms_quality_planning_tasks') setPlanningTasks(finalDisplayData);
           else if (key === 'dk_capas') {
             setCapas(finalDisplayData);
@@ -5407,6 +5419,7 @@ export function App() {
             else if (key === 'dk_weekly_plans') setWeeklyPlans(sanitizedParsed);
             else if (key === 'dk_monthly_plans') setMonthlyPlans(sanitizedParsed);
             else if (key === 'dk_ptsp_tasks') setPtspTasks(resequencePtspTasks(sanitizedParsed));
+            else if (key === 'dk_ptsp_sample_evaluations') setPtspSampleEvaluations(sanitizedParsed);
             else if (key === 'dk_capas') setCapas(sanitizedParsed);
             else if (key === 'dk_ecos') setEcos(sanitizedParsed);
             else if (key === 'dk_daily_logs') setDailyLogs(sanitizedParsed);
@@ -5963,6 +5976,42 @@ export function App() {
   const [projects, setProjects] = useState<PTSPProject[]>(() => getSavedState('dk_projects', INITIAL_PROJECTS));
   const [ptspTasks, setPtspTasks] = useState<PTSPTask[]>(() => resequencePtspTasks(getSavedState('dk_ptsp_tasks', [])));
   const [ptspModels, setPtspModels] = useState<PtspModelWorkspaceRecord[]>(() => getSavedState('dk_ptsp_models', DEFAULT_PTSP_MODELS));
+  const [ptspSampleEvaluations, setPtspSampleEvaluations] = useState<PtspSamplePartEvaluation[]>(() => getSavedState('dk_ptsp_sample_evaluations', []));
+  const handleSavePtspSampleEvaluation = (item: PtspSamplePartEvaluation, isEdit: boolean): boolean => {
+    if (!isUserAuthorized()) {
+      safeAlert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền nhập/sửa đánh giá linh kiện mẫu.");
+      return false;
+    }
+    const exists = ptspSampleEvaluations.some(x => x.id === item.id);
+    const updated = (isEdit || exists)
+      ? ptspSampleEvaluations.map(x => x.id === item.id ? item : x)
+      : [item, ...ptspSampleEvaluations];
+    setPtspSampleEvaluations(updated);
+    safeStorage.setItem('dk_ptsp_sample_evaluations', JSON.stringify(updated));
+    try { localStorage.setItem('dk_ptsp_sample_evaluations_is_dirty', 'true'); } catch (e) { }
+    if (localDirtyKeys.current) localDirtyKeys.current.add('dk_ptsp_sample_evaluations');
+    syncToServer('dk_ptsp_sample_evaluations', updated);
+    triggerToast(
+      isEdit ? `Đã cập nhật phiếu đánh giá mẫu ${item.id}` : `Đã lưu đánh giá linh kiện mẫu: ${item.partName} (${item.id})`,
+      'success'
+    );
+    return true;
+  };
+  const handleDeletePtspSampleEvaluation = (id: string) => {
+    if (!isUserAuthorized()) {
+      safeAlert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).");
+      return;
+    }
+    if (!window.confirm(`Anh có chắc muốn xóa phiếu đánh giá linh kiện mẫu [${id}] không?`)) return;
+    trackDeletedId('dk_ptsp_sample_evaluations', id);
+    const updated = ptspSampleEvaluations.filter(x => x.id !== id);
+    setPtspSampleEvaluations(updated);
+    safeStorage.setItem('dk_ptsp_sample_evaluations', JSON.stringify(updated));
+    try { localStorage.setItem('dk_ptsp_sample_evaluations_is_dirty', 'true'); } catch (e) { }
+    if (localDirtyKeys.current) localDirtyKeys.current.add('dk_ptsp_sample_evaluations');
+    syncToServer('dk_ptsp_sample_evaluations', updated);
+    triggerToast(`Đã xóa phiếu đánh giá mẫu ${id}`, 'info');
+  };
   const [selectedPtspProject, setSelectedPtspProject] = useState<string>('PRJ-VOLTv2');
   const [editingPtspTask, setEditingPtspTask] = useState<PTSPTask | null>(null);
   const [viewingPtspTask, setViewingPtspTask] = useState<PTSPTask | null>(null);
@@ -9388,6 +9437,10 @@ export function App() {
   useEffect(() => {
     persistAndSyncStateIfChanged('dk_ptsp_models', ptspModels);
   }, [ptspModels]);
+
+  useEffect(() => {
+    persistAndSyncStateIfChanged('dk_ptsp_sample_evaluations', ptspSampleEvaluations);
+  }, [ptspSampleEvaluations]);
 
   useEffect(() => {
     persistAndSyncStateIfChanged('dk_fmea', fmea);
@@ -19399,6 +19452,13 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 if (localDirtyKeys.current) localDirtyKeys.current.add('dk_ptsp_models');
                 syncToServer('dk_ptsp_models', nextList);
               }}
+              sampleEvaluations={ptspSampleEvaluations}
+              onSaveSampleEvaluation={handleSavePtspSampleEvaluation}
+              onDeleteSampleEvaluation={handleDeletePtspSampleEvaluation}
+              suppliers={suppliers.map(s => s.SupplierName || s.name || '').filter(Boolean)}
+              allModels={models.map(m => m.name || m.code || '').filter(Boolean)}
+              defaultEvaluator={currentUser?.name || 'Nguyễn Xuân Thao'}
+              triggerToast={triggerToast}
             />
           )}
 

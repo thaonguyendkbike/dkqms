@@ -371,6 +371,51 @@ export interface PtspModelWorkspaceRecord {
   updatedAt: string;
 }
 
+// 7C. ĐÁNH GIÁ LINH KIỆN MẪU TỪ NHÀ CUNG CẤP CHÀO HÀNG (PTSP)
+export type PtspSampleCriterionStatus = 'Đạt' | 'Không đạt' | 'Cần cải tiến' | 'Không áp dụng';
+
+export interface PtspSampleCriterion {
+  id: string;
+  name: string;
+  requirement: string;
+  actualResult: string;
+  status: PtspSampleCriterionStatus;
+}
+
+export type PtspSampleConclusion =
+  | 'Đạt - Đề xuất chọn'
+  | 'Đạt có điều kiện / Cần cải tiến'
+  | 'Đang thử nghiệm'
+  | 'Không đạt - Loại';
+
+export type PtspSampleRound =
+  | 'Mẫu lần 1'
+  | 'Mẫu lần 2 (Cải tiến)'
+  | 'Mẫu lần 3+'
+  | 'Mẫu đối chứng';
+
+export interface PtspSamplePartEvaluation {
+  id: string;
+  evaluationDate: string;
+  partCategory: string;
+  partName: string;
+  partCode?: string;
+  appliedModels: string;
+  supplierName: string;
+  supplierContact?: string;
+  sampleQty: number;
+  sampleRound: PtspSampleRound;
+  evaluator: string;
+  criteria: PtspSampleCriterion[];
+  pros?: string;
+  cons?: string;
+  conclusion: PtspSampleConclusion;
+  recommendation?: string;
+  images: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 // ==========================================
 // 8. ENGINEERING CHANGES TABLE (Thay đổi thiết kế kỹ thuật - ECO/ECR)
 // ==========================================
