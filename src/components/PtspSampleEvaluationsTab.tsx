@@ -3,6 +3,7 @@ import {
   Camera,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Cloud,
@@ -87,6 +88,19 @@ const CONCLUSION_OPTIONS: {
 ];
 
 const UNIT_OPTIONS = Object.keys(UNIT_CN_MAP);
+
+type BbxnPrintLang = 'vi_zh' | 'vi' | 'zh' | 'en';
+
+const BBXN_PRINT_LANG_OPTIONS: {
+  value: BbxnPrintLang;
+  label: string;
+  sub: string;
+}[] = [
+  { value: 'vi_zh', label: 'Tiếng Việt + Trung', sub: 'Song ngữ Việt – 中文' },
+  { value: 'vi', label: 'Tiếng Việt', sub: 'Bản thuần Việt' },
+  { value: 'zh', label: 'Tiếng Trung', sub: '中文版本 (Gửi NCC TQ)' },
+  { value: 'en', label: 'Tiếng Anh', sub: 'English Version' }
+];
 
 const getTodayIso = (): string => {
   const now = new Date();
@@ -224,6 +238,8 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
 
   // Lightbox phóng to ảnh
   const [lightboxState, setLightboxState] = useState<{ images: string[]; index: number; caption?: string } | null>(null);
+  // Dropdown chọn phiên bản ngôn ngữ in Biên bản Xác nhận (4 phiên bản: Việt+Trung, Việt, Trung, Anh)
+  const [openPrintMenuKey, setOpenPrintMenuKey] = useState<string | null>(null);
 
   // Gợi ý Model, NCC, Tên linh kiện
   const suggestedModels = useMemo(() => {
@@ -659,39 +675,30 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
     }
   };
 
-  // --- In A4: (1) Danh sách đánh giá tất cả LK HOẶC (2) Biên bản xác nhận Việt - Trung ---
-  const handlePrintSheet = (rawRec: PtspSamplePartEvaluation, mode: 'list' | 'bbxn') => {
+  // --- In A4: (1) Danh sách đánh giá tất cả LK HOẶC (2) Biên bản xác nhận 4 phiên bản ngôn ngữ ---
+  const handlePrintSheet = (
+    rawRec: PtspSamplePartEvaluation,
+    mode: 'list' | 'bbxn',
+    lang: BbxnPrintLang = 'vi_zh'
+  ) => {
     const rec = normalizePtspSampleEvaluation(rawRec);
     const win = window.open('', '_blank', 'width=1120,height=840');
     if (!win) return;
 
     if (mode === 'bbxn') {
       const confirmItems = getActionableConfirmItems(rec.items);
-      win.document.open();
-      win.document.write(`<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <title>Biên bản xác nhận linh kiện - ${escapeHtml(rec.id)}</title>
-  <style>
-    @page { size: A4 portrait; margin: 11mm; }
-    body { font-family: "Times New Roman", Arial, sans-serif; color: #0f172a; font-size: 11.5px; margin: 0; line-height: 1.4; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
-    th, td { border: 1px solid #334155; padding: 5px 6px; vertical-align: top; }
-    th { background: #e2e8f0; text-align: center; }
-    .hdr-brand { text-align: center; font-weight: bold; color: #0213b0; background: #eff6ff; }
-    .hdr-title { text-align: center; font-weight: bold; font-size: 13.5px; }
-    .sec { background: #1e3a8a; color: #fff; font-weight: bold; padding: 4px 8px; margin: 8px 0 4px; font-size: 11.5px; }
-    .center { text-align: center; }
-    .imgs { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 4px; }
-    .imgs img { width: 88px; height: 88px; object-fit: cover; border: 1px solid #cbd5e1; border-radius: 3px; }
-    .warn { background: #fef9c3; border: 1px solid #eab308; padding: 6px 8px; font-style: italic; font-weight: bold; margin-top: 8px; }
-    .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 18px; text-align: center; }
-    .sign-space { height: 60px; }
-  </style>
-</head>
-<body>
-  <table>
+      const htmlLang = lang === 'zh' ? 'zh-CN' : lang === 'en' ? 'en' : 'vi';
+
+      const docTitle =
+        lang === 'zh'
+          ? `零部件确认记录 - ${rec.id}`
+          : lang === 'en'
+          ? `Component Quality Confirmation Record - ${rec.id}`
+          : `Biên bản xác nhận linh kiện - ${rec.id}`;
+
+      const headerTableHtml =
+        lang === 'vi_zh'
+          ? `<table>
     <tr>
       <td class="hdr-brand" style="width:28%;">
         CÔNG TY TNHH XE ĐIỆN DK VIỆT NHẬT<br/>(DKBIKE)<br/>
@@ -718,59 +725,276 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
         在下单过程中或发货前，该记录必须由双方代表签署确认。
       </td>
     </tr>
-  </table>
-
-  <div class="sec">I. THÔNG TIN CHUNG / 基本信息</div>
-  <table>
+  </table>`
+          : lang === 'vi'
+          ? `<table>
     <tr>
-      <td style="width:50%;"><strong>Mã biên bản:</strong> ${escapeHtml(rec.id)}</td>
-      <td style="width:50%;"><strong>Ngày lập biên bản:</strong> ${escapeHtml(formatDateVn(rec.evaluationDate))}</td>
-    </tr>
-    <tr>
-      <td><strong>Model / Cụm linh kiện:</strong> ${escapeHtml(rec.modelName || rec.title)}</td>
-      <td><strong>Đơn đặt hàng:</strong> ${escapeHtml(rec.orderCode || '—')}</td>
-    </tr>
-  </table>
-
-  <div class="sec">II. THÔNG TIN CÁC BÊN / 双方信息</div>
-  <table>
-    <tr>
-      <td style="width:24%;background:#f1f5f9;"><strong>Bên A (Bên Yêu cầu)</strong></td>
-      <td>
-        <strong>Công ty TNHH Xe điện DK Việt Nhật (DKBike)</strong><br/>
-        Đại diện: ${escapeHtml(rec.evaluator || 'Nguyễn Xuân Thao')} — Phòng: Quản lý chất lượng (QLCL)
+      <td class="hdr-brand" style="width:34%;">
+        CÔNG TY TNHH XE ĐIỆN DK VIỆT NHẬT<br/>(DKBIKE)<br/>
+        <span style="font-weight:normal;font-size:10px;color:#334155;">Phòng Quản lý chất lượng (QLCL / DK QMS)<br/>Xe cho cả gia đình</span>
+      </td>
+      <td class="hdr-title" style="width:66%;vertical-align:middle;">
+        BIÊN BẢN XÁC NHẬN LINH KIỆN<br/>
+        <span style="font-size:11.5px;font-weight:normal;">Yêu cầu về chất lượng linh kiện</span>
       </td>
     </tr>
     <tr>
-      <td style="background:#f1f5f9;"><strong>Bên B (Bên Cung Cấp)</strong></td>
+      <td colspan="2" style="font-size:10.5px;background:#f8fafc;">
+        Biên bản có chức năng xác nhận linh kiện, xác nhận hạng mục chỉnh sửa linh kiện. Biên bản được Bộ phận Quản lý chất lượng lập khi phát sinh đơn mua hàng mới từ Bộ phận Cung ứng của DK. Biên bản BẮT BUỘC phải được ký kết giữa đại diện 2 bên trong quá trình đặt hàng hoặc trước khi phát hàng cho DK.
+      </td>
+    </tr>
+  </table>`
+          : lang === 'zh'
+          ? `<table>
+    <tr>
+      <td class="hdr-brand" style="width:34%;">
+        越日DK电动车有限责任公司<br/>(DKBIKE)<br/>
+        <span style="font-weight:normal;font-size:10px;color:#334155;">质量管理部 (QLCL / DK QMS)<br/>全家人的电动车</span>
+      </td>
+      <td class="hdr-title" style="width:66%;vertical-align:middle;">
+        零部件确认记录<br/>
+        <span style="font-size:11.5px;font-weight:normal;">零部件质量要求</span>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="2" style="font-size:10.5px;background:#f8fafc;">
+        该记录具有确认零部件、确认零部件修改项目的功能。该记录由DK供应部门提出新采购订单时，由质量管理部编制。在下单过程中或发货前，该记录必须由双方代表签署确认。
+      </td>
+    </tr>
+  </table>`
+          : `<table>
+    <tr>
+      <td class="hdr-brand" style="width:34%;">
+        DK VIET NHAT ELECTRIC VEHICLE CO., LTD.<br/>(DKBIKE)<br/>
+        <span style="font-weight:normal;font-size:10px;color:#334155;">Quality Management Department (DK QMS)<br/>Vehicles for the Whole Family</span>
+      </td>
+      <td class="hdr-title" style="width:66%;vertical-align:middle;">
+        COMPONENT QUALITY CONFIRMATION RECORD<br/>
+        <span style="font-size:11.5px;font-weight:normal;">Component Quality Requirements</span>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="2" style="font-size:10.5px;background:#f8fafc;">
+        This record serves to confirm components and component modification items. It is prepared by the Quality Management Department when a new purchase order is issued by DK's Supply Department. This record MUST be signed by representatives of both parties during ordering or prior to shipment to DK.
+      </td>
+    </tr>
+  </table>`;
+
+      const labels =
+        lang === 'vi_zh'
+          ? {
+              sec1: 'I. THÔNG TIN CHUNG / 基本信息',
+              code: 'Mã biên bản / 记录编号:',
+              date: 'Ngày lập biên bản / 编制日期:',
+              model: 'Model / Cụm linh kiện / 车型:',
+              po: 'Đơn đặt hàng / 采购订单号:',
+              sec2: 'II. THÔNG TIN CÁC BÊN / 双方信息',
+              partyA: 'Bên A (Bên Yêu cầu)<br/>甲方 (需方)',
+              partyACompany: 'Công ty TNHH Xe điện DK Việt Nhật (DKBike)',
+              partyARep: `Đại diện / 代表: ${escapeHtml(rec.evaluator || 'Nguyễn Xuân Thao')} — Phòng Quản lý chất lượng (QLCL)`,
+              partyB: 'Bên B (Bên Cung Cấp)<br/>乙方 (供方)',
+              partyBName: 'Nhà cung cấp / 供应商:',
+              partyBRep: 'Đại diện / Bộ phận / 代表:',
+              partyBContact: 'Liên hệ / 联系方式:',
+              sec3: `III. DANH MỤC LINH KIỆN XÁC NHẬN / 需进行质量确认的零部件清单 (${confirmItems.length})`,
+              thStt: 'STT<br/>序号',
+              thName: 'Tên linh kiện<br/>零部件名称',
+              thContent: 'Nội dung<br/>内容',
+              thOld: 'Hình ảnh / Trạng thái cũ<br/>示意图片 / 原始状态',
+              thNew: 'Yêu cầu CL / Trạng thái mới<br/>质量要求 / 新状态',
+              thNote: 'Ghi chú<br/>备注',
+              emptyMsg:
+                'Tất cả linh kiện mẫu đã đánh giá đều ĐẠT, không phát sinh hạng mục cần chỉnh sửa. / 所有评估样品零部件均合格，无需修改项目。',
+              warn: 'Đề nghị nhà cung cấp đọc rõ nội dung DK yêu cầu, xác nhận lại chất lượng linh kiện. In 1 bản đã có chữ ký của DK và ký 1 bản gửi lại cho DK.<br/>请供应商认真阅读DK的要求内容，并确认零部件的质量。请打印一份已有DK签字的文件，并签署后返还一份给DK。',
+              signATitle: 'BÊN A / 甲方',
+              signACompany: 'Đại diện Công ty TNHH Xe điện DK Việt Nhật (DKBike)',
+              signBTitle: 'BÊN B / 乙方',
+              signBCompany: `Đại diện Nhà cung cấp / 供应商代表: ${escapeHtml(rec.supplierName || '…………………')}`,
+              signBHint: '(Ký, ghi rõ họ tên & đóng dấu / 签字并盖章)'
+            }
+          : lang === 'vi'
+          ? {
+              sec1: 'I. THÔNG TIN CHUNG',
+              code: 'Mã biên bản:',
+              date: 'Ngày lập biên bản:',
+              model: 'Model / Cụm linh kiện:',
+              po: 'Đơn đặt hàng:',
+              sec2: 'II. THÔNG TIN CÁC BÊN',
+              partyA: 'Bên A (Bên Yêu cầu)',
+              partyACompany: 'Công ty TNHH Xe điện DK Việt Nhật (DKBike)',
+              partyARep: `Đại diện: ${escapeHtml(rec.evaluator || 'Nguyễn Xuân Thao')} — Phòng: Quản lý chất lượng (QLCL)`,
+              partyB: 'Bên B (Bên Cung Cấp)',
+              partyBName: 'Nhà cung cấp:',
+              partyBRep: 'Đại diện / Bộ phận:',
+              partyBContact: 'Liên hệ:',
+              sec3: `III. DANH MỤC LINH KIỆN XÁC NHẬN (${confirmItems.length} hạng mục)`,
+              thStt: 'STT',
+              thName: 'Tên linh kiện',
+              thContent: 'Nội dung',
+              thOld: 'Hình ảnh minh họa / Trạng thái cũ',
+              thNew: 'Yêu cầu chất lượng / Trạng thái mới',
+              thNote: 'Ghi chú',
+              emptyMsg: 'Tất cả linh kiện mẫu đã đánh giá đều ĐẠT, không phát sinh hạng mục cần chỉnh sửa.',
+              warn: 'Đề nghị nhà cung cấp đọc rõ nội dung DK yêu cầu, xác nhận lại chất lượng linh kiện. In 1 bản đã có chữ ký của DK và ký 1 bản gửi lại cho DK.',
+              signATitle: 'BÊN A',
+              signACompany: 'Đại diện Công ty TNHH Xe điện DK Việt Nhật (DKBike)',
+              signBTitle: 'BÊN B',
+              signBCompany: `Đại diện Nhà cung cấp: ${escapeHtml(rec.supplierName || '…………………')}`,
+              signBHint: '(Ký, ghi rõ họ tên & đóng dấu)'
+            }
+          : lang === 'zh'
+          ? {
+              sec1: '一、基本信息',
+              code: '记录编号：',
+              date: '编制日期：',
+              model: '车型 / 零部件组：',
+              po: '采购订单号：',
+              sec2: '二、双方信息',
+              partyA: '甲方 (需方)',
+              partyACompany: '越日DK电动车有限责任公司 (DKBike)',
+              partyARep: `代表：${escapeHtml(rec.evaluator || 'Nguyễn Xuân Thao')} — 部门：质量管理部 (QLCL)`,
+              partyB: '乙方 (供方)',
+              partyBName: '供应商名称：',
+              partyBRep: '代表 / 部门：',
+              partyBContact: '联系方式：',
+              sec3: `三、需进行质量确认的零部件清单 (共 ${confirmItems.length} 项)`,
+              thStt: '序号',
+              thName: '零部件名称',
+              thContent: '内容',
+              thOld: '示意图片 / 原始状态',
+              thNew: '质量要求 / 新状态',
+              thNote: '备注',
+              emptyMsg: '所有评估样品零部件均合格，无需修改项目。',
+              warn: '请供应商认真阅读DK的要求内容，并确认零部件的质量。请打印一份已有DK签字的文件，并签署后返还一份给DK。',
+              signATitle: '甲方',
+              signACompany: '越日DK电动车有限责任公司代表 (DKBike)',
+              signBTitle: '乙方',
+              signBCompany: `供应商代表：${escapeHtml(rec.supplierName || '…………………')}`,
+              signBHint: '（签字、正楷姓名并盖章）'
+            }
+          : {
+              sec1: 'I. GENERAL INFORMATION',
+              code: 'Record No.:',
+              date: 'Issue Date:',
+              model: 'Vehicle Model / Component Group:',
+              po: 'Purchase Order No.:',
+              sec2: 'II. PARTY INFORMATION',
+              partyA: 'Party A (Requester)',
+              partyACompany: 'DK Viet Nhat Electric Vehicle Co., Ltd. (DKBike)',
+              partyARep: `Representative: ${escapeHtml(rec.evaluator || 'Nguyen Xuan Thao')} — Dept: Quality Management (DK QMS)`,
+              partyB: 'Party B (Supplier)',
+              partyBName: 'Supplier:',
+              partyBRep: 'Representative / Dept:',
+              partyBContact: 'Contact:',
+              sec3: `III. LIST OF COMPONENTS FOR QUALITY CONFIRMATION (${confirmItems.length} items)`,
+              thStt: 'No.',
+              thName: 'Component Name',
+              thContent: 'Issue / Details',
+              thOld: 'Reference Photo / Current Condition',
+              thNew: 'Quality Requirement / New Condition',
+              thNote: 'Remarks',
+              emptyMsg: 'All evaluated sample components PASS quality requirements; no modification items required.',
+              warn: "Please carefully review DK's requirements and confirm the component quality. Print one copy signed by DK, sign it, and return a signed copy to DK.",
+              signATitle: 'PARTY A',
+              signACompany: 'Representative of DK Viet Nhat Electric Vehicle Co., Ltd. (DKBike)',
+              signBTitle: 'PARTY B',
+              signBCompany: `Supplier Representative: ${escapeHtml(rec.supplierName || '…………………')}`,
+              signBHint: '(Signature, Full Name & Company Stamp)'
+            };
+
+      const renderPartNameCell = (it: PtspSamplePartLineItem) => {
+        if (lang === 'zh') {
+          const primary = it.partNameCn || it.partName;
+          const secondary = it.partNameCn && it.partName && it.partNameCn !== it.partName ? it.partName : '';
+          return `<strong>${escapeHtml(primary)}</strong>${
+            secondary ? `<br/><span style="color:#475569;font-size:10.5px;">${escapeHtml(secondary)}</span>` : ''
+          }`;
+        }
+        if (lang === 'vi') {
+          return `<strong>${escapeHtml(it.partName)}</strong>`;
+        }
+        return `<strong>${escapeHtml(it.partName)}</strong>${
+          it.partNameCn ? `<br/><span style="color:#475569;font-size:10.5px;">${escapeHtml(it.partNameCn)}</span>` : ''
+        }`;
+      };
+
+      win.document.open();
+      win.document.write(`<!DOCTYPE html>
+<html lang="${htmlLang}">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeHtml(docTitle)}</title>
+  <style>
+    @page { size: A4 portrait; margin: 11mm; }
+    body { font-family: "Times New Roman", "Microsoft YaHei", Arial, sans-serif; color: #0f172a; font-size: 11.5px; margin: 0; line-height: 1.4; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+    th, td { border: 1px solid #334155; padding: 5px 6px; vertical-align: top; }
+    th { background: #e2e8f0; text-align: center; }
+    .hdr-brand { text-align: center; font-weight: bold; color: #0213b0; background: #eff6ff; }
+    .hdr-title { text-align: center; font-weight: bold; font-size: 13.5px; }
+    .sec { background: #1e3a8a; color: #fff; font-weight: bold; padding: 4px 8px; margin: 8px 0 4px; font-size: 11.5px; }
+    .center { text-align: center; }
+    .imgs { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 4px; }
+    .imgs img { width: 88px; height: 88px; object-fit: cover; border: 1px solid #cbd5e1; border-radius: 3px; }
+    .warn { background: #fef9c3; border: 1px solid #eab308; padding: 6px 8px; font-style: italic; font-weight: bold; margin-top: 8px; }
+    .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 18px; text-align: center; }
+    .sign-space { height: 60px; }
+  </style>
+</head>
+<body>
+  ${headerTableHtml}
+
+  <div class="sec">${labels.sec1}</div>
+  <table>
+    <tr>
+      <td style="width:50%;"><strong>${labels.code}</strong> ${escapeHtml(rec.id)}</td>
+      <td style="width:50%;"><strong>${labels.date}</strong> ${escapeHtml(formatDateVn(rec.evaluationDate))}</td>
+    </tr>
+    <tr>
+      <td><strong>${labels.model}</strong> ${escapeHtml(rec.modelName || rec.title)}</td>
+      <td><strong>${labels.po}</strong> ${escapeHtml(rec.orderCode || '—')}</td>
+    </tr>
+  </table>
+
+  <div class="sec">${labels.sec2}</div>
+  <table>
+    <tr>
+      <td style="width:24%;background:#f1f5f9;"><strong>${labels.partyA}</strong></td>
       <td>
-        <strong>Nhà cung cấp:</strong> ${escapeHtml(rec.supplierName || '……………………………')}<br/>
-        Đại diện / Bộ phận: ${escapeHtml(rec.supplierRep || '……………………………')} &nbsp;|&nbsp; Liên hệ: ${escapeHtml(rec.supplierContact || '……………………………')}
+        <strong>${labels.partyACompany}</strong><br/>
+        ${labels.partyARep}
+      </td>
+    </tr>
+    <tr>
+      <td style="background:#f1f5f9;"><strong>${labels.partyB}</strong></td>
+      <td>
+        <strong>${labels.partyBName}</strong> ${escapeHtml(rec.supplierName || '……………………………')}<br/>
+        ${labels.partyBRep} ${escapeHtml(rec.supplierRep || '……………………………')} &nbsp;|&nbsp; ${labels.partyBContact} ${escapeHtml(rec.supplierContact || '……………………………')}
       </td>
     </tr>
   </table>
 
-  <div class="sec">III. DANH MỤC LINH KIỆN XÁC NHẬN / 需进行质量确认的零部件清单 (${confirmItems.length} hạng mục)</div>
+  <div class="sec">${labels.sec3}</div>
   <table>
     <thead>
       <tr>
-        <th style="width:32px;">STT<br/>序号</th>
-        <th style="width:16%;">Tên linh kiện<br/>零部件名称</th>
-        <th style="width:22%;">Nội dung<br/>内容</th>
-        <th style="width:22%;">Hình ảnh / Trạng thái cũ<br/>示意图片 / 原始状态</th>
-        <th style="width:24%;">Yêu cầu CL / Trạng thái mới<br/>质量要求 / 新状态</th>
-        <th style="width:12%;">Ghi chú<br/>备注</th>
+        <th style="width:36px;">${labels.thStt}</th>
+        <th style="width:16%;">${labels.thName}</th>
+        <th style="width:22%;">${labels.thContent}</th>
+        <th style="width:22%;">${labels.thOld}</th>
+        <th style="width:24%;">${labels.thNew}</th>
+        <th style="width:12%;">${labels.thNote}</th>
       </tr>
     </thead>
     <tbody>
       ${
         confirmItems.length === 0
-          ? `<tr><td colspan="6" class="center" style="padding:12px;">Tất cả linh kiện mẫu đã đánh giá đều ĐẠT, không phát sinh hạng mục cần chỉnh sửa.</td></tr>`
+          ? `<tr><td colspan="6" class="center" style="padding:12px;">${labels.emptyMsg}</td></tr>`
           : confirmItems
               .map(
                 (it, idx) => `<tr>
                 <td class="center">${idx + 1}</td>
-                <td><strong>${escapeHtml(it.partName)}</strong>${it.partNameCn ? `<br/><span style="color:#475569;font-size:10.5px;">${escapeHtml(it.partNameCn)}</span>` : ''}</td>
+                <td>${renderPartNameCell(it)}</td>
                 <td style="white-space:pre-line;">${escapeHtml(it.evaluationContent || it.result)}</td>
                 <td class="center">
                   ${
@@ -795,24 +1019,21 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
     </tbody>
   </table>
 
-  <div class="warn">
-    Đề nghị nhà cung cấp đọc rõ nội dung DK yêu cầu, xác nhận lại chất lượng linh kiện. In 1 bản đã có chữ ký của DK và ký 1 bản gửi lại cho DK.<br/>
-    请供应商认真阅读DK的要求内容，并确认零部件的质量。请打印一份已有DK签字的文件，并签署后返还一份给DK。
-  </div>
+  <div class="warn">${labels.warn}</div>
 
   <div class="sign">
     <div>
-      <strong>BÊN A / 甲方</strong><br/>
-      Đại diện Công ty TNHH Xe điện DK Việt Nhật (DKBike)
+      <strong>${labels.signATitle}</strong><br/>
+      ${labels.signACompany}
       <div class="sign-space"></div>
       <strong>${escapeHtml(rec.evaluator || 'Nguyễn Xuân Thao')}</strong><br/>
       <span style="font-size:10.5px;">${escapeHtml(formatDateVn(rec.evaluationDate))}</span>
     </div>
     <div>
-      <strong>BÊN B / 乙方</strong><br/>
-      Đại diện Nhà cung cấp: ${escapeHtml(rec.supplierName || '…………………')}
+      <strong>${labels.signBTitle}</strong><br/>
+      ${labels.signBCompany}
       <div class="sign-space"></div>
-      <span style="font-size:10.5px;">(Ký, ghi rõ họ tên &amp; đóng dấu)</span>
+      <span style="font-size:10.5px;">${labels.signBHint}</span>
     </div>
   </div>
   <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 500); };</script>
@@ -1187,15 +1408,49 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                       <Eye className="w-3.5 h-3.5" />
                       <span>Chi tiết</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handlePrintSheet(sheet, 'bbxn')}
-                      className="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
-                      title="In Biên bản Xác nhận Linh kiện song ngữ Việt-Trung kèm ảnh"
-                    >
-                      <Printer className="w-3.5 h-3.5" />
-                      <span>In BBXN ({confirmItems.length})</span>
-                    </button>
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenPrintMenuKey((prev) =>
+                            prev === `card:${sheet.id}` ? null : `card:${sheet.id}`
+                          )
+                        }
+                        className="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        title="Chọn phiên bản ngôn ngữ in Biên bản Xác nhận Linh kiện"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                        <span>In BBXN ({confirmItems.length})</span>
+                        <ChevronDown className="w-3.5 h-3.5 opacity-80" />
+                      </button>
+                      {openPrintMenuKey === `card:${sheet.id}` && (
+                        <>
+                          <div
+                            className="fixed inset-0 z-30"
+                            onClick={() => setOpenPrintMenuKey(null)}
+                          />
+                          <div className="absolute right-0 top-full mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-40">
+                            <div className="px-3 py-1 text-[10px] font-black uppercase text-slate-400 border-b border-slate-100">
+                              Chọn phiên bản in BBXN
+                            </div>
+                            {BBXN_PRINT_LANG_OPTIONS.map((opt) => (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                onClick={() => {
+                                  setOpenPrintMenuKey(null);
+                                  handlePrintSheet(sheet, 'bbxn', opt.value);
+                                }}
+                                className="w-full text-left px-3 py-2 hover:bg-indigo-50 transition cursor-pointer flex flex-col"
+                              >
+                                <span className="text-xs font-extrabold text-slate-800">{opt.label}</span>
+                                <span className="text-[10px] text-slate-500">{opt.sub}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
                     {canEdit && (
                       <>
                         <button
@@ -2283,14 +2538,48 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                   <Printer className="w-3.5 h-3.5" />
                   <span>In Danh sách LK</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handlePrintSheet(rec, 'bbxn')}
-                  className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-black text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>In BBXN Việt–Trung</span>
-                </button>
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenPrintMenuKey((prev) =>
+                        prev === `modal:${rec.id}` ? null : `modal:${rec.id}`
+                      )
+                    }
+                    className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-black text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>In Biên bản</span>
+                    <ChevronDown className="w-3.5 h-3.5 opacity-80" />
+                  </button>
+                  {openPrintMenuKey === `modal:${rec.id}` && (
+                    <>
+                      <div
+                        className="fixed inset-0 z-30"
+                        onClick={() => setOpenPrintMenuKey(null)}
+                      />
+                      <div className="absolute right-0 bottom-full mb-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-40">
+                        <div className="px-3 py-1 text-[10px] font-black uppercase text-slate-400 border-b border-slate-100">
+                          Chọn phiên bản in BBXN
+                        </div>
+                        {BBXN_PRINT_LANG_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => {
+                              setOpenPrintMenuKey(null);
+                              handlePrintSheet(rec, 'bbxn', opt.value);
+                            }}
+                            className="w-full text-left px-3 py-2 hover:bg-indigo-50 transition cursor-pointer flex flex-col"
+                          >
+                            <span className="text-xs font-extrabold text-slate-800">{opt.label}</span>
+                            <span className="text-[10px] text-slate-500">{opt.sub}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
                 {canEdit && (
                   <button
                     type="button"
