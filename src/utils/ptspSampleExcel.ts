@@ -153,19 +153,9 @@ function setCell(
   ws[addr] = cell;
 }
 
-function buildImageCellText(urls: string[], labelPrefix: string): { text: string; link?: string } {
-  if (!urls || urls.length === 0) return { text: '' };
-  const cloudUrls = urls.filter((u) => /^https?:\/\//i.test(u));
-  if (cloudUrls.length === 1) {
-    return { text: `${labelPrefix} (1 ảnh - Bấm xem)`, link: cloudUrls[0] };
-  }
-  if (cloudUrls.length > 1) {
-    return {
-      text: `${labelPrefix} (${cloudUrls.length} ảnh - Bấm xem ảnh 1)\n${cloudUrls.slice(1).join('\n')}`,
-      link: cloudUrls[0]
-    };
-  }
-  return { text: `${urls.length} ảnh (lưu cục bộ)` };
+function extractCloudImageUrls(urls: string[] | undefined): string[] {
+  if (!Array.isArray(urls) || urls.length === 0) return [];
+  return urls.filter((u) => typeof u === 'string' && /^https?:\/\//i.test(u.trim())).map((u) => u.trim());
 }
 
 /**
@@ -297,31 +287,93 @@ export function exportPtspSampleSheetToExcel(rawRec: PtspSamplePartEvaluation): 
     };
     const linkStyle = {
       ...centerStyle,
-      font: { name: 'Arial', sz: 9, color: { rgb: '1D4ED8' }, underline: true }
+      font: { name: 'Arial', sz: 10, bold: true, color: { rgb: '1D4ED8' }, underline: true }
     };
 
-    const imgOld = buildImageCellText(it.imagesOld, 'Ảnh mẫu');
-    const imgNew = buildImageCellText(it.imagesNew, 'Ảnh yêu cầu');
+    const oldUrls = extractCloudImageUrls(it.imagesOld);
+    const newUrls = extractCloudImageUrls(it.imagesNew);
+    const rowSpan = Math.max(1, oldUrls.length, newUrls.length);
+    const startRow = rowIdx;
 
-    setCell(ws1, rowIdx, 0, idx + 1, centerStyle);
-    setCell(ws1, rowIdx, 1, it.partNameCn || '', baseStyle);
-    setCell(ws1, rowIdx, 2, it.partName || '', {
+    // Ghi dữ liệu các cột thông tin (sẽ merge dọc nếu linh kiện có >= 2 ảnh để mỗi ảnh là 1 ô link riêng gọn gàng)
+    setCell(ws1, startRow, 0, idx + 1, centerStyle);
+    setCell(ws1, startRow, 1, it.partNameCn || '', baseStyle);
+    setCell(ws1, startRow, 2, it.partName || '', {
       ...baseStyle,
       font: { name: 'Arial', sz: 10, bold: true, color: { rgb: '0F172A' } }
     });
-    setCell(ws1, rowIdx, 3, it.unit || '', centerStyle);
-    setCell(ws1, rowIdx, 4, it.unitCn || UNIT_CN_MAP[it.unit] || '', centerStyle);
-    setCell(ws1, rowIdx, 5, it.plannedQty === '' || it.plannedQty === undefined ? '' : Number(it.plannedQty), centerStyle);
-    setCell(ws1, rowIdx, 6, it.receivedQty === '' || it.receivedQty === undefined ? '' : Number(it.receivedQty), centerStyle);
-    setCell(ws1, rowIdx, 7, imgOld.text, imgOld.link ? linkStyle : centerStyle, imgOld.link);
-    setCell(ws1, rowIdx, 8, imgNew.text, imgNew.link ? linkStyle : centerStyle, imgNew.link);
-    setCell(ws1, rowIdx, 9, it.result, {
+    setCell(ws1, startRow, 3, it.unit || '', centerStyle);
+    setCell(ws1, startRow, 4, it.unitCn || UNIT_CN_MAP[it.unit] || '', centerStyle);
+    setCell(ws1, startRow, 5, it.plannedQty === '' || it.plannedQty === undefined ? '' : Number(it.plannedQty), centerStyle);
+    setCell(ws1, startRow, 6, it.receivedQty === '' || it.receivedQty === undefined ? '' : Number(it.receivedQty), centerStyle);
+    setCell(ws1, startRow, 9, it.result, {
       ...centerStyle,
       font: { name: 'Arial', sz: 10, bold: true, color: { rgb: resultColorRgb } }
     });
-    setCell(ws1, rowIdx, 10, it.evaluationContent || (it.result === 'Đạt' ? 'Đạt' : ''), baseStyle);
-    setCell(ws1, rowIdx, 11, it.qualityRequirement || '', baseStyle);
-    setCell(ws1, rowIdx, 12, it.note || '', baseStyle);
+    setCell(ws1, startRow, 10, it.evaluationContent || (it.result === 'Đạt' ? 'Đạt' : ''), baseStyle);
+    setCell(ws1, startRow, 11, it.qualityRequirement || '', baseStyle);
+    setCell(ws1, startRow, 12, it.note || '', baseStyle);
+
+    // Điền border cho các dòng merge con (cột không phải ảnh)
+    const nonImageCols = [0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12];
+    if (rowSpan > 1) {
+      for (let k = 1; k < rowSpan; k++) {
+        nonImageCols.forEach((col) => {
+          setCell(ws1, startRow + k, col, '', baseStyle);
+        });
+      }
+      nonImageCols.forEach((col) => {
+        ws1Merges.push({ s: { r: startRow, c: col }, e: { r: startRow + rowSpan - 1, c: col } });
+      });
+    }
+
+    // Cột 7: Hình ảnh mẫu (Cũ) — hiển thị ngắn gọn (ảnh 1), (ảnh 2)... mỗi ô bấm mở trực tiếp từng ảnh
+    if (oldUrls.length === 0) {
+      const offlineText = it.imagesOld && it.imagesOld.length > 0 ? `(${it.imagesOld.length} ảnh cục bộ)` : '';
+      setCell(ws1, startRow, 7, offlineText, centerStyle);
+      if (rowSpan > 1) {
+        for (let k = 1; k < rowSpan; k++) setCell(ws1, startRow + k, 7, '', centerStyle);
+        ws1Merges.push({ s: { r: startRow, c: 7 }, e: { r: startRow + rowSpan - 1, c: 7 } });
+      }
+    } else if (oldUrls.length === 1) {
+      setCell(ws1, startRow, 7, '(ảnh 1)', linkStyle, oldUrls[0]);
+      if (rowSpan > 1) {
+        for (let k = 1; k < rowSpan; k++) setCell(ws1, startRow + k, 7, '', centerStyle);
+        ws1Merges.push({ s: { r: startRow, c: 7 }, e: { r: startRow + rowSpan - 1, c: 7 } });
+      }
+    } else {
+      for (let k = 0; k < rowSpan; k++) {
+        if (k < oldUrls.length) {
+          setCell(ws1, startRow + k, 7, `(ảnh ${k + 1})`, linkStyle, oldUrls[k]);
+        } else {
+          setCell(ws1, startRow + k, 7, '', centerStyle);
+        }
+      }
+    }
+
+    // Cột 8: Hình ảnh yêu cầu (Mới) — hiển thị ngắn gọn (ảnh 1), (ảnh 2)...
+    if (newUrls.length === 0) {
+      const offlineText = it.imagesNew && it.imagesNew.length > 0 ? `(${it.imagesNew.length} ảnh cục bộ)` : '';
+      setCell(ws1, startRow, 8, offlineText, centerStyle);
+      if (rowSpan > 1) {
+        for (let k = 1; k < rowSpan; k++) setCell(ws1, startRow + k, 8, '', centerStyle);
+        ws1Merges.push({ s: { r: startRow, c: 8 }, e: { r: startRow + rowSpan - 1, c: 8 } });
+      }
+    } else if (newUrls.length === 1) {
+      setCell(ws1, startRow, 8, '(ảnh 1)', linkStyle, newUrls[0]);
+      if (rowSpan > 1) {
+        for (let k = 1; k < rowSpan; k++) setCell(ws1, startRow + k, 8, '', centerStyle);
+        ws1Merges.push({ s: { r: startRow, c: 8 }, e: { r: startRow + rowSpan - 1, c: 8 } });
+      }
+    } else {
+      for (let k = 0; k < rowSpan; k++) {
+        if (k < newUrls.length) {
+          setCell(ws1, startRow + k, 8, `(ảnh ${k + 1})`, linkStyle, newUrls[k]);
+        } else {
+          setCell(ws1, startRow + k, 8, '', centerStyle);
+        }
+      }
+    }
 
     const lineCount = Math.max(
       1,
@@ -329,8 +381,12 @@ export function exportPtspSampleSheetToExcel(rawRec: PtspSamplePartEvaluation): 
       String(it.qualityRequirement || '').split('\n').length,
       String(it.note || '').split('\n').length
     );
-    ws1Rows[rowIdx] = { hpt: Math.max(24, lineCount * 16 + 8) };
-    rowIdx++;
+    const totalNeededHpt = Math.max(24, lineCount * 16 + 8);
+    const perRowHpt = Math.max(20, Math.ceil(totalNeededHpt / rowSpan));
+    for (let k = 0; k < rowSpan; k++) {
+      ws1Rows[startRow + k] = { hpt: perRowHpt };
+    }
+    rowIdx += rowSpan;
   });
 
   // Khu vực "未发配件 / Những LK chưa phát & Dùng chung" (nếu có)
@@ -393,8 +449,8 @@ export function exportPtspSampleSheetToExcel(rawRec: PtspSamplePartEvaluation): 
     { wch: 7 },  // 单位
     { wch: 9 },  // Tổng SL
     { wch: 15 }, // Thực nhận
-    { wch: 22 }, // Hình ảnh cũ
-    { wch: 22 }, // Hình ảnh mới
+    { wch: 15 }, // Hình ảnh cũ
+    { wch: 15 }, // Hình ảnh mới
     { wch: 15 }, // Kết quả
     { wch: 36 }, // Đánh giá
     { wch: 34 }, // Yêu cầu CL
@@ -581,46 +637,93 @@ export function exportPtspSampleSheetToExcel(rawRec: PtspSamplePartEvaluation): 
   } else {
     rowsForSheet2.forEach((it, idx) => {
       const cellCenter = { ...infoStyle, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } };
-      const imgOld = buildImageCellText(it.imagesOld, 'Ảnh trạng thái cũ');
-      const imgNew = buildImageCellText(it.imagesNew, 'Ảnh yêu cầu mới');
-      const reqCombined = [it.qualityRequirement || '', imgNew.text ? `[${imgNew.text}]` : '']
-        .filter(Boolean)
-        .join('\n');
+      const cellLinkCenter = {
+        ...cellCenter,
+        font: { name: 'Arial', sz: 10, bold: true, color: { rgb: '1D4ED8' }, underline: true }
+      };
+      const oldUrls = extractCloudImageUrls(it.imagesOld);
+      const newUrls = extractCloudImageUrls(it.imagesNew);
+      const reqText = (it.qualityRequirement || '').trim();
+      const col4RowsNeeded = (reqText ? 1 : 0) + newUrls.length;
+      const rowSpan = Math.max(1, oldUrls.length, col4RowsNeeded);
+      const startRow = r2;
 
-      setCell(ws2, r2, 0, idx + 1, cellCenter);
-      setCell(ws2, r2, 1, it.partNameCn ? `${it.partName}\n(${it.partNameCn})` : it.partName, {
+      setCell(ws2, startRow, 0, idx + 1, cellCenter);
+      setCell(ws2, startRow, 1, it.partNameCn ? `${it.partName}\n(${it.partNameCn})` : it.partName, {
         ...infoStyle,
         font: { name: 'Arial', sz: 10, bold: true, color: { rgb: '0F172A' } }
       });
-      setCell(ws2, r2, 2, it.evaluationContent || it.result, infoStyle);
-      setCell(
-        ws2,
-        r2,
-        3,
-        imgOld.text || '(Xem ảnh trong biên bản in/App)',
-        imgOld.link
-          ? { ...cellCenter, font: { name: 'Arial', sz: 9, color: { rgb: '1D4ED8' }, underline: true } }
-          : cellCenter,
-        imgOld.link
-      );
-      setCell(
-        ws2,
-        r2,
-        4,
-        reqCombined || '—',
-        imgNew.link
-          ? { ...infoStyle, font: { name: 'Arial', sz: 10, color: { rgb: '0F172A' } } }
-          : infoStyle,
-        imgNew.link
-      );
-      setCell(ws2, r2, 5, it.note || '', infoStyle);
+      setCell(ws2, startRow, 2, it.evaluationContent || it.result, infoStyle);
+      setCell(ws2, startRow, 5, it.note || '', infoStyle);
+
+      if (rowSpan > 1) {
+        [0, 1, 2, 5].forEach((col) => {
+          for (let k = 1; k < rowSpan; k++) setCell(ws2, startRow + k, col, '', infoStyle);
+          ws2Merges.push({ s: { r: startRow, c: col }, e: { r: startRow + rowSpan - 1, c: col } });
+        });
+      }
+
+      // Cột 3: Hình ảnh minh họa / Trạng thái cũ — (ảnh 1), (ảnh 2)...
+      if (oldUrls.length === 0) {
+        setCell(ws2, startRow, 3, '—', cellCenter);
+        if (rowSpan > 1) {
+          for (let k = 1; k < rowSpan; k++) setCell(ws2, startRow + k, 3, '', cellCenter);
+          ws2Merges.push({ s: { r: startRow, c: 3 }, e: { r: startRow + rowSpan - 1, c: 3 } });
+        }
+      } else if (oldUrls.length === 1) {
+        setCell(ws2, startRow, 3, '(ảnh 1)', cellLinkCenter, oldUrls[0]);
+        if (rowSpan > 1) {
+          for (let k = 1; k < rowSpan; k++) setCell(ws2, startRow + k, 3, '', cellCenter);
+          ws2Merges.push({ s: { r: startRow, c: 3 }, e: { r: startRow + rowSpan - 1, c: 3 } });
+        }
+      } else {
+        for (let k = 0; k < rowSpan; k++) {
+          if (k < oldUrls.length) {
+            setCell(ws2, startRow + k, 3, `(ảnh ${k + 1})`, cellLinkCenter, oldUrls[k]);
+          } else {
+            setCell(ws2, startRow + k, 3, '', cellCenter);
+          }
+        }
+      }
+
+      // Cột 4: Yêu cầu chất lượng / Trạng thái mới (+ (ảnh 1), (ảnh 2)... nếu có ảnh yêu cầu mới)
+      if (newUrls.length === 0) {
+        setCell(ws2, startRow, 4, reqText || '—', infoStyle);
+        if (rowSpan > 1) {
+          for (let k = 1; k < rowSpan; k++) setCell(ws2, startRow + k, 4, '', infoStyle);
+          ws2Merges.push({ s: { r: startRow, c: 4 }, e: { r: startRow + rowSpan - 1, c: 4 } });
+        }
+      } else if (reqText) {
+        setCell(ws2, startRow, 4, reqText, infoStyle);
+        for (let k = 1; k < rowSpan; k++) {
+          const imgIdx = k - 1;
+          if (imgIdx < newUrls.length) {
+            setCell(ws2, startRow + k, 4, `(ảnh ${imgIdx + 1})`, cellLinkCenter, newUrls[imgIdx]);
+          } else {
+            setCell(ws2, startRow + k, 4, '', infoStyle);
+          }
+        }
+      } else {
+        for (let k = 0; k < rowSpan; k++) {
+          if (k < newUrls.length) {
+            setCell(ws2, startRow + k, 4, `(ảnh ${k + 1})`, cellLinkCenter, newUrls[k]);
+          } else {
+            setCell(ws2, startRow + k, 4, '', cellCenter);
+          }
+        }
+      }
+
       const lines = Math.max(
         2,
         String(it.evaluationContent || '').split('\n').length,
-        String(reqCombined || '').split('\n').length
+        String(reqText || '').split('\n').length
       );
-      ws2Rows[r2] = { hpt: Math.max(36, lines * 16 + 10) };
-      r2++;
+      const totalNeededHpt = Math.max(36, lines * 16 + 10);
+      const perRowHpt = Math.max(21, Math.ceil(totalNeededHpt / rowSpan));
+      for (let k = 0; k < rowSpan; k++) {
+        ws2Rows[startRow + k] = { hpt: perRowHpt };
+      }
+      r2 += rowSpan;
     });
   }
 
