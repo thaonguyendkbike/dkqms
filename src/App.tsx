@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useMemo, memo, useCallback, FormEvent, useEffect, useRef, Fragment, Dispatch, SetStateAction } from 'react';
+import { useState, useMemo, memo, useCallback, useDeferredValue, startTransition, FormEvent, useEffect, useRef, Fragment, Dispatch, SetStateAction } from 'react';
 import { safeStorage, safeStorage as localStorage, sanitizeFirestorePayload, restoreFirestorePayload, onSafeStorageReady, waitForSafeStoragePreload } from './safeStorage';
 import { calculateAQLSample } from './utils/aqlUtils';
 import { exportIqcRecordToExcel, getAqlGroupName } from './utils/iqcLineItems';
@@ -1821,6 +1821,21 @@ const DashboardModelDefectTracker = memo(function DashboardModelDefectTracker({
   );
 });
 
+const formatSystemClockTime = (d: Date): string => {
+  const pad = (n: number) => n.toString().padStart(2, '0');
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+};
+
+// Tách đồng hồ thời gian thực thành component độc lập để KHÔNG ép toàn bộ App (32k dòng) re-render mỗi 1 giây
+const LiveSystemClock = memo(({ className }: { className?: string }) => {
+  const [now, setNow] = useState<Date>(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return <span className={className}>{formatSystemClockTime(now)}</span>;
+});
+
 export function App() {
   // Dynamic initialization based on current system/browser date
   const getTodayPeriodInfo = () => {
@@ -1879,7 +1894,7 @@ export function App() {
     return info;
   };
 
-  const defaultPeriodInfo = getTodayPeriodInfo();
+  const defaultPeriodInfo = useMemo(() => getTodayPeriodInfo(), []);
 
   // Identity validation & switcher states
   const [showIdentityModal, setShowIdentityModal] = useState(false);
@@ -3932,17 +3947,33 @@ export function App() {
     }).filter(group => group.count > 0);
   };
 
+  // Đếm nhanh số phân hệ đang có cờ _is_dirty === 'true' (< 0.05ms, KHÔNG JSON.parse mảng 12MB mỗi lần render Header)
+  const getDirtyModuleCountFast = (): number => {
+    let count = 0;
+    try {
+      const seen = new Set<string>();
+      localDirtyKeys.current?.forEach((k) => seen.add(k));
+      safeStorage.getAllKeys().forEach((key) => {
+        if (key.endsWith('_is_dirty') && localStorage.getItem(key) === 'true') {
+          seen.add(key.replace('_is_dirty', ''));
+        }
+      });
+      count = seen.size;
+    } catch (e) { }
+    return count;
+  };
+
   const getDirtyModuleLabels = (): string[] => {
     const labels = new Set<string>();
     try {
-      getUnsyncedChanges().forEach((g) => {
-        if (g && g.label) labels.add(String(g.label));
+      const keyLabels: Record<string, string> = SYNC_KEY_LABELS;
+      localDirtyKeys.current?.forEach((baseKey) => {
+        labels.add(keyLabels[baseKey] || baseKey);
       });
       safeStorage.getAllKeys().forEach((k) => {
         if (k.endsWith('_is_dirty') && localStorage.getItem(k) === 'true') {
           const baseKey = k.replace('_is_dirty', '');
-          const matched = getUnsyncedChanges().find((g) => g.key === baseKey);
-          labels.add(matched?.label || baseKey);
+          labels.add(keyLabels[baseKey] || baseKey);
         }
       });
     } catch (e) { }
@@ -6018,22 +6049,9 @@ export function App() {
   const [showAddPtspTaskModal, setShowAddPtspTaskModal] = useState(false);
   const [showImportTemplatesModal, setShowImportTemplatesModal] = useState(false);
 
-  // Real-time system clock and calendar modal
-  const [systemTime, setSystemTime] = useState(new Date());
+  // System calendar modal (đồng hồ 1s đã tách riêng sang LiveSystemClock)
   const [showSystemCalendar, setShowSystemCalendar] = useState(false);
   const [calendarViewDate, setCalendarViewDate] = useState(new Date());
-
-  const formatSystemTime = (d: Date) => {
-    const pad = (n: number) => n.toString().padStart(2, '0');
-    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-  };
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setSystemTime(new Date());
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
   const [newPtspStartDate, setNewPtspStartDate] = useState("2026-06-01");
   const [newPtspEndDate, setNewPtspEndDate] = useState("2026-06-05");
   const [newPtspDuration, setNewPtspDuration] = useState(4);
@@ -9906,12 +9924,17 @@ export function App() {
   const [dashboardAiError, setDashboardAiError] = useState<string>('');
   const [fttYieldRate, setFttYieldRate] = useState<number>(0);
   const [isSimulatingFtt, setIsSimulatingFtt] = useState<boolean>(false);
-  const [activeTickerIndex, setActiveTickerIndex] = useState<number>(0);
   const [activeParetoIndex, setActiveParetoIndex] = useState<number | null>(null);
   const [dashboardCopqView, setDashboardCopqView] = useState<'month' | 'cumulative'>('month');
 
+  const switchTab = useCallback((tab: string) => {
+    startTransition(() => {
+      setActiveTab(tab);
+    });
+  }, []);
+
   const handleTabChange = (tab: string) => {
-    setActiveTab(tab);
+    switchTab(tab);
     if (window.innerWidth < 768) {
       setShowSidebar(false);
     }
@@ -9929,14 +9952,6 @@ export function App() {
       localStorage.setItem('dk_active_tab', activeTab);
     } catch (e) { }
   }, [activeTab]);
-
-  // Tự động xoay vòng tin vắn chất lượng (Quality Ticker)
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveTickerIndex(prev => (prev + 1) % 4);
-    }, 4500);
-    return () => clearInterval(interval);
-  }, []);
 
   // --- THIẾT LẬP LIÊN THÔNG DỮ LIỆU TÁC VỤ KẾ HOẠCH QMS ---
   const [planningTasks, setPlanningTasks] = useState<any[]>(() => {
@@ -10279,12 +10294,66 @@ export function App() {
   const overdueTasksCount = activeTasksForMetrics.filter(t => t.status === 'Overdue').length;
 
   // Average Supplier PPM
-  const avgPPM = Math.round(
-    computedSuppliers.reduce((acc, s) => acc + s.defectRate, 0) / (computedSuppliers.length || 1)
+  const avgPPM = useMemo(
+    () => Math.round(computedSuppliers.reduce((acc, s) => acc + s.defectRate, 0) / (computedSuppliers.length || 1)),
+    [computedSuppliers]
   );
 
   // Overall COPQ budget
-  const totalCOPQ = copqs.reduce((acc, c) => acc + c.amount, 0);
+  const totalCOPQ = useMemo(() => copqs.reduce((acc, c) => acc + c.amount, 0), [copqs]);
+
+  // Dashboard cumulative overview KPIs (chỉ tính lại khi mảng dữ liệu tương ứng thay đổi, không chạy lại mỗi lần gõ/chuyển tab)
+  const dashboardOverviewStats = useMemo(() => {
+    const oqcTotalAll = oqcRecords.length;
+    let oqcPassedAll = 0;
+    for (let i = 0; i < oqcTotalAll; i++) {
+      if (oqcRecords[i]?.status === 'Đạt') oqcPassedAll++;
+    }
+    const oqcFailedAll = oqcTotalAll - oqcPassedAll;
+    const oqcRateAll = oqcTotalAll > 0 ? ((oqcPassedAll / oqcTotalAll) * 100).toFixed(1) : '--';
+
+    const iqcTotalAll = iqcRecords.length;
+    let iqcPassedAll = 0;
+    for (let i = 0; i < iqcTotalAll; i++) {
+      const r: any = iqcRecords[i];
+      if (r && (r.result === 'Đạt' || r.status === 'Thông quan' || r.status === 'Pass' || r.result === 'Pass')) {
+        iqcPassedAll++;
+      }
+    }
+    const iqcFailedAll = iqcTotalAll - iqcPassedAll;
+    const iqcRateAll = iqcTotalAll > 0 ? ((iqcPassedAll / iqcTotalAll) * 100).toFixed(1) : '--';
+
+    let openCapasCount = 0;
+    for (let i = 0; i < capas.length; i++) {
+      const c = capas[i];
+      const st = (c?.status || c?.Status || '').trim().toLowerCase();
+      if (!(st === 'đóng' || st === 'đã đóng' || st === 'closed' || st === 'hoàn thành')) openCapasCount++;
+    }
+    const closedCapasCount = capas.length - openCapasCount;
+
+    let closedDefectsCount = 0;
+    for (let i = 0; i < defects.length; i++) {
+      if (defects[i]?.status === 'Đã xử lý') closedDefectsCount++;
+    }
+    const openDefectsCount = defects.length - closedDefectsCount;
+    const marketResolveRateAll = defects.length > 0 ? ((closedDefectsCount / defects.length) * 100).toFixed(1) : '--';
+
+    return {
+      oqcTotalAll,
+      oqcPassedAll,
+      oqcFailedAll,
+      oqcRateAll,
+      iqcTotalAll,
+      iqcPassedAll,
+      iqcFailedAll,
+      iqcRateAll,
+      openCapasCount,
+      closedCapasCount,
+      closedDefectsCount,
+      openDefectsCount,
+      marketResolveRateAll
+    };
+  }, [oqcRecords, iqcRecords, capas, defects]);
 
   // Rank D Suppliers & Rising PPM warning check (deduplicated by name, sorted by PPM desc)
   const highRiskSuppliers = useMemo(() => {
@@ -10340,74 +10409,109 @@ export function App() {
   }, [defects]);
 
   // Báo cáo ngày (Daily QA/QC logs) computed metrics and filters
+  const deferredLogSearch = useDeferredValue(logSearch);
+
   const filteredDailyLogs = useMemo(() => {
+    const q = deferredLogSearch.trim().toLowerCase();
+    const assigneeLower = logAssignee === 'All' ? '' : logAssignee.toLowerCase();
+    const stdDateFilter = logDateFilter === 'All' ? '' : standardizeDate(logDateFilter);
+
     return dailyLogs.filter(log => {
       if (!log) return false;
 
-      // Search
-      const logContent = log.content || '';
-      const logNote = log.note || '';
-      const logCategoryStr = log.category || '';
-      const logAssigneeStr = log.assignee || '';
+      if (logWeek !== 'All' && log.week !== logWeek) return false;
+      if (logCategory !== 'All' && log.category !== logCategory) return false;
 
-      const matchSearch = logSearch === '' ||
-        logContent.toLowerCase().includes(logSearch.toLowerCase()) ||
-        logNote.toLowerCase().includes(logSearch.toLowerCase()) ||
-        logCategoryStr.toLowerCase().includes(logSearch.toLowerCase()) ||
-        logAssigneeStr.toLowerCase().includes(logSearch.toLowerCase());
-
-      // Week
-      const matchWeek = logWeek === 'All' || log.week === logWeek;
-
-      // Category
-      const matchCategory = logCategory === 'All' || log.category === logCategory;
-
-      // Assignee
-      const matchAssignee = logAssignee === 'All' || logAssigneeStr.toLowerCase().includes(logAssignee.toLowerCase());
-
-      // Exact Date Filter
-      const stdLogDate = standardizeDate(log.date || '');
-      const matchDate = logDateFilter === 'All' || stdLogDate === standardizeDate(logDateFilter);
-
-      // Month Filter
-      const logMonth = stdLogDate ? (parseInt(stdLogDate.split('/')[1]) || 5) : 5;
-      const matchMonth = logMonthFilter === 'All' || logMonth === logMonthFilter;
-
-      // Year Filter
       const logYear = log.year || 2026;
-      const matchYear = logYearFilter === 'All' || logYear === logYearFilter;
+      if (logYearFilter !== 'All' && logYear !== logYearFilter) return false;
 
-      // Status
-      let matchStatus = true;
+      if (assigneeLower) {
+        const logAssigneeStr = (log.assignee || '').toLowerCase();
+        if (!logAssigneeStr.includes(assigneeLower)) return false;
+      }
+
       if (logStatus !== 'All') {
         const percent = log.statusPercent ? (parseInt(typeof log.statusPercent === 'string' ? log.statusPercent.replace('%', '') : String(log.statusPercent)) || 0) : 0;
-        if (logStatus === 'Completed') {
-          matchStatus = percent >= 100;
-        } else if (logStatus === 'In Progress') {
-          matchStatus = percent > 0 && percent < 100;
-        } else if (logStatus === 'Not Started') {
-          matchStatus = percent === 0;
+        if (logStatus === 'Completed' && percent < 100) return false;
+        if (logStatus === 'In Progress' && !(percent > 0 && percent < 100)) return false;
+        if (logStatus === 'Not Started' && percent !== 0) return false;
+      }
+
+      if (stdDateFilter || logMonthFilter !== 'All') {
+        const stdLogDate = standardizeDate(log.date || '');
+        if (stdDateFilter && stdLogDate !== stdDateFilter) return false;
+        if (logMonthFilter !== 'All') {
+          const logMonth = stdLogDate ? (parseInt(stdLogDate.split('/')[1]) || 5) : 5;
+          if (logMonth !== logMonthFilter) return false;
         }
       }
 
-      return matchSearch && matchWeek && matchCategory && matchAssignee && matchStatus && matchDate && matchMonth && matchYear;
+      if (q) {
+        const matchSearch =
+          (log.content || '').toLowerCase().includes(q) ||
+          (log.note || '').toLowerCase().includes(q) ||
+          (log.category || '').toLowerCase().includes(q) ||
+          (log.assignee || '').toLowerCase().includes(q);
+        if (!matchSearch) return false;
+      }
+
+      return true;
     });
-  }, [dailyLogs, logSearch, logWeek, logCategory, logAssignee, logStatus, logDateFilter, logMonthFilter, logYearFilter]);
+  }, [dailyLogs, deferredLogSearch, logWeek, logCategory, logAssignee, logStatus, logDateFilter, logMonthFilter, logYearFilter]);
 
   const sortedFilteredDailyLogs = useMemo(() => {
-    return [...filteredDailyLogs].sort((a, b) => {
-      const dateA = parseLogDate(a.date || '') || new Date(0);
-      const dateB = parseLogDate(b.date || '') || new Date(0);
-      const diff = dateB.getTime() - dateA.getTime();
+    const decorated = filteredDailyLogs.map(log => ({
+      log,
+      ts: (parseLogDate(log.date || '') || new Date(0)).getTime(),
+      stt: Number(log.stt) || 0
+    }));
+    decorated.sort((a, b) => {
+      const diff = b.ts - a.ts;
       if (diff !== 0) return diff;
-      return (Number(b.stt) || 0) - (Number(a.stt) || 0);
+      return b.stt - a.stt;
     });
+    return decorated.map(d => d.log);
   }, [filteredDailyLogs]);
 
   const paginatedDailyLogs = useMemo(() => {
     const startIndex = (logPage - 1) * logLimit;
     return sortedFilteredDailyLogs.slice(startIndex, startIndex + logLimit);
   }, [sortedFilteredDailyLogs, logPage, logLimit]);
+
+  const dailyLogCalendarGroups = useMemo(() => {
+    const groups: { [date: string]: DailyLogRecord[] } = {};
+    paginatedDailyLogs.forEach(log => {
+      if (!log) return;
+      const d = log.date ? standardizeDate(log.date) : 'Không có ngày';
+      if (!groups[d]) groups[d] = [];
+      groups[d].push(log);
+    });
+    const daysOfWeek = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+    return Object.keys(groups)
+      .map(dateKey => {
+        const parsed = parseLogDate(dateKey);
+        const logsInDate = groups[dateKey];
+        const logCount = logsInDate.length;
+        let completedCount = 0;
+        let totalPercentSum = 0;
+        logsInDate.forEach(log => {
+          const percent = log.statusPercent ? (parseInt(typeof log.statusPercent === 'string' ? log.statusPercent.replace('%', '') : String(log.statusPercent)) || 0) : 0;
+          totalPercentSum += percent;
+          if (percent >= 100) completedCount++;
+        });
+        return {
+          dateKey,
+          ts: parsed ? parsed.getTime() : 0,
+          logsInDate,
+          logCount,
+          completedCount,
+          dateAvg: logCount > 0 ? Math.round(totalPercentSum / logCount) : 0,
+          weekLabel: logsInDate[0]?.week || 'T1',
+          friendlyDate: parsed ? `${daysOfWeek[parsed.getDay()]}, Ngày ${dateKey}` : `Ngày ${dateKey}`
+        };
+      })
+      .sort((a, b) => b.ts - a.ts);
+  }, [paginatedDailyLogs]);
 
   useEffect(() => {
     const maxPage = Math.ceil(filteredDailyLogs.length / logLimit) || 1;
@@ -14727,8 +14831,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 <span className="inline md:hidden">Hệ Thống Chất Lượng</span>
               </span>
               {(() => {
-                const unsyncedGroups = getUnsyncedChanges();
-                const totalUnsynced = unsyncedGroups.reduce((acc, g) => acc + g.count, 0);
+                const dirtyModuleCount = getDirtyModuleCountFast();
 
                 if (!firebaseUser) {
                   return (
@@ -14741,7 +14844,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       title="Dữ liệu đang được bảo vệ an toàn trên bộ nhớ thiết bị. Bấm để quản lý đồng bộ hoặc đăng nhập Google."
                     >
                       <HardDrive className="w-3 h-3 text-indigo-600" />
-                      <span>Bộ nhớ Cục bộ {totalUnsynced > 0 ? `(${totalUnsynced} thay đổi)` : ''} • Bấm quản lý</span>
+                      <span>Bộ nhớ Cục bộ {dirtyModuleCount > 0 ? `(${dirtyModuleCount} phân hệ)` : ''} • Bấm quản lý</span>
                     </button>
                   );
                 }
@@ -14769,12 +14872,12 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       title={`Lỗi đồng bộ Cloud: ${lastSyncErrorMsg || 'Nhấp để xem chi tiết và thử lại'}`}
                     >
                       <AlertCircle className="w-3 h-3 text-rose-600" />
-                      <span>Lỗi đồng bộ {totalUnsynced > 0 ? `(${totalUnsynced} thay đổi)` : ''} • Bấm khắc phục</span>
+                      <span>Lỗi đồng bộ {dirtyModuleCount > 0 ? `(${dirtyModuleCount} phân hệ)` : ''} • Bấm khắc phục</span>
                     </button>
                   );
                 }
 
-                if (totalUnsynced > 0) {
+                if (dirtyModuleCount > 0) {
                   return (
                     <button
                       onClick={() => {
@@ -14782,10 +14885,10 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         setShowSyncErrorModal(true);
                       }}
                       className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-md px-2 py-0.5 font-bold text-[8px] md:text-[9px] flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-all shadow-2xs"
-                      title={`Có ${totalUnsynced} thay đổi đang lưu an toàn trên máy và chờ đồng bộ lên Cloud. Nhấp để đồng bộ ngay.`}
+                      title={`Có ${dirtyModuleCount} phân hệ đang lưu an toàn trên máy và chờ đồng bộ lên Cloud. Nhấp để xem chi tiết và đồng bộ ngay.`}
                     >
                       <span className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-ping"></span>
-                      <span>Chờ đồng bộ ({totalUnsynced} thay đổi) • Gửi ngay</span>
+                      <span>Chờ đồng bộ ({dirtyModuleCount} phân hệ) • Gửi ngay</span>
                     </button>
                   );
                 }
@@ -14888,7 +14991,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               title="Nhấp để hiển thị lịch tháng hệ thống"
             >
               <p className="text-[10px] uppercase font-mono tracking-wider text-slate-400 group-hover:text-indigo-600 transition-colors">
-                Thời gian hệ thống: <span className="text-slate-200 group-hover:text-indigo-500 font-bold">{formatSystemTime(systemTime)}</span> 📅
+                Thời gian hệ thống: <LiveSystemClock className="text-slate-200 group-hover:text-indigo-500 font-bold" /> 📅
               </p>
               <p className="text-[10px] text-slate-500 font-bold group-hover:text-indigo-700 transition-colors">Phiên bản QLCL 2026 chính thức</p>
             </button>
@@ -14942,7 +15045,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </div>
 
             <button
-              onClick={() => setActiveTab('dashboard')}
+              onClick={() => switchTab('dashboard')}
               className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'dashboard' || activeTab === 'monthly_reports' || activeTab === 'weekly_reports' || activeTab === 'gmail' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
                 }`}
               id="nav_dashboard"
@@ -14952,7 +15055,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => setActiveTab('qms_workflow')}
+              onClick={() => switchTab('qms_workflow')}
               className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'qms_workflow' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
                 }`}
               id="nav_qms_workflow"
@@ -14962,7 +15065,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => setActiveTab('kpi_dashboard')}
+              onClick={() => switchTab('kpi_dashboard')}
               className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'kpi_dashboard' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
                 }`}
               id="nav_kpi_dashboard"
@@ -14972,7 +15075,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => setActiveTab('tasks')}
+              onClick={() => switchTab('tasks')}
               className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'tasks' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
                 }`}
               id="nav_tasks"
@@ -14982,7 +15085,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => setActiveTab('daily_logs')}
+              onClick={() => switchTab('daily_logs')}
               className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'daily_logs' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
                 }`}
               id="nav_daily_logs"
@@ -14992,9 +15095,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => {
-                setActiveTab('quality_planning');
-              }}
+              onClick={() => switchTab('quality_planning')}
               className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'quality_planning' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
                 }`}
               id="nav_quality_planning"
@@ -15004,7 +15105,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => setActiveTab('quality_inspection_records')}
+              onClick={() => switchTab('quality_inspection_records')}
               className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'quality_inspection_records' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
                 }`}
               id="nav_quality_inspection_records"
@@ -15014,7 +15115,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => setActiveTab('suppliers')}
+              onClick={() => switchTab('suppliers')}
               className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'suppliers' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
                 }`}
               id="nav_suppliers"
@@ -15024,7 +15125,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => setActiveTab('ptsp')}
+              onClick={() => switchTab('ptsp')}
               className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'ptsp' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
                 }`}
               id="nav_ptsp"
@@ -15034,7 +15135,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => setActiveTab('defects')}
+              onClick={() => switchTab('defects')}
               className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'defects' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
                 }`}
               id="nav_defects"
@@ -15044,7 +15145,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => setActiveTab('ecos')}
+              onClick={() => switchTab('ecos')}
               className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'ecos' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
                 }`}
               id="nav_ecos"
@@ -15054,7 +15155,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => setActiveTab('machinery_maintenance')}
+              onClick={() => switchTab('machinery_maintenance')}
               className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'machinery_maintenance' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
                 }`}
               id="nav_machinery_maintenance"
@@ -15069,7 +15170,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => setActiveTab('copq')}
+              onClick={() => switchTab('copq')}
               className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'copq' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
                 }`}
               id="nav_copq"
@@ -15079,7 +15180,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => setActiveTab('master_lists')}
+              onClick={() => switchTab('master_lists')}
               className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'master_lists' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
                 }`}
               id="nav_master_lists"
@@ -16821,58 +16922,14 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               {dailyLogViewMode === 'calendar' ? (
                 /* GROUPED BY DATE (CALENDAR/TIMELINE) EXECUTIVE VIEW */
                 <div className="space-y-6">
-                  {(() => {
-                    const groups: { [date: string]: DailyLogRecord[] } = {};
-                    paginatedDailyLogs.forEach(log => {
-                      if (!log) return;
-                      const d = log.date ? standardizeDate(log.date) : 'Không có ngày';
-                      if (!groups[d]) {
-                        groups[d] = [];
-                      }
-                      groups[d].push(log);
-                    });
-
-                    const sortedDates = Object.keys(groups).sort((a, b) => {
-                      const dateA = parseLogDate(a) || new Date(0);
-                      const dateB = parseLogDate(b) || new Date(0);
-                      return dateB.getTime() - dateA.getTime();
-                    });
-
-                    if (filteredDailyLogs.length === 0) {
-                      return (
-                        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-400 font-medium shadow-xs">
-                          <AlertCircle className="w-10 h-10 text-slate-350 mx-auto mb-2.5" />
-                          <p className="text-sm font-extrabold text-slate-700">Không tìm thấy báo cáo ngày nào phù hợp bộ lọc.</p>
-                          <p className="text-xs text-slate-450 mt-1">Hãy thử xóa bộ lọc tìm kiếm để nạp đầy đủ dữ liệu gốc.</p>
-                        </div>
-                      );
-                    }
-
-                    return sortedDates.map((dateKey) => {
-                      const logsInDate = groups[dateKey];
-                      const logCount = logsInDate.length;
-
-                      let completedCount = 0;
-                      let totalPercentSum = 0;
-                      logsInDate.forEach(log => {
-                        const percent = log.statusPercent ? (parseInt(typeof log.statusPercent === 'string' ? log.statusPercent.replace('%', '') : String(log.statusPercent)) || 0) : 0;
-                        totalPercentSum += percent;
-                        if (percent >= 100) completedCount++;
-                      });
-                      const dateAvg = logCount > 0 ? Math.round(totalPercentSum / logCount) : 0;
-                      const weekLabel = logsInDate[0]?.week || 'T1';
-
-                      const friendlyDate = (() => {
-                        try {
-                          const parsed = parseLogDate(dateKey);
-                          if (parsed) {
-                            const daysOfWeek = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-                            return `${daysOfWeek[parsed.getDay()]}, Ngày ${dateKey}`;
-                          }
-                        } catch (e) { }
-                        return `Ngày ${dateKey}`;
-                      })();
-
+                  {filteredDailyLogs.length === 0 ? (
+                    <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-400 font-medium shadow-xs">
+                      <AlertCircle className="w-10 h-10 text-slate-350 mx-auto mb-2.5" />
+                      <p className="text-sm font-extrabold text-slate-700">Không tìm thấy báo cáo ngày nào phù hợp bộ lọc.</p>
+                      <p className="text-xs text-slate-450 mt-1">Hãy thử xóa bộ lọc tìm kiếm để nạp đầy đủ dữ liệu gốc.</p>
+                    </div>
+                  ) : (
+                    dailyLogCalendarGroups.map(({ dateKey, logsInDate, logCount, completedCount, dateAvg, weekLabel, friendlyDate }) => {
                       return (
                         <div key={dateKey} className="bg-white border-2 border-slate-400 rounded-2xl shadow-sm overflow-hidden transition-all hover:shadow-md mb-6">
                           <div className="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-wrap justify-between items-center gap-3">
@@ -17033,8 +17090,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           </div>
                         </div>
                       );
-                    });
-                  })()}
+                    })
+                  )}
 
                   {/* Pagination bar for Calendar View */}
                   {filteredDailyLogs.length > 0 && (
@@ -17463,24 +17520,21 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
           {/* ==================================== TAB: BÁO CÁO (TỔNG QUAN / NGÀY / TUẦN / THÁNG + GMAIL) ==================================== */}
           {(activeTab === 'dashboard' || activeTab === 'weekly_reports' || activeTab === 'monthly_reports' || activeTab === 'gmail') && (() => {
-            const oqcTotalAll = oqcRecords.length;
-            const oqcPassedAll = oqcRecords.filter(r => r.status === 'Đạt').length;
-            const oqcFailedAll = oqcTotalAll - oqcPassedAll;
-            const oqcRateAll = oqcTotalAll > 0 ? ((oqcPassedAll / oqcTotalAll) * 100).toFixed(1) : '--';
-
-            const iqcTotalAll = iqcRecords.length;
-            const iqcPassedAll = iqcRecords.filter(r => r.result === 'Đạt' || (r as any).status === 'Thông quan' || (r as any).status === 'Pass' || (r as any).result === 'Pass').length;
-            const iqcFailedAll = iqcTotalAll - iqcPassedAll;
-            const iqcRateAll = iqcTotalAll > 0 ? ((iqcPassedAll / iqcTotalAll) * 100).toFixed(1) : '--';
-
-            const openCapasCount = capas.filter(c => {
-              const st = (c.status || c.Status || '').trim().toLowerCase();
-              return !(st === 'đóng' || st === 'đã đóng' || st === 'closed' || st === 'hoàn thành');
-            }).length;
-            const closedCapasCount = capas.length - openCapasCount;
-            const closedDefectsCount = defects.filter(d => d.status === 'Đã xử lý').length;
-            const openDefectsCount = defects.length - closedDefectsCount;
-            const marketResolveRateAll = defects.length > 0 ? ((closedDefectsCount / defects.length) * 100).toFixed(1) : '--';
+            const {
+              oqcTotalAll,
+              oqcPassedAll,
+              oqcFailedAll,
+              oqcRateAll,
+              iqcTotalAll,
+              iqcPassedAll,
+              iqcFailedAll,
+              iqcRateAll,
+              openCapasCount,
+              closedCapasCount,
+              closedDefectsCount,
+              openDefectsCount,
+              marketResolveRateAll
+            } = dashboardOverviewStats;
 
             const overviewNode = (
               <>
@@ -26110,9 +26164,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   <span className="text-xs font-black text-slate-800 uppercase tracking-tight">
                     {monthNames[month]} - {year}
                   </span>
-                  <span className="text-[9px] text-indigo-600 font-mono font-bold mt-0.5">
-                    {formatSystemTime(systemTime)}
-                  </span>
+                  <LiveSystemClock className="text-[9px] text-indigo-600 font-mono font-bold mt-0.5" />
                 </div>
                 <button
                   onClick={() => setCalendarViewDate(new Date(year, month + 1, 1))}
