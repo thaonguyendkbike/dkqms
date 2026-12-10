@@ -1836,6 +1836,15 @@ const LiveSystemClock = memo(({ className }: { className?: string }) => {
   return <span className={className}>{formatSystemClockTime(now)}</span>;
 });
 
+// Bọc React.memo cho các phân hệ lớn để không re-render khi gõ phím / chuyển tab ở phân hệ khác
+const MemoQualityInspectionRecords = memo(QualityInspectionRecords);
+const MemoQualityPlanning = memo(QualityPlanning);
+const MemoKPIDashboard = memo(KPIDashboard);
+const MemoMachineryMaintenance = memo(MachineryMaintenance);
+const MemoPtspWorkspace = memo(PtspWorkspace);
+const MemoPartEvaluationsTab = memo(PartEvaluationsTab);
+const MemoQMSWorkflowTab = memo(QMSWorkflowTab);
+
 export function App() {
   // Dynamic initialization based on current system/browser date
   const getTodayPeriodInfo = () => {
@@ -6394,7 +6403,10 @@ export function App() {
     return Array.from(mods).sort();
   }, [defects]);
 
+  const deferredMarketDefectsSearch = useDeferredValue(marketDefectsSearch);
+
   const filteredMarketDefects = useMemo(() => {
+    const q = deferredMarketDefectsSearch.trim().toLowerCase();
     const parseDefectDate = (dateStr?: string) => {
       if (!dateStr) return null;
       if (dateStr.includes('/')) {
@@ -6421,13 +6433,13 @@ export function App() {
     };
 
     return (defects || []).filter(d => {
-      const matchesSearch = !marketDefectsSearch ||
-        (d.id || '').toLowerCase().includes(marketDefectsSearch.toLowerCase()) ||
-        (d.type || '').toLowerCase().includes(marketDefectsSearch.toLowerCase()) ||
-        (d.description || '').toLowerCase().includes(marketDefectsSearch.toLowerCase()) ||
-        (d.dealer || '').toLowerCase().includes(marketDefectsSearch.toLowerCase()) ||
-        (d.chassisNo || '').toLowerCase().includes(marketDefectsSearch.toLowerCase()) ||
-        (d.engineNo || '').toLowerCase().includes(marketDefectsSearch.toLowerCase());
+      const matchesSearch = !q ||
+        (d.id || '').toLowerCase().includes(q) ||
+        (d.type || '').toLowerCase().includes(q) ||
+        (d.description || '').toLowerCase().includes(q) ||
+        (d.dealer || '').toLowerCase().includes(q) ||
+        (d.chassisNo || '').toLowerCase().includes(q) ||
+        (d.engineNo || '').toLowerCase().includes(q);
 
       const matchesSeverity = marketDefectsFilterSeverity === 'All' || d.severity === marketDefectsFilterSeverity;
       const matchesStatus = marketDefectsFilterStatus === 'All' || d.status === marketDefectsFilterStatus;
@@ -6493,7 +6505,7 @@ export function App() {
     });
   }, [
     defects,
-    marketDefectsSearch,
+    deferredMarketDefectsSearch,
     marketDefectsFilterStatus,
     marketDefectsFilterModel,
     marketDefectsFilterSeverity,
@@ -9933,6 +9945,50 @@ export function App() {
     });
   }, []);
 
+  // Ghi nhớ các tab lớn đã từng mở để giữ nguyên trạng thái (Keep-Alive), chuyển tab lần sau < 2ms tức thì
+  const [visitedTabs, setVisitedTabs] = useState<Record<string, boolean>>(() => ({ [activeTab]: true }));
+  useEffect(() => {
+    setVisitedTabs((prev) => (prev[activeTab] ? prev : { ...prev, [activeTab]: true }));
+  }, [activeTab]);
+
+  // Ổn định props danh sách & callback cho các component con đã bọc React.memo
+  const supplierNameList = useMemo(
+    () => suppliers.map(s => s.SupplierName || s.name || '').filter(Boolean),
+    [suppliers]
+  );
+  const modelNameList = useMemo(
+    () => models.map(m => m.name || m.code || '').filter(Boolean),
+    [models]
+  );
+  const dealerNameList = useMemo(
+    () => dealers.map(d => d.name).filter(Boolean),
+    [dealers]
+  );
+  const handleClearQcInitialValues = useCallback(() => {
+    setOqcSearch('');
+    setPqcSearch('');
+  }, []);
+  const handleViewKpiDetail = useCallback((data: any) => {
+    setViewDetailModal({ type: 'kpi', data });
+  }, []);
+  const handleNavigateFromKpi = useCallback((tabId: string) => {
+    switchTab(tabId);
+  }, [switchTab]);
+  const handleOpenAddWeekTask = useCallback(() => {
+    setShowAddWeekTaskModal(true);
+  }, []);
+  const handleNavigateFromReports = useCallback((tab: string) => {
+    switchTab(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [switchTab]);
+  const handleSavePtspModelsList = useCallback((nextList: PtspModelWorkspaceRecord[]) => {
+    setPtspModels(nextList);
+    safeStorage.setItem('dk_ptsp_models', JSON.stringify(nextList));
+    try { localStorage.setItem('dk_ptsp_models_is_dirty', 'true'); } catch (e) { }
+    if (localDirtyKeys.current) localDirtyKeys.current.add('dk_ptsp_models');
+    syncToServer('dk_ptsp_models', nextList);
+  }, []);
+
   const handleTabChange = (tab: string) => {
     switchTab(tab);
     if (window.innerWidth < 768) {
@@ -9968,6 +10024,46 @@ export function App() {
     }
     return [];
   });
+
+  const reportsDataset = useMemo(
+    () => ({
+      dailyLogs,
+      iqcRecords,
+      pqcRecords,
+      oqcRecords,
+      defects,
+      partEvaluations,
+      capas,
+      ecos,
+      improvementActions,
+      copqs,
+      ptspProjects: [] as any[],
+      ptspTasks,
+      ptspModels,
+      planningTasks,
+      suppliers,
+      supplierProductionAudits,
+      reportNotes
+    }),
+    [
+      dailyLogs,
+      iqcRecords,
+      pqcRecords,
+      oqcRecords,
+      defects,
+      partEvaluations,
+      capas,
+      ecos,
+      improvementActions,
+      copqs,
+      ptspTasks,
+      ptspModels,
+      planningTasks,
+      suppliers,
+      supplierProductionAudits,
+      reportNotes
+    ]
+  );
 
   useEffect(() => {
     try {
@@ -15227,12 +15323,12 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </div>
           )}
 
-          {/* ==================================== TAB KPI: KPI DASHBOARD (QLCL) ==================================== */}
-          {activeTab === 'kpi_dashboard' && (
-            <div className="space-y-6">
-              <KPIDashboard
-                onViewDetail={(data) => setViewDetailModal({ type: 'kpi', data })}
-                onNavigateToTab={(tabId) => setActiveTab(tabId as any)}
+          {/* ==================================== TAB KPI: KPI DASHBOARD (QLCL) (Keep-Alive) ==================================== */}
+          {(activeTab === 'kpi_dashboard' || visitedTabs.kpi_dashboard) && (
+            <div className={activeTab === 'kpi_dashboard' ? 'space-y-6' : 'hidden'}>
+              <MemoKPIDashboard
+                onViewDetail={handleViewKpiDetail}
+                onNavigateToTab={handleNavigateFromKpi}
                 iqcRecords={iqcRecords}
                 pqcRecords={pqcRecords}
                 oqcRecords={oqcRecords}
@@ -15266,7 +15362,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
           {/* ==================================== TAB QMS WORKFLOW ==================================== */}
           {activeTab === 'qms_workflow' && (
-            <QMSWorkflowTab
+            <MemoQMSWorkflowTab
               tasks={tasks}
               setTasks={setTasks}
               iqcRecords={iqcRecords}
@@ -15287,10 +15383,10 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             />
           )}
 
-          {/* ==================================== TAB 1: DASHBOARD OVERVIEW ==================================== */}
-          {activeTab === 'quality_planning' && (
-            <div className="space-y-6" id="view_quality_planning_content">
-              <QualityPlanning
+          {/* ==================================== TAB 1: DASHBOARD OVERVIEW (Keep-Alive) ==================================== */}
+          {(activeTab === 'quality_planning' || visitedTabs.quality_planning) && (
+            <div className={activeTab === 'quality_planning' ? 'space-y-6' : 'hidden'} id="view_quality_planning_content">
+              <MemoQualityPlanning
                 modelsProp={models}
                 suppliersProp={suppliers}
                 weeklyPlans={weeklyPlans}
@@ -17518,8 +17614,9 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </div>
           )}
 
-          {/* ==================================== TAB: BÁO CÁO (TỔNG QUAN / NGÀY / TUẦN / THÁNG + GMAIL) ==================================== */}
-          {(activeTab === 'dashboard' || activeTab === 'weekly_reports' || activeTab === 'monthly_reports' || activeTab === 'gmail') && (() => {
+          {/* ==================================== TAB: BÁO CÁO (TỔNG QUAN / NGÀY / TUẦN / THÁNG + GMAIL) (Keep-Alive) ==================================== */}
+          {(activeTab === 'dashboard' || activeTab === 'weekly_reports' || activeTab === 'monthly_reports' || activeTab === 'gmail' || visitedTabs.dashboard || visitedTabs.weekly_reports || visitedTabs.monthly_reports || visitedTabs.gmail) && (() => {
+            const isReportsActive = activeTab === 'dashboard' || activeTab === 'weekly_reports' || activeTab === 'monthly_reports' || activeTab === 'gmail';
             const {
               oqcTotalAll,
               oqcPassedAll,
@@ -17540,7 +17637,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   <div
-                    onClick={() => { setActiveTab('quality_inspection_records'); setQcMainSubTab('oqc'); }}
+                    onClick={() => { switchTab('quality_inspection_records'); setQcMainSubTab('oqc'); }}
                     className="bg-white rounded-2xl border-2 border-slate-300 hover:border-blue-500 p-4 shadow-sm cursor-pointer transition"
                   >
                     <div className="text-xs font-bold uppercase text-slate-500">Tỷ lệ đạt OQC (Tích lũy)</div>
@@ -17553,7 +17650,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   </div>
 
                   <div
-                    onClick={() => { setActiveTab('quality_inspection_records'); setQcMainSubTab('iqc'); }}
+                    onClick={() => { switchTab('quality_inspection_records'); setQcMainSubTab('iqc'); }}
                     className="bg-white rounded-2xl border-2 border-slate-300 hover:border-blue-500 p-4 shadow-sm cursor-pointer transition"
                   >
                     <div className="text-xs font-bold uppercase text-slate-500">Tỷ lệ đạt lô IQC (Tích lũy)</div>
@@ -17566,7 +17663,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   </div>
 
                   <div
-                    onClick={() => setActiveTab('tasks')}
+                    onClick={() => switchTab('tasks')}
                     className="bg-white rounded-2xl border-2 border-slate-300 hover:border-blue-500 p-4 shadow-sm cursor-pointer transition"
                   >
                     <div className="text-xs font-bold uppercase text-slate-500">Hồ sơ CAPA đang mở</div>
@@ -17577,7 +17674,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   </div>
 
                   <div
-                    onClick={() => setActiveTab('defects')}
+                    onClick={() => switchTab('defects')}
                     className="bg-white rounded-2xl border-2 border-slate-300 hover:border-blue-500 p-4 shadow-sm cursor-pointer transition"
                   >
                     <div className="text-xs font-bold uppercase text-slate-500">Xử lý Thị trường (Tích lũy)</div>
@@ -17609,7 +17706,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             );
 
             return (
-              <>
+              <div className={isReportsActive ? '' : 'hidden'}>
                 <ReportsHub
                   initialPeriodType={
                     activeTab === 'gmail'
@@ -17621,25 +17718,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           : 'overview'
                   }
                   overviewContent={overviewNode}
-                  dataset={{
-                    dailyLogs,
-                    iqcRecords,
-                    pqcRecords,
-                    oqcRecords,
-                    defects,
-                    partEvaluations,
-                    capas,
-                    ecos,
-                    improvementActions,
-                    copqs,
-                    ptspProjects: [],
-                    ptspTasks,
-                    ptspModels,
-                    planningTasks,
-                    suppliers,
-                    supplierProductionAudits,
-                    reportNotes
-                  }}
+                  dataset={reportsDataset}
                   staff={staff}
                   oqcRecords={oqcRecords}
                   oqcColorChanges={oqcColorChanges}
@@ -17686,11 +17765,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       );
                     } catch (e) { }
                   }}
-                  onOpenAddWeekTask={() => setShowAddWeekTaskModal(true)}
-                  onNavigateTab={(tab) => {
-                    setActiveTab(tab);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
+                  onOpenAddWeekTask={handleOpenAddWeekTask}
+                  onNavigateTab={handleNavigateFromReports}
                   onToast={triggerToast}
                 />
                 {showAddWeekTaskModal && (
@@ -17840,43 +17916,42 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     </div>
                   </div>
                 )}
-              </>
+              </div>
             );
           })()}
-          {activeTab === 'quality_inspection_records' && (
-            <QualityInspectionRecords
-              iqcRecords={iqcRecords}
-              setIqcRecords={setIqcRecords}
-              pqcRecords={pqcRecords}
-              setPqcRecords={setPqcRecords}
-              oqcRecords={oqcRecords}
-              setOqcRecords={setOqcRecords}
-              oqcColorChanges={oqcColorChanges}
-              setOqcColorChanges={setOqcColorChanges}
-              oqcHandoverList={oqcHandoverList}
-              setOqcHandoverList={setOqcHandoverList}
-              supplierProductionAudits={supplierProductionAudits}
-              setSupplierProductionAudits={setSupplierProductionAudits}
-              suppliers={suppliers}
-              dailyLogs={dailyLogs}
-              ptspTasks={ptspTasks}
-              defects={defects}
-              capas={capas}
-              setCapas={setCapas}
-              setViewDetailModal={setViewDetailModal}
-              models={models}
-              monthlyPlans={monthlyPlans}
-              weeklyPlans={weeklyPlans}
-              setWeeklyPlans={setWeeklyPlans}
-              setMonthlyPlans={setMonthlyPlans}
-              initialSubTab={qcMainSubTab === 'reports' ? 'reports' : qcMainSubTab}
-              initialOqcSearch={oqcSearch}
-              initialPqcSearch={pqcSearch}
-              onClearInitialValues={() => {
-                setOqcSearch('');
-                setPqcSearch('');
-              }}
-            />
+          {(activeTab === 'quality_inspection_records' || visitedTabs.quality_inspection_records) && (
+            <div className={activeTab === 'quality_inspection_records' ? '' : 'hidden'}>
+              <MemoQualityInspectionRecords
+                iqcRecords={iqcRecords}
+                setIqcRecords={setIqcRecords}
+                pqcRecords={pqcRecords}
+                setPqcRecords={setPqcRecords}
+                oqcRecords={oqcRecords}
+                setOqcRecords={setOqcRecords}
+                oqcColorChanges={oqcColorChanges}
+                setOqcColorChanges={setOqcColorChanges}
+                oqcHandoverList={oqcHandoverList}
+                setOqcHandoverList={setOqcHandoverList}
+                supplierProductionAudits={supplierProductionAudits}
+                setSupplierProductionAudits={setSupplierProductionAudits}
+                suppliers={suppliers}
+                dailyLogs={dailyLogs}
+                ptspTasks={ptspTasks}
+                defects={defects}
+                capas={capas}
+                setCapas={setCapas}
+                setViewDetailModal={setViewDetailModal}
+                models={models}
+                monthlyPlans={monthlyPlans}
+                weeklyPlans={weeklyPlans}
+                setWeeklyPlans={setWeeklyPlans}
+                setMonthlyPlans={setMonthlyPlans}
+                initialSubTab={qcMainSubTab === 'reports' ? 'reports' : qcMainSubTab}
+                initialOqcSearch={oqcSearch}
+                initialPqcSearch={pqcSearch}
+                onClearInitialValues={handleClearQcInitialValues}
+              />
+            </div>
           )}
 
           {/* ==================================== TAB: QUALITY INSPECTION RECORDS (IQC - PQC - OQC) - DEPRECATED ==================================== */}
@@ -19495,25 +19570,21 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </div>
           )}
 
-          {activeTab === 'ptsp' && (
-            <PtspWorkspace
-              modelsList={ptspModels}
-              canEdit={isUserAuthorized()}
-              onSaveModelsList={(nextList) => {
-                setPtspModels(nextList);
-                safeStorage.setItem('dk_ptsp_models', JSON.stringify(nextList));
-                try { localStorage.setItem('dk_ptsp_models_is_dirty', 'true'); } catch (e) { }
-                if (localDirtyKeys.current) localDirtyKeys.current.add('dk_ptsp_models');
-                syncToServer('dk_ptsp_models', nextList);
-              }}
-              sampleEvaluations={ptspSampleEvaluations}
-              onSaveSampleEvaluation={handleSavePtspSampleEvaluation}
-              onDeleteSampleEvaluation={handleDeletePtspSampleEvaluation}
-              suppliers={suppliers.map(s => s.SupplierName || s.name || '').filter(Boolean)}
-              allModels={models.map(m => m.name || m.code || '').filter(Boolean)}
-              defaultEvaluator={currentUser?.name || 'Nguyễn Xuân Thao'}
-              triggerToast={triggerToast}
-            />
+          {(activeTab === 'ptsp' || visitedTabs.ptsp) && (
+            <div className={activeTab === 'ptsp' ? '' : 'hidden'}>
+              <MemoPtspWorkspace
+                modelsList={ptspModels}
+                canEdit={isUserAuthorized()}
+                onSaveModelsList={handleSavePtspModelsList}
+                sampleEvaluations={ptspSampleEvaluations}
+                onSaveSampleEvaluation={handleSavePtspSampleEvaluation}
+                onDeleteSampleEvaluation={handleDeletePtspSampleEvaluation}
+                suppliers={supplierNameList}
+                allModels={modelNameList}
+                defaultEvaluator={currentUser?.name || 'Nguyễn Xuân Thao'}
+                triggerToast={triggerToast}
+              />
+            </div>
           )}
 
           {/* ==================================== TAB 5: MARKET DEFECTS ==================================== */}
@@ -20896,13 +20967,13 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               )}
 
               {marketFeedbackSubTab === 'part_eval' && (
-                <PartEvaluationsTab
+                <MemoPartEvaluationsTab
                   evaluations={partEvaluations}
                   onSaveEvaluation={handleSavePartEvaluation}
                   onDeleteEvaluation={handleDeletePartEvaluation}
-                  models={models.map(m => m.name || m.code || '').filter(Boolean)}
-                  dealers={dealers.map(d => d.name).filter(Boolean)}
-                  suppliers={suppliers.map(s => s.SupplierName || s.name || '').filter(Boolean)}
+                  models={modelNameList}
+                  dealers={dealerNameList}
+                  suppliers={supplierNameList}
                   defaultInspector="Nguyễn Văn Diệm"
                   triggerToast={triggerToast}
                   onCreateCapaFromEvaluation={(ev) => {
@@ -22146,10 +22217,10 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
           )}
 
 
-          {/* ==================================== TAB 8: MACHINERY MAINTENANCE & EQUIPMENT ==================================== */}
-          {activeTab === 'machinery_maintenance' && (
-            <div className="space-y-6" id="view_machinery_maintenance_content">
-              <MachineryMaintenance
+          {/* ==================================== TAB 8: MACHINERY MAINTENANCE & EQUIPMENT (Keep-Alive) ==================================== */}
+          {(activeTab === 'machinery_maintenance' || visitedTabs.machinery_maintenance) && (
+            <div className={activeTab === 'machinery_maintenance' ? 'space-y-6' : 'hidden'} id="view_machinery_maintenance_content">
+              <MemoMachineryMaintenance
                 equipments={equipments}
                 setEquipments={updateEquipments}
                 maintenanceLogs={maintenanceLogs}

@@ -92,7 +92,7 @@ const DeltaBadge: React.FC<{
   );
 };
 
-export const ReportsHub: React.FC<ReportsHubProps> = ({
+const ReportsHubInner: React.FC<ReportsHubProps> = ({
   initialPeriodType,
   dataset,
   authorName,
@@ -2179,3 +2179,5 @@ export const ReportsHub: React.FC<ReportsHubProps> = ({
     </div>
   );
 };
+
+export const ReportsHub = React.memo(ReportsHubInner);

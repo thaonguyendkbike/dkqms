@@ -1691,6 +1691,22 @@ function getWeekDatesForReporting(year: number, month: number, weekNum: number):
   return getMonthWeekShortRangeLabel(year, month, weekNum) || getMonthWeekByNumber(year, month, weekNum).shortRangeLabel;
 }
 
+// Tách đồng hồ TV 1 giây thành component độc lập để KHÔNG ép toàn bộ QualityInspectionRecords (19k dòng) re-render mỗi giây
+const LiveTvClock = React.memo(() => {
+  const [timeStr, setTimeStr] = useState<string>(() => new Date().toLocaleTimeString('vi-VN'));
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeStr(new Date().toLocaleTimeString('vi-VN'));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <div className="bg-black/40 px-3 py-1.5 rounded-xl border border-white/10 font-mono text-sm font-black text-amber-300 tracking-wider">
+      ⏰ {timeStr}
+    </div>
+  );
+});
+
 export default function QualityInspectionRecords({
   iqcRecords,
   setIqcRecords,
@@ -2587,7 +2603,6 @@ export default function QualityInspectionRecords({
   const [isCapturingOqc, setIsCapturingOqc] = useState(false);
   const [showTvModeModal, setShowTvModeModal] = useState(false);
   const [isTvFullscreen, setIsTvFullscreen] = useState(false);
-  const [tvCurrentTime, setTvCurrentTime] = useState('');
   const isTvMode = useMemo(() => {
     if (typeof window === 'undefined') return false;
     const pathname = (window.location.pathname || '').toLowerCase();
@@ -2887,21 +2902,14 @@ export default function QualityInspectionRecords({
     return 'station';
   });
 
-  // Đồng hồ & Fullscreen status cho Chế độ TV
+  // Fullscreen status cho Chế độ TV (đồng hồ 1s đã tách sang LiveTvClock để không ép re-render 19k dòng mỗi giây)
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const updateTime = () => {
-      const now = new Date();
-      setTvCurrentTime(now.toLocaleTimeString('vi-VN'));
-    };
-    updateTime();
-    const timer = setInterval(updateTime, 1000);
     const handleFullscreenChange = () => {
       setIsTvFullscreen(Boolean(document.fullscreenElement));
     };
     document.addEventListener('fullscreenchange', handleFullscreenChange);
     return () => {
-      clearInterval(timer);
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
     };
   }, []);
@@ -11841,11 +11849,7 @@ return (
                     </div>
                   </div>
                   <div className="flex items-center gap-2.5">
-                    {tvCurrentTime && (
-                      <div className="bg-black/40 px-3 py-1.5 rounded-xl border border-white/10 font-mono text-sm font-black text-amber-300 tracking-wider">
-                        ⏰ {tvCurrentTime}
-                      </div>
-                    )}
+                    <LiveTvClock />
                     <button
                       type="button"
                       onClick={() => {
