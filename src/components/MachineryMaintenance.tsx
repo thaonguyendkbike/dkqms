@@ -32,7 +32,7 @@ import {
   FabricationRepairJob,
   DKBikeModel
 } from '../types';
-import { compressImageFile } from '../imageCompressor';
+import { uploadQmsImage } from '../services/qmsImageService';
 import { parseFlexibleDate, formatDateStrVi, getLocalDmy } from '../utils/dateUtils';
 
 interface MachineryMaintenanceProps {
@@ -398,19 +398,19 @@ export default function MachineryMaintenance({
       return;
     }
     try {
-      const compressed = await compressImageFile(file, 500, 500, 0.4);
-      if (!compressed) {
-        alert('Không thể nén ảnh. Vui lòng chọn ảnh khác nhỏ hơn.');
+      const uploadedUrl = await uploadQmsImage(file, 'equipment', 'eqp');
+      if (!uploadedUrl) {
+        alert('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
         return;
       }
       if (isEdit) {
-        setEditingEq(prev => (prev ? { ...prev, imageUrl: compressed } : null));
+        setEditingEq(prev => (prev ? { ...prev, imageUrl: uploadedUrl } : null));
       } else {
-        setNewEq(prev => ({ ...prev, imageUrl: compressed }));
+        setNewEq(prev => ({ ...prev, imageUrl: uploadedUrl }));
       }
     } catch (err) {
-      console.error('[Machinery Image Compress Err]:', err);
-      alert('Lỗi khi nén ảnh thiết bị. Vui lòng thử ảnh khác.');
+      console.error('[Machinery Image Upload Err]:', err);
+      alert('Lỗi khi tải ảnh thiết bị lên Firebase Storage. Vui lòng thử ảnh khác.');
     }
   };
 
@@ -421,10 +421,10 @@ export default function MachineryMaintenance({
       const f = files[i];
       if (!f.type.startsWith('image/')) continue;
       try {
-        const b64 = await compressImageFile(f, 500, 500, 0.4);
-        if (b64) compressedList.push(b64);
+        const uploadedUrl = await uploadQmsImage(f, 'fabrication', 'fab');
+        if (uploadedUrl) compressedList.push(uploadedUrl);
       } catch (err) {
-        console.error('[Fabrication Image Compress Err]:', err);
+        console.error('[Fabrication Image Upload Err]:', err);
       }
     }
     if (compressedList.length > 0) {
@@ -1137,44 +1137,40 @@ export default function MachineryMaintenance({
               <button
                 type="button"
                 onClick={() => setSubTab('overview')}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer ${
-                  subTab === 'overview'
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer ${subTab === 'overview'
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'text-slate-700 hover:bg-white'
-                }`}
+                  }`}
               >
                 Danh mục ({filteredEquipments.length})
               </button>
               <button
                 type="button"
                 onClick={() => setSubTab('maintenance')}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer ${
-                  subTab === 'maintenance'
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer ${subTab === 'maintenance'
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'text-slate-700 hover:bg-white'
-                }`}
+                  }`}
               >
                 Hiệu chuẩn & Bảo trì ({filteredLogs.length})
               </button>
               <button
                 type="button"
                 onClick={() => setSubTab('fabrication')}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer ${
-                  subTab === 'fabrication'
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer ${subTab === 'fabrication'
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'text-slate-700 hover:bg-white'
-                }`}
+                  }`}
               >
                 Đồ gá & Sửa chữa ({filteredFabJobs.length})
               </button>
               <button
                 type="button"
                 onClick={() => setSubTab('incidents')}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer ${
-                  subTab === 'incidents'
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer ${subTab === 'incidents'
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'text-slate-700 hover:bg-white'
-                }`}
+                  }`}
               >
                 Sự cố & Đình chỉ ({filteredIncidents.length + suspendedEquipments.length})
               </button>
@@ -1254,9 +1250,8 @@ export default function MachineryMaintenance({
             </span>
           </div>
           <div
-            className={`mt-2 text-xs font-bold ${
-              equipmentStats.suspendedCount > 0 ? 'text-rose-700' : 'text-emerald-700'
-            }`}
+            className={`mt-2 text-xs font-bold ${equipmentStats.suspendedCount > 0 ? 'text-rose-700' : 'text-emerald-700'
+              }`}
           >
             {equipmentStats.suspendedCount > 0
               ? `Đang đình chỉ: ${equipmentStats.suspendedCount} thiết bị`

@@ -19,7 +19,7 @@ import {
   Wrench,
   X
 } from 'lucide-react';
-import { compressImageFile } from '../imageCompressor';
+import { uploadQmsImage } from '../services/qmsImageService';
 import {
   PtspDocLinkItem,
   PtspIssueItem,
@@ -240,8 +240,8 @@ export default function PtspWorkspace({
     if (!file) return;
     setCompressing(true);
     try {
-      const b64 = await compressImageFile(file, 500, 500, 0.4);
-      setModelForm((p) => ({ ...p, image: b64 }));
+      const uploadedUrl = await uploadQmsImage(file, 'ptsp_models', 'model');
+      setModelForm((p) => ({ ...p, image: uploadedUrl }));
     } finally {
       setCompressing(false);
       e.target.value = '';
@@ -340,8 +340,8 @@ export default function PtspWorkspace({
     if (!file) return;
     setCompressing(true);
     try {
-      const b64 = await compressImageFile(file, 500, 500, 0.4);
-      setIssueForm((p) => ({ ...p, image: b64 }));
+      const uploadedUrl = await uploadQmsImage(file, 'ptsp_issues', 'issue');
+      setIssueForm((p) => ({ ...p, image: uploadedUrl }));
     } finally {
       setCompressing(false);
       e.target.value = '';
@@ -411,6 +411,9 @@ export default function PtspWorkspace({
     th, td { border: 1px solid #334155; padding: 4px 6px; vertical-align: top; }
     th { background: #f1f5f9; }
     .center { text-align: center; }
+    .model-thumb { max-height: 110px; max-width: 180px; object-fit: contain; border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px; background: #fff; }
+    .issue-img { width: 90px; height: 90px; object-fit: cover; border: 1px solid #cbd5e1; border-radius: 4px; }
+    .sec-title { font-size: 12px; font-weight: bold; text-transform: uppercase; margin: 12px 0 4px; }
   </style>
 </head>
 <body>
@@ -419,12 +422,16 @@ export default function PtspWorkspace({
     <div style="text-align:right;">Hồ sơ PTSP Model: <strong>${esc(selectedModel.code)}</strong></div>
   </div>
   <h1>Phiếu Đánh Giá Xe Mẫu & Vấn Đề Tồn Đọng</h1>
-  <div class="meta">
-    <span><strong>Model:</strong> ${esc(selectedModel.modelName)}</span>
-    <span><strong>Loại:</strong> ${esc(selectedModel.projectType)}</span>
-    <span><strong>Phụ trách:</strong> ${esc(selectedModel.manager)}</span>
-    <span><strong>Mục tiêu SOP:</strong> ${esc(selectedModel.targetSopDate || 'Chưa chốt')}</span>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:8px;">
+    <div class="meta" style="margin-bottom:0;">
+      <span><strong>Model:</strong> ${esc(selectedModel.modelName)}</span>
+      <span><strong>Loại:</strong> ${esc(selectedModel.projectType)}</span>
+      <span><strong>Phụ trách:</strong> ${esc(selectedModel.manager)}</span>
+      <span><strong>Mục tiêu SOP:</strong> ${esc(selectedModel.targetSopDate || 'Chưa chốt')}</span>
+    </div>
+    ${selectedModel.image ? `<img src="${esc(selectedModel.image)}" alt="Ảnh xe mẫu" class="model-thumb" />` : ''}
   </div>
+  <div class="sec-title">I. Kết quả chấm đánh giá xe mẫu</div>
   <table>
     <thead>
       <tr>
@@ -453,7 +460,56 @@ export default function PtspWorkspace({
         .join('')}
     </tbody>
   </table>
-  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };</script>
+  ${
+    selectedModel.issues && selectedModel.issues.length > 0
+      ? `<div class="sec-title">II. Vấn đề / Lỗi tồn đọng phát hiện trên xe mẫu (${selectedModel.issues.length})</div>
+         <table>
+           <thead>
+             <tr>
+               <th style="width:32px;">STT</th>
+               <th style="width:140px;">Vị trí / Linh kiện</th>
+               <th>Mô tả chi tiết lỗi</th>
+               <th style="width:105px;">Hình ảnh thực tế</th>
+               <th style="width:45px;">Mức</th>
+               <th style="width:75px;">Xử lý</th>
+               <th style="width:80px;">Hạn xử lý</th>
+               <th style="width:85px;">Trạng thái</th>
+             </tr>
+           </thead>
+           <tbody>
+             ${selectedModel.issues
+               .map(
+                 (iss, i) => `<tr>
+                 <td class="center">${i + 1}</td>
+                 <td><strong>${esc(iss.partOrArea)}</strong></td>
+                 <td style="white-space:pre-line;">${esc(iss.description)}</td>
+                 <td class="center">${iss.image ? `<img src="${esc(iss.image)}" alt="Ảnh lỗi" class="issue-img" />` : '—'}</td>
+                 <td class="center"><strong>${esc(iss.severity)}</strong></td>
+                 <td class="center">${esc(iss.ownerDept)}</td>
+                 <td class="center">${esc(iss.dueDate || '—')}</td>
+                 <td class="center"><strong>${esc(iss.status)}</strong></td>
+               </tr>`
+               )
+               .join('')}
+           </tbody>
+         </table>`
+      : ''
+  }
+  <script>
+    window.onload = function() {
+      var imgs = Array.prototype.slice.call(document.images || []);
+      var done = false;
+      var fire = function() { if (done) return; done = true; setTimeout(function(){ window.print(); }, 200); };
+      if (imgs.length === 0) { fire(); return; }
+      var left = imgs.length;
+      var check = function() { left -= 1; if (left <= 0) fire(); };
+      imgs.forEach(function(im) {
+        if (im.complete) { check(); }
+        else { im.onload = check; im.onerror = check; }
+      });
+      setTimeout(fire, 4000);
+    };
+  </script>
 </body>
 </html>`);
     win.document.close();

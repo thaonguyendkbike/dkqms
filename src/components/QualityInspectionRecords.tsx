@@ -71,7 +71,7 @@ import {
 import { IQCRecord, PQCRecord, OQCRecord, OqcColorChangeRecord, OqcPartCodeItem, INITIAL_OQC_PART_CODES, deduplicateOqcPartCodes } from '../qualityTestData';
 import { safeStorage } from '../safeStorage';
 import { trackDeletedId, trackDeletedIdsBatch } from '../App';
-import { compressImageFile } from '../imageCompressor';
+import { uploadQmsImage } from '../services/qmsImageService';
 import IqcLineItemsEditor from './IqcLineItemsEditor';
 import IqcBulkExcelDetailModal from './IqcBulkExcelDetailModal';
 import IqcDuplicatePnkModal, { findDuplicateMissingDetailIqcByPnk } from './IqcDuplicatePnkModal';
@@ -5154,16 +5154,15 @@ export default function QualityInspectionRecords({
       const file = e.target.files?.[0];
       if (file) {
         try {
-          // Tự động nén ảnh xuống tối đa 500x500px và mức chất lượng 0.4 (<30KB) theo chuẩn AGENTS.md Rule 1
-          const compressed = await compressImageFile(file, 500, 500, 0.4);
-          if (compressed) {
-            setImageUrl(compressed);
+          const uploadedUrl = await uploadQmsImage(file, 'qc_records', 'qc');
+          if (uploadedUrl) {
+            setImageUrl(uploadedUrl);
           } else {
-            alert('Không thể nén ảnh. Vui lòng chọn ảnh khác nhỏ hơn.');
+            alert('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
           }
         } catch (err) {
-          console.error("[Image Compression Error]:", err);
-          alert('Lỗi khi nén ảnh. Vui lòng chọn ảnh khác.');
+          console.error("[QC Image Upload Error]:", err);
+          alert('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
         }
       }
     };
@@ -10561,15 +10560,15 @@ return (
                                       onChange={async e => {
                                         const file = e.target.files?.[0];
                                         if (!file) return;
-                                        const compressed = await compressImageFile(file, 500, 500, 0.4);
+                                        const uploadedUrl = await uploadQmsImage(file, 'oqc', 'oqc');
                                         // Change 6: Use optimistic override + saveOqcRecordsOptimized instead of direct setState + sync localStorage
                                         commitPendingOqcOverrides(false);
                                         if (r.id) {
-                                          setLocalOqcOverrides(prev => ({ ...prev, [r.id]: { ...r, imageUrl: compressed } }));
+                                          setLocalOqcOverrides(prev => ({ ...prev, [r.id]: { ...r, imageUrl: uploadedUrl } }));
                                         }
                                         const updated = latestOqcRecordsRef.current.map(item => {
                                           if (item.id === r.id || item.serialNo.toUpperCase() === r.serialNo.toUpperCase()) {
-                                            return { ...item, imageUrl: compressed };
+                                            return { ...item, imageUrl: uploadedUrl };
                                           }
                                           return item;
                                         });
@@ -14231,15 +14230,15 @@ return (
                         const file = e.target.files?.[0];
                         if (file) {
                           try {
-                            const compressed = await compressImageFile(file, 500, 500, 0.4);
-                            if (compressed) {
-                              setNewIqcImageUrls(prev => [...prev, compressed]);
+                            const uploadedUrl = await uploadQmsImage(file, 'iqc', 'iqc');
+                            if (uploadedUrl) {
+                              setNewIqcImageUrls(prev => [...prev, uploadedUrl]);
                             } else {
-                              alert('Không thể nén ảnh. Vui lòng chọn ảnh khác nhỏ hơn.');
+                              alert('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
                             }
                           } catch (err) {
-                            console.error('[IQC Image Compression Error]:', err);
-                            alert('Lỗi khi nén ảnh. Vui lòng chọn ảnh khác.');
+                            console.error('[IQC Image Upload Error]:', err);
+                            alert('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
                           }
                         }
                       }}
@@ -14423,15 +14422,15 @@ return (
                         const file = e.target.files?.[0];
                         if (file) {
                           try {
-                            const compressed = await compressImageFile(file, 500, 500, 0.4);
-                            if (compressed) {
-                              setNewPqcImageUrls(prev => [...prev, compressed]);
+                            const uploadedUrl = await uploadQmsImage(file, 'pqc', 'pqc');
+                            if (uploadedUrl) {
+                              setNewPqcImageUrls(prev => [...prev, uploadedUrl]);
                             } else {
-                              alert('Không thể nén ảnh. Vui lòng chọn ảnh khác nhỏ hơn.');
+                              alert('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
                             }
                           } catch (err) {
-                            console.error('[PQC Image Compression Error]:', err);
-                            alert('Lỗi khi nén ảnh. Vui lòng chọn ảnh khác.');
+                            console.error('[PQC Image Upload Error]:', err);
+                            alert('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
                           }
                         }
                       }}
@@ -14616,20 +14615,20 @@ return (
                         const file = e.target.files?.[0];
                         if (file) {
                           try {
-                            const compressed = await compressImageFile(file, 500, 500, 0.4);
-                            if (compressed) {
-                              const updatedUrls = [...(editingPqcRecord.imageUrls || []), compressed];
+                            const uploadedUrl = await uploadQmsImage(file, 'pqc', 'pqc');
+                            if (uploadedUrl) {
+                              const updatedUrls = [...(editingPqcRecord.imageUrls || []), uploadedUrl];
                               setEditingPqcRecord({
                                 ...editingPqcRecord,
                                 imageUrls: updatedUrls,
                                 imageUrl: updatedUrls[0] || ''
                               });
                             } else {
-                              alert('Không thể nén ảnh. Vui lòng chọn ảnh khác nhỏ hơn.');
+                              alert('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
                             }
                           } catch (err) {
-                            console.error('[Edit PQC Image Compression Error]:', err);
-                            alert('Lỗi khi nén ảnh. Vui lòng chọn ảnh khác.');
+                            console.error('[Edit PQC Image Upload Error]:', err);
+                            alert('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
                           }
                         }
                       }}
@@ -18364,15 +18363,15 @@ return (
                       const file = e.dataTransfer.files?.[0];
                       if (file) {
                         try {
-                          const compressed = await compressImageFile(file, 500, 500, 0.4);
-                          if (compressed) {
-                            setEditAuditImageUrl(compressed);
+                          const uploadedUrl = await uploadQmsImage(file, 'sqc_audits', 'audit');
+                          if (uploadedUrl) {
+                            setEditAuditImageUrl(uploadedUrl);
                           } else {
-                            alert('Không thể nén ảnh. Vui lòng chọn ảnh khác nhỏ hơn.');
+                            alert('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
                           }
                         } catch (err) {
-                          console.error('[Supplier Audit Image Compression Error]:', err);
-                          alert('Lỗi khi nén ảnh. Vui lòng chọn ảnh khác.');
+                          console.error('[Supplier Audit Image Upload Error]:', err);
+                          alert('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
                         }
                       }
                     }}
@@ -18396,15 +18395,15 @@ return (
                         const file = e.target.files?.[0];
                         if (file) {
                           try {
-                            const compressed = await compressImageFile(file, 500, 500, 0.4);
-                            if (compressed) {
-                              setEditAuditImageUrl(compressed);
+                            const uploadedUrl = await uploadQmsImage(file, 'sqc_audits', 'audit');
+                            if (uploadedUrl) {
+                              setEditAuditImageUrl(uploadedUrl);
                             } else {
-                              alert('Không thể nén ảnh. Vui lòng chọn ảnh khác nhỏ hơn.');
+                              alert('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
                             }
                           } catch (err) {
-                            console.error('[Supplier Audit Image Compression Error]:', err);
-                            alert('Lỗi khi nén ảnh. Vui lòng chọn ảnh khác.');
+                            console.error('[Supplier Audit Image Upload Error]:', err);
+                            alert('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
                           }
                         }
                       }}

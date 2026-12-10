@@ -7018,24 +7018,101 @@ export function App() {
       default: title = `BÁO CÁO CHI TIẾT BẢN GHI CHẤT LƯỢNG QMS (${viewDetailModal.type.toUpperCase()})`;
     }
 
-    // Prepare fields to print
+    // Prepare fields to print (loại bỏ toàn bộ các key ảnh để không in URL dài vào bảng text)
+    const IMAGE_FIELD_KEYS = new Set([
+      'imageUrl', 'imageUrls', 'image', 'images',
+      'beforeImage', 'beforeImageUrl', 'afterImage', 'afterImageUrl',
+      'evidenceImageUrl', 'evidenceImages', 'defectImage', 'defectImages',
+      'photoUrl', 'photos', 'attachmentImages', 'thumbnail', 'avatar'
+    ]);
+    const isLikelyImageValue = (v: any): boolean =>
+      typeof v === 'string' &&
+      (v.startsWith('data:image/') ||
+        /^https?:\/\/firebasestorage\.googleapis\.com\//i.test(v) ||
+        /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(v));
+
     const dataEntries = Object.entries(viewDetailModal.data || {})
       .filter(([key, value]) => {
-        if (key === 'imageUrl' || key === 'images') return false;
+        if (IMAGE_FIELD_KEYS.has(key)) return false;
+        if (isLikelyImageValue(value)) return false;
         return typeof value !== 'object' && typeof value !== 'function' && value !== null && value !== undefined && value !== '';
       });
 
-    // Handle Image URLs or source images
-    const imageHtmls: string[] = [];
-    if (viewDetailModal.data?.imageUrl) {
-      imageHtmls.push(`<img src="${viewDetailModal.data.imageUrl}" style="max-height: 280px; max-width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 10px; display: block; object-fit: contain; page-break-inside: avoid;" />`);
-    }
-    if (Array.isArray(viewDetailModal.data?.images)) {
-      viewDetailModal.data.images.forEach((img: string) => {
-        if (img) {
-          imageHtmls.push(`<img src="${img}" style="max-height: 200px; max-width: 31%; border: 1px solid #cbd5e1; border-radius: 6px; margin: 4px; display: inline-block; object-fit: contain; page-break-inside: avoid;" />`);
-        }
+    // Thu thập ĐẦY ĐỦ tất cả hình ảnh (CAPA, ECO Trước/Sau, Phản ánh thị trường, IQC/PQC/OQC, Báo cáo ngày, Thiết bị...)
+    const escAttr = (u: string) =>
+      String(u || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const dObj: any = viewDetailModal.data || {};
+    const beforeImg = dObj.beforeImageUrl || dObj.beforeImage || '';
+    const afterImg = dObj.afterImageUrl || dObj.afterImage || '';
+    const seenImgs = new Set<string>();
+    const generalImages: { url: string; caption?: string }[] = [];
+
+    const pushImg = (u: any, caption?: string) => {
+      if (typeof u !== 'string') return;
+      const clean = u.trim();
+      if (!clean || seenImgs.has(clean)) return;
+      seenImgs.add(clean);
+      generalImages.push({ url: clean, caption });
+    };
+
+    if (beforeImg) seenImgs.add(String(beforeImg).trim());
+    if (afterImg) seenImgs.add(String(afterImg).trim());
+
+    ['imageUrl', 'image', 'photoUrl', 'evidenceImageUrl', 'defectImage'].forEach((k) => {
+      if (dObj[k]) pushImg(dObj[k]);
+    });
+    ['images', 'imageUrls', 'evidenceImages', 'defectImages', 'photos', 'attachmentImages'].forEach((k) => {
+      if (Array.isArray(dObj[k])) {
+        dObj[k].forEach((u: any) => pushImg(u));
+      }
+    });
+    // Hỗ trợ ảnh chi tiết từng dòng linh kiện trong phiếu IQC
+    if (Array.isArray(dObj.lineItems)) {
+      dObj.lineItems.forEach((li: any, idx: number) => {
+        const cap = li?.partName || `Linh kiện #${idx + 1}`;
+        if (li?.imageUrl) pushImg(li.imageUrl, cap);
+        if (Array.isArray(li?.imageUrls)) li.imageUrls.forEach((u: any) => pushImg(u, cap));
+        if (Array.isArray(li?.images)) li.images.forEach((u: any) => pushImg(u, cap));
       });
+    }
+
+    let imagesSectionHtml = '';
+    if (beforeImg || afterImg || generalImages.length > 0) {
+      const beforeAfterHtml =
+        beforeImg || afterImg
+          ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;page-break-inside:avoid;">
+              <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;background:#fff1f2;text-align:center;">
+                <div style="font-size:10px;font-weight:800;color:#be123c;text-transform:uppercase;margin-bottom:6px;">Trạng thái cũ / Trước cải tiến</div>
+                ${beforeImg ? `<img src="${escAttr(beforeImg)}" style="max-height:220px;max-width:100%;object-fit:contain;border-radius:6px;border:1px solid #fecdd3;background:#fff;" />` : '<div style="padding:30px 0;color:#94a3b8;font-style:italic;">Không có ảnh</div>'}
+              </div>
+              <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;background:#ecfdf5;text-align:center;">
+                <div style="font-size:10px;font-weight:800;color:#047857;text-transform:uppercase;margin-bottom:6px;">Trạng thái mới / Sau cải tiến</div>
+                ${afterImg ? `<img src="${escAttr(afterImg)}" style="max-height:220px;max-width:100%;object-fit:contain;border-radius:6px;border:1px solid #a7f3d0;background:#fff;" />` : '<div style="padding:30px 0;color:#94a3b8;font-style:italic;">Không có ảnh</div>'}
+              </div>
+            </div>`
+          : '';
+
+      const generalGridHtml =
+        generalImages.length > 0
+          ? `<div style="display:grid;grid-template-columns:repeat(${generalImages.length === 1 ? 1 : generalImages.length === 2 ? 2 : 3}, 1fr);gap:10px;margin-top:6px;">
+              ${generalImages
+                .map(
+                  (item, idx) => `<div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px;background:#f8fafc;text-align:center;page-break-inside:avoid;">
+                    <img src="${escAttr(item.url)}" style="width:100%;max-height:${generalImages.length === 1 ? 280 : 190}px;object-fit:contain;border-radius:4px;background:#fff;" />
+                    <div style="font-size:9px;color:#475569;margin-top:4px;font-weight:600;">${escAttr(item.caption || `Ảnh ${idx + 1}`)}</div>
+                  </div>`
+                )
+                .join('')}
+            </div>`
+          : '';
+
+      imagesSectionHtml = `
+        <div class="section-heading">Hình ảnh minh chứng &amp; Hiện trường đính kèm</div>
+        <div class="image-gallery">
+          ${beforeAfterHtml}
+          ${generalGridHtml}
+        </div>
+      `;
     }
 
     // Construct print document structure
@@ -7334,13 +7411,7 @@ export function App() {
         </table>
 
         <!-- Attached Images Section -->
-        ${imageHtmls.length > 0 ? `
-          <div class="section-heading">Hình ảnh & Chứng từ đính kèm</div>
-          <div class="image-gallery">
-            <div class="image-title">Hình ảnh ghi nhận từ hiện trường QMS:</div>
-            ${imageHtmls.join('')}
-          </div>
-        ` : ''}
+        ${imagesSectionHtml}
 
         <!-- Signatures & Approval Section -->
         <table class="signatures-container">
@@ -7383,20 +7454,47 @@ export function App() {
       </html>
     `;
 
-    // Write to iframe and print
+    // Write to iframe and wait for ALL Firebase Storage images to finish loading before printing
     doc.open();
     doc.write(contentHtml);
     doc.close();
 
-    // Trigger printing once images/styles loaded
-    setTimeout(() => {
-      iframe.contentWindow?.focus();
-      iframe.contentWindow?.print();
-      // Remove iframe
-      setTimeout(() => {
-        document.body.removeChild(iframe);
-      }, 500);
-    }, 500);
+    const triggerIframePrint = () => {
+      try {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+      } finally {
+        setTimeout(() => {
+          if (iframe.parentNode) document.body.removeChild(iframe);
+        }, 1200);
+      }
+    };
+
+    const imgs = Array.from(doc.images || []);
+    if (imgs.length === 0) {
+      setTimeout(triggerIframePrint, 300);
+    } else {
+      let printed = false;
+      const fireOnce = () => {
+        if (printed) return;
+        printed = true;
+        setTimeout(triggerIframePrint, 200);
+      };
+      let remaining = imgs.length;
+      const onOneDone = () => {
+        remaining -= 1;
+        if (remaining <= 0) fireOnce();
+      };
+      imgs.forEach((imgEl) => {
+        if (imgEl.complete) {
+          onOneDone();
+        } else {
+          imgEl.onload = onOneDone;
+          imgEl.onerror = onOneDone;
+        }
+      });
+      setTimeout(fireOnce, 4500);
+    }
   };
 
   // Weekly Reports States
@@ -16031,18 +16129,17 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                         for (const file of fileList) {
                                           if (file.type.startsWith('image/')) {
                                             try {
-                                              const compressed = await compressImageFile(file, 500, 500, 0.4);
-                                              if (compressed) {
+                                              const uploadedUrl = await uploadQmsImage(file, 'capa', 'capa');
+                                              if (uploadedUrl) {
                                                 setNewCapaImages(prev => {
-                                                  const next = [...prev, compressed];
-                                                  // Safe check if standard state needs it
+                                                  const next = [...prev, uploadedUrl];
                                                   return next;
                                                 });
-                                                setNewCapaImage(compressed);
+                                                setNewCapaImage(uploadedUrl);
                                               }
                                             } catch (err) {
-                                              console.error("[CAPA Image Compression Error]:", err);
-                                              alert("Không thể nén ảnh đính kèm dưới 30KB. Vui lòng chọn tệp ảnh hợp lệ khác.");
+                                              console.error("[CAPA Image Upload Error]:", err);
+                                              alert("Không thể tải ảnh đính kèm lên Firebase Storage. Vui lòng chọn tệp ảnh hợp lệ khác.");
                                             }
                                           }
                                         }
@@ -30638,11 +30735,18 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               win.document.write(`
                                 <html>
                                   <head>
+                                    <meta charset="utf-8" />
                                     <title>In Thông Báo ECO - ${viewDetailModal.data.id}</title>
                                     <style>
-                                      body { font-family: system-ui, -apple-system, sans-serif; color: #1e293b; padding: 40px; line-height: 1.6; }
+                                      @page { size: A4 portrait; margin: 12mm; }
+                                      body { font-family: "Times New Roman", system-ui, -apple-system, sans-serif; color: #1e293b; padding: 12px; line-height: 1.55; font-size: 12px; }
                                       .document-paper { max-width: 800px; margin: 0 auto; background: white; }
                                       .font-serif { font-family: "Times New Roman", Times, serif; }
+                                      table { width: 100%; border-collapse: collapse; }
+                                      td, th { border: 1px solid #cbd5e1; padding: 6px 8px; }
+                                      .eco-print-img-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+                                      .eco-print-img-card { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; text-align: center; background: #f8fafc; page-break-inside: avoid; }
+                                      .eco-print-img-card img { max-width: 100%; max-height: 210px; object-fit: contain; border-radius: 4px; background: #fff; }
                                     </style>
                                   </head>
                                   <body>
@@ -30651,8 +30755,17 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                     </div>
                                     <script>
                                       window.onload = function() {
-                                        window.print();
-                                        setTimeout(function() { window.close(); }, 1000);
+                                        var imgs = Array.prototype.slice.call(document.images || []);
+                                        var done = false;
+                                        var fire = function() { if (done) return; done = true; setTimeout(function() { window.print(); }, 250); };
+                                        if (imgs.length === 0) { fire(); return; }
+                                        var left = imgs.length;
+                                        var check = function() { left -= 1; if (left <= 0) fire(); };
+                                        imgs.forEach(function(im) {
+                                          if (im.complete) { check(); }
+                                          else { im.onload = check; im.onerror = check; }
+                                        });
+                                        setTimeout(fire, 4500);
                                       };
                                     </script>
                                   </body>
@@ -30837,6 +30950,57 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               </p>
                             </div>
                           )}
+
+                          {(() => {
+                            const bImg = viewDetailModal.data.beforeImageUrl || viewDetailModal.data.beforeImage;
+                            const aImg = viewDetailModal.data.afterImageUrl || viewDetailModal.data.afterImage;
+                            const extraImgs: string[] = [];
+                            if (viewDetailModal.data.imageUrl && viewDetailModal.data.imageUrl !== bImg && viewDetailModal.data.imageUrl !== aImg) {
+                              extraImgs.push(viewDetailModal.data.imageUrl);
+                            }
+                            if (Array.isArray(viewDetailModal.data.images)) {
+                              viewDetailModal.data.images.forEach((u: string) => {
+                                if (u && u !== bImg && u !== aImg && !extraImgs.includes(u)) extraImgs.push(u);
+                              });
+                            }
+                            if (!bImg && !aImg && extraImgs.length === 0) return null;
+                            return (
+                              <div className="bg-slate-50/70 p-3.5 rounded border border-slate-200">
+                                <span className="font-bold text-[11px] block uppercase text-indigo-900 mb-2">
+                                  HÌNH ẢNH MINH HỌA TRƯỚC &amp; SAU CẢI TIẾN:
+                                </span>
+                                {(bImg || aImg) && (
+                                  <div className="eco-print-img-grid grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
+                                    <div className="eco-print-img-card bg-white border border-rose-200 rounded-lg p-2 text-center">
+                                      <div className="text-[10px] font-bold uppercase text-rose-700 mb-1">Trước cải tiến / Trạng thái cũ</div>
+                                      {bImg ? (
+                                        <img src={bImg} alt="Trước cải tiến" className="max-h-48 mx-auto object-contain rounded" />
+                                      ) : (
+                                        <div className="text-[10px] text-slate-400 italic py-8">Chưa đính kèm ảnh</div>
+                                      )}
+                                    </div>
+                                    <div className="eco-print-img-card bg-white border border-emerald-200 rounded-lg p-2 text-center">
+                                      <div className="text-[10px] font-bold uppercase text-emerald-700 mb-1">Sau cải tiến / Trạng thái mới</div>
+                                      {aImg ? (
+                                        <img src={aImg} alt="Sau cải tiến" className="max-h-48 mx-auto object-contain rounded" />
+                                      ) : (
+                                        <div className="text-[10px] text-slate-400 italic py-8">Chưa đính kèm ảnh</div>
+                                      )}
+                                    </div>
+                                  </div>
+                                )}
+                                {extraImgs.length > 0 && (
+                                  <div className="eco-print-img-grid grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2">
+                                    {extraImgs.map((u, idx) => (
+                                      <div key={idx} className="eco-print-img-card bg-white border border-slate-200 rounded-lg p-1.5 text-center">
+                                        <img src={u} alt={`Ảnh ECO ${idx + 1}`} className="max-h-40 mx-auto object-contain rounded" />
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </div>
 
                         {/* Co-ordinated Instructions */}

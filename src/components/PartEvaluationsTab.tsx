@@ -24,7 +24,7 @@ import {
   PartEvaluationResolution,
   PartEvaluationRootCause
 } from '../types';
-import { compressImageFile } from '../imageCompressor';
+import { uploadQmsImage } from '../services/qmsImageService';
 import { safeStorage } from '../safeStorage';
 
 interface PartEvaluationsTabProps {
@@ -480,8 +480,8 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
     const compressedList: string[] = [];
     for (let i = 0; i < files.length; i++) {
       if (images.length + compressedList.length >= 3) break;
-      const b64 = await compressImageFile(files[i], 500, 500, 0.4);
-      if (b64) compressedList.push(b64);
+      const uploadedUrl = await uploadQmsImage(files[i], 'part_evaluations', 'kttd');
+      if (uploadedUrl) compressedList.push(uploadedUrl);
     }
     if (compressedList.length > 0) {
       setImages((prev) => [...prev, ...compressedList].slice(0, 3));
@@ -857,6 +857,8 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
           .tbl th, .tbl td { border: 1px solid #000; padding: 6px 8px; vertical-align: top; }
           .tbl th { background: #f3f4f6; text-align: center; }
           .box { border: 1px solid #000; padding: 8px 10px; margin-bottom: 10px; }
+          .img-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+          .img-grid img { width: 100%; height: 155px; object-fit: contain; border: 1px solid #94a3b8; border-radius: 4px; background: #f8fafc; page-break-inside: avoid; }
           .signs { width: 100%; margin-top: 18px; border-collapse: collapse; }
           .signs td { width: 33.3%; text-align: center; vertical-align: top; }
         </style>
@@ -941,6 +943,20 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
           </div>
         </div>
 
+        ${
+          Array.isArray(ev.images) && ev.images.length > 0
+            ? `<div style="font-weight:bold;text-transform:uppercase;margin:10px 0 4px;">III. HÌNH ẢNH MINH CHỨNG GIÁM ĐỊNH (${ev.images.length} ẢNH)</div>
+               <div class="box">
+                 <div class="img-grid">
+                   ${ev.images
+                     .filter(Boolean)
+                     .map((imgUrl, idx) => `<img src="${escapeHtml(imgUrl)}" alt="Ảnh minh chứng ${idx + 1}" />`)
+                     .join('')}
+                 </div>
+               </div>`
+            : ''
+        }
+
         <table class="signs">
           <tr>
             <td><b>THỰC THI [T]</b><br/>Kỹ sư Thẩm định Kỹ thuật (KTTĐ)<br/><br/><br/><b>${escapeHtml(ev.inspector || defaultInspector)}</b></td>
@@ -948,12 +964,26 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
             <td><b>PHÊ DUYỆT [P]</b><br/>Trưởng phòng QLCL<br/><br/><br/>........................................</td>
           </tr>
         </table>
+        <script>
+          window.onload = function() {
+            var imgs = Array.prototype.slice.call(document.images || []);
+            var done = false;
+            var fire = function() { if (done) return; done = true; setTimeout(function(){ window.print(); }, 200); };
+            if (imgs.length === 0) { fire(); return; }
+            var left = imgs.length;
+            var check = function() { left -= 1; if (left <= 0) fire(); };
+            imgs.forEach(function(im) {
+              if (im.complete) { check(); }
+              else { im.onload = check; im.onerror = check; }
+            });
+            setTimeout(fire, 4000);
+          };
+        </script>
       </body>
       </html>
     `);
     win.document.close();
     win.focus();
-    setTimeout(() => win.print(), 250);
   };
 
   const activeGroupList =

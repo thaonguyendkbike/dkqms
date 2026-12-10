@@ -11,7 +11,7 @@ import {
   Trash2,
   X
 } from 'lucide-react';
-import { compressImageFile } from '../imageCompressor';
+import { uploadQmsImage } from '../services/qmsImageService';
 import { safeStorage } from '../safeStorage';
 
 export interface AppModuleShowcaseItem {
@@ -278,8 +278,8 @@ export default function QmsAppShowcaseTab({ readOnly = false }: { readOnly?: boo
       const nextImages = [...editingItem.images];
       for (let i = 0; i < files.length; i++) {
         if (nextImages.length >= 4) break;
-        const compressed = await compressImageFile(files[i], 500, 500, 0.4);
-        if (compressed) nextImages.push(compressed);
+        const uploadedUrl = await uploadQmsImage(files[i], 'app_showcase', 'showcase');
+        if (uploadedUrl) nextImages.push(uploadedUrl);
       }
       setEditingItem({ ...editingItem, images: nextImages });
     } catch {

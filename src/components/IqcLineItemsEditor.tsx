@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ClipboardPaste, Plus, Trash2, Zap, ImagePlus, X, Layers } from 'lucide-react';
 import { IQCLineItem } from '../qualityTestData';
-import { compressImageFile } from '../imageCompressor';
+import { uploadQmsImage } from '../services/qmsImageService';
 import { safeStorage } from '../safeStorage';
 import {
   parseEcountVoucherDetail,
@@ -99,14 +99,14 @@ const IqcLineItemsEditor: React.FC<IqcLineItemsEditorProps> = ({ items, onChange
       return;
     }
     try {
-      const compressed = await compressImageFile(file, 500, 500, 0.4);
-      if (compressed) {
+      const uploadedUrl = await uploadQmsImage(file, 'iqc_items', 'iqc');
+      if (uploadedUrl) {
         const current = items[idx].imageUrls || [];
-        updateLine(idx, { imageUrls: [...current, compressed].slice(0, IQC_MAX_IMAGES_PER_LINE) });
+        updateLine(idx, { imageUrls: [...current, uploadedUrl].slice(0, IQC_MAX_IMAGES_PER_LINE) });
       }
     } catch (err) {
-      console.error('Lỗi nén ảnh dòng linh kiện IQC:', err);
-      alert('Không nén được ảnh, vui lòng thử ảnh khác.');
+      console.error('Lỗi tải ảnh dòng linh kiện IQC:', err);
+      alert('Không tải được ảnh lên Firebase Storage, vui lòng thử ảnh khác.');
     }
   };
 

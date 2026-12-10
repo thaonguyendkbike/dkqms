@@ -13,7 +13,7 @@ import {
   Trash2,
   X
 } from 'lucide-react';
-import { compressImageFile } from '../imageCompressor';
+import { uploadQmsImage } from '../services/qmsImageService';
 import { safeStorage } from '../safeStorage';
 
 export type ProductSeries =
@@ -829,8 +829,8 @@ export default function QmsProductsTab({ readOnly = false }: { readOnly?: boolea
     if (!file) return;
     setCompressing(true);
     try {
-      const compressed = await compressImageFile(file, 500, 500, 0.4);
-      setFormImage(compressed);
+      const uploadedUrl = await uploadQmsImage(file, 'qms_products', 'product');
+      setFormImage(uploadedUrl);
     } catch {
       alert('Không thể xử lý ảnh. Vui lòng chọn ảnh khác.');
     } finally {
