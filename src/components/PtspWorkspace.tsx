@@ -525,14 +525,14 @@ export default function PtspWorkspace({
 
   return (
     <div className="space-y-5" id="view_ptsp_content">
-      {/* Header thương hiệu & nút tạo Model mới */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+      {/* Header thương hiệu & nút tạo Model mới — Đồng bộ phong cách Báo cáo & Phản ánh KH */}
+      <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row justify-between sm:items-center gap-3">
         <div>
-          <h2 className="text-base sm:text-lg font-black text-[#0213b0] uppercase tracking-tight flex items-center gap-2">
-            <Bike className="w-5 h-5 text-indigo-600" />
-            <span>Phát Triển Sản Phẩm Mới & Nâng Cấp Model (PTSP — QLCL)</span>
+          <h2 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+            <Bike className="w-5 h-5 text-blue-600 shrink-0" />
+            <span>Phát Triển Sản Phẩm Mới &amp; Nâng Cấp Model (PTSP — QLCL)</span>
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-1">
             Công ty TNHH Xe điện DK Việt Nhật (DKBike) • Đánh giá xe mẫu theo chuẩn, theo dõi Pilot Run &amp; Chốt điều kiện SOP.
           </p>
         </div>
@@ -540,7 +540,7 @@ export default function PtspWorkspace({
           <button
             type="button"
             onClick={openCreateModel}
-            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer shrink-0"
+            className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Thêm Model PTSP</span>
@@ -549,14 +549,14 @@ export default function PtspWorkspace({
       </div>
 
       {/* Thanh chuyển Tab cấp 1 của PTSP */}
-      <div className="flex flex-col sm:flex-row border border-slate-300 gap-1.5 bg-slate-100 p-1.5 rounded-xl shadow-xs">
+      <div className="flex flex-col sm:flex-row border-2 border-slate-300 gap-1.5 bg-slate-100 p-1.5 rounded-xl shadow-xs">
         <button
           type="button"
           onClick={() => setMainTab('models')}
           className={`flex-1 py-2.5 px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
             mainTab === 'models'
-              ? 'bg-indigo-600 text-white shadow-sm border border-indigo-700'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+              ? 'bg-blue-600 text-white shadow-sm border border-blue-700'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
           }`}
         >
           <Bike className="w-4 h-4 shrink-0" />
@@ -567,8 +567,8 @@ export default function PtspWorkspace({
           onClick={() => setMainTab('sample_parts')}
           className={`flex-1 py-2.5 px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
             mainTab === 'sample_parts'
-              ? 'bg-indigo-600 text-white shadow-sm border border-indigo-700'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+              ? 'bg-blue-600 text-white shadow-sm border border-blue-700'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
           }`}
         >
           <FlaskConical className="w-4 h-4 shrink-0" />
@@ -602,15 +602,15 @@ export default function PtspWorkspace({
               key={m.id}
               type="button"
               onClick={() => setSelectedId(m.id)}
-              className={`px-3.5 py-2 rounded-xl border text-left transition cursor-pointer flex items-center gap-2.5 ${
+              className={`px-3.5 py-2 rounded-xl border-2 text-left transition cursor-pointer flex items-center gap-2.5 ${
                 isActive
-                  ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                  : 'bg-white text-slate-800 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40'
+                  ? 'bg-blue-600 text-white border-blue-700 shadow-sm'
+                  : 'bg-white text-slate-800 border-slate-300 hover:border-blue-500 hover:bg-blue-50/40'
               }`}
             >
               <div>
                 <div className="text-xs font-extrabold">{m.modelName}</div>
-                <div className={`text-[10px] font-mono ${isActive ? 'text-slate-300' : 'text-slate-500'}`}>
+                <div className={`text-[10px] font-mono ${isActive ? 'text-blue-100' : 'text-slate-500'}`}>
                   SOP {mSopPct}% • {mOpenErr > 0 ? `${mOpenErr} lỗi mở` : '0 lỗi mở'}
                 </div>
               </div>
@@ -626,7 +626,7 @@ export default function PtspWorkspace({
       ) : (
         <>
           {/* Thẻ tóm tắt Model đang chọn */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
+          <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
             <div className="flex items-center gap-4">
               <div
                 onClick={() => selectedModel.image && setZoomImage(selectedModel.image)}
@@ -700,12 +700,12 @@ export default function PtspWorkspace({
           </div>
 
           {/* Thanh 3 Tab con */}
-          <div className="flex flex-wrap items-center gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+          <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border-2 border-slate-300">
             <button
               type="button"
               onClick={() => setSubTab('sample_issues')}
               className={`px-4 py-2 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer ${
-                subTab === 'sample_issues' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                subTab === 'sample_issues' ? 'bg-blue-600 text-white shadow-sm border border-blue-700' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
               }`}
             >
               <ClipboardCheck className="w-4 h-4" />
@@ -715,7 +715,7 @@ export default function PtspWorkspace({
               type="button"
               onClick={() => setSubTab('specs_docs')}
               className={`px-4 py-2 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer ${
-                subTab === 'specs_docs' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                subTab === 'specs_docs' ? 'bg-blue-600 text-white shadow-sm border border-blue-700' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
               }`}
             >
               <Wrench className="w-4 h-4" />
@@ -725,7 +725,7 @@ export default function PtspWorkspace({
               type="button"
               onClick={() => setSubTab('sop')}
               className={`px-4 py-2 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer ${
-                subTab === 'sop' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                subTab === 'sop' ? 'bg-blue-600 text-white shadow-sm border border-blue-700' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
               }`}
             >
               <ListChecks className="w-4 h-4" />
@@ -737,7 +737,7 @@ export default function PtspWorkspace({
           {subTab === 'sample_issues' && (
             <div className="space-y-5">
               {/* A. Bảng Vấn đề tồn đọng trên mẫu */}
-              <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+              <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h4 className="text-xs sm:text-sm font-black text-slate-800 uppercase flex items-center gap-1.5">
@@ -762,7 +762,7 @@ export default function PtspWorkspace({
 
                 <div className="overflow-x-auto border border-slate-200 rounded-xl">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-900 text-white text-[11px]">
+                    <thead className="bg-slate-100 border-b-2 border-slate-300 text-slate-700 text-xs font-extrabold uppercase">
                       <tr>
                         <th className="p-2.5 w-10 text-center">STT</th>
                         <th className="p-2.5 w-36">Vị trí / Linh kiện</th>
@@ -863,7 +863,7 @@ export default function PtspWorkspace({
               </div>
 
               {/* B. Checklist Đánh giá xe mẫu (I-IV theo chuẩn /bm) */}
-              <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+              <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h4 className="text-xs sm:text-sm font-black text-slate-800 uppercase">
@@ -969,7 +969,7 @@ export default function PtspWorkspace({
             return (
               <div className="space-y-5">
                 {/* A. Linh kiện mới / Thay đổi & Nhà cung cấp */}
-                <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+                <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h4 className="text-xs sm:text-sm font-black text-slate-800 uppercase flex items-center gap-1.5">
@@ -984,7 +984,7 @@ export default function PtspWorkspace({
                       <button
                         type="button"
                         onClick={() => setShowPartModal(true)}
-                        className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Thêm linh kiện mới</span>
@@ -994,7 +994,7 @@ export default function PtspWorkspace({
 
                   <div className="overflow-x-auto border border-slate-200 rounded-xl">
                     <table className="w-full text-xs text-left">
-                      <thead className="bg-slate-900 text-white text-[11px]">
+                      <thead className="bg-slate-100 border-b-2 border-slate-300 text-slate-700 text-xs font-extrabold uppercase">
                         <tr>
                           <th className="p-2.5 w-10 text-center">STT</th>
                           <th className="p-2.5">Tên linh kiện</th>
@@ -1072,7 +1072,7 @@ export default function PtspWorkspace({
                 </div>
 
                 {/* B. Đo kiểm Đăng kiểm & Chạy thử đường (C–D) */}
-                <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+                <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
                   <div>
                     <h4 className="text-xs sm:text-sm font-black text-slate-800 uppercase flex items-center gap-1.5">
                       <Gauge className="w-4 h-4 text-emerald-600" />
@@ -1167,7 +1167,7 @@ export default function PtspWorkspace({
                 </div>
 
                 {/* C. Hồ sơ & Link tài liệu kỹ thuật */}
-                <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+                <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h4 className="text-xs sm:text-sm font-black text-slate-800 uppercase flex items-center gap-1.5">
@@ -1245,7 +1245,7 @@ export default function PtspWorkspace({
 
           {/* ==================== TAB 3: CHECKLIST ĐƯA VÀO HÀNG LOẠT (SOP GATE) ==================== */}
           {subTab === 'sop' && (
-            <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+            <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
                 <div>
                   <h4 className="text-xs sm:text-sm font-black text-slate-800 uppercase">

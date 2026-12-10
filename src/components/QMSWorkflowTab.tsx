@@ -397,44 +397,41 @@ export default function QMSWorkflowTab({
   return (
     <div className="space-y-6" id="qms_observation_workflow_view">
       
-      {/* 1. Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-950 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
-        <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-20 pointer-events-none bg-[radial-gradient(circle_at_right,rgba(99,102,241,0.5),transparent_70%)]"></div>
-        <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] uppercase font-extrabold tracking-widest bg-indigo-500/30 text-indigo-300 px-2 py-0.5 rounded border border-indigo-500/20">
-                QMS Knowledge Center
-              </span>
-              <span className="text-[10px] uppercase font-extrabold tracking-widest bg-amber-500/30 text-amber-300 px-2 py-0.5 rounded border border-amber-500/20">
-                SOP-01-VÀNH-ĐAI-KHÉP-KÍN
-              </span>
-            </div>
-            <h2 className="text-xl md:text-2xl font-black tracking-tight font-sans flex items-center gap-2">
-              🧭 Bản Đồ Vận Hành Chu Trình Chất Lượng QMS
-            </h2>
-            <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
-              Trang tra cứu chuyên sâu giúp người dùng nhận biết <strong>Toàn bộ quy trình của dự án</strong>, 
-              phương thức vận hành các phân hệ, cách thức nhập dữ liệu thực tế tại từng công đoạn, cùng cấu trúc thiết lập Kế hoạch & Báo cáo chất lượng tại <strong>DKBIKE</strong>.
-            </p>
-          </div>
-          <div className="bg-white/10 px-3.5 py-2 rounded-xl border border-white/15 backdrop-blur-md flex items-center gap-2 shrink-0">
-            <BookOpen className="h-4 w-4 text-emerald-400" />
-            <span className="text-[11px] font-bold font-mono tracking-wider text-slate-100 uppercase">
-              CHẾ ĐỘ: KHẢO SÁT & HƯỚNG DẪN SOP
+      {/* 1. Header Banner — Đồng bộ phong cách phân hệ Báo cáo & Phản ánh KH */}
+      <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] uppercase font-extrabold tracking-wider bg-blue-600 text-white px-2.5 py-0.5 rounded-md">
+              QMS Knowledge Center
+            </span>
+            <span className="text-[11px] uppercase font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md border border-slate-300">
+              SOP-01-VÀNH-ĐAI-KHÉP-KÍN
             </span>
           </div>
+          <h2 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+            <Activity className="w-5 h-5 text-blue-600 shrink-0" />
+            Bản Đồ Vận Hành Chu Trình Chất Lượng QMS
+          </h2>
+          <p className="text-xs text-slate-500 max-w-2xl leading-relaxed">
+            Trang tra cứu chuyên sâu giúp nhận biết <strong className="text-slate-700">Toàn bộ quy trình của dự án</strong>, phương thức vận hành các phân hệ, cách nhập dữ liệu thực tế tại từng công đoạn và cấu trúc Kế hoạch &amp; Báo cáo chất lượng tại <strong className="text-slate-700">DKBike</strong>.
+          </p>
+        </div>
+        <div className="bg-slate-50 px-3.5 py-2 rounded-xl border-2 border-slate-300 flex items-center gap-2 shrink-0">
+          <BookOpen className="h-4 w-4 text-blue-600" />
+          <span className="text-xs font-extrabold tracking-wide text-slate-700 uppercase">
+            Khảo sát &amp; Hướng dẫn SOP
+          </span>
         </div>
       </div>
 
-      {/* 2. Top-level Sub navigation tabs for different aspects of learning */}
-      <div className="flex border-b border-slate-200 bg-white p-1 rounded-xl shadow-xs">
+      {/* 2. Top-level Sub navigation tabs — Đồng bộ phong cách Báo cáo */}
+      <div className="flex flex-col sm:flex-row border-2 border-slate-300 gap-1.5 bg-slate-100 p-1.5 rounded-xl shadow-xs">
         <button
           onClick={() => setSelectedSubTab('flow')}
-          className={`flex-1 py-3 text-center rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+          className={`flex-1 py-2.5 px-3 text-center rounded-lg text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 cursor-pointer ${
             selectedSubTab === 'flow' 
-              ? 'bg-indigo-600 text-white shadow-xs' 
-              : 'text-slate-600 hover:bg-slate-50'
+              ? 'bg-blue-600 text-white shadow-sm border border-blue-700' 
+              : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
           }`}
         >
           <Activity className="w-4 h-4" />
@@ -442,10 +439,10 @@ export default function QMSWorkflowTab({
         </button>
         <button
           onClick={() => setSelectedSubTab('manual')}
-          className={`flex-1 py-3 text-center rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+          className={`flex-1 py-2.5 px-3 text-center rounded-lg text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 cursor-pointer ${
             selectedSubTab === 'manual' 
-              ? 'bg-indigo-600 text-white shadow-xs' 
-              : 'text-slate-600 hover:bg-slate-50'
+              ? 'bg-blue-600 text-white shadow-sm border border-blue-700' 
+              : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
           }`}
         >
           <BookOpen className="w-4 h-4" />
@@ -453,10 +450,10 @@ export default function QMSWorkflowTab({
         </button>
         <button
           onClick={() => setSelectedSubTab('plan_report')}
-          className={`flex-1 py-3 text-center rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+          className={`flex-1 py-2.5 px-3 text-center rounded-lg text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 cursor-pointer ${
             selectedSubTab === 'plan_report' 
-              ? 'bg-indigo-600 text-white shadow-xs' 
-              : 'text-slate-600 hover:bg-slate-50'
+              ? 'bg-blue-600 text-white shadow-sm border border-blue-700' 
+              : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
           }`}
         >
           <FileSpreadsheet className="w-4 h-4" />
@@ -468,10 +465,10 @@ export default function QMSWorkflowTab({
       {selectedSubTab === 'flow' && (
         <div className="space-y-6">
           {/* Circular/Line Visual Map */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div className="bg-white p-5 rounded-2xl border-2 border-slate-300 shadow-sm">
             <div className="flex justify-between items-center mb-5">
-              <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-500 flex items-center gap-1.5">
-                <Activity className="w-4 h-4 text-indigo-600" />
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <Activity className="w-4 h-4 text-blue-600" />
                 Vòng Đời Hoàn Chỉnh Chất Lượng 8 Giai Đoạn (Từ R&D ➡️ Bản Vẽ ECO)
               </h3>
               <p className="text-[11px] font-bold text-slate-400 italic">Bấm chọn từng bước bên dưới để tra cứu hướng dẫn chi tiết</p>
@@ -496,13 +493,13 @@ export default function QMSWorkflowTab({
                       }}
                       className={`cursor-pointer group relative flex flex-col items-center bg-slate-50 hover:bg-slate-100 p-3.5 rounded-xl border transition-all text-center ${
                         isCurrent 
-                          ? 'bg-white border-2 border-indigo-600 shadow-md scale-103 hover:bg-white' 
-                          : 'border-slate-200 hover:border-slate-350'
+                          ? 'bg-white border-2 border-blue-600 shadow-md scale-103 hover:bg-white' 
+                          : 'border-slate-300 hover:border-blue-400'
                       }`}
                     >
                       {/* Step index badge */}
                       <span className={`absolute top-2 left-2 text-[9px] font-black rounded px-1.5 py-0.2 ${
-                        isCurrent ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'
+                        isCurrent ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
                       }`}>
                         {idx + 1}
                       </span>
@@ -510,14 +507,14 @@ export default function QMSWorkflowTab({
                       {/* Icon */}
                       <div className={`mt-2 p-2.5 rounded-xl transition-all ${
                         isCurrent 
-                          ? 'bg-indigo-600 text-white' 
-                          : 'bg-white text-slate-600 border shadow-xs group-hover:border-indigo-300'
+                          ? 'bg-blue-600 text-white' 
+                          : 'bg-white text-slate-600 border shadow-xs group-hover:border-blue-300'
                       }`}>
                         <Icon className="w-4 h-4" />
                       </div>
 
                       {/* Code and Label */}
-                      <span className={`mt-3 font-extrabold text-[12px] tracking-wider ${isCurrent ? 'text-indigo-700' : 'text-slate-800'}`}>
+                      <span className={`mt-3 font-extrabold text-[12px] tracking-wider ${isCurrent ? 'text-blue-700' : 'text-slate-800'}`}>
                         {step.code}
                       </span>
                       <p className="text-[9.5px] font-bold text-slate-500 leading-tight mt-0.5 min-h-[1.5rem] flex items-center justify-center">
@@ -541,7 +538,7 @@ export default function QMSWorkflowTab({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             
             {/* Spec Card (8 Columns) */}
-            <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+            <div className="lg:col-span-8 bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden flex flex-col">
               <div className="p-5 border-b bg-slate-50 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className={`p-2.5 ${selectedStep.color} text-white rounded-xl shadow-xs`}>

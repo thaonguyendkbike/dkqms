@@ -15234,127 +15234,127 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
           id="sidebar_nav"
         >
           <div className="p-4 space-y-1.5 overflow-y-auto flex-1">
-            <div className="px-3 py-2.5 bg-indigo-50 text-indigo-700 rounded-lg border border-indigo-120/40 font-black mb-4 text-sm tracking-wide uppercase">
+            <div className="px-3 py-2.5 bg-blue-50 text-blue-700 rounded-xl border border-blue-200 font-extrabold mb-4 text-sm tracking-wide uppercase">
               Chức năng điều hành
             </div>
 
             <button
               onClick={() => switchTab('dashboard')}
-              className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'dashboard' || activeTab === 'monthly_reports' || activeTab === 'weekly_reports' || activeTab === 'gmail' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'dashboard' || activeTab === 'monthly_reports' || activeTab === 'weekly_reports' || activeTab === 'gmail' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_dashboard"
             >
-              <BarChart className={`w-5 h-5 shrink-0 ${activeTab === 'dashboard' || activeTab === 'monthly_reports' || activeTab === 'weekly_reports' || activeTab === 'gmail' ? 'text-white' : 'text-indigo-500'}`} />
+              <BarChart className={`w-5 h-5 shrink-0 ${activeTab === 'dashboard' || activeTab === 'monthly_reports' || activeTab === 'weekly_reports' || activeTab === 'gmail' ? 'text-white' : 'text-blue-600'}`} />
               Báo cáo
             </button>
 
             <button
               onClick={() => switchTab('qms_workflow')}
-              className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'qms_workflow' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'qms_workflow' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_qms_workflow"
             >
-              <Workflow className={`w-5 h-5 shrink-0 ${activeTab === 'qms_workflow' ? 'text-white' : 'text-indigo-500'}`} />
+              <Workflow className={`w-5 h-5 shrink-0 ${activeTab === 'qms_workflow' ? 'text-white' : 'text-blue-600'}`} />
               Sơ đồ Quy trình QMS
             </button>
 
             <button
               onClick={() => switchTab('kpi_dashboard')}
-              className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'kpi_dashboard' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'kpi_dashboard' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_kpi_dashboard"
             >
-              <Target className={`w-5 h-5 shrink-0 ${activeTab === 'kpi_dashboard' ? 'text-white' : 'text-indigo-500'}`} />
+              <Target className={`w-5 h-5 shrink-0 ${activeTab === 'kpi_dashboard' ? 'text-white' : 'text-blue-600'}`} />
               Chỉ tiêu & KPI Phòng QLCL
             </button>
 
             <button
               onClick={() => switchTab('tasks')}
-              className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'tasks' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'tasks' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_tasks"
             >
-              <ShieldCheck className={`w-5 h-5 shrink-0 ${activeTab === 'tasks' ? 'text-white' : 'text-indigo-500'}`} />
+              <ShieldCheck className={`w-5 h-5 shrink-0 ${activeTab === 'tasks' ? 'text-white' : 'text-blue-600'}`} />
               Hồ sơ khắc phục CAPA ({capas.length})
             </button>
 
             <button
               onClick={() => switchTab('daily_logs')}
-              className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'daily_logs' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'daily_logs' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_daily_logs"
             >
-              <Clock className={`w-5 h-5 shrink-0 ${activeTab === 'daily_logs' ? 'text-white' : 'text-indigo-500'}`} />
+              <Clock className={`w-5 h-5 shrink-0 ${activeTab === 'daily_logs' ? 'text-white' : 'text-blue-600'}`} />
               Báo cáo ngày QLCL ({dailyLogs.length})
             </button>
 
             <button
               onClick={() => switchTab('quality_planning')}
-              className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'quality_planning' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'quality_planning' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_quality_planning"
             >
-              <Calendar className={`w-5 h-5 shrink-0 ${activeTab === 'quality_planning' ? 'text-white' : 'text-indigo-500 animate-pulse'}`} />
+              <Calendar className={`w-5 h-5 shrink-0 ${activeTab === 'quality_planning' ? 'text-white' : 'text-blue-600'}`} />
               Lập kế hoạch Chất lượng Tổng thể
             </button>
 
             <button
               onClick={() => switchTab('quality_inspection_records')}
-              className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'quality_inspection_records' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'quality_inspection_records' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_quality_inspection_records"
             >
-              <Wrench className={`w-5 h-5 shrink-0 ${activeTab === 'quality_inspection_records' ? 'text-white' : 'text-indigo-500 animate-pulse'}`} />
+              <Wrench className={`w-5 h-5 shrink-0 ${activeTab === 'quality_inspection_records' ? 'text-white' : 'text-blue-600'}`} />
               Nhập liệu IQC - PQC - OQC
             </button>
 
             <button
               onClick={() => switchTab('suppliers')}
-              className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'suppliers' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'suppliers' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_suppliers"
             >
-              <Building2 className={`w-5 h-5 shrink-0 ${activeTab === 'suppliers' ? 'text-white' : 'text-indigo-500'}`} />
+              <Building2 className={`w-5 h-5 shrink-0 ${activeTab === 'suppliers' ? 'text-white' : 'text-blue-600'}`} />
               Nhà cung cấp & PPM
             </button>
 
             <button
               onClick={() => switchTab('ptsp')}
-              className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'ptsp' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'ptsp' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_ptsp"
             >
-              <Cpu className={`w-5 h-5 shrink-0 ${activeTab === 'ptsp' ? 'text-white' : 'text-indigo-500'}`} />
+              <Cpu className={`w-5 h-5 shrink-0 ${activeTab === 'ptsp' ? 'text-white' : 'text-blue-600'}`} />
               Phát triển SP (PTSP)
             </button>
 
             <button
               onClick={() => switchTab('defects')}
-              className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'defects' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'defects' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_defects"
             >
-              <Car className={`w-5 h-5 shrink-0 ${activeTab === 'defects' ? 'text-white' : 'text-indigo-500'}`} />
+              <Car className={`w-5 h-5 shrink-0 ${activeTab === 'defects' ? 'text-white' : 'text-blue-600'}`} />
               Phản ánh Thị trường
             </button>
 
             <button
               onClick={() => switchTab('ecos')}
-              className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'ecos' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'ecos' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_ecos"
             >
-              <Sliders className={`w-5 h-5 shrink-0 ${activeTab === 'ecos' ? 'text-white' : 'text-indigo-500'}`} />
+              <Sliders className={`w-5 h-5 shrink-0 ${activeTab === 'ecos' ? 'text-white' : 'text-blue-600'}`} />
               Thay đổi kỹ thuật ECO
             </button>
 
             <button
               onClick={() => switchTab('machinery_maintenance')}
-              className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'machinery_maintenance' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'machinery_maintenance' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_machinery_maintenance"
             >
-              <Wrench className={`w-5 h-5 shrink-0 ${activeTab === 'machinery_maintenance' ? 'text-white' : 'text-indigo-500'}`} />
+              <Wrench className={`w-5 h-5 shrink-0 ${activeTab === 'machinery_maintenance' ? 'text-white' : 'text-blue-600'}`} />
               <span className="flex-1">Thiết bị</span>
               {equipmentIncidents.filter(i => i.status !== 'Resolved').length > 0 && (
                 <span className="bg-rose-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full leading-none animate-pulse">
@@ -15365,21 +15365,21 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
             <button
               onClick={() => switchTab('copq')}
-              className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'copq' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'copq' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_copq"
             >
-              <PiggyBank className={`w-5 h-5 shrink-0 ${activeTab === 'copq' ? 'text-white' : 'text-indigo-500'}`} />
+              <PiggyBank className={`w-5 h-5 shrink-0 ${activeTab === 'copq' ? 'text-white' : 'text-blue-600'}`} />
               Chi phí Chất lượng ({totalCOPQ} Tr)
             </button>
 
             <button
               onClick={() => switchTab('master_lists')}
-              className={`w-full flex items-center gap-3 p-3 rounded-lg text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'master_lists' ? 'bg-indigo-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'master_lists' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_master_lists"
             >
-              <Wrench className={`w-5 h-5 shrink-0 ${activeTab === 'master_lists' ? 'text-white' : 'text-indigo-500'}`} />
+              <Wrench className={`w-5 h-5 shrink-0 ${activeTab === 'master_lists' ? 'text-white' : 'text-blue-600'}`} />
               Quản lý danh sách (Master)
             </button>
           </div>
@@ -15388,7 +15388,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             <div className="text-[10px] text-slate-500 mb-1.5 uppercase font-bold tracking-widest italic">VẬN HÀNH HỆ THỐNG</div>
             <div className="flex items-center gap-2">
               <span className="relative flex h-2 w-2">
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-600"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-600"></span>
               </span>
               <span className="text-xs text-slate-600 font-semibold">DK QMS đã sẵn sàng</span>
             </div>
@@ -15502,11 +15502,14 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
           {activeTab === 'tasks' && (
             <div className="space-y-6" id="view_tasks_content">
 
-              {/* Header Action bar */}
-              <div className="flex justify-between items-center">
+              {/* Header Action bar — Đồng bộ phong cách Báo cáo & Phản ánh KH */}
+              <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-sm flex justify-between items-center">
                 <div>
-                  <h2 className="text-xl font-extrabold text-slate-800">Biên bản Khắc phục Lỗi (CAPA) & Đánh giá chất lượng</h2>
-                  <p className="text-xs text-slate-500">Giám sát các hành động khắc phục & phòng ngừa rủi ro chất lượng (CAPA) dựa trên chỉ tiêu và dữ liệu liên kết từ Báo cáo ngày.</p>
+                  <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                    <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0" />
+                    Biên bản Khắc phục Lỗi (CAPA) &amp; Đánh giá chất lượng
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">Giám sát các hành động khắc phục &amp; phòng ngừa rủi ro chất lượng (CAPA) dựa trên chỉ tiêu và dữ liệu liên kết từ Báo cáo ngày.</p>
                 </div>
               </div>
 
@@ -16581,14 +16584,14 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
           {/* ==================================== TAB: DAILY LOGS (BÁO CÁO NGÀY) ==================================== */}
           {activeTab === 'daily_logs' && (
             <div className="space-y-6" id="view_daily_logs_content">
-              {/* Header Action bar */}
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              {/* Header Action bar — Đồng bộ phong cách Báo cáo & Phản ánh KH */}
+              <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                  <h2 className="text-xl font-extrabold text-slate-800 flex items-center gap-2">
-                    <Clock className="w-5 h-5 text-amber-500 animate-pulse" />
-                    Nhật ký Báo cáo ngày - Phòng Quản lý Chất lượng (QA/QC Dept)
+                  <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                    <Clock className="w-5 h-5 text-blue-600 shrink-0" />
+                    Nhật ký Báo cáo ngày - Phòng Quản lý Chất lượng (QLCL)
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 mt-1">
                     Bao gồm các đầu việc chi tiết được lấy từ hệ thống quản lý công việc của ban lãnh đạo và các tổ trưởng.
                   </p>
                 </div>
@@ -16596,9 +16599,9 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   <button
                     type="button"
                     onClick={() => setShowLogFilter(!showLogFilter)}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold shadow-xs transition flex items-center gap-1.5 border ${showLogFilter || (logSearch !== '' || logWeek !== 'All' || logCategory !== 'All' || logAssignee !== 'All' || logStatus !== 'All' || logDateFilter !== 'All' || logMonthFilter !== 'All' || logYearFilter !== 'All')
-                      ? 'bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-500'
-                      : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                    className={`px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 border-2 cursor-pointer ${showLogFilter || (logSearch !== '' || logWeek !== 'All' || logCategory !== 'All' || logAssignee !== 'All' || logStatus !== 'All' || logDateFilter !== 'All' || logMonthFilter !== 'All' || logYearFilter !== 'All')
+                      ? 'bg-blue-600 text-white border-blue-700 hover:bg-blue-700'
+                      : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                       }`}
                     id="btn_toggle_log_filter"
                     title={showLogFilter ? 'Thu gọn bộ lọc' : 'Mở rộng bộ lọc tìm kiếm'}
@@ -16629,7 +16632,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       setSelectedExportDateStr(initialDateStr);
                       setShowExportDateModal(true);
                     }}
-                    className="bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold shadow hover:bg-emerald-500 transition flex items-center gap-2"
+                    className="bg-emerald-600 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-sm hover:bg-emerald-700 transition flex items-center gap-2 cursor-pointer"
                     id="btn_export_logs_excel"
                   >
                     <Download className="w-3.5 h-3.5" />
@@ -16637,7 +16640,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   </button>
                   <button
                     onClick={() => setShowAddLogModal(true)}
-                    className="bg-indigo-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold shadow hover:bg-indigo-500 transition flex items-center gap-2"
+                    className="bg-blue-600 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-sm hover:bg-blue-700 transition flex items-center gap-2 cursor-pointer"
                     id="btn_add_daily_log"
                   >
                     <Plus className="w-3.5 h-3.5" />
@@ -16916,50 +16919,50 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               )}
 
 
-              {/* Statistics Row - Compact 2x2 grid on mobile */}
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
-                <div className="bg-white border border-slate-200 rounded-xl p-2.5 sm:p-4 shadow-sm flex items-center justify-between">
+              {/* Statistics Row - Compact 2x2 grid on mobile — Đồng bộ thẻ Báo cáo */}
+              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div className="bg-white border-2 border-slate-300 hover:border-blue-500 rounded-2xl p-3 sm:p-4 shadow-sm flex items-center justify-between transition">
                   <div className="min-w-0">
-                    <p className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Tổng công việc</p>
-                    <h3 className="text-lg sm:text-2xl font-black text-slate-850 mt-0.5 sm:mt-1">{logStats.total}</h3>
-                    <p className="text-[9px] sm:text-[10px] text-slate-500 mt-0.5 hidden sm:block">Đầu việc trong bộ lọc</p>
+                    <p className="text-xs font-extrabold text-slate-600 uppercase tracking-wide truncate">Tổng công việc</p>
+                    <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mt-0.5 sm:mt-1">{logStats.total}</h3>
+                    <p className="text-xs text-slate-500 mt-0.5 hidden sm:block">Đầu việc trong bộ lọc</p>
                   </div>
-                  <div className="p-2 sm:p-3 bg-slate-50 text-slate-500 rounded-lg border border-slate-100 shrink-0">
+                  <div className="p-2 sm:p-3 bg-blue-50 text-blue-600 rounded-xl border border-blue-200 shrink-0">
                     <FileSpreadsheet className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                 </div>
 
-                <div className="bg-white border border-slate-200 rounded-xl p-2.5 sm:p-4 shadow-sm flex items-center justify-between">
+                <div className="bg-white border-2 border-slate-300 hover:border-blue-500 rounded-2xl p-3 sm:p-4 shadow-sm flex items-center justify-between transition">
                   <div className="min-w-0">
-                    <p className="text-[9px] sm:text-[10px] font-bold text-green-600 uppercase tracking-wider truncate">Hoàn thành 100%</p>
-                    <h3 className="text-lg sm:text-2xl font-black text-green-700 mt-0.5 sm:mt-1">{logStats.completed}</h3>
-                    <p className="text-[9px] sm:text-[10px] text-green-600 mt-0.5 hidden sm:block">Tiến độ đạt tối đa</p>
+                    <p className="text-xs font-extrabold text-emerald-700 uppercase tracking-wide truncate">Hoàn thành 100%</p>
+                    <h3 className="text-2xl sm:text-3xl font-black text-emerald-700 mt-0.5 sm:mt-1">{logStats.completed}</h3>
+                    <p className="text-xs text-emerald-600 mt-0.5 hidden sm:block">Tiến độ đạt tối đa</p>
                   </div>
-                  <div className="p-2 sm:p-3 bg-green-50 text-green-600 rounded-lg border border-green-150 shrink-0">
+                  <div className="p-2 sm:p-3 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-200 shrink-0">
                     <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                 </div>
 
-                <div className="bg-white border border-slate-200 rounded-xl p-2.5 sm:p-4 shadow-sm flex items-center justify-between">
+                <div className="bg-white border-2 border-slate-300 hover:border-blue-500 rounded-2xl p-3 sm:p-4 shadow-sm flex items-center justify-between transition">
                   <div className="min-w-0">
-                    <p className="text-[9px] sm:text-[10px] font-bold text-amber-600 uppercase tracking-wider truncate">Đang dở dang</p>
-                    <h3 className="text-lg sm:text-2xl font-black text-amber-700 mt-0.5 sm:mt-1">{logStats.inProgress}</h3>
-                    <p className="text-[9px] sm:text-[10px] text-amber-600 mt-0.5 hidden sm:block">Chờ nghiệm thu hoặc duyệt</p>
+                    <p className="text-xs font-extrabold text-amber-700 uppercase tracking-wide truncate">Đang dở dang</p>
+                    <h3 className="text-2xl sm:text-3xl font-black text-amber-700 mt-0.5 sm:mt-1">{logStats.inProgress}</h3>
+                    <p className="text-xs text-amber-600 mt-0.5 hidden sm:block">Chờ nghiệm thu hoặc duyệt</p>
                   </div>
-                  <div className="p-2 sm:p-3 bg-amber-50 text-amber-600 rounded-lg border border-amber-150 shrink-0">
-                    <Clock className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" style={{ animationDuration: '6s' }} />
+                  <div className="p-2 sm:p-3 bg-amber-50 text-amber-600 rounded-xl border border-amber-200 shrink-0">
+                    <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                 </div>
 
-                <div className="bg-white border border-slate-200 rounded-xl p-2.5 sm:p-4 shadow-sm flex items-center justify-between">
+                <div className="bg-white border-2 border-slate-300 hover:border-blue-500 rounded-2xl p-3 sm:p-4 shadow-sm flex items-center justify-between transition">
                   <div className="min-w-0 w-full pr-1">
-                    <p className="text-[9px] sm:text-[10px] font-bold text-red-600 uppercase tracking-wider truncate">Tỷ lệ hoàn thành TB</p>
-                    <h3 className="text-lg sm:text-2xl font-black text-slate-850 mt-0.5 sm:mt-1">{logStats.avgCompletion}%</h3>
-                    <div className="w-full bg-slate-100 h-1 sm:h-1.5 rounded-full mt-1 overflow-hidden">
-                      <div className="bg-indigo-600 h-full rounded-full transition-all duration-500" style={{ width: `${logStats.avgCompletion}%` }}></div>
+                    <p className="text-xs font-extrabold text-slate-600 uppercase tracking-wide truncate">Tỷ lệ hoàn thành TB</p>
+                    <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mt-0.5 sm:mt-1">{logStats.avgCompletion}%</h3>
+                    <div className="w-full bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden">
+                      <div className="bg-blue-600 h-full rounded-full transition-all duration-500" style={{ width: `${logStats.avgCompletion}%` }}></div>
                     </div>
                   </div>
-                  <div className="p-2 sm:p-3 bg-indigo-50 text-indigo-600 rounded-lg border border-indigo-150 shrink-0">
+                  <div className="p-2 sm:p-3 bg-blue-50 text-blue-600 rounded-xl border border-blue-200 shrink-0">
                     <Sliders className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                 </div>
@@ -16967,7 +16970,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
               {/* Advanced Filter Toolbar - Default hidden, toggled via Lọc button */}
               {showLogFilter && (
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-4 shadow-sm space-y-3 animate-fadeIn">
+                <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-sm space-y-3 animate-fadeIn">
                   <div className="flex flex-wrap items-center gap-3">
                     {/* Search box */}
                     <div className="relative flex-1 min-w-[200px]">
@@ -16977,18 +16980,18 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         placeholder="Tìm kiếm nội dung, ghi chú, người chịu trách nhiệm..."
                         value={logSearch}
                         onChange={(e) => { setLogSearch(e.target.value); setLogPage(1); }}
-                        className="w-full bg-white border border-slate-200 rounded-lg pl-9 pr-4 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                        className="w-full bg-slate-50 border border-slate-300 rounded-lg pl-9 pr-4 py-1.5 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-blue-600"
                       />
                     </div>
 
                     {/* Week quick pills */}
-                    <div className="flex items-center gap-1.5 bg-slate-150 p-1 rounded-lg border border-slate-200">
+                    <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-300">
                       <span className="text-[10px] font-extrabold text-slate-500 px-2 uppercase">Tuần:</span>
                       {['All', 'T1', 'T2', 'T3', 'T4'].map((w) => (
                         <button
                           key={w}
                           onClick={() => { setLogWeek(w); setLogPage(1); }}
-                          className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold transition-all ${logWeek === w ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'}`}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${logWeek === w ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}`}
                         >
                           {w === 'All' ? 'Tất cả' : w}
                         </button>
@@ -17124,19 +17127,19 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   ) : (
                     dailyLogCalendarGroups.map(({ dateKey, logsInDate, logCount, completedCount, dateAvg, weekLabel, friendlyDate }) => {
                       return (
-                        <div key={dateKey} className="bg-white border-2 border-slate-400 rounded-2xl shadow-sm overflow-hidden transition-all hover:shadow-md mb-6">
-                          <div className="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-wrap justify-between items-center gap-3">
+                        <div key={dateKey} className="bg-white border-2 border-slate-300 rounded-2xl shadow-sm overflow-hidden transition-all hover:border-blue-400 mb-6">
+                          <div className="bg-slate-100 border-b-2 border-slate-300 px-5 py-3.5 flex flex-wrap justify-between items-center gap-3">
                             <div className="flex items-center gap-2.5">
-                              <span className="p-1.5 bg-indigo-50 text-indigo-650 rounded-lg border border-indigo-100 flex items-center justify-center">
+                              <span className="p-1.5 bg-blue-50 text-blue-600 rounded-lg border border-blue-200 flex items-center justify-center">
                                 <Calendar className="w-4 h-4" />
                               </span>
                               <div>
-                                <h3 className="text-xs font-black text-slate-800 uppercase tracking-tight">
+                                <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-tight">
                                   {friendlyDate}
                                 </h3>
                                 <div className="flex items-center gap-2 mt-0.5">
                                   <span className="text-[10px] text-slate-500 font-semibold">
-                                    Tuần kiểm soát: <b className="text-indigo-650 font-mono font-extrabold">{weekLabel}</b>
+                                    Tuần kiểm soát: <b className="text-blue-700 font-mono font-extrabold">{weekLabel}</b>
                                   </span>
                                   <span className="text-slate-300">•</span>
                                   <span className="text-[10px] text-slate-500 font-semibold">
@@ -19370,15 +19373,18 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
           )}
           {activeTab === 'suppliers' && (
             <div className="space-y-6" id="view_suppliers_content">
-              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-white/55 p-4 rounded-xl border border-slate-200">
+              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-white p-4 sm:p-5 rounded-2xl border-2 border-slate-300 shadow-sm">
                 <div>
-                  <h2 className="text-xl font-extrabold text-slate-800">Cơ sở dữ liệu Nhà cung cấp (Suppliers PPM Index & Auditing)</h2>
-                  <p className="text-xs text-slate-500">Giám sát hỏng ngẫu nhiên, tự động quy chiếu điểm PPM và lên kế hoạch kiểm tra tại nhà xưởng.</p>
+                  <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                    <Building2 className="w-5 h-5 text-blue-600 shrink-0" />
+                    Cơ sở dữ liệu Nhà cung cấp (Suppliers PPM Index &amp; Auditing)
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">Giám sát hỏng ngẫu nhiên, tự động quy chiếu điểm PPM và lên kế hoạch kiểm tra tại nhà xưởng.</p>
                 </div>
                 <div className="flex flex-wrap gap-2 items-center">
                   <button
                     onClick={() => setShowAddSupplierModal(true)}
-                    className="bg-[#0213b0] hover:bg-blue-800 text-white font-bold text-xs px-4 py-2.5 rounded-lg transition shadow flex items-center justify-center gap-1.5 cursor-pointer max-w-fit"
+                    className="bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs px-4 py-2 rounded-xl transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer max-w-fit"
                   >
                     <Plus className="w-4 h-4" /> Thêm Nhà Cung Cấp
                   </button>
@@ -19386,34 +19392,34 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               </div>
 
               {/* Quality Rank & PPM Rules summary grid */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 bg-white p-4 rounded-xl border border-slate-200">
-                <div className="p-3 bg-green-50 rounded-lg text-center border border-green-200">
-                  <span className="block text-xs font-bold text-green-800 uppercase">Hạng A (Rất tốt)</span>
-                  <span className="block text-lg font-black font-mono text-green-700 mt-1">&lt; 500 PPM</span>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="p-4 bg-white rounded-2xl border-2 border-slate-300 hover:border-blue-500 shadow-sm text-center transition">
+                  <span className="block text-xs font-extrabold text-emerald-700 uppercase">Hạng A (Rất tốt)</span>
+                  <span className="block text-xl font-black font-mono text-emerald-700 mt-1">&lt; 500 PPM</span>
                 </div>
-                <div className="p-3 bg-blue-50 rounded-lg text-center border border-blue-200">
-                  <span className="block text-xs font-bold text-blue-800 uppercase">Hạng B (Tốt)</span>
-                  <span className="block text-lg font-black font-mono text-blue-700 mt-1">500 ≤ PPM &lt; 2,000</span>
+                <div className="p-4 bg-white rounded-2xl border-2 border-slate-300 hover:border-blue-500 shadow-sm text-center transition">
+                  <span className="block text-xs font-extrabold text-blue-700 uppercase">Hạng B (Tốt)</span>
+                  <span className="block text-xl font-black font-mono text-blue-700 mt-1">500 ≤ PPM &lt; 2,000</span>
                 </div>
-                <div className="p-3 bg-orange-50 rounded-lg text-center border border-orange-200">
-                  <span className="block text-xs font-bold text-orange-800 uppercase">Hạng C (Cần theo dõi)</span>
-                  <span className="block text-lg font-black font-mono text-orange-700 mt-1">2,000 ≤ PPM &lt; 5,000</span>
+                <div className="p-4 bg-white rounded-2xl border-2 border-slate-300 hover:border-blue-500 shadow-sm text-center transition">
+                  <span className="block text-xs font-extrabold text-amber-700 uppercase">Hạng C (Cần theo dõi)</span>
+                  <span className="block text-xl font-black font-mono text-amber-700 mt-1">2,000 ≤ PPM &lt; 5,000</span>
                 </div>
-                <div className="p-3 bg-red-50 rounded-lg text-center border border-red-200">
-                  <span className="block text-xs font-bold text-red-800 uppercase">Hạng D (Thảm họa lỗi)</span>
-                  <span className="block text-lg font-black font-mono text-red-750 mt-1">PPM ≥ 5,000</span>
+                <div className="p-4 bg-white rounded-2xl border-2 border-slate-300 hover:border-blue-500 shadow-sm text-center transition">
+                  <span className="block text-xs font-extrabold text-rose-700 uppercase">Hạng D (Cảnh báo cao)</span>
+                  <span className="block text-xl font-black font-mono text-rose-700 mt-1">PPM ≥ 5,000</span>
                 </div>
               </div>
 
               {/* Suppliers rank list table */}
-              <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden" id="suppliers_ppm_table">
-                <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
-                  <span className="text-xs font-bold text-slate-600 uppercase">Bảng tính PPM và xếp hạng các nhà cung ứng linh kiện</span>
-                  <span className="text-[11px] text-slate-400 italic">PPM = (Số lỗi phát hiện / Tổng số linh kiện nhập) x 1,000,000</span>
+              <div className="bg-white border-2 border-slate-300 rounded-2xl shadow-sm overflow-hidden" id="suppliers_ppm_table">
+                <div className="px-4 py-3 bg-slate-100 border-b-2 border-slate-300 flex justify-between items-center">
+                  <span className="text-xs font-extrabold text-slate-800 uppercase">Bảng tính PPM và xếp hạng các nhà cung ứng linh kiện</span>
+                  <span className="text-xs text-slate-500 italic">PPM = (Số lỗi phát hiện / Tổng số linh kiện nhập) x 1,000,000</span>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left font-sans">
-                    <thead className="text-[10px] font-bold text-slate-400 uppercase bg-slate-50 border-b border-slate-100">
+                    <thead className="text-xs font-extrabold text-slate-700 uppercase bg-slate-100 border-b-2 border-slate-300">
                       <tr>
                         <th className="p-3">Tên Nhà Cung Ứng</th>
                         <th className="p-3 text-center">Hạng mục chính</th>
@@ -19509,15 +19515,15 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               </div>
 
               {/* PHÂN HỆ TỔNG HỢP HOẠT ĐỘNG SQC TỪ BÁO CÁO NGÀY */}
-              <div id="supplier_sqc_section" className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden p-5 space-y-4 animate-in fade-in duration-200">
-                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-100 pb-3">
+              <div id="supplier_sqc_section" className="bg-white border-2 border-slate-300 rounded-2xl shadow-sm overflow-hidden p-5 space-y-4 animate-in fade-in duration-200">
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-200 pb-3">
                   <div className="text-left">
-                    <span className="text-[9px] bg-indigo-50 text-[#0213b0] border border-indigo-150 font-black px-2 py-0.5 rounded uppercase tracking-wider inline-flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse"></span>
+                    <span className="text-[10px] bg-blue-50 text-blue-700 border border-blue-200 font-extrabold px-2 py-0.5 rounded uppercase tracking-wider inline-flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
                       Module Tích hợp dữ liệu Nhật trình SQC Ngày
                     </span>
-                    <h3 className="text-sm font-extrabold text-slate-800 mt-1">Giám sát Hoạt động SQC Tổng hợp từ Nhật trình ngày</h3>
-                    <p className="text-[10px] text-slate-500">Tự động kết nhập và phân luồng từ dòng Báo cáo ngày (Daily Work-logs) có nhãn SQC/QA hoặc có từ khóa là tên Đối tác.</p>
+                    <h3 className="text-base font-extrabold text-slate-900 mt-1">Giám sát Hoạt động SQC Tổng hợp từ Nhật trình ngày</h3>
+                    <p className="text-xs text-slate-500">Tự động kết nhập và phân luồng từ dòng Báo cáo ngày (Daily Work-logs) có nhãn SQC/QA hoặc có từ khóa là tên Đối tác.</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <button
@@ -21162,18 +21168,18 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
             return (
               <div className="space-y-6" id="view_copq_content">
-                {/* Corporate branding header and main summary card */}
-                <div className="bg-gradient-to-r from-slate-50 to-indigo-50/50 border border-slate-200 p-5 rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-xs">
+                {/* Corporate branding header and main summary card — Đồng bộ phong cách Báo cáo & Phản ánh KH */}
+                <div className="bg-white border-2 border-slate-300 p-4 sm:p-5 rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-sm">
                   <div>
-                    <h2 className="text-base md:text-lg font-black text-[#0213b0] uppercase tracking-tight flex items-center gap-2">
-                      <PiggyBank className="w-5 h-5 text-emerald-600" />
-                      Công ty TNHH Xe điện DK Việt Nhật - DKBike
+                    <h2 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                      <PiggyBank className="w-5 h-5 text-blue-600 shrink-0" />
+                      Chi phí Chất lượng (COPQ) — Công ty TNHH Xe điện DK Việt Nhật
                     </h2>
                     <p className="text-xs text-slate-500 font-medium mt-1">
-                      Phòng Quản lý chất lượng (DK QMS) • Slogan: <span className="italic">"Xe cho cả gia đình"</span>
+                      Thương hiệu <strong className="text-slate-700">DKBike</strong> • Phòng Quản lý chất lượng (QLCL / DK QMS) • <span className="italic">"Xe cho cả gia đình"</span>
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     {copqs.length > 0 && (
                       <button
                         type="button"
@@ -21200,19 +21206,19 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             'success'
                           );
                         }}
-                        className="px-3.5 py-2 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+                        className="px-3.5 py-2 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shadow-xs"
                         title="Kiểm tra và chuẩn hóa lại TK Kế toán (621, 622, 627, 641, 642) cho toàn bộ bản ghi"
                       >
-                        <Sparkles className="w-4 h-4" />
+                        <Sparkles className="w-4 h-4 text-blue-600" />
                         <span>Chuẩn hóa TK Kế toán</span>
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={() => setShowCopqEntry((v) => !v)}
-                      className={`px-3.5 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shadow-2xs ${showCopqEntry
-                        ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
-                        : 'bg-white text-emerald-700 border-emerald-300 hover:bg-emerald-50'
+                      className={`px-3.5 py-2 rounded-xl border-2 text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shadow-xs ${showCopqEntry
+                        ? 'bg-blue-600 text-white border-blue-700 hover:bg-blue-700'
+                        : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'
                         }`}
                     >
                       <Plus className="w-4 h-4" />
@@ -21221,23 +21227,23 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     <button
                       type="button"
                       onClick={() => setShowCopqDashboard((v) => !v)}
-                      className={`px-3.5 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shadow-2xs ${showCopqDashboard
-                        ? 'bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700'
-                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                      className={`px-3.5 py-2 rounded-xl border-2 text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shadow-xs ${showCopqDashboard
+                        ? 'bg-blue-600 text-white border-blue-700 hover:bg-blue-700'
+                        : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'
                         }`}
                     >
                       <BarChart className="w-4 h-4" />
                       <span>{showCopqDashboard ? 'Ẩn Dashboard' : 'Hiện Dashboard'}</span>
                     </button>
-                    <div className="bg-rose-50 border border-rose-100 px-4 py-2 rounded-xl shadow-2xs">
-                      <span className="text-[9px] text-rose-600 font-extrabold uppercase block">Lũy kế Toàn hệ thống (COPQ)</span>
-                      <span className="text-base font-black text-rose-750 font-mono">
+                    <div className="bg-white border-2 border-slate-300 px-4 py-2 rounded-xl shadow-xs">
+                      <span className="text-[10px] text-rose-700 font-extrabold uppercase block">Lũy kế Toàn hệ thống (COPQ)</span>
+                      <span className="text-base font-black text-rose-700 font-mono">
                         {totalCOPQ.toFixed(3)} Tr VNĐ
                       </span>
                     </div>
-                    <div className="bg-indigo-50 border border-indigo-100 px-4 py-2 rounded-xl shadow-2xs">
-                      <span className="text-[9px] text-indigo-600 font-extrabold uppercase block">Tổng lọc đang hiển thị</span>
-                      <span className="text-base font-black text-indigo-750 font-mono">
+                    <div className="bg-white border-2 border-slate-300 px-4 py-2 rounded-xl shadow-xs">
+                      <span className="text-[10px] text-blue-700 font-extrabold uppercase block">Tổng lọc đang hiển thị</span>
+                      <span className="text-base font-black text-slate-900 font-mono">
                         {totalFilteredMillion.toFixed(3)} Tr VNĐ
                       </span>
                     </div>
@@ -21557,15 +21563,15 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 )}
 
                 {/* Filters and Table list */}
-                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden" id="copq_database_list">
+                <div className="bg-white border-2 border-slate-300 rounded-2xl shadow-sm overflow-hidden" id="copq_database_list">
                   {/* Filter header */}
-                  <div className="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-col lg:flex-row justify-between lg:items-center gap-4">
+                  <div className="px-5 py-4 bg-slate-100 border-b-2 border-slate-300 flex flex-col lg:flex-row justify-between lg:items-center gap-4">
                     <div className="flex flex-wrap items-center gap-3">
                       <div>
-                        <h4 className="text-xs font-black text-slate-700 uppercase flex items-center gap-1.5">
-                          📂 DANH SÁCH LƯU TRỮ VÀ QUẢN LÝ CHI PHÍ CHẤT LƯỢNG COPQ
+                        <h4 className="text-xs font-extrabold text-slate-900 uppercase flex items-center gap-1.5">
+                          DANH SÁCH LƯU TRỮ VÀ QUẢN LÝ CHI PHÍ CHẤT LƯỢNG COPQ
                         </h4>
-                        <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
+                        <p className="text-xs text-slate-500 font-medium mt-0.5">
                           Hiển thị {filteredCopqs.length} hồ sơ trong cơ sở dữ liệu
                         </p>
                       </div>
@@ -21949,10 +21955,13 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
           {/* ==================================== TAB 6: TECHNICAL CHANGES (ECO/ECR) ==================================== */}
           {activeTab === 'ecos' && (
             <div className="space-y-6" id="view_ecos_content">
-              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-white/55 p-4 rounded-xl border border-slate-200">
+              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-white p-4 sm:p-5 rounded-2xl border-2 border-slate-300 shadow-sm">
                 <div>
-                  <h2 className="text-xl font-extrabold text-slate-800">Quản lý Thay đổi Kỹ thuật (ECO / ECR Status & Performance)</h2>
-                  <p className="text-xs text-slate-500">Giám sát các hành động cải biên thiết kế, quét kiểm hiệu năng ứng phó sự cố vỏ và phanh an toàn ngoài thị trường.</p>
+                  <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                    <Sliders className="w-5 h-5 text-blue-600 shrink-0" />
+                    Quản lý Thay đổi Kỹ thuật (ECO / ECR Status &amp; Performance)
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">Giám sát các hành động cải biên thiết kế, quét kiểm hiệu năng ứng phó sự cố vỏ và phanh an toàn ngoài thị trường.</p>
                 </div>
                 <button
                   onClick={() => {
@@ -21962,18 +21971,18 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     setAddEcoSelectedMaster('');
                     setShowAddEcoModal(true);
                   }}
-                  className="bg-[#0213b0] hover:bg-blue-800 text-white font-bold text-xs px-4 py-2.5 rounded-lg transition shadow flex items-center justify-center gap-1.5 cursor-pointer max-w-fit"
+                  className="bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs px-4 py-2 rounded-xl transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer max-w-fit"
                 >
                   <Plus className="w-4 h-4" /> Đề Xuất ECO Mới
                 </button>
               </div>
 
               {/* ECO Filter & Search Control Center */}
-              <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
-                <div className="flex justify-between items-center pb-2 border-b border-slate-100">
+              <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-sm space-y-3">
+                <div className="flex justify-between items-center pb-2 border-b border-slate-200">
                   <div className="flex items-center gap-2">
-                    <SlidersHorizontal className="w-4 h-4 text-[#0213b0]" />
-                    <span className="text-xs font-bold text-slate-700 uppercase tracking-wide">Bộ lọc tìm kiếm Thay đổi Kỹ thuật (ECO)</span>
+                    <SlidersHorizontal className="w-4 h-4 text-blue-600" />
+                    <span className="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Bộ lọc tìm kiếm Thay đổi Kỹ thuật (ECO)</span>
                   </div>
                   <button
                     onClick={() => setIsEcoFilterExpanded(!isEcoFilterExpanded)}
@@ -22083,14 +22092,14 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               </div>
 
               {/* ECO Ineffective checklist analysis */}
-              <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden" id="eco_performance_table">
-                <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
-                  <span className="text-xs font-extrabold text-slate-600 uppercase flex items-center gap-1">🛠 Báo cáo hiệu lực thay đổi ECO kỹ thuật ({filteredEcos.length})</span>
-                  <span className="text-[10px] text-slate-400">{"Rule: Nếu lỗi cùng loại vẫn xuất hiện từ 3 lần sau ngày ECO áp dụng dứt điểm => Báo cáo 'Hiệu lực thay đổi chưa đạt'"}</span>
+              <div className="bg-white border-2 border-slate-300 rounded-2xl shadow-sm overflow-hidden" id="eco_performance_table">
+                <div className="px-4 py-3 bg-slate-100 border-b-2 border-slate-300 flex justify-between items-center">
+                  <span className="text-xs font-extrabold text-slate-800 uppercase flex items-center gap-1">Báo cáo hiệu lực thay đổi ECO kỹ thuật ({filteredEcos.length})</span>
+                  <span className="text-[11px] text-slate-500">{"Rule: Nếu lỗi cùng loại vẫn xuất hiện từ 3 lần sau ngày ECO áp dụng dứt điểm => Báo cáo 'Hiệu lực thay đổi chưa đạt'"}</span>
                 </div>
                 <div className="overflow-x-auto font-sans text-xs">
                   <table className="w-full text-left font-sans">
-                    <thead className="text-[10px] font-bold text-slate-400 uppercase bg-slate-50 border-b border-slate-100">
+                    <thead className="text-xs font-extrabold text-slate-700 uppercase bg-slate-100 border-b-2 border-slate-300">
                       <tr>
                         <th className="p-3">Mã số ECO & ECR</th>
                         <th className="p-3">Model / Phân xưởng</th>
@@ -22196,25 +22205,25 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               </div>
 
               {/* Bảng Hành động Cải tiến (ECO) */}
-              <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden mt-6" id="improvement_actions_table_card">
-                <div className="px-4 py-3 bg-indigo-50/40 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="bg-white border-2 border-slate-300 rounded-2xl shadow-sm overflow-hidden mt-6" id="improvement_actions_table_card">
+                <div className="px-4 py-3 bg-slate-100 border-b-2 border-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <span className="text-xs font-extrabold text-indigo-700 uppercase flex items-center gap-1.5">🛠️ Bảng Hành động Cải tiến (ECO) ({filteredImprovementActions.length})</span>
-                    <p className="text-[11px] text-slate-500 mt-0.5">Liên kết và xử lý dứt điểm các đề xuất cải tiến và khiếu nại chất lượng từ thị trường.</p>
+                    <span className="text-xs font-extrabold text-slate-900 uppercase flex items-center gap-1.5">Bảng Hành động Cải tiến (ECO) ({filteredImprovementActions.length})</span>
+                    <p className="text-xs text-slate-500 mt-0.5">Liên kết và xử lý dứt điểm các đề xuất cải tiến và khiếu nại chất lượng từ thị trường.</p>
                   </div>
                   <button
                     onClick={() => {
                       setSelectedDefectForImprovementAction(null);
                       setShowAddImprovementActionModal(true);
                     }}
-                    className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-xs cursor-pointer shadow flex items-center gap-1.5 self-start sm:self-auto transition"
+                    className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-xl text-xs cursor-pointer shadow-sm flex items-center gap-1.5 self-start sm:self-auto transition"
                   >
                     <Plus className="w-3.5 h-3.5" /> Tạo hành động cải tiến mới
                   </button>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left font-sans text-xs">
-                    <thead className="text-[10px] font-bold text-slate-400 uppercase bg-slate-50 border-b border-slate-100">
+                    <thead className="text-xs font-extrabold text-slate-700 uppercase bg-slate-100 border-b-2 border-slate-300">
                       <tr>
                         <th className="p-3">Mã hành động & Model</th>
                         <th className="p-3">Nguồn tin / Đề xuất được link</th>
@@ -22581,56 +22590,57 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
           {activeTab === 'master_lists' && (
             <div className="space-y-6" id="view_master_lists_content">
-              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-white/70 p-5 rounded-xl border border-slate-200 shadow-xs">
+              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-white p-4 sm:p-5 rounded-2xl border-2 border-slate-300 shadow-sm">
                 <div>
-                  <h2 className="text-xl font-extrabold text-slate-800">Hệ Thống Quản Lý Danh Sách Gốc (Master Directories System)</h2>
-                  <p className="text-xs text-slate-500">
+                  <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                    <Wrench className="w-5 h-5 text-blue-600 shrink-0" />
+                    Hệ Thống Quản Lý Danh Sách Gốc (Master Directories System)
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">
                     Cơ sở dữ liệu tập trung quản lý Nhân sự, Nhà cung cấp và Đại lý / Khách hàng DKBike. Danh mục Dòng xe Model toàn hệ thống đồng bộ trực tiếp từ <strong>Bảng mã xe OQC</strong>.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2 items-center">
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="inline-flex flex-wrap gap-1 bg-slate-100 p-1 rounded-xl border-2 border-slate-300">
                     <button
                       onClick={() => setMasterSubTab('staff')}
-                      className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${masterSubTab === 'staff' ? 'bg-indigo-600 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}
+                      className={`px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all cursor-pointer ${masterSubTab === 'staff' ? 'bg-blue-600 text-white shadow-sm border border-blue-700' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'}`}
                     >
                       Nhân Sự ({staff.length})
                     </button>
                     <button
                       onClick={() => setMasterSubTab('supplier')}
-                      className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${masterSubTab === 'supplier' ? 'bg-indigo-600 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}
+                      className={`px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all cursor-pointer ${masterSubTab === 'supplier' ? 'bg-blue-600 text-white shadow-sm border border-blue-700' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'}`}
                     >
                       Nhà Cung Cấp ({suppliers.length})
                     </button>
                     <button
                       onClick={() => setMasterSubTab('dealer')}
-                      className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${masterSubTab === 'dealer' ? 'bg-indigo-600 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}
+                      className={`px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all cursor-pointer ${masterSubTab === 'dealer' ? 'bg-blue-600 text-white shadow-sm border border-blue-700' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'}`}
                       id="master_tab_dealers"
                     >
                       Đại Lý / Khách Hàng ({dealers.length})
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        try {
-                          sessionStorage.setItem('dk_open_oqc_part_codes', '1');
-                        } catch { }
-                        setActiveTab('quality_inspection_records');
-                        setQcMainSubTab('oqc');
-                        setTimeout(() => {
-                          try {
-                            window.dispatchEvent(new CustomEvent('dk_open_oqc_part_codes'));
-                          } catch { }
-                        }, 80);
-                      }}
-                      className="px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
-                      title="Danh sách Model xe toàn hệ thống lấy trực tiếp từ Bảng mã xe OQC — bấm để mở Bảng mã xe OQC"
-                    >
-                      Bảng mã xe OQC ({models.length} dòng xe) ↗
-                    </button>
                   </div>
-
-                  <div className="h-5 w-[1px] bg-slate-200 hidden md:block mx-1"></div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      try {
+                        sessionStorage.setItem('dk_open_oqc_part_codes', '1');
+                      } catch { }
+                      setActiveTab('quality_inspection_records');
+                      setQcMainSubTab('oqc');
+                      setTimeout(() => {
+                        try {
+                          window.dispatchEvent(new CustomEvent('dk_open_oqc_part_codes'));
+                        } catch { }
+                      }, 80);
+                    }}
+                    className="px-3 py-2 text-xs font-extrabold rounded-xl transition-all cursor-pointer bg-white text-slate-800 border-2 border-slate-300 hover:bg-slate-50"
+                    title="Danh sách Model xe toàn hệ thống lấy trực tiếp từ Bảng mã xe OQC — bấm để mở Bảng mã xe OQC"
+                  >
+                    Bảng mã xe OQC ({models.length} dòng xe) ↗
+                  </button>
 
                   <button
                     onClick={() => {
@@ -22638,9 +22648,9 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       setBulkImportText('');
                       setShowBulkImportModal(true);
                     }}
-                    className="px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer bg-emerald-600 hover:bg-emerald-755 text-white shadow-xs flex items-center gap-1.5 hover:scale-[1.02]"
+                    className="px-3.5 py-2 text-xs font-extrabold rounded-xl transition-all cursor-pointer bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex items-center gap-1.5"
                   >
-                    <Plus className="w-4 h-4" /> Nhập Hàng Loạt 📥
+                    <Plus className="w-4 h-4" /> Nhập Hàng Loạt
                   </button>
                 </div>
               </div>
@@ -22650,9 +22660,9 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in" id="master_staff_sub">
 
                   {/* Addition Form Card */}
-                  <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm h-fit">
-                    <h3 className="font-extrabold text-slate-800 text-sm uppercase tracking-tight mb-4 border-b pb-2 flex items-center gap-2 text-indigo-600">
-                      <Plus className="w-4 h-4" /> Thêm Nhân Sự Mới
+                  <div className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm h-fit">
+                    <h3 className="font-extrabold text-slate-900 text-sm uppercase tracking-tight mb-4 border-b border-slate-200 pb-2 flex items-center gap-2">
+                      <Plus className="w-4 h-4 text-blue-600" /> Thêm Nhân Sự Mới
                     </h3>
                     {!isStaffAdmin() ? (
                       <div className="text-center py-6 px-4 bg-amber-50/70 border border-amber-200 rounded-2xl space-y-3 font-sans">
@@ -22765,10 +22775,10 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   </div>
 
                   {/* Listings Grid */}
-                  <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-                    <h3 className="font-extrabold text-slate-800 text-sm uppercase tracking-tight mb-4 border-b pb-2 flex items-center justify-between text-slate-700">
+                  <div className="lg:col-span-2 bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm">
+                    <h3 className="font-extrabold text-slate-900 text-sm uppercase tracking-tight mb-4 border-b border-slate-200 pb-2 flex items-center justify-between">
                       <span>Bảng Đối Chiếu Nhân Sự Hiện Hàng ({staff.length})</span>
-                      <span className="text-[10px] text-slate-400 italic">Có thể bấm để Sửa hoặc Xóa trực tiếp</span>
+                      <span className="text-[11px] text-slate-500 font-normal italic">Có thể bấm để Sửa hoặc Xóa trực tiếp</span>
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {staff.map((member) => (
@@ -22819,10 +22829,10 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in" id="master_supplier_sub">
 
                   {/* Addition Form Card */}
-                  <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm h-fit">
-                    <div className="flex justify-between items-center border-b pb-2 mb-4">
-                      <h3 className="font-extrabold text-slate-800 text-sm uppercase tracking-tight flex items-center gap-2 text-indigo-600">
-                        <Plus className="w-4 h-4" /> {isBulkSupplierMode ? "Nhập NCC Hàng Loạt" : "Thêm Nhà Cung Cấp Mới"}
+                  <div className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm h-fit">
+                    <div className="flex justify-between items-center border-b border-slate-200 pb-2 mb-4">
+                      <h3 className="font-extrabold text-slate-900 text-sm uppercase tracking-tight flex items-center gap-2">
+                        <Plus className="w-4 h-4 text-blue-600" /> {isBulkSupplierMode ? "Nhập NCC Hàng Loạt" : "Thêm Nhà Cung Cấp Mới"}
                       </h3>
                       <button
                         onClick={() => setIsBulkSupplierMode(!isBulkSupplierMode)}
@@ -22969,10 +22979,10 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   </div>
 
                   {/* Listings Grid */}
-                  <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-                    <h3 className="font-extrabold text-slate-800 text-sm uppercase tracking-tight mb-4 border-b pb-2 flex items-center justify-between text-slate-700">
+                  <div className="lg:col-span-2 bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm">
+                    <h3 className="font-extrabold text-slate-900 text-sm uppercase tracking-tight mb-4 border-b border-slate-200 pb-2 flex items-center justify-between">
                       <span>Hồ Sơ Nhà Cung Cấp ({computedSuppliers.length})</span>
-                      <span className="text-[10px] text-slate-400 italic">Đã nạp tự động vào bảng phân tích chất lượng</span>
+                      <span className="text-[11px] text-slate-500 font-normal italic">Đã nạp tự động vào bảng phân tích chất lượng</span>
                     </h3>
                     <div className="space-y-3">
                       {computedSuppliers.map((s) => (
@@ -23028,10 +23038,10 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in" id="master_dealer_sub">
 
                   {/* Addition Form Card */}
-                  <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm h-fit">
-                    <div className="flex justify-between items-center border-b pb-2 mb-4">
-                      <h3 className="font-extrabold text-slate-800 text-sm uppercase tracking-tight flex items-center gap-2 text-indigo-600">
-                        <Plus className="w-4 h-4" /> {isBulkDealerMode ? "Nhập Đại Lý Hàng Loạt" : "Thêm Đại Lý / Khách Hàng"}
+                  <div className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm h-fit">
+                    <div className="flex justify-between items-center border-b border-slate-200 pb-2 mb-4">
+                      <h3 className="font-extrabold text-slate-900 text-sm uppercase tracking-tight flex items-center gap-2">
+                        <Plus className="w-4 h-4 text-blue-600" /> {isBulkDealerMode ? "Nhập Đại Lý Hàng Loạt" : "Thêm Đại Lý / Khách Hàng"}
                       </h3>
                       <button
                         onClick={() => setIsBulkDealerMode(!isBulkDealerMode)}
@@ -23153,11 +23163,11 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   </div>
 
                   {/* Listings Grid */}
-                  <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-                    <h3 className="font-extrabold text-slate-800 text-sm uppercase tracking-tight mb-4 border-b pb-2 flex flex-wrap items-center justify-between gap-2 text-slate-700">
+                  <div className="lg:col-span-2 bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm">
+                    <h3 className="font-extrabold text-slate-900 text-sm uppercase tracking-tight mb-4 border-b border-slate-200 pb-2 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <span>Danh bạ Đại lý / Khách hàng ({dealers.length})</span>
-                        <span className="text-[10px] text-slate-400 italic hidden sm:inline">(Có thể bấm để Sửa hoặc Xóa trực tiếp)</span>
+                        <span className="text-[11px] text-slate-500 font-normal italic hidden sm:inline">(Có thể bấm để Sửa hoặc Xóa trực tiếp)</span>
                       </div>
                       <button
                         onClick={() => {
@@ -23165,7 +23175,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             setDealers(INITIAL_DEALERS);
                           }
                         }}
-                        className="text-[10px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 hover:text-indigo-900 px-2.5 py-1 rounded-lg font-extrabold border border-indigo-150 cursor-pointer transition-all flex items-center gap-1 shadow-2xs"
+                        className="text-[11px] bg-blue-50 hover:bg-blue-100 text-blue-700 hover:text-blue-900 px-2.5 py-1 rounded-lg font-extrabold border border-blue-200 cursor-pointer transition-all flex items-center gap-1 shadow-2xs"
                         title="Khôi phục danh sách mặc định ban đầu"
                       >
                         Khôi phục mặc định ⟲

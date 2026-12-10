@@ -1130,26 +1130,26 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
 
   return (
     <div className="space-y-4">
-      {/* Thanh công cụ chính */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+      {/* Thanh công cụ chính — Đồng bộ phong cách Báo cáo & Phản ánh KH */}
+      <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div>
-            <h3 className="text-sm font-black text-slate-900 uppercase flex items-center gap-1.5">
-              <FlaskConical className="w-4 h-4 text-indigo-600" />
+            <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <FlaskConical className="w-4 h-4 text-blue-600" />
               <span>Phiếu Đánh Giá Linh Kiện Mẫu &amp; Biên Bản Xác Nhận NCC (Việt – Trung)</span>
             </h3>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-slate-500 mt-0.5">
               1 phiếu đánh giá được nhiều linh kiện mẫu • Nhập/Xuất Excel chuẩn 2 sheet (Danh sách LK + BBXN Việt–Trung) • Ảnh từng linh kiện lưu Firebase Storage &amp; đồng bộ Cloud realtime.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <div className="inline-flex rounded-xl bg-slate-100 p-1 border-2 border-slate-300">
               <button
                 type="button"
                 onClick={() => setViewMode('sheets')}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1 transition cursor-pointer ${
-                  viewMode === 'sheets' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                className={`px-3 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer ${
+                  viewMode === 'sheets' ? 'bg-blue-600 text-white shadow-sm border border-blue-700' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
                 }`}
               >
                 <LayoutList className="w-3.5 h-3.5" />
@@ -1158,8 +1158,8 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
               <button
                 type="button"
                 onClick={() => setViewMode('compare_parts')}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1 transition cursor-pointer ${
-                  viewMode === 'compare_parts' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                className={`px-3 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer ${
+                  viewMode === 'compare_parts' ? 'bg-blue-600 text-white shadow-sm border border-blue-700' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -1171,7 +1171,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Tạo phiếu đánh giá mẫu</span>
@@ -1181,7 +1181,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
         </div>
 
         {/* Bộ lọc */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-slate-100">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-3 border-t border-slate-200">
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -1189,7 +1189,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Tìm mã phiếu, NCC, tên LK (Việt/Trung)..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:border-indigo-500 focus:outline-none"
+              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs focus:bg-white focus:border-blue-600 focus:outline-none"
             />
           </div>
 
@@ -1248,7 +1248,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
 
       {/* Nội dung chính */}
       {filteredSheets.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-2">
+        <div className="bg-white border-2 border-slate-300 rounded-2xl p-10 text-center space-y-2 shadow-sm">
           <PackageCheck className="w-10 h-10 text-slate-300 mx-auto" />
           <div className="text-sm font-bold text-slate-700">
             {normalizedList.length === 0
@@ -1263,7 +1263,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
             <button
               type="button"
               onClick={openCreateModal}
-              className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer"
+              className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer shadow-sm"
             >
               <Plus className="w-4 h-4" />
               <span>Tạo phiếu đầu tiên</span>
@@ -1282,7 +1282,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
             return (
               <div
                 key={sheet.id}
-                className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs hover:border-indigo-300 transition space-y-3"
+                className="bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-sm hover:border-blue-500 transition space-y-3"
               >
                 {/* Header thẻ phiếu */}
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -1792,7 +1792,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
 
                 <div className="overflow-x-auto border border-slate-300 rounded-xl">
                   <table className="w-full text-[11px] text-left border-collapse min-w-[1160px]">
-                    <thead className="bg-slate-900 text-white">
+                    <thead className="bg-slate-100 border-b-2 border-slate-300 text-slate-700">
                       <tr>
                         <th className="p-2 w-8 text-center">STT</th>
                         <th className="p-2 w-48">Tên linh kiện (Việt / 名称)</th>
@@ -2152,7 +2152,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                 <button
                   type="submit"
                   disabled={Boolean(uploadingTarget)}
-                  className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>{editingId ? 'Lưu cập nhật phiếu' : 'Lưu phiếu đánh giá'}</span>
@@ -2227,7 +2227,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                   <div className="space-y-4">
                     <div className="overflow-x-auto border border-slate-200 rounded-xl">
                       <table className="w-full text-xs text-left">
-                        <thead className="bg-slate-900 text-white text-[11px]">
+                        <thead className="bg-slate-100 border-b-2 border-slate-300 text-slate-700 text-xs">
                           <tr>
                             <th className="p-2 w-10 text-center">STT</th>
                             <th className="p-2">名称 (TQ)</th>
@@ -2389,7 +2389,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
 
                     <div className="overflow-x-auto border border-slate-200 rounded-xl">
                       <table className="w-full text-xs text-left">
-                        <thead className="bg-slate-900 text-white text-[11px]">
+                        <thead className="bg-slate-100 border-b-2 border-slate-300 text-slate-700 text-xs">
                           <tr>
                             <th className="p-2.5 w-10 text-center">STT / 序号</th>
                             <th className="p-2.5 w-44">Tên linh kiện / 零部件名称</th>

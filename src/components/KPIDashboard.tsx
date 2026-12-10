@@ -3364,7 +3364,7 @@ export default function KPIDashboard({
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="px-2.5 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-black uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-md bg-blue-600 text-white text-[11px] font-black uppercase tracking-wider">
                 DKBike • Xe cho cả gia đình
               </span>
               <span className="px-2.5 py-0.5 rounded-md bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-bold">
@@ -3374,24 +3374,24 @@ export default function KPIDashboard({
                 Phòng Quản lý chất lượng (QLCL / DK QMS)
               </span>
             </div>
-            <h2 className="text-lg md:text-xl font-black text-slate-900 flex items-center gap-2">
-              <Target className="w-5 h-5 text-indigo-600 shrink-0" />
+            <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+              <Target className="w-5 h-5 text-blue-600 shrink-0" />
               HỆ THỐNG ĐÁNH GIÁ CHỈ TIÊU & KPI PHÒNG QUẢN LÝ CHẤT LƯỢNG
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Tự động truyền số liệu thời gian thực từ 10 phân hệ nghiệp vụ • Bấm vào bất kỳ chỉ số tự động nào để đối soát danh sách bản ghi gốc • Chuẩn hóa theo 8 Bản giao nhiệm vụ trong{' '}
-              <code className="font-bold text-indigo-600">/bm</code>
+              <code className="font-bold text-blue-600">/bm</code>
             </p>
           </div>
 
           {/* Dynamic Period Selector */}
-          <div className="flex flex-wrap items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+          <div className="flex flex-wrap items-center gap-2 bg-slate-100 p-2 rounded-xl border-2 border-slate-300">
             <div className="flex items-center bg-white rounded-lg border border-slate-300 p-0.5">
               <button
                 type="button"
                 onClick={() => setPeriodMode('month')}
                 className={`px-3 py-1.5 rounded-md text-xs font-extrabold transition cursor-pointer ${
-                  periodMode === 'month' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-indigo-600'
+                  periodMode === 'month' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-blue-600'
                 }`}
               >
                 Theo Tháng
@@ -3400,7 +3400,7 @@ export default function KPIDashboard({
                 type="button"
                 onClick={() => setPeriodMode('quarter')}
                 className={`px-3 py-1.5 rounded-md text-xs font-extrabold transition cursor-pointer ${
-                  periodMode === 'quarter' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-indigo-600'
+                  periodMode === 'quarter' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-blue-600'
                 }`}
               >
                 Theo Quý
@@ -3409,7 +3409,7 @@ export default function KPIDashboard({
                 type="button"
                 onClick={() => setPeriodMode('year')}
                 className={`px-3 py-1.5 rounded-md text-xs font-extrabold transition cursor-pointer ${
-                  periodMode === 'year' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-indigo-600'
+                  periodMode === 'year' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-blue-600'
                 }`}
               >
                 Theo Năm
@@ -3420,7 +3420,7 @@ export default function KPIDashboard({
               <select
                 value={selectedMonth}
                 onChange={e => setSelectedMonth(Number(e.target.value))}
-                className="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-extrabold text-slate-800 focus:outline-none focus:border-indigo-500"
+                className="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-extrabold text-slate-800 focus:outline-none focus:border-blue-600"
               >
                 {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
                   <option key={m} value={m}>
@@ -3434,7 +3434,7 @@ export default function KPIDashboard({
               <select
                 value={selectedQuarter}
                 onChange={e => setSelectedQuarter(Number(e.target.value))}
-                className="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-extrabold text-slate-800 focus:outline-none focus:border-indigo-500"
+                className="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-extrabold text-slate-800 focus:outline-none focus:border-blue-600"
               >
                 <option value={1}>Quý 1 (T01 - T03)</option>
                 <option value={2}>Quý 2 (T04 - T06)</option>
@@ -3446,7 +3446,7 @@ export default function KPIDashboard({
             <select
               value={selectedYear}
               onChange={e => setSelectedYear(Number(e.target.value))}
-              className="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-extrabold text-slate-800 focus:outline-none focus:border-indigo-500"
+              className="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-extrabold text-slate-800 focus:outline-none focus:border-blue-600"
             >
               {[2024, 2025, 2026, 2027, 2028].map(y => (
                 <option key={y} value={y}>
@@ -3459,18 +3459,18 @@ export default function KPIDashboard({
               <button
                 type="button"
                 onClick={() => setShowExportMenu(prev => !prev)}
-                className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 Xuất KPI
                 <ChevronDown className="w-3.5 h-3.5" />
               </button>
               {showExportMenu && (
-                <div className="absolute right-0 mt-1.5 w-48 bg-white rounded-xl shadow-lg border-2 border-slate-200 py-1.5 z-30">
+                <div className="absolute right-0 mt-1.5 w-48 bg-white rounded-xl shadow-lg border-2 border-slate-300 py-1.5 z-30">
                   <button
                     type="button"
                     onClick={handleExportExcel}
-                    className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2 cursor-pointer"
+                    className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2 cursor-pointer"
                   >
                     <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
                     Xuất Excel (.xlsx 4 Sheet)
@@ -3478,9 +3478,9 @@ export default function KPIDashboard({
                   <button
                     type="button"
                     onClick={handlePrintKpiReport}
-                    className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2 cursor-pointer"
+                    className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2 cursor-pointer"
                   >
-                    <Printer className="w-4 h-4 text-indigo-600" />
+                    <Printer className="w-4 h-4 text-blue-600" />
                     In / Xuất PDF Báo cáo
                   </button>
                 </div>
@@ -3600,7 +3600,7 @@ export default function KPIDashboard({
         <div className="mt-4 pt-4 border-t border-slate-200">
           <div className="flex items-center justify-between gap-2 mb-2.5">
             <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5 text-indigo-600" />
+              <Database className="w-3.5 h-3.5 text-blue-600" />
               ĐỐI SOÁT DỮ LIỆU TỰ ĐỘNG TRUYỀN VỀ TỪ 10 PHÂN HỆ TRONG KỲ {periodInfo.label.toUpperCase()} (BẤM ĐỂ XEM BẢN GHI GỐC):
             </div>
             <span className="text-[11px] font-bold text-slate-500">
@@ -3624,7 +3624,7 @@ export default function KPIDashboard({
                 }
                 className={`p-2.5 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between ${
                   card.hasData
-                    ? 'bg-slate-50/90 hover:bg-indigo-50/80 border-slate-300 hover:border-indigo-400'
+                    ? 'bg-slate-50/90 hover:bg-blue-50/80 border-slate-300 hover:border-blue-500'
                     : 'bg-slate-50/40 border-dashed border-slate-200 opacity-75 hover:opacity-100'
                 }`}
               >
@@ -3639,7 +3639,7 @@ export default function KPIDashboard({
                 <div className="font-mono font-black text-xs text-slate-900 mt-1 truncate">
                   {card.countText}
                 </div>
-                <div className="text-[10px] font-semibold text-indigo-700 truncate mt-0.5">
+                <div className="text-[10px] font-semibold text-blue-700 truncate mt-0.5">
                   {card.subText}
                 </div>
               </button>
@@ -3650,21 +3650,21 @@ export default function KPIDashboard({
         {/* =====================================================================
             2 MAIN SUB-TABS SWITCHER
         ===================================================================== */}
-        <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-slate-200">
+        <div className="flex flex-col sm:flex-row border-2 border-slate-300 gap-1.5 bg-slate-100 p-1.5 rounded-xl mt-4">
           <button
             type="button"
             onClick={() => setActiveSubTab('dept_kpi')}
-            className={`px-4 py-2.5 rounded-xl text-xs md:text-sm font-extrabold flex items-center gap-2 transition cursor-pointer ${
+            className={`flex-1 px-4 py-2.5 rounded-lg text-xs md:text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer ${
               activeSubTab === 'dept_kpi'
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                ? 'bg-blue-600 text-white shadow-sm border border-blue-700'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
             }`}
           >
             <Building2 className="w-4 h-4" />
             1. KPI Phòng QLCL (35% Chung + 65% Chuyên môn)
             <span
               className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                activeSubTab === 'dept_kpi' ? 'bg-indigo-800 text-white' : 'bg-slate-200 text-slate-700'
+                activeSubTab === 'dept_kpi' ? 'bg-blue-800 text-white' : 'bg-slate-200 text-slate-700'
               }`}
             >
               {resolvedDeptKpis.length} chỉ tiêu
@@ -3674,17 +3674,17 @@ export default function KPIDashboard({
           <button
             type="button"
             onClick={() => setActiveSubTab('staff_kpi')}
-            className={`px-4 py-2.5 rounded-xl text-xs md:text-sm font-extrabold flex items-center gap-2 transition cursor-pointer ${
+            className={`flex-1 px-4 py-2.5 rounded-lg text-xs md:text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer ${
               activeSubTab === 'staff_kpi'
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                ? 'bg-blue-600 text-white shadow-sm border border-blue-700'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
             }`}
           >
             <Users className="w-4 h-4" />
             2. KPI Nhân sự (8 Nhân sự QLCL theo Bản giao nhiệm vụ /bm)
             <span
               className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                activeSubTab === 'staff_kpi' ? 'bg-indigo-800 text-white' : 'bg-slate-200 text-slate-700'
+                activeSubTab === 'staff_kpi' ? 'bg-blue-800 text-white' : 'bg-slate-200 text-slate-700'
               }`}
             >
               {staffEvaluationsComputed.length} nhân sự

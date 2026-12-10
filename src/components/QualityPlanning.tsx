@@ -4534,47 +4534,45 @@ export default function QualityPlanning({
     <div className="space-y-8 pb-12" id="qms_quality_planning_workbench">
 
       {/* 1. TIÊU ĐỀ LỚN & VÙNG QUẢN LÝ TRẠNG THÁI CHUNG */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <span className="flex h-2.5 w-2.5 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border-2 border-slate-300 shadow-sm flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-2.5 py-0.5 rounded-md bg-blue-600 text-white text-[11px] font-extrabold uppercase tracking-wider">
+              DKBike • Xe cho cả gia đình
             </span>
-            <span className="text-[11px] font-extrabold tracking-widest text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full uppercase">
-              DKBike QMS Module
+            <span className="text-[11px] font-bold text-slate-600 bg-slate-100 border border-slate-300 px-2.5 py-0.5 rounded-md">
+              Công ty TNHH Xe điện DK Việt Nhật
             </span>
-            <span className="text-xs text-slate-400 font-medium font-mono">Chuyên gia QMS Tư vấn độc quyền</span>
           </div>
-          <h1 className="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2.5">
-            <CalendarRange className="w-7 h-7 text-indigo-600" />
+          <h1 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+            <CalendarRange className="w-5 h-5 text-blue-600 shrink-0" />
             Lập Kế Hoạch Chất Lượng Tổng Thể (Quality Planning)
           </h1>
-          <p className="text-sm text-slate-500 max-w-3xl">
-            Tự động hóa luồng dữ liệu từ <strong className="text-indigo-600 font-semibold">Kế hoạch Sản xuất & Nhập hàng</strong> sang các tác vụ kiểm tra chất lượng thực nghiệm <span className="font-semibold font-mono bg-slate-50 border px-1.5 py-0.5 rounded text-indigo-700">IQC - SQC - PQC - OQC</span>.
+          <p className="text-xs text-slate-500 max-w-3xl">
+            Tự động hóa luồng dữ liệu từ <strong className="text-blue-600 font-semibold">Kế hoạch Sản xuất &amp; Nhập hàng</strong> sang các tác vụ kiểm tra chất lượng thực nghiệm <span className="font-semibold font-mono bg-slate-50 border border-slate-300 px-1.5 py-0.5 rounded text-blue-700">IQC - SQC - PQC - OQC</span>.
           </p>
         </div>
       </div>
 
       {/* THANH ĐIỀU CHỈNH CHẾ ĐỘ HOẠT ĐỘNG */}
-      <div className="bg-slate-100/80 border border-slate-200 p-2.5 rounded-2xl flex flex-col md:flex-row gap-4 justify-between items-center">
+      <div className="bg-slate-100 border-2 border-slate-300 p-2.5 rounded-2xl flex flex-col md:flex-row gap-3 justify-between items-center shadow-xs">
 
         {/* Toggle Weekly vs Monthly */}
-        <div className="flex bg-slate-200 p-1 rounded-xl w-full md:w-auto">
+        <div className="flex bg-white border border-slate-300 p-1 rounded-xl w-full md:w-auto gap-1">
           <button
             onClick={() => setPlanningMode('weekly')}
-            className={`flex-1 md:flex-initial flex items-center justify-center gap-2 px-6 py-2 rounded-lg text-xs font-black tracking-tight transition-all uppercase cursor-pointer ${planningMode === 'weekly'
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'text-slate-600 hover:bg-slate-300/60'
+            className={`flex-1 md:flex-initial flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-xs font-extrabold tracking-tight transition-all uppercase cursor-pointer ${planningMode === 'weekly'
+                ? 'bg-blue-600 text-white shadow-sm border border-blue-700'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
           >
             <Calendar className="w-4 h-4" /> Kế hoạch Tuần (Weekly)
           </button>
           <button
             onClick={() => setPlanningMode('monthly')}
-            className={`flex-1 md:flex-initial flex items-center justify-center gap-2 px-6 py-2 rounded-lg text-xs font-black tracking-tight transition-all uppercase cursor-pointer ${planningMode === 'monthly'
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'text-slate-600 hover:bg-slate-300/60'
+            className={`flex-1 md:flex-initial flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-xs font-extrabold tracking-tight transition-all uppercase cursor-pointer ${planningMode === 'monthly'
+                ? 'bg-blue-600 text-white shadow-sm border border-blue-700'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
           >
             <CalendarRange className="w-4 h-4" /> Kế hoạch Tháng (Monthly)
@@ -4585,7 +4583,7 @@ export default function QualityPlanning({
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto justify-end">
 
           <div className="flex items-center gap-2 text-xs">
-            <span className="font-bold text-slate-500">Mục tiêu FPY đột phá (OQC):</span>
+            <span className="font-bold text-slate-600">Mục tiêu FPY (OQC):</span>
             <input
               type="number"
               step="0.1"
@@ -4593,9 +4591,9 @@ export default function QualityPlanning({
               max="100"
               value={fpyTarget}
               onChange={(e) => setFpyTarget(parseFloat(e.target.value) || 98.5)}
-              className="w-16 px-1.5 py-1 text-center font-bold bg-white border rounded border-slate-300 font-mono text-indigo-600"
+              className="w-16 px-1.5 py-1 text-center font-bold bg-white border rounded-lg border-slate-300 font-mono text-blue-700"
             />
-            <span className="font-bold text-slate-400">%</span>
+            <span className="font-bold text-slate-500">%</span>
           </div>
 
           <div className="h-5 w-px bg-slate-300 hidden sm:block"></div>
@@ -4649,9 +4647,9 @@ export default function QualityPlanning({
           <button
             onClick={handleResetData}
             title="Nhập lại mẫu DKBike mặc định"
-            className="p-2 border border-slate-300 text-slate-500 bg-white hover:bg-slate-50 rounded-lg transition shadow-xs cursor-pointer flex items-center gap-1 text-xs font-bold uppercase shrink-0"
+            className="p-2 border border-slate-300 text-slate-600 bg-white hover:bg-slate-50 rounded-lg transition shadow-xs cursor-pointer flex items-center gap-1 text-xs font-bold uppercase shrink-0"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-indigo-500" /> Xóa trắng kỳ này
+            <RefreshCw className="w-3.5 h-3.5 text-blue-600" /> Xóa trắng kỳ này
           </button>
         </div>
       </div>
@@ -4659,21 +4657,21 @@ export default function QualityPlanning({
       {/* ========================================================== */}
       {/* THÀNH PHẦN 1: FORM NHẬP LIỆU (EDITABLE SPEADSHEET INPUT GRIDS) */}
       {/* ========================================================== */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8" id="thanh_phan_1_input_grids">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6" id="thanh_phan_1_input_grids">
 
         {/* GRIDS A: KẾ HOẠCH SẢN XUẤT - LẮP RÁP (ASSEMBLE PRODUCTION PLAN) */}
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col">
-          <div className="bg-slate-900 text-white p-4 flex justify-between items-center">
-            <div className="flex items-center gap-2">
-              <div className="p-2 bg-indigo-500/20 rounded-lg shrink-0 border border-indigo-400/20">
-                <Cpu className="w-5 h-5 text-indigo-300" />
+        <div className="bg-white rounded-2xl border-2 border-slate-300 overflow-hidden shadow-sm flex flex-col">
+          <div className="bg-slate-100 border-b-2 border-slate-300 text-slate-900 p-4 flex justify-between items-center">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 bg-blue-50 rounded-lg shrink-0 border border-blue-200">
+                <Cpu className="w-5 h-5 text-blue-600" />
               </div>
               <div>
-                <h2 className="text-sm font-black uppercase tracking-wider">Kế Hoạch Lắp Ráp Xe Thành Phẩm</h2>
-                <p className="text-[10.5px] text-slate-400">Timeline: {planningMode === 'weekly' ? `Từng ngày trong tuần (${getWeekDates(selectedYear, selectedMonth, selectedWeek)})` : `Từng tuần trong tháng (T1 - T${weeksInSelectedMonth.length})`}</p>
+                <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-900">Kế Hoạch Lắp Ráp Xe Thành Phẩm</h2>
+                <p className="text-[11px] text-slate-500">Timeline: {planningMode === 'weekly' ? `Từng ngày trong tuần (${getWeekDates(selectedYear, selectedMonth, selectedWeek)})` : `Từng tuần trong tháng (T1 - T${weeksInSelectedMonth.length})`}</p>
               </div>
             </div>
-            <div className="text-xs font-mono font-bold bg-indigo-950 px-2.5 py-1 text-indigo-400 border border-indigo-900 rounded-md">
+            <div className="text-xs font-mono font-bold bg-blue-50 px-2.5 py-1 text-blue-700 border border-blue-200 rounded-md">
               Mã Biểu: MP-PROD-01
             </div>
           </div>
@@ -4836,18 +4834,18 @@ export default function QualityPlanning({
         </div>
 
         {/* GRIDS B: KẾ HOẠCH CUNG ỨNG - NHẬP HÀNG (IMPORT SUPPLIES PLAN) */}
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col">
-          <div className="bg-slate-900 text-white p-4 flex justify-between items-center">
-            <div className="flex items-center gap-2">
-              <div className="p-2 bg-emerald-500/20 rounded-lg shrink-0 border border-emerald-400/20">
-                <Truck className="w-5 h-5 text-emerald-300" />
+        <div className="bg-white rounded-2xl border-2 border-slate-300 overflow-hidden shadow-sm flex flex-col">
+          <div className="bg-slate-100 border-b-2 border-slate-300 text-slate-900 p-4 flex justify-between items-center">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 bg-emerald-50 rounded-lg shrink-0 border border-emerald-200">
+                <Truck className="w-5 h-5 text-emerald-600" />
               </div>
               <div>
-                <h2 className="text-sm font-black uppercase tracking-wider">Kế Hoạch Nhập Hàng - Vật Tư NCC</h2>
-                <p className="text-[10.5px] text-slate-400">Định dạng ô: [Tên vật tư] / [Số lượng] (e.g. Khung sườn / 100)</p>
+                <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-900">Kế Hoạch Nhập Hàng - Vật Tư NCC</h2>
+                <p className="text-[11px] text-slate-500">Định dạng ô: [Tên vật tư] / [Số lượng] (e.g. Khung sườn / 100)</p>
               </div>
             </div>
-            <div className="text-xs font-mono font-bold bg-emerald-950 px-2.5 py-1 text-emerald-400 border border-emerald-900 rounded-md">
+            <div className="text-xs font-mono font-bold bg-emerald-50 px-2.5 py-1 text-emerald-700 border border-emerald-200 rounded-md">
               Mã Biểu: MP-SUPP-02
             </div>
           </div>
@@ -5002,15 +5000,15 @@ export default function QualityPlanning({
         </div>
 
         {/* 2.1 PQC PLAN TABLE CARD */}
-        <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
-          <div className="bg-gradient-to-r from-slate-900 to-indigo-950 text-white p-3.5 flex justify-between items-center px-5">
+        <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden">
+          <div className="bg-slate-100 border-b-2 border-slate-300 text-slate-900 p-3.5 flex justify-between items-center px-5">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-ping"></span>
-              <h3 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              <h3 className="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 text-slate-900">
                 1. Kế hoạch kiểm soát trong dây chuyền (PQC Quality Audit Plan)
               </h3>
             </div>
-            <span className="text-[10px] font-mono font-bold bg-indigo-900/40 px-2 py-0.5 rounded border border-indigo-800 text-indigo-300 font-sans">
+            <span className="text-[11px] font-bold bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-200 text-blue-700 font-sans">
               Kiểm soát kho & bục lắp ráp chuyên biệt
             </span>
           </div>
@@ -5128,16 +5126,16 @@ export default function QualityPlanning({
         </div>
 
         {/* 2.2 OQC PLAN TABLE CARD */}
-        <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
-          <div className="bg-gradient-to-r from-slate-900 to-indigo-950 text-white p-3.5 flex justify-between items-center px-5">
+        <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden">
+          <div className="bg-slate-100 border-b-2 border-slate-300 text-slate-900 p-3.5 flex justify-between items-center px-5">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
-              <h3 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              <h3 className="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 text-slate-900">
                 2. Kế hoạch nghiệm thu sát hạch xe xuất xưởng (OQC Finished Vehicle Inspection Plan)
               </h3>
             </div>
-            <span className="text-[10px] font-mono font-bold bg-emerald-900/40 px-2 py-0.5 rounded border border-emerald-800 text-emerald-300">
-              Kiểm định cam kết 100% dòng xe sút hạch
+            <span className="text-[11px] font-bold bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 text-emerald-700">
+              Kiểm định cam kết 100% dòng xe xuất xưởng
             </span>
           </div>
 
@@ -5200,13 +5198,13 @@ export default function QualityPlanning({
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
           {/* IQC: KIỂM LINH KIỆN ĐẦU VÀO */}
-          <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden xl:col-span-2">
-            <div className="bg-slate-900 text-white p-3 flex justify-between items-center px-4">
-              <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
+          <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden xl:col-span-2">
+            <div className="bg-slate-100 border-b-2 border-slate-300 text-slate-900 p-3 flex justify-between items-center px-4">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 text-slate-900">
                 3A. Kế hoạch kiểm tra LK đầu vào (IQC Inspecting Plan)
               </h4>
-              <span className="text-[9px] font-bold bg-amber-100/20 text-amber-200 border border-amber-500/20 px-2 py-0.5 rounded gap-1 flex items-center">
-                <Info className="w-3 h-3 text-amber-300" /> Tự lọc từ vật tư ráp NCC
+              <span className="text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-md gap-1 flex items-center">
+                <Info className="w-3 h-3 text-amber-600" /> Tự lọc từ vật tư ráp NCC
               </span>
             </div>
 
@@ -5374,9 +5372,9 @@ export default function QualityPlanning({
           </div>
 
           {/* SQC: ĐẦU VIỆC KIỂM TRA NHÀ CUNG CẤP LÂM SÀNG */}
-          <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div className="bg-slate-900 text-white p-3 flex justify-between items-center px-4">
-              <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
+          <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden">
+            <div className="bg-slate-100 border-b-2 border-slate-300 text-slate-900 p-3 flex justify-between items-center px-4">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 text-slate-900">
                 3B. Giám sát kỹ thuật đối tác (SQC Audit Work)
               </h4>
             </div>
@@ -5519,7 +5517,7 @@ export default function QualityPlanning({
                 setNewTaskDeadline(defaultDate);
                 setShowAddTaskModal(true);
               }}
-              className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs px-4 py-2.5 rounded-lg shadow-xs transition flex items-center justify-center gap-2 uppercase shrink-0 cursor-pointer"
+              className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2 uppercase shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" /> Thêm Tác Vụ
             </button>
@@ -5530,26 +5528,26 @@ export default function QualityPlanning({
 
         {/* 5 COLUMNS SECTION LAYOUT */}
         <div className={boardLayout === 'scroll'
-          ? "flex overflow-x-auto pb-4 gap-5 scrollbar-thin scrollbar-thumb-indigo-500/30 scrollbar-track-slate-100 w-full"
+          ? "flex overflow-x-auto pb-4 gap-5 scrollbar-thin scrollbar-thumb-blue-500/30 scrollbar-track-slate-100 w-full"
           : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4"
         }>
 
           {/* SECTION 1: CÔNG VIỆC TỒN ĐỌNG (BACKLOGS) */}
-          <div className={`${boardLayout === 'scroll' ? 'w-80 shrink-0' : ''} bg-slate-50/80 rounded-2xl border border-slate-200/80 p-4 space-y-4`}>
-            <div className="flex justify-between items-center bg-slate-900 text-white p-2.5 rounded-xl border border-slate-800 tracking-tight shadow-xs">
+          <div className={`${boardLayout === 'scroll' ? 'w-80 shrink-0' : ''} bg-white rounded-2xl border-2 border-slate-300 p-4 space-y-4 shadow-sm`}>
+            <div className="flex justify-between items-center bg-slate-100 border border-slate-300 text-slate-900 p-2.5 rounded-xl tracking-tight">
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-cyan-400 animate-spin" />
+                <Clock className="w-4 h-4 text-blue-600" />
                 <h3 className="text-xs font-extrabold uppercase">1. Công việc tồn đọng</h3>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   onClick={() => setZoomedColumn('backlog')}
-                  className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-white transition cursor-pointer"
+                  className="p-1 hover:bg-slate-200 rounded text-slate-500 hover:text-slate-900 transition cursor-pointer"
                   title="Phóng to bảng công việc tồn đọng"
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
                 </button>
-                <span className="bg-slate-800 border border-slate-700 text-slate-300 font-mono font-black text-[10px] px-2 py-0.5 rounded">
+                <span className="bg-white border border-slate-300 text-slate-800 font-mono font-black text-[10px] px-2 py-0.5 rounded">
                   {backlogTasks.length}
                 </span>
               </div>

@@ -1023,37 +1023,36 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
               onSubmit={handleSubmit}
               className="bg-white border border-slate-300 rounded-2xl overflow-hidden"
             >
-              <div className="px-6 py-4 bg-gradient-to-r from-indigo-900 to-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="px-6 py-4 bg-slate-100 border-b-2 border-slate-300 text-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="min-w-0">
                   <h2
-                    className="text-sm sm:text-base font-black uppercase tracking-wide flex items-center gap-2 text-white"
-                    style={{ color: '#ffffff' }}
+                    className="text-sm sm:text-base font-extrabold uppercase tracking-wide flex items-center gap-2 text-slate-900"
                   >
-                    <PackageCheck className="w-5 h-5 text-amber-300 shrink-0" />
+                    <PackageCheck className="w-5 h-5 text-blue-600 shrink-0" />
                     <span>{editingId ? `Chỉnh sửa đánh giá: ${editingId}` : 'Nhập đánh giá linh kiện lỗi (BM-KTTD-01)'}</span>
                   </h2>
-                  <p className="text-xs text-indigo-100 mt-1">
-                    Nhân sự thẩm định: <b className="text-white">{inspector}</b> • Tự động lưu SafeStorage &amp; đồng bộ Cloud tức thời
+                  <p className="text-xs text-slate-600 mt-1">
+                    Nhân sự thẩm định: <b className="text-slate-900">{inspector}</b> • Tự động lưu SafeStorage &amp; đồng bộ Cloud tức thời
                   </p>
                 </div>
                 <div className="flex items-center gap-2.5 shrink-0">
-                  <div className="flex items-center gap-2 text-xs font-mono bg-white/10 px-3 py-1.5 rounded-lg border border-white/20 whitespace-nowrap">
-                    <span className="text-indigo-100">
-                      Mã BB: <strong className="text-amber-300">{previewAutoId}</strong>
+                  <div className="flex items-center gap-2 text-xs font-mono bg-white px-3 py-1.5 rounded-lg border border-slate-300 whitespace-nowrap">
+                    <span className="text-slate-600">
+                      Mã BB: <strong className="text-blue-700">{previewAutoId}</strong>
                     </span>
-                    <span className="text-white/40">•</span>
+                    <span className="text-slate-300">•</span>
                     <input
                       type="date"
                       value={receivedDate}
                       onChange={(e) => setReceivedDate(e.target.value)}
-                      className="bg-transparent text-white font-bold focus:outline-none cursor-pointer"
+                      className="bg-transparent text-slate-900 font-bold focus:outline-none cursor-pointer"
                       title="Ngày tiếp nhận / đánh giá"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={handleCloseEntryModal}
-                    className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+                    className="p-2 rounded-lg bg-white hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer"
                     title="Đóng cửa sổ nhập liệu"
                   >
                     <X className="w-4 h-4" />
@@ -1489,7 +1488,7 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
               onClick={() => setShowSummaryReport((v) => !v)}
               className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1 cursor-pointer ${
                 showSummaryReport
-                  ? 'bg-indigo-700 text-white border-indigo-800'
+                  ? 'bg-blue-600 text-white border-blue-700'
                   : 'bg-slate-100 text-slate-700 border-slate-300'
               }`}
               title="Ẩn / Hiện báo cáo tổng hợp"
@@ -1630,11 +1629,11 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
           3. BÁO CÁO TỔNG HỢP (KPI CARDS + THỐNG KÊ NHÓM)
          ===================================================================== */}
       {showSummaryReport && (
-        <div className="bg-white border border-slate-300 rounded-xl p-4 shadow-sm space-y-4">
+        <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
             <div>
-              <h3 className="text-sm font-black text-slate-900 uppercase flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-indigo-700" />
+              <h3 className="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-blue-600" />
                 Báo cáo tổng hợp đánh giá linh kiện lỗi
               </h3>
               <p className="text-[11px] text-slate-500">

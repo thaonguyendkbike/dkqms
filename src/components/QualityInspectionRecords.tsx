@@ -8310,18 +8310,18 @@ const colorChangeDashboardStats = useMemo(() => {
 return (
   <div className="space-y-6 overflow-y-auto max-h-[calc(100vh-10rem)] pr-2 animate-in fade-in duration-300" id="view_quality_inspection_content">
 
-    {/* Header Action panel */}
-    <div className="bg-white p-3 sm:p-3.5 rounded-lg border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+    {/* Header Action panel — Đồng bộ phong cách Báo cáo & Phản ánh KH */}
+    <div className="bg-white p-4 sm:p-5 rounded-2xl border-2 border-slate-300 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
       <div>
         <div className="flex items-center gap-2">
-          <span className="p-1.5 bg-emerald-50 text-emerald-700 rounded-lg">
-            <Wrench className="w-4 h-4 text-emerald-600 animate-pulse" />
+          <span className="p-1.5 bg-blue-50 text-blue-700 rounded-lg border border-blue-200">
+            <Wrench className="w-4 h-4 text-blue-600" />
           </span>
-          <h2 className="text-base sm:text-lg font-extrabold text-slate-800">
+          <h2 className="text-xl font-extrabold text-slate-900">
             Hồ Sơ Nghiệp Vụ & Nhập Liệu Chất Lượng IQC - PQC - OQC
           </h2>
         </div>
-        <p className="text-[11px] text-slate-500 mt-0.5">
+        <p className="text-xs text-slate-500 mt-1">
           Cơ sở dữ liệu kiểm nhập linh kiện đầu vào, giám sát lắp ráp công đoạn và nghiệm thu xe thành phẩm KCS liên kết báo cáo chu kỳ thông minh.
         </p>
       </div>
@@ -8369,7 +8369,7 @@ return (
         {qcMainSubTab === 'pqc' && (
           <button
             onClick={() => setShowAddPqcModal(true)}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] sm:text-xs px-2.5 py-1.5 rounded-lg transition shadow flex items-center gap-1.5 shadow-indigo-200 cursor-pointer border border-indigo-600"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer border border-blue-700"
           >
             <Plus className="w-3.5 h-3.5" /> Ghi Nhận Sự Cố PQC
           </button>
@@ -8378,7 +8378,7 @@ return (
           <button
             type="button"
             onClick={() => setShowAddOqcModal(true)}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer shadow-xs active:scale-95 shrink-0"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer shadow-xs active:scale-95 shrink-0"
             title="Thêm phiếu kiểm tra nghiệm thu KCS OQC mới"
           >
             <Plus className="w-3.5 h-3.5" /> Thêm KCS
@@ -8394,10 +8394,10 @@ return (
                 setShowScanColorChangeModal(true);
                 setTimeout(() => scannerInputRef.current?.focus(), 150);
               }}
-              className="bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs shadow-purple-200"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs"
               title="Bật chế độ quét mã sêri bằng máy quét hoặc camera"
             >
-              <QrCode className="w-3.5 h-3.5 text-white" /> 🔫 Quét mã Sêri
+              <QrCode className="w-3.5 h-3.5 text-white" /> Quét mã Sêri
             </button>
             <button
               id="btn-import-color-change-excel"
@@ -8405,10 +8405,10 @@ return (
                 setColorChangeError('');
                 setShowColorChangeModal(true);
               }}
-              className="bg-white hover:bg-purple-50 text-purple-700 font-bold text-xs px-3 py-1.5 rounded-lg border border-purple-200 transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-lg border border-slate-300 transition flex items-center gap-1.5 cursor-pointer shadow-xs"
               title="Dán danh sách xe đổi màu hàng loạt từ file Excel"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-purple-600" /> 📋 Nhập từ Excel
+              <FileSpreadsheet className="w-3.5 h-3.5 text-blue-600" /> Nhập từ Excel
             </button>
           </div>
         )}
@@ -8420,7 +8420,7 @@ return (
               }
               setShowAddSupplierAuditModal(true);
             }}
-            className="bg-orange-600 hover:bg-orange-700 text-white font-bold text-[11px] sm:text-xs px-2.5 py-1.5 rounded-lg transition shadow flex items-center gap-1.5 shadow-orange-200 animate-pulse cursor-pointer border border-orange-600"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer border border-blue-700"
           >
             <Plus className="w-3.5 h-3.5" /> Kích hoạt Giám sát NCC
           </button>
@@ -8487,61 +8487,61 @@ return (
       </div>
     </div>
 
-    {/* Navigation Sub-Tabs Switch */}
-    <div className="flex border-b border-slate-200 gap-1 sm:gap-1.5 bg-slate-100/90 p-1 sm:p-1.5 rounded-xl shadow-xs">
+    {/* Navigation Sub-Tabs Switch — Đồng bộ phong cách Báo cáo & Phản ánh KH */}
+    <div className="flex flex-wrap sm:flex-nowrap border-2 border-slate-300 gap-1 sm:gap-1.5 bg-slate-100 p-1.5 rounded-xl shadow-xs">
       <button
         id="subtab-btn-iqc"
         onClick={() => setQcMainSubTab('iqc')}
-        className={`flex-1 py-2 sm:py-2.5 px-2.5 sm:px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-1.5 ${qcMainSubTab === 'iqc'
-            ? 'bg-white text-emerald-700 shadow-sm border border-emerald-100'
-            : 'text-slate-600 hover:text-emerald-900 hover:bg-white/50'
+        className={`flex-1 py-2.5 px-2.5 sm:px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${qcMainSubTab === 'iqc'
+            ? 'bg-blue-600 text-white shadow-sm border border-blue-700'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
           }`}
       >
-        <Building2 className="w-4 h-4 text-emerald-600" />
+        <Building2 className={`w-4 h-4 ${qcMainSubTab === 'iqc' ? 'text-white' : 'text-blue-600'}`} />
         <span>IQC ({iqcRecords.length})</span>
       </button>
       <button
         id="subtab-btn-pqc"
         onClick={() => setQcMainSubTab('pqc')}
-        className={`flex-1 py-2 sm:py-2.5 px-2.5 sm:px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-1.5 ${qcMainSubTab === 'pqc'
-            ? 'bg-white text-indigo-700 shadow-sm border border-indigo-100'
-            : 'text-slate-600 hover:text-indigo-900 hover:bg-white/50'
+        className={`flex-1 py-2.5 px-2.5 sm:px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${qcMainSubTab === 'pqc'
+            ? 'bg-blue-600 text-white shadow-sm border border-blue-700'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
           }`}
       >
-        <Clock className="w-4 h-4 text-indigo-600" />
+        <Clock className={`w-4 h-4 ${qcMainSubTab === 'pqc' ? 'text-white' : 'text-blue-600'}`} />
         <span>PQC ({pqcRecords.length})</span>
       </button>
       <button
         id="subtab-btn-oqc"
         onClick={() => setQcMainSubTab('oqc')}
-        className={`flex-1 py-2 sm:py-2.5 px-2.5 sm:px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-1.5 ${qcMainSubTab === 'oqc'
-            ? 'bg-white text-blue-700 shadow-sm border border-blue-100'
-            : 'text-slate-600 hover:text-blue-900 hover:bg-white/50'
+        className={`flex-1 py-2.5 px-2.5 sm:px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${qcMainSubTab === 'oqc'
+            ? 'bg-blue-600 text-white shadow-sm border border-blue-700'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
           }`}
       >
-        <ShieldCheck className="w-4 h-4 text-blue-600" />
+        <ShieldCheck className={`w-4 h-4 ${qcMainSubTab === 'oqc' ? 'text-white' : 'text-blue-600'}`} />
         <span>OQC ({oqcRecords.length})</span>
       </button>
       <button
         id="subtab-btn-color-change"
         onClick={() => setQcMainSubTab('color_change')}
-        className={`flex-1 py-2 sm:py-2.5 px-2.5 sm:px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-1.5 ${qcMainSubTab === 'color_change'
-            ? 'bg-white text-purple-700 shadow-sm border border-purple-100'
-            : 'text-slate-600 hover:text-purple-900 hover:bg-white/50'
+        className={`flex-1 py-2.5 px-2.5 sm:px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${qcMainSubTab === 'color_change'
+            ? 'bg-blue-600 text-white shadow-sm border border-blue-700'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
           }`}
       >
-        <RefreshCw className="w-4 h-4 text-purple-600" />
+        <RefreshCw className={`w-4 h-4 ${qcMainSubTab === 'color_change' ? 'text-white' : 'text-blue-600'}`} />
         <span>Đổi màu xe ({activeColorChanges.length})</span>
       </button>
       <button
         id="subtab-btn-sqc"
         onClick={() => setQcMainSubTab('supplier_monitoring')}
-        className={`flex-1 py-2 sm:py-2.5 px-2.5 sm:px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-1.5 ${qcMainSubTab === 'supplier_monitoring'
-            ? 'bg-white text-orange-700 shadow-sm border border-orange-100'
-            : 'text-slate-600 hover:text-orange-900 hover:bg-white/50'
+        className={`flex-1 py-2.5 px-2.5 sm:px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${qcMainSubTab === 'supplier_monitoring'
+            ? 'bg-blue-600 text-white shadow-sm border border-blue-700'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
           }`}
       >
-        <Users className="w-4 h-4 text-orange-600 animate-pulse" />
+        <Users className={`w-4 h-4 ${qcMainSubTab === 'supplier_monitoring' ? 'text-white' : 'text-blue-600'}`} />
         <span>SQC ({supplierProductionAudits.length})</span>
       </button>
     </div>
