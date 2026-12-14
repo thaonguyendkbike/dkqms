@@ -10249,6 +10249,23 @@ export function App() {
             }
           }
         } catch (err) { }
+      } else if (key === 'dk_daily_logs' && value) {
+        try {
+          const parsed = JSON.parse(value);
+          if (Array.isArray(parsed)) {
+            const isRemoteOrIdentical =
+              Boolean(skipDuplicateSync) ||
+              isRemoteUpdateRef.current[key] ||
+              (lastSyncedValues.current[key] !== undefined && isFunctionallyIdentical(value, lastSyncedValues.current[key], key));
+            setDailyLogs(parsed);
+            safeStorage.setItem('dk_daily_logs', value);
+            if (!isRemoteOrIdentical) {
+              safeStorage.setItem('dk_daily_logs_is_dirty', 'true');
+              if (localDirtyKeys.current) localDirtyKeys.current.add('dk_daily_logs');
+              syncToServerRef.current('dk_daily_logs', parsed);
+            }
+          }
+        } catch (err) { }
       }
     };
     window.addEventListener('dk_planning_reload_state', handlePlanningReload);

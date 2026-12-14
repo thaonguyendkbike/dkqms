@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useMemo, FormEvent, useEffect, useRef } from 'react';
+import { Fragment, useState, useMemo, FormEvent, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Calendar,
@@ -36,7 +36,13 @@ import {
   Minimize2,
   ChevronDown,
   LayoutGrid,
-  List
+  List,
+  Copy,
+  Search,
+  Filter,
+  Send,
+  History,
+  X
 } from 'lucide-react';
 import XLSXStyle from 'xlsx-js-style';
 import { QualityStaff, DKBikeModel, Supplier, CAPA } from '../types';
@@ -344,6 +350,7 @@ export interface QualityTask {
   id: string;
   section: 'backlog' | 'capa' | 'ptsp' | 'coordination' | 'eco';
   title: string;
+  target?: string;
   assignee: string;
   deadline: string;
   status: 'Pending' | 'In_Progress' | 'Completed';
@@ -351,6 +358,7 @@ export interface QualityTask {
   notes?: string;
   evaluation?: string;
   modelOrSupplier?: string;
+  pushedToDailyLogDate?: string;
   month?: number;
   year?: number;
   week?: string;
@@ -391,6 +399,7 @@ interface SearchableSelectProps {
   className?: string;
   containerClassName?: string;
   focusColor?: 'indigo' | 'emerald';
+  allowCustom?: boolean;
 }
 
 function SearchableSelect({
@@ -400,7 +409,8 @@ function SearchableSelect({
   placeholder,
   className = '',
   containerClassName = '',
-  focusColor = 'indigo'
+  focusColor = 'indigo',
+  allowCustom = false
 }: SearchableSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -421,27 +431,31 @@ function SearchableSelect({
     function handleClickOutside(event: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
-        // Reset search to current value if they click away
-        setSearch(value);
+        if (allowCustom) {
+          onChange(search.trim());
+        } else {
+          // Reset search to current value if they click away
+          setSearch(value);
+        }
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [value]);
+  }, [value, allowCustom, search, onChange]);
 
   const activeFocusClass = focusColor === 'emerald'
     ? 'focus-within:ring-2 focus-within:ring-emerald-500/20 focus-within:border-emerald-500'
-    : 'focus-within:ring-2 focus-within:ring-indigo-500/20 focus-within:border-indigo-500';
+    : 'focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-600';
 
   const hoverOptionClass = focusColor === 'emerald'
     ? 'hover:bg-emerald-50 hover:text-emerald-900'
-    : 'hover:bg-indigo-50 hover:text-indigo-900';
+    : 'hover:bg-blue-50 hover:text-blue-900';
 
   const selectedOptionClass = focusColor === 'emerald'
-    ? 'bg-emerald-500 text-white'
-    : 'bg-indigo-500 text-white';
+    ? 'bg-emerald-600 text-white'
+    : 'bg-blue-600 text-white';
 
   return (
     <div ref={containerRef} className={`relative text-xs inline-block text-left ${containerClassName || 'w-[240px]'}`}>
@@ -470,8 +484,9 @@ function SearchableSelect({
           onChange={(e) => {
             setSearch(e.target.value);
             setIsOpen(true);
-            // If they clear it, notify parent
-            if (!e.target.value) {
+            if (allowCustom) {
+              onChange(e.target.value);
+            } else if (!e.target.value) {
               onChange('');
             }
           }}
@@ -1931,6 +1946,8 @@ export default function QualityPlanning({
   const [showAddTaskModal, setShowAddTaskModal] = useState(false);
   const [editingTask, setEditingTask] = useState<QualityTask | null>(null);
   const [newTaskTitle, setNewTaskTitle] = useState('');
+  const [newTaskTarget, setNewTaskTarget] = useState('');
+  const [newTaskNotes, setNewTaskNotes] = useState('');
   const [newTaskSection, setNewTaskSection] = useState<'backlog' | 'capa' | 'ptsp' | 'coordination' | 'eco'>('backlog');
   const [newTaskAssignee, setNewTaskAssignee] = useState('');
   const [newTaskPriority, setNewTaskPriority] = useState<'High' | 'Medium' | 'Low'>('Medium');
@@ -1939,10 +1956,27 @@ export default function QualityPlanning({
   const [newTaskModel, setNewTaskModel] = useState('');
   const [newTaskSupplier, setNewTaskSupplier] = useState('');
   const [newTaskStatus, setNewTaskStatus] = useState<'Pending' | 'In_Progress' | 'Completed'>('Pending');
+  const saveAndContinueRef = useRef(false);
 
-  // Trạng thái mở rộng bảng KanBan và zoom từng phân ban của anh Thao
-  const [boardLayout, setBoardLayout] = useState<'grid' | 'scroll'>('grid');
+  // Trạng thái mở rộng bảng KanBan, chế độ Bảng giao ban, lọc nhanh & kéo việc hệ thống
+  const [boardLayout, setBoardLayout] = useState<'grid' | 'scroll' | 'table'>('grid');
+  const [tableGroupBy, setTableGroupBy] = useState<'section' | 'assignee'>('assignee');
   const [zoomedColumn, setZoomedColumn] = useState<'backlog' | 'capa' | 'ptsp' | 'coordination' | 'eco' | null>(null);
+  const [taskFilterSearch, setTaskFilterSearch] = useState('');
+  const [taskFilterAssignee, setTaskFilterAssignee] = useState<string>('All');
+  const [taskFilterStatus, setTaskFilterStatus] = useState<'All' | 'Pending' | 'In_Progress' | 'Completed' | 'Overdue'>('All');
+  const [taskFilterPriority, setTaskFilterPriority] = useState<'All' | 'High' | 'Medium' | 'Low'>('All');
+  const [showImportSystemModal, setShowImportSystemModal] = useState(false);
+  const [importSystemTab, setImportSystemTab] = useState<'capa' | 'ptsp' | 'eco' | 'defects'>('capa');
+  const [importSelectedKeys, setImportSelectedKeys] = useState<string[]>([]);
+  const [taskActionNotice, setTaskActionNotice] = useState<string | null>(null);
+
+  const showNotice = (msg: string) => {
+    setTaskActionNotice(msg);
+    setTimeout(() => {
+      setTaskActionNotice(prev => (prev === msg ? null : prev));
+    }, 4000);
+  };
 
   // --- TỰ ĐỘNG CHUYỂN CÁC CÔNG VIỆC PTSP TRONG BẢNG TỒN ĐỌNG (BACKLOG) SANG BẢNG PTSP ---
   useEffect(() => {
@@ -1978,39 +2012,18 @@ export default function QualityPlanning({
     }
   }, [tasks]);
 
-  // --- TỰ ĐỘNG PHÂN BỔ TRÁCH NHIỆM CHUẨN QUY TRÌNH QMS ---
+  // --- TỰ ĐỘNG ĐIỀN MẶC ĐỊNH CÁN BỘ PHỤ TRÁCH KHI MỞ FORM THÊM MỚI ---
   useEffect(() => {
-    if (showAddTaskModal && !editingTask) {
+    if (showAddTaskModal && !editingTask && !newTaskAssignee) {
       if (newTaskSection === 'backlog') {
         setNewTaskAssignee('Đoàn Anh Hùng');
       } else if (newTaskSection === 'capa') {
         setNewTaskAssignee('Hoàng Văn Phấn');
-      } else if (newTaskSection === 'ptsp') {
-        setNewTaskAssignee('Nguyễn Xuân Thao');
-      } else if (newTaskSection === 'coordination') {
-        setNewTaskAssignee('Nguyễn Xuân Thao');
-      } else if (newTaskSection === 'eco') {
+      } else {
         setNewTaskAssignee('Nguyễn Xuân Thao');
       }
     }
-  }, [newTaskSection, showAddTaskModal, editingTask]);
-
-  const qmsRecommendationText = useMemo(() => {
-    switch (newTaskSection) {
-      case 'backlog':
-        return '';
-      case 'capa':
-        return 'Khuyến nghị QMS: Giao cho tổ trưởng PQC Hoàng Văn Phấn hoặc tổ trưởng OQC Hà Khắc Việt để kịp thời gá lắp và sửa công đoạn lỗi.';
-      case 'ptsp':
-        return 'Khuyến nghị QMS: Giao cho Trưởng phòng Nguyễn Xuân Thao (Phụ trách ban phát triển mẫu xe mới) chịu trách nhiệm chính/phê duyệt sản quyền.';
-      case 'coordination':
-        return 'Khuyến nghị QMS: Giao cho Trưởng phòng Nguyễn Xuân Thao chỉ đạo phối hợp liên xưởng đối tác.';
-      case 'eco':
-        return 'Khuyến nghị QMS: Giao cho Phòng Kỹ Thuật (Phụ trách ban cải tiến thay đổi kỹ thuật ECO) theo dõi tiến độ áp dụng mẫu.';
-      default:
-        return '';
-    }
-  }, [newTaskSection]);
+  }, [newTaskSection, showAddTaskModal, editingTask, newTaskAssignee]);
 
   const timelineKeys = planningMode === 'weekly' ? weeklyTimeline : monthlyTimeline;
 
@@ -3257,7 +3270,7 @@ export default function QualityPlanning({
         aoaData3.push([
           idx + 1,
           item.id,
-          item.title,
+          item.target ? `${item.title}\n[Mục tiêu: ${item.target}]` : item.title,
           item.assignee,
           item.deadline || "Trong kỳ",
           item.priority,
@@ -3402,7 +3415,7 @@ export default function QualityPlanning({
             aoaData3.push([
               sttPtsp++,
               item.id,
-              item.title,
+              item.target ? `${item.title}\n[Mục tiêu: ${item.target}]` : item.title,
               item.assignee,
               item.deadline || "Chu kỳ",
               item.priority,
@@ -3441,7 +3454,7 @@ export default function QualityPlanning({
         aoaData3.push([
           idx + 1,
           item.id,
-          item.title,
+          item.target ? `${item.title}\n[Mục tiêu: ${item.target}]` : item.title,
           item.assignee,
           item.deadline || "Chu kỳ",
           item.priority,
@@ -3640,9 +3653,66 @@ export default function QualityPlanning({
 
   // --- THỰC THI THÊM/SỬA/XOÁ CÁC TÁC VỤ CHO THÀNH PHẦN 3 ---
 
+  const openAddTaskForSection = (section: 'backlog' | 'capa' | 'ptsp' | 'coordination' | 'eco' = 'backlog') => {
+    setEditingTask(null);
+    setNewTaskTitle('');
+    setNewTaskTarget('');
+    setNewTaskNotes('');
+    setNewTaskSection(section);
+    setNewTaskAssignee(
+      section === 'backlog' ? 'Đoàn Anh Hùng' : section === 'capa' ? 'Hoàng Văn Phấn' : 'Nguyễn Xuân Thao'
+    );
+    setNewTaskRef('');
+    setNewTaskModel('');
+    setNewTaskSupplier('');
+    setNewTaskPriority('Medium');
+    setNewTaskStatus('Pending');
+    const defaultDate = planningMode === 'weekly'
+      ? getDateInWeek(selectedYear, selectedMonth, selectedWeek)
+      : `${selectedYear}-${selectedMonth.toString().padStart(2, '0')}-28`;
+    setNewTaskDeadline(defaultDate);
+    setShowAddTaskModal(true);
+  };
+
+  const handleDuplicateTask = (task: QualityTask) => {
+    setEditingTask(null);
+    setNewTaskTitle(task.title);
+    setNewTaskTarget(task.target || '');
+    setNewTaskNotes(task.notes || '');
+    setNewTaskSection(task.section);
+    setNewTaskAssignee(task.assignee || 'Nguyễn Xuân Thao');
+    setNewTaskPriority(task.priority || 'Medium');
+    const defaultDate = planningMode === 'weekly'
+      ? getDateInWeek(selectedYear, selectedMonth, selectedWeek)
+      : `${selectedYear}-${selectedMonth.toString().padStart(2, '0')}-28`;
+    setNewTaskDeadline(task.deadline || defaultDate);
+
+    const rawRef = task.modelOrSupplier || '';
+    setNewTaskRef(rawRef);
+    if (rawRef.includes(' | ')) {
+      const parts = rawRef.split(' | ');
+      setNewTaskModel(parts[0] || '');
+      setNewTaskSupplier(parts[1] || '');
+    } else {
+      const lowerRef = rawRef.toLowerCase().trim();
+      const foundSupplier = masterSupplierNames.find(s => s.toLowerCase().trim() === lowerRef);
+      if (foundSupplier) {
+        setNewTaskModel('');
+        setNewTaskSupplier(foundSupplier);
+      } else {
+        setNewTaskModel(rawRef);
+        setNewTaskSupplier('');
+      }
+    }
+    setNewTaskStatus('Pending');
+    setShowAddTaskModal(true);
+  };
+
   const handleOpenEditModal = (task: QualityTask) => {
     setEditingTask(task);
     setNewTaskTitle(task.title);
+    setNewTaskTarget(task.target || '');
+    setNewTaskNotes(task.notes || '');
     setNewTaskSection(task.section);
     setNewTaskAssignee(task.assignee);
     setNewTaskPriority(task.priority);
@@ -3688,12 +3758,12 @@ export default function QualityPlanning({
     if (!newTaskTitle.trim()) return;
 
     let refStr = '';
-    if (newTaskModel && newTaskSupplier) {
-      refStr = `${newTaskModel} | ${newTaskSupplier}`;
-    } else if (newTaskModel) {
-      refStr = newTaskModel;
-    } else if (newTaskSupplier) {
-      refStr = newTaskSupplier;
+    if (newTaskModel.trim() && newTaskSupplier.trim()) {
+      refStr = `${newTaskModel.trim()} | ${newTaskSupplier.trim()}`;
+    } else if (newTaskModel.trim()) {
+      refStr = newTaskModel.trim();
+    } else if (newTaskSupplier.trim()) {
+      refStr = newTaskSupplier.trim();
     }
 
     const finalDeadline = newTaskDeadline || (planningMode === 'weekly' ? getDateInWeek(selectedYear, selectedMonth, selectedWeek) : `${selectedYear}-${selectedMonth.toString().padStart(2, '0')}-28`);
@@ -3702,8 +3772,10 @@ export default function QualityPlanning({
     const newTask: QualityTask = {
       id: `T-USER-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       section: newTaskSection,
-      title: newTaskTitle,
-      assignee: newTaskAssignee,
+      title: newTaskTitle.trim(),
+      target: newTaskTarget.trim() || undefined,
+      notes: newTaskNotes.trim() || undefined,
+      assignee: newTaskAssignee || 'Nguyễn Xuân Thao',
       deadline: finalDeadline,
       status: newTaskStatus || 'Pending',
       priority: newTaskPriority,
@@ -3716,10 +3788,19 @@ export default function QualityPlanning({
 
     commitTasksUpdate(prev => [newTask, ...prev]);
     setNewTaskTitle('');
+    setNewTaskTarget('');
+    setNewTaskNotes('');
     setNewTaskRef('');
     setNewTaskModel('');
     setNewTaskSupplier('');
-    setShowAddTaskModal(false);
+
+    if (saveAndContinueRef.current) {
+      saveAndContinueRef.current = false;
+      showNotice(`Đã lưu tác vụ "${newTask.title}" — tiếp tục nhập tác vụ mới.`);
+    } else {
+      setShowAddTaskModal(false);
+      showNotice(`Đã thêm tác vụ "${newTask.title}".`);
+    }
   };
 
   const handleSaveEditTask = (e: FormEvent) => {
@@ -3889,7 +3970,9 @@ export default function QualityPlanning({
           const dWeek = getWeekFromDateString(newTaskDeadline);
           return {
             ...t,
-            title: newTaskTitle,
+            title: newTaskTitle.trim(),
+            target: newTaskTarget.trim() || undefined,
+            notes: newTaskNotes.trim() || undefined,
             section: newTaskSection,
             assignee: newTaskAssignee,
             priority: newTaskPriority,
@@ -3908,11 +3991,14 @@ export default function QualityPlanning({
 
     setForceRefresh(prev => prev + 1);
     setNewTaskTitle('');
+    setNewTaskTarget('');
+    setNewTaskNotes('');
     setNewTaskRef('');
     setNewTaskModel('');
     setNewTaskSupplier('');
     setEditingTask(null);
     setShowAddTaskModal(false);
+    showNotice('Đã cập nhật tác vụ thành công.');
   };
 
   const handleSubmitTask = (e: FormEvent) => {
@@ -4492,37 +4578,478 @@ export default function QualityPlanning({
   const coordinationTasks = currentMonthTasks.filter(t => t.section === 'coordination');
   const ecoTasks = currentMonthTasks.filter(t => t.section === 'eco');
 
+  // --- HELPER: KIỂM TRA QUÁ HẠN / SẮP ĐẾN HẠN ---
+  const todayYmd = getLocalYmd(new Date());
+  const isTaskOverdue = (t: QualityTask): boolean => {
+    if (t.status === 'Completed' || !t.deadline) return false;
+    const norm = t.deadline.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(norm)) {
+      return norm < todayYmd;
+    }
+    return false;
+  };
+
+  // --- TỔNG HỢP THỐNG KÊ TIẾN ĐỘ & TẢI CÔNG VIỆC KỲ HIỆN TẠI ---
+  const allVisiblePeriodTasks = useMemo(
+    () => [...backlogTasks, ...openCapaTasks, ...ptspTasks, ...coordinationTasks, ...ecoTasks],
+    [backlogTasks, openCapaTasks, ptspTasks, coordinationTasks, ecoTasks]
+  );
+
+  const periodTaskStats = useMemo(() => {
+    const total = allVisiblePeriodTasks.length;
+    let completed = 0;
+    let inProgress = 0;
+    let pending = 0;
+    let overdue = 0;
+    const assigneeMap: Record<string, { total: number; done: number; overdue: number }> = {};
+
+    allVisiblePeriodTasks.forEach(t => {
+      if (t.status === 'Completed') completed++;
+      else if (t.status === 'In_Progress') inProgress++;
+      else pending++;
+
+      const ov = isTaskOverdue(t);
+      if (ov) overdue++;
+
+      const person = (t.assignee || 'Chưa phân công').trim();
+      if (!assigneeMap[person]) assigneeMap[person] = { total: 0, done: 0, overdue: 0 };
+      assigneeMap[person].total++;
+      if (t.status === 'Completed') assigneeMap[person].done++;
+      if (ov) assigneeMap[person].overdue++;
+    });
+
+    const assigneeList = Object.entries(assigneeMap)
+      .map(([name, st]) => ({ name, ...st }))
+      .sort((a, b) => b.total - a.total);
+
+    return {
+      total,
+      completed,
+      inProgress,
+      pending,
+      overdue,
+      pct: total > 0 ? Math.round((completed / total) * 100) : 0,
+      assigneeList
+    };
+  }, [allVisiblePeriodTasks, todayYmd]);
+
+  // --- LỌC NHANH TRÊN BẢNG TÁC VỤ ---
+  const matchesTaskFilters = (t: QualityTask): boolean => {
+    if (taskFilterAssignee !== 'All' && (t.assignee || '').trim() !== taskFilterAssignee) return false;
+    if (taskFilterPriority !== 'All' && t.priority !== taskFilterPriority) return false;
+    if (taskFilterStatus === 'Overdue') {
+      if (!isTaskOverdue(t)) return false;
+    } else if (taskFilterStatus !== 'All' && t.status !== taskFilterStatus) {
+      return false;
+    }
+    if (taskFilterSearch.trim()) {
+      const q = taskFilterSearch.trim().toLowerCase();
+      const hay = `${t.title || ''} ${t.target || ''} ${t.notes || ''} ${t.assignee || ''} ${t.modelOrSupplier || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  };
+
+  const filteredBacklogTasks = backlogTasks.filter(matchesTaskFilters);
+  const filteredOpenCapaTasks = openCapaTasks.filter(matchesTaskFilters);
+  const filteredPtspTasks = ptspTasks.filter(matchesTaskFilters);
+  const filteredCoordinationTasks = coordinationTasks.filter(matchesTaskFilters);
+  const filteredEcoTasks = ecoTasks.filter(matchesTaskFilters);
+  const filteredAllVisibleTasks = allVisiblePeriodTasks.filter(matchesTaskFilters);
+
+  const hasActiveTaskFilters = Boolean(
+    taskFilterSearch.trim() ||
+    taskFilterAssignee !== 'All' ||
+    taskFilterStatus !== 'All' ||
+    taskFilterPriority !== 'All'
+  );
+
+  // --- GỢI Ý NHANH TỪ LỊCH SỬ TÁC VỤ ĐÃ LẬP ---
+  const taskHistoryTemplates = useMemo(() => {
+    const seen = new Set<string>();
+    const list: { title: string; target?: string; section: QualityTask['section']; assignee: string }[] = [];
+    const sorted = [...tasks].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+    for (const t of sorted) {
+      const cleanTitle = (t.title || '').trim();
+      if (!cleanTitle || cleanTitle.includes('[Tự động')) continue;
+      const key = cleanTitle.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      list.push({ title: cleanTitle, target: t.target, section: t.section, assignee: t.assignee });
+      if (list.length >= 12) break;
+    }
+    return list;
+  }, [tasks]);
+
+  // --- KẾ THỪA VIỆC CHƯA XONG TỪ TUẦN / THÁNG TRƯỚC SANG CỘT 1 (CÔNG VIỆC TỒN ĐỌNG) ---
+  const handleCarryOverUnfinishedTasks = () => {
+    let prevMonth = selectedMonth;
+    let prevYear = selectedYear;
+    let prevWeek = selectedWeek;
+    let prevLabel = '';
+
+    if (planningMode === 'weekly') {
+      const wNum = parseInt((selectedWeek || 'W1').replace(/\D/g, ''), 10) || 1;
+      if (wNum > 1) {
+        prevWeek = `W${wNum - 1}`;
+      } else {
+        prevMonth = selectedMonth === 1 ? 12 : selectedMonth - 1;
+        prevYear = selectedMonth === 1 ? selectedYear - 1 : selectedYear;
+        const prevWeeks = getMonthWeeks(prevYear, prevMonth);
+        prevWeek = `W${prevWeeks.length}`;
+      }
+      prevLabel = `Tuần ${prevWeek.replace('W', '')} Tháng ${prevMonth}/${prevYear}`;
+    } else {
+      prevMonth = selectedMonth === 1 ? 12 : selectedMonth - 1;
+      prevYear = selectedMonth === 1 ? selectedYear - 1 : selectedYear;
+      prevLabel = `Tháng ${prevMonth}/${prevYear}`;
+    }
+
+    const candidates = tasks.filter(t => {
+      if (t.status === 'Completed' || (t.title || '').includes('[Tự động')) return false;
+      let tMonth = t.month;
+      let tYear = t.year;
+      let tWeek = t.week;
+      if (t.deadline && (!tMonth || !tYear || !tWeek)) {
+        const parsed = parseDateYearMonth(t.deadline, selectedMonth, selectedYear);
+        tMonth = tMonth || parsed.month;
+        tYear = tYear || parsed.year;
+        tWeek = tWeek || getWeekFromDateString(t.deadline);
+      }
+      if (tMonth !== prevMonth || tYear !== prevYear) return false;
+      if (planningMode === 'weekly') {
+        const normW = tWeek ? `W${String(tWeek).replace(/\D/g, '') || '1'}` : '';
+        return normW === prevWeek;
+      }
+      return true;
+    });
+
+    if (candidates.length === 0) {
+      showNotice(`Không có việc chưa hoàn thành nào ở ${prevLabel} để kế thừa.`);
+      return;
+    }
+
+    const existingTitlesInPeriod = new Set(
+      currentMonthTasks.map(t => (t.title || '').trim().toLowerCase())
+    );
+    const defaultDeadline = planningMode === 'weekly'
+      ? getDateInWeek(selectedYear, selectedMonth, selectedWeek)
+      : `${selectedYear}-${selectedMonth.toString().padStart(2, '0')}-28`;
+
+    const toAdd: QualityTask[] = [];
+    candidates.forEach((src, i) => {
+      const normTitle = (src.title || '').trim().toLowerCase();
+      if (existingTitlesInPeriod.has(normTitle)) return;
+      existingTitlesInPeriod.add(normTitle);
+      toAdd.push({
+        id: `T-CARRY-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 5)}`,
+        section: 'backlog',
+        title: src.title,
+        target: src.target,
+        notes: src.notes ? `[Kế thừa từ ${prevLabel}] ${src.notes}` : `Kế thừa việc tồn từ ${prevLabel}`,
+        assignee: src.assignee,
+        deadline: defaultDeadline,
+        status: src.status === 'In_Progress' ? 'In_Progress' : 'Pending',
+        priority: src.priority === 'Low' ? 'Medium' : src.priority,
+        modelOrSupplier: src.modelOrSupplier,
+        month: selectedMonth,
+        year: selectedYear,
+        week: planningMode === 'weekly' ? selectedWeek : getWeekFromDateString(defaultDeadline),
+        updatedAt: new Date().toISOString()
+      });
+    });
+
+    if (toAdd.length === 0) {
+      showNotice(`Tất cả việc tồn từ ${prevLabel} đã có trong kỳ hiện tại.`);
+      return;
+    }
+
+    commitTasksUpdate(prev => [...toAdd, ...prev]);
+    showNotice(`Đã kế thừa ${toAdd.length} công việc chưa xong từ ${prevLabel} vào cột 1. Công việc tồn đọng.`);
+  };
+
+  // --- ĐẨY TÁC VỤ SANG PHÂN HỆ BÁO CÁO NGÀY QLCL (1 BẤM) ---
+  const handlePushTaskToDailyLog = (task: QualityTask) => {
+    try {
+      const raw = localStorage.getItem('dk_daily_logs');
+      const existingLogs: DailyLogRecord[] = raw ? JSON.parse(raw) : [];
+      const logsArr = Array.isArray(existingLogs) ? existingLogs : [];
+
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const dateDisplay = `${dd}/${mm}/${yyyy}`;
+      const weekInfo = getWeekAndMonthFromDateUtil(getLocalYmd(now));
+
+      const catMap: Record<QualityTask['section'], string> = {
+        backlog: 'Cải tiến hiện trường',
+        capa: 'PQC',
+        ptsp: 'Phát triển sản phẩm',
+        coordination: 'SQC/QA',
+        eco: 'Cải tiến hiện trường'
+      };
+
+      const maxStt = logsArr.reduce((mx, item) => Math.max(mx, Number(item.stt) || 0), 0);
+      const pctStr = task.status === 'Completed' ? '100%' : task.status === 'In_Progress' ? '50%' : '0%';
+      const noteParts: string[] = [];
+      if (task.modelOrSupplier) noteParts.push(`Đối tượng: ${task.modelOrSupplier}`);
+      if (task.notes) noteParts.push(task.notes);
+      noteParts.push(`[Từ KH ${planningMode === 'weekly' ? selectedWeek : `T${selectedMonth}`}/${selectedYear}]`);
+
+      const newLog: DailyLogRecord = {
+        id: `LOG-PLAN-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        stt: maxStt + 1,
+        date: dateDisplay,
+        week: weekInfo.week || 'T1',
+        category: catMap[task.section] || 'Cải tiến hiện trường',
+        content: task.title,
+        target: task.target || 'Hoàn thành đúng hạn',
+        unit: 'Hạng mục',
+        assignee: task.assignee || 'Nguyễn Xuân Thao',
+        timeWork: [],
+        result: task.status === 'Completed' ? 'Hoàn thành' : task.status === 'In_Progress' ? 'Đang xử lý' : 'Chưa thực hiện',
+        deadline: task.deadline || getLocalYmd(now),
+        statusPercent: pctStr,
+        note: noteParts.join(' • '),
+        year: yyyy
+      };
+
+      const updatedLogs = [newLog, ...logsArr];
+      saveAndSync('dk_daily_logs', updatedLogs);
+
+      if (!task.id.startsWith('LINK-')) {
+        commitTasksUpdate(prev =>
+          prev.map(t => (t.id === task.id ? { ...t, pushedToDailyLogDate: dateDisplay, updatedAt: new Date().toISOString() } : t))
+        );
+      }
+
+      showNotice(`Đã đẩy tác vụ "${task.title}" sang Báo cáo ngày QLCL (${dateDisplay}).`);
+    } catch (err) {
+      console.error('Error pushing task to daily log:', err);
+      showNotice('Không thể đẩy sang Báo cáo ngày, vui lòng thử lại.');
+    }
+  };
+
+  // --- DANH SÁCH ĐẦU VIỆC NGUỒN TỪ CÁC PHÂN HỆ KHÁC ĐỂ KÉO VÀO KẾ HOẠCH ---
+  interface SystemImportCandidate {
+    key: string;
+    source: 'capa' | 'ptsp' | 'eco' | 'defects';
+    section: QualityTask['section'];
+    code: string;
+    title: string;
+    target: string;
+    assignee: string;
+    modelOrSupplier: string;
+    deadline: string;
+    priority: 'High' | 'Medium' | 'Low';
+    badge: string;
+  }
+
+  const systemImportCandidates = useMemo<SystemImportCandidate[]>(() => {
+    if (!showImportSystemModal) return [];
+    const results: SystemImportCandidate[] = [];
+    const defaultDeadline = planningMode === 'weekly'
+      ? getDateInWeek(selectedYear, selectedMonth, selectedWeek)
+      : `${selectedYear}-${selectedMonth.toString().padStart(2, '0')}-28`;
+
+    // 1. CAPA mở
+    try {
+      const raw = localStorage.getItem('dk_capas');
+      const arr = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(arr)) {
+        arr.forEach((c: any) => {
+          const st = String(c.Status || c.status || '').toLowerCase();
+          if (st.includes('đóng') || st.includes('closed') || st.includes('hoàn thành')) return;
+          const code = String(c.CAPAID || c.id || '');
+          results.push({
+            key: `capa:${code}`,
+            source: 'capa',
+            section: 'capa',
+            code,
+            title: `[CAPA ${code}] ${c.Issue || c.title || 'Xử lý hồ sơ CAPA'}`,
+            target: c.Correction || c.CorrectiveAction || c.actions || 'Khắc phục triệt để và đóng biên bản CAPA',
+            assignee: c.Owner || c.assignee || 'Hoàng Văn Phấn',
+            modelOrSupplier: [c.modelName || c.model, c.supplierName || c.supplier].filter(Boolean).join(' | '),
+            deadline: c.DueDate || c.targetDate || defaultDeadline,
+            priority: 'High',
+            badge: c.Status || c.status || 'Mở'
+          });
+        });
+      }
+    } catch { }
+
+    // 2. PTSP (Lỗi mẫu mở trên Model PTSP + Phiếu đánh giá LK mẫu chưa đạt)
+    try {
+      const rawModels = localStorage.getItem('dk_ptsp_models');
+      const modelsArr = rawModels ? JSON.parse(rawModels) : [];
+      if (Array.isArray(modelsArr)) {
+        modelsArr.forEach((m: any) => {
+          if (Array.isArray(m.issues)) {
+            m.issues.forEach((iss: any) => {
+              if (iss.status === 'Đã chốt') return;
+              results.push({
+                key: `ptsp-issue:${m.id}:${iss.id}`,
+                source: 'ptsp',
+                section: 'ptsp',
+                code: m.code || m.modelName || 'PTSP',
+                title: `[PTSP ${m.modelName}] Xử lý lỗi mẫu: ${iss.partOrArea} — ${iss.description}`,
+                target: 'Khắc phục dứt điểm lỗi xe mẫu, xác nhận đạt chuẩn trước SOP',
+                assignee: m.manager || 'Nguyễn Xuân Thao',
+                modelOrSupplier: m.modelName || '',
+                deadline: iss.dueDate || defaultDeadline,
+                priority: iss.severity === 'A' ? 'High' : 'Medium',
+                badge: `Mức ${iss.severity || 'B'} • ${iss.status || 'Mở'}`
+              });
+            });
+          }
+        });
+      }
+      const rawSamples = localStorage.getItem('dk_ptsp_sample_evaluations');
+      const sampleArr = rawSamples ? JSON.parse(rawSamples) : [];
+      if (Array.isArray(sampleArr)) {
+        sampleArr.forEach((s: any) => {
+          if (s.overallConclusion === 'Đạt (Duyệt mẫu)') return;
+          results.push({
+            key: `ptsp-sample:${s.id}`,
+            source: 'ptsp',
+            section: 'ptsp',
+            code: s.id || 'DGM',
+            title: `[ĐG Mẫu] ${s.title || s.partName || 'Đánh giá linh kiện mẫu'} (${s.supplierName || 'NCC'})`,
+            target: 'Hoàn tất đánh giá mẫu & chốt BBXN chất lượng với NCC',
+            assignee: s.evaluator || 'Nguyễn Xuân Thao',
+            modelOrSupplier: [s.modelName, s.supplierName].filter(Boolean).join(' | '),
+            deadline: defaultDeadline,
+            priority: 'Medium',
+            badge: s.overallConclusion || 'Đang đánh giá'
+          });
+        });
+      }
+    } catch { }
+
+    // 3. ECO đang triển khai / chưa xử lý
+    try {
+      const rawEco = localStorage.getItem('dk_ecos');
+      const ecoArr = rawEco ? JSON.parse(rawEco) : [];
+      if (Array.isArray(ecoArr)) {
+        ecoArr.forEach((e: any) => {
+          const st = String(e.status || '').toLowerCase();
+          if (st.includes('đã áp dụng') && !e.isIneffective) return;
+          results.push({
+            key: `eco:${e.id}`,
+            source: 'eco',
+            section: 'eco',
+            code: e.id || 'ECO',
+            title: `[${e.id}] ${e.component ? `${e.component}: ` : ''}${e.content || 'Triển khai thay đổi kỹ thuật'}`,
+            target: 'Hoàn thành áp dụng ECO & xác nhận hiệu lực sau cải tiến',
+            assignee: e.proposer || 'Nguyễn Xuân Thao',
+            modelOrSupplier: e.model || '',
+            deadline: e.applyDate || defaultDeadline,
+            priority: e.isIneffective ? 'High' : 'Medium',
+            badge: e.isIneffective ? 'Hiệu lực chưa đạt' : (e.status || 'Đang xử lý')
+          });
+        });
+      }
+    } catch { }
+
+    // 4. Phản ánh khách hàng / Thị trường chưa đóng
+    try {
+      const rawDef = localStorage.getItem('dk_defects');
+      const defArr = rawDef ? JSON.parse(rawDef) : [];
+      if (Array.isArray(defArr)) {
+        defArr.slice(0, 60).forEach((d: any) => {
+          const st = String(d.status || '').toLowerCase();
+          if (st.includes('đã xử lý') || st.includes('đã đóng') || st.includes('hoàn thành')) return;
+          results.push({
+            key: `defect:${d.id}`,
+            source: 'defects',
+            section: 'coordination',
+            code: d.id || 'PAKH',
+            title: `[Phản ánh KH] ${d.model || ''} - ${d.component || d.symptom || 'Xử lý phản ánh thị trường'}`,
+            target: 'Xác minh nguyên nhân, phản hồi đại lý & chốt phương án khắc phục',
+            assignee: d.assignee || 'Nguyễn Xuân Thao',
+            modelOrSupplier: [d.model, d.dealer].filter(Boolean).join(' | '),
+            deadline: defaultDeadline,
+            priority: d.severity === 'Cao' || d.severity === 'Nghiêm trọng' ? 'High' : 'Medium',
+            badge: d.status || 'Đang xử lý'
+          });
+        });
+      }
+    } catch { }
+
+    return results;
+  }, [showImportSystemModal, planningMode, selectedYear, selectedMonth, selectedWeek]);
+
+  const handleImportSelectedSystemItems = () => {
+    if (importSelectedKeys.length === 0) return;
+    const picked = systemImportCandidates.filter(c => importSelectedKeys.includes(c.key));
+    const existingTitles = new Set(currentMonthTasks.map(t => (t.title || '').trim().toLowerCase()));
+    const defaultDeadline = planningMode === 'weekly'
+      ? getDateInWeek(selectedYear, selectedMonth, selectedWeek)
+      : `${selectedYear}-${selectedMonth.toString().padStart(2, '0')}-28`;
+
+    const toAdd: QualityTask[] = [];
+    picked.forEach((item, idx) => {
+      if (existingTitles.has(item.title.trim().toLowerCase())) return;
+      existingTitles.add(item.title.trim().toLowerCase());
+      toAdd.push({
+        id: `T-SYS-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
+        section: item.section,
+        title: item.title,
+        target: item.target,
+        assignee: item.assignee,
+        deadline: item.deadline || defaultDeadline,
+        status: 'Pending',
+        priority: item.priority,
+        modelOrSupplier: item.modelOrSupplier || undefined,
+        month: selectedMonth,
+        year: selectedYear,
+        week: planningMode === 'weekly' ? selectedWeek : getWeekFromDateString(item.deadline || defaultDeadline),
+        updatedAt: new Date().toISOString()
+      });
+    });
+
+    if (toAdd.length > 0) {
+      commitTasksUpdate(prev => [...toAdd, ...prev]);
+      showNotice(`Đã kéo ${toAdd.length} đầu việc từ hệ thống vào kế hoạch kỳ này.`);
+    } else {
+      showNotice('Các đầu việc đã chọn đều đã có trong kế hoạch kỳ này.');
+    }
+    setImportSelectedKeys([]);
+    setShowImportSystemModal(false);
+  };
+
   const getZoomedDetails = () => {
     switch (zoomedColumn) {
       case 'backlog':
         return {
           title: "1. Công việc tồn đọng (Backlogs)",
-          tasks: backlogTasks,
-          icon: <Clock className="w-5 h-5 text-cyan-400 animate-spin" />
+          tasks: filteredBacklogTasks,
+          icon: <Clock className="w-5 h-5 text-blue-600" />
         };
       case 'capa':
         return {
           title: "2. Biên bản CAPA đang mở",
-          tasks: openCapaTasks,
-          icon: <AlertTriangle className="w-5 h-5 text-rose-400 animate-pulse" />
+          tasks: filteredOpenCapaTasks,
+          icon: <AlertTriangle className="w-5 h-5 text-rose-600" />
         };
       case 'ptsp':
         return {
           title: "3. Phát triển sản phẩm (PTSP)",
-          tasks: ptspTasks,
-          icon: <Cpu className="w-5 h-5 text-indigo-400" />
+          tasks: filteredPtspTasks,
+          icon: <Cpu className="w-5 h-5 text-blue-600" />
         };
       case 'coordination':
         return {
           title: "4. Tác vụ phối hợp liên ban",
-          tasks: coordinationTasks,
-          icon: <ArrowRightLeft className="w-5 h-5 text-emerald-400" />
+          tasks: filteredCoordinationTasks,
+          icon: <ArrowRightLeft className="w-5 h-5 text-emerald-600" />
         };
       case 'eco':
         return {
           title: "5. Công việc Cải tiến (ECO)",
-          tasks: ecoTasks,
-          icon: <Wrench className="w-5 h-5 text-cyan-400" />
+          tasks: filteredEcoTasks,
+          icon: <Wrench className="w-5 h-5 text-amber-600" />
         };
       default:
         return null;
@@ -5479,318 +6006,662 @@ export default function QualityPlanning({
       {/* ========================================================== */}
       {/* THÀNH PHẦN 3: PHÂN BAN QUẢN LÝ TÁC VỤ CHẤT LƯỢNG (TASK WORKBOARD) */}
       {/* ========================================================== */}
-      <div className="space-y-6" id="thanh_phan_3_task_management">
+      <div className="space-y-4" id="thanh_phan_3_task_management">
 
-
-
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-200 pb-4 gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-gradient-to-tr from-indigo-900 to-slate-900 rounded-xl text-white shadow-sm">
-              <Layers className="w-5 h-5" />
+        {/* Thanh Tiêu đề, Thao tác nhanh, Thống kê tiến độ & Bộ lọc — Đồng bộ phong cách Báo cáo & Phản ánh KH */}
+        <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-sm space-y-4">
+          <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3 pb-3 border-b border-slate-200">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 bg-blue-50 border border-blue-200 rounded-xl text-blue-600 shrink-0">
+                <Layers className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                  Khu Vực Phân Ban &amp; Quản Lý Tác Vụ Hành Động
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Lập mục tiêu, phân công cán bộ, theo dõi quá hạn và đồng bộ trực tiếp sang Báo cáo ngày QLCL.
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-lg font-black text-slate-800 tracking-tight">Khu Vực Phân Ban & Quản Lý Tác Vụ Hành Động (Quality Actions Tracker)</h2>
-              <p className="text-xs text-slate-500">Giám sát, phân nhiệm, cập nhật tiến độ công việc hàng ngày của tập ban QLCL (QA/QC Dept).</p>
+
+            <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto">
+              {/* Kế thừa việc chưa xong từ kỳ trước */}
+              <button
+                type="button"
+                onClick={handleCarryOverUnfinishedTasks}
+                className="bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-300 font-extrabold text-xs px-3 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+                title={`Chuyển toàn bộ việc chưa hoàn thành của ${planningMode === 'weekly' ? 'tuần trước' : 'tháng trước'} sang cột Tồn đọng kỳ này`}
+              >
+                <History className="w-3.5 h-3.5 text-blue-600" />
+                <span>Kế thừa {planningMode === 'weekly' ? 'tuần trước' : 'tháng trước'}</span>
+              </button>
+
+              {/* Kéo đầu việc từ các phân hệ khác */}
+              <button
+                type="button"
+                onClick={() => {
+                  setImportSelectedKeys([]);
+                  setImportSystemTab('capa');
+                  setShowImportSystemModal(true);
+                }}
+                className="bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-300 font-extrabold text-xs px-3 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+                title="Lấy nhanh các đầu việc đang mở từ CAPA, PTSP, ECO và Phản ánh khách hàng"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                <span>Lấy việc từ hệ thống</span>
+              </button>
+
+              {/* Chuyển chế độ hiển thị: 5 cột lưới / Cuộn ngang / Bảng giao ban */}
+              <div className="inline-flex bg-slate-100 border-2 border-slate-300 p-0.5 rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => setBoardLayout('grid')}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1 transition cursor-pointer ${
+                    boardLayout === 'grid' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                  title="Hiển thị 5 cột dạng lưới"
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">5 cột</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBoardLayout('scroll')}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1 transition cursor-pointer ${
+                    boardLayout === 'scroll' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                  title="Hiển thị 5 cột cuộn ngang rộng rãi"
+                >
+                  <ArrowRightLeft className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Cuộn ngang</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBoardLayout('table')}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1 transition cursor-pointer ${
+                    boardLayout === 'table' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                  title="Hiển thị dạng bảng họp giao ban theo Nhân sự hoặc Phân ban"
+                >
+                  <List className="w-3.5 h-3.5" />
+                  <span>Bảng giao ban</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => openAddTaskForSection('backlog')}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs px-4 py-2 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" /> Thêm Tác Vụ
+              </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            <button
-              onClick={() => setBoardLayout(prev => prev === 'grid' ? 'scroll' : 'grid')}
-              className="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-705 border border-slate-300 font-extrabold text-[11px] px-3.5 py-2.5 rounded-lg shadow-xs transition flex items-center justify-center gap-1.5 uppercase cursor-pointer"
-              title="Thay đổi cách sắp xếp các cột công việc"
+          {/* Thông báo phản hồi nhanh */}
+          {taskActionNotice && (
+            <div className="px-3.5 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold flex items-center justify-between gap-2">
+              <span className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
+                {taskActionNotice}
+              </span>
+              <button type="button" onClick={() => setTaskActionNotice(null)} className="text-blue-600 hover:text-blue-900 cursor-pointer">
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          {/* Thanh Tổng kết tiến độ kỳ & Tải công việc theo nhân sự */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-extrabold text-slate-700">Tiến độ kỳ:</span>
+                <div className="w-24 h-2 bg-slate-200 rounded-full overflow-hidden">
+                  <div className="h-full bg-blue-600 rounded-full transition-all" style={{ width: `${periodTaskStats.pct}%` }} />
+                </div>
+                <span className="text-xs font-black font-mono text-blue-700">{periodTaskStats.pct}%</span>
+              </div>
+              <span className="text-slate-300 hidden sm:inline">|</span>
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setTaskFilterStatus('All')}
+                  className={`px-2 py-0.5 rounded-md border cursor-pointer transition ${
+                    taskFilterStatus === 'All' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                  }`}
+                >
+                  Tổng: {periodTaskStats.total}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTaskFilterStatus(taskFilterStatus === 'Completed' ? 'All' : 'Completed')}
+                  className={`px-2 py-0.5 rounded-md border cursor-pointer transition ${
+                    taskFilterStatus === 'Completed' ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                  }`}
+                >
+                  Đã xong: {periodTaskStats.completed}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTaskFilterStatus(taskFilterStatus === 'In_Progress' ? 'All' : 'In_Progress')}
+                  className={`px-2 py-0.5 rounded-md border cursor-pointer transition ${
+                    taskFilterStatus === 'In_Progress' ? 'bg-amber-600 text-white border-amber-700' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                  }`}
+                >
+                  Đang làm: {periodTaskStats.inProgress}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTaskFilterStatus(taskFilterStatus === 'Pending' ? 'All' : 'Pending')}
+                  className={`px-2 py-0.5 rounded-md border cursor-pointer transition ${
+                    taskFilterStatus === 'Pending' ? 'bg-slate-700 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'
+                  }`}
+                >
+                  Chưa làm: {periodTaskStats.pending}
+                </button>
+                {periodTaskStats.overdue > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setTaskFilterStatus(taskFilterStatus === 'Overdue' ? 'All' : 'Overdue')}
+                    className={`px-2 py-0.5 rounded-md border cursor-pointer transition ${
+                      taskFilterStatus === 'Overdue' ? 'bg-rose-600 text-white border-rose-700' : 'bg-rose-50 text-rose-700 border-rose-300 hover:bg-rose-100'
+                    }`}
+                  >
+                    Quá hạn: {periodTaskStats.overdue}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Phân bổ tải công việc theo Nhân sự (bấm vào tên để lọc nhanh) */}
+            {periodTaskStats.assigneeList.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-bold text-slate-500">Tải nhân sự:</span>
+                {periodTaskStats.assigneeList.map(st => {
+                  const isActive = taskFilterAssignee === st.name;
+                  return (
+                    <button
+                      key={st.name}
+                      type="button"
+                      onClick={() => setTaskFilterAssignee(isActive ? 'All' : st.name)}
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold border transition cursor-pointer flex items-center gap-1 ${
+                        isActive
+                          ? 'bg-blue-600 text-white border-blue-700 shadow-2xs'
+                          : 'bg-white text-slate-700 border-slate-300 hover:border-blue-400 hover:bg-blue-50/60'
+                      }`}
+                      title={`Bấm để lọc công việc của ${st.name} (Đã xong ${st.done}/${st.total})`}
+                    >
+                      <User className="w-3 h-3" />
+                      <span>{st.name}</span>
+                      <span className={`font-mono font-black ${isActive ? 'text-blue-100' : 'text-blue-700'}`}>({st.total})</span>
+                      {st.overdue > 0 && (
+                        <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-amber-300' : 'bg-rose-500'}`} title={`${st.overdue} việc quá hạn`} />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Thanh Bộ lọc nhanh */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2">
+            <div className="relative lg:col-span-5">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={taskFilterSearch}
+                onChange={(e) => setTaskFilterSearch(e.target.value)}
+                placeholder="Tìm nội dung, mục tiêu, người phụ trách, dòng xe / NCC..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-medium text-slate-800 focus:bg-white focus:border-blue-600 focus:outline-none"
+              />
+            </div>
+
+            <select
+              value={taskFilterAssignee}
+              onChange={(e) => setTaskFilterAssignee(e.target.value)}
+              className="lg:col-span-3 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 focus:bg-white focus:border-blue-600"
             >
-              {boardLayout === 'grid' ? '↔️ Chế độ bảng ngang (Cuộn)' : '📋 Chế độ Lưới (Mặc định)'}
-            </button>
+              <option value="All">Tất cả cán bộ phụ trách</option>
+              {masterStaff.map(s => (
+                <option key={s.id} value={s.name}>{s.name}</option>
+              ))}
+            </select>
 
-
-
-            <button
-              onClick={() => {
-                setEditingTask(null);
-                setNewTaskTitle('');
-                setNewTaskRef('');
-                setNewTaskPriority('Medium');
-                const defaultDate = planningMode === 'weekly'
-                  ? getDateInWeek(selectedYear, selectedMonth, selectedWeek)
-                  : `${selectedYear}-${selectedMonth.toString().padStart(2, '0')}-28`;
-                setNewTaskDeadline(defaultDate);
-                setShowAddTaskModal(true);
-              }}
-              className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2 uppercase shrink-0 cursor-pointer"
+            <select
+              value={taskFilterStatus}
+              onChange={(e) => setTaskFilterStatus(e.target.value as any)}
+              className="lg:col-span-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 focus:bg-white focus:border-blue-600"
             >
-              <Plus className="w-4 h-4" /> Thêm Tác Vụ
-            </button>
+              <option value="All">Trạng thái: Tất cả</option>
+              <option value="Pending">Chưa làm</option>
+              <option value="In_Progress">Đang làm</option>
+              <option value="Completed">Đã xong</option>
+              <option value="Overdue">Quá hạn</option>
+            </select>
+
+            <div className="lg:col-span-2 flex items-center gap-1.5">
+              <select
+                value={taskFilterPriority}
+                onChange={(e) => setTaskFilterPriority(e.target.value as any)}
+                className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 focus:bg-white focus:border-blue-600"
+              >
+                <option value="All">Ưu tiên: Tất cả</option>
+                <option value="High">Khẩn cấp</option>
+                <option value="Medium">Trung bình</option>
+                <option value="Low">Thấp</option>
+              </select>
+              {hasActiveTaskFilters && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTaskFilterSearch('');
+                    setTaskFilterAssignee('All');
+                    setTaskFilterStatus('All');
+                    setTaskFilterPriority('All');
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer shrink-0"
+                  title="Xóa toàn bộ bộ lọc"
+                >
+                  Xóa lọc
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
-
-
-        {/* 5 COLUMNS SECTION LAYOUT */}
-        <div className={boardLayout === 'scroll'
-          ? "flex overflow-x-auto pb-4 gap-5 scrollbar-thin scrollbar-thumb-blue-500/30 scrollbar-track-slate-100 w-full"
-          : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4"
-        }>
-
-          {/* SECTION 1: CÔNG VIỆC TỒN ĐỌNG (BACKLOGS) */}
-          <div className={`${boardLayout === 'scroll' ? 'w-80 shrink-0' : ''} bg-white rounded-2xl border-2 border-slate-300 p-4 space-y-4 shadow-sm`}>
-            <div className="flex justify-between items-center bg-slate-100 border border-slate-300 text-slate-900 p-2.5 rounded-xl tracking-tight">
-              <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-blue-600" />
-                <h3 className="text-xs font-extrabold uppercase">1. Công việc tồn đọng</h3>
+        {/* CHẾ ĐỘ HIỂN THỊ BẢNG GIAO BAN (NHÓM THEO NHÂN SỰ HOẶC PHÂN BAN) */}
+        {boardLayout === 'table' ? (
+          <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden">
+            <div className="px-4 py-3 bg-slate-100 border-b-2 border-slate-300 flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-extrabold text-slate-900 uppercase flex items-center gap-2">
+                <List className="w-4 h-4 text-blue-600" />
+                <span>Bảng Tác Vụ Giao Ban ({filteredAllVisibleTasks.length} đầu việc)</span>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="inline-flex bg-white border border-slate-300 p-0.5 rounded-lg text-[11px] font-extrabold">
                 <button
-                  onClick={() => setZoomedColumn('backlog')}
-                  className="p-1 hover:bg-slate-200 rounded text-slate-500 hover:text-slate-900 transition cursor-pointer"
-                  title="Phóng to bảng công việc tồn đọng"
+                  type="button"
+                  onClick={() => setTableGroupBy('assignee')}
+                  className={`px-2.5 py-1 rounded-md cursor-pointer transition ${
+                    tableGroupBy === 'assignee' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:text-slate-900'
+                  }`}
                 >
-                  <Maximize2 className="w-3.5 h-3.5" />
+                  Nhóm theo Nhân sự
                 </button>
-                <span className="bg-white border border-slate-300 text-slate-800 font-mono font-black text-[10px] px-2 py-0.5 rounded">
-                  {backlogTasks.length}
-                </span>
-              </div>
-            </div>
-
-            <div className="space-y-3 max-h-[450px] overflow-y-auto">
-              {backlogTasks.length === 0 ? (
-                <div className="py-12 text-center text-slate-400 text-xs font-normal border-2 border-dashed border-slate-200 rounded-xl bg-white">
-                  Không còn công việc tồn đọng.
-                </div>
-              ) : (
-                backlogTasks.map(task => (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    onToggle={handleToggleTaskStatus}
-                    onDelete={handleDeleteTask}
-                    onEdit={handleOpenEditModal}
-                  />
-                ))
-              )}
-            </div>
-          </div>
-
-          {/* SECTION 2: CAPA ĐANG MỞ (OPEN CAPA) */}
-          <div className={`${boardLayout === 'scroll' ? 'w-80 shrink-0' : ''} bg-slate-100/80 rounded-2xl border border-slate-200 p-4 space-y-4`}>
-            <div className="flex justify-between items-center bg-rose-950 text-rose-100 border border-rose-900 p-2.5 rounded-xl tracking-tight shadow-xs">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-rose-400 animate-pulse" />
-                <h3 className="text-xs font-extrabold uppercase">2. Biên bản CAPA mở</h3>
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
                 <button
-                  onClick={() => setZoomedColumn('capa')}
-                  className="p-1 hover:bg-rose-900 rounded text-rose-400 hover:text-white transition cursor-pointer"
-                  title="Phóng to bảng CAPA"
+                  type="button"
+                  onClick={() => setTableGroupBy('section')}
+                  className={`px-2.5 py-1 rounded-md cursor-pointer transition ${
+                    tableGroupBy === 'section' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:text-slate-900'
+                  }`}
                 >
-                  <Maximize2 className="w-3.5 h-3.5" />
+                  Nhóm theo Phân ban
                 </button>
-                <span className="bg-rose-900/60 border border-rose-800 text-rose-200 font-mono font-black text-[10px] px-2 py-0.5 rounded">
-                  {openCapaTasks.length}
-                </span>
               </div>
             </div>
 
-            <div className="space-y-3 max-h-[450px] overflow-y-auto">
-              {openCapaTasks.length === 0 ? (
-                <div className="py-12 text-center text-slate-400 text-xs font-normal border-2 border-dashed border-slate-200 rounded-xl bg-white">
-                  Tuyệt vời! Toàn bộ CAPA đã được xử lý khắc phục dứt điểm.
-                </div>
-              ) : (
-                openCapaTasks.map(task => (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    onToggle={handleToggleTaskStatus}
-                    onDelete={handleDeleteTask}
-                    onEdit={handleOpenEditModal}
-                  />
-                ))
-              )}
-            </div>
+            {filteredAllVisibleTasks.length === 0 ? (
+              <div className="p-10 text-center text-xs text-slate-500">
+                Không có tác vụ nào khớp với bộ lọc hiện tại.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead className="bg-slate-100 border-b-2 border-slate-300 text-slate-700 text-xs font-extrabold uppercase">
+                    <tr>
+                      <th className="p-3 w-10 text-center">STT</th>
+                      <th className="p-3">Nội dung công việc &amp; Mục tiêu</th>
+                      <th className="p-3 w-40">Phân ban / Đối tượng</th>
+                      <th className="p-3 w-36">Phụ trách</th>
+                      <th className="p-3 w-28 text-center">Hạn chót</th>
+                      <th className="p-3 w-24 text-center">Ưu tiên</th>
+                      <th className="p-3 w-28 text-center">Trạng thái</th>
+                      <th className="p-3 w-28 text-center">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {(() => {
+                      const sectionLabels: Record<QualityTask['section'], string> = {
+                        backlog: '1. Công việc tồn đọng',
+                        capa: '2. Biên bản CAPA mở',
+                        ptsp: '3. Phát triển xe mới',
+                        coordination: '4. Phối hợp liên ban',
+                        eco: '5. Cải tiến kỹ thuật (ECO)'
+                      };
+                      const groups: Record<string, QualityTask[]> = {};
+                      filteredAllVisibleTasks.forEach(t => {
+                        const key = tableGroupBy === 'assignee'
+                          ? (t.assignee || 'Chưa phân công')
+                          : sectionLabels[t.section];
+                        if (!groups[key]) groups[key] = [];
+                        groups[key].push(t);
+                      });
+
+                      let rowIdx = 0;
+                      return Object.entries(groups).map(([groupTitle, items]) => (
+                        <Fragment key={`grp-wrap-${groupTitle}`}>
+                          <tr className="bg-blue-50/70 border-y border-blue-200">
+                            <td colSpan={8} className="px-3 py-2 text-xs font-extrabold text-blue-900">
+                              {groupTitle} <span className="font-mono text-blue-600 ml-1">({items.length} việc)</span>
+                            </td>
+                          </tr>
+                          {items.map(task => {
+                            rowIdx++;
+                            const overdue = isTaskOverdue(task);
+                            return (
+                              <tr key={task.id} className={`hover:bg-slate-50 ${overdue ? 'bg-rose-50/40' : ''}`}>
+                                <td className="p-3 text-center font-mono font-bold text-slate-500">{rowIdx}</td>
+                                <td className="p-3">
+                                  <div className="font-extrabold text-slate-900 leading-snug">{task.title}</div>
+                                  {task.target && (
+                                    <div className="mt-1 text-[11px] font-semibold text-blue-800 bg-blue-50/80 border border-blue-200 rounded-md px-2 py-1 inline-flex items-start gap-1">
+                                      <Target className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
+                                      <span><strong>Mục tiêu:</strong> {task.target}</span>
+                                    </div>
+                                  )}
+                                  {task.notes && (
+                                    <div className="mt-1 text-[11px] text-slate-500 italic">Ghi chú: {task.notes}</div>
+                                  )}
+                                </td>
+                                <td className="p-3">
+                                  <div className="text-[11px] font-bold text-slate-700">{sectionLabels[task.section]}</div>
+                                  {task.modelOrSupplier && (
+                                    <span className="mt-1 inline-block px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-700">
+                                      {task.modelOrSupplier}
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="p-3 font-bold text-slate-800">{task.assignee || '—'}</td>
+                                <td className="p-3 text-center font-mono">
+                                  <div className={`font-bold ${overdue ? 'text-rose-700' : 'text-slate-700'}`}>{task.deadline || '—'}</div>
+                                  {overdue && (
+                                    <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold">
+                                      Quá hạn
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="p-3 text-center">
+                                  <span className={`px-2 py-0.5 text-[10px] font-extrabold uppercase rounded-md border ${
+                                    task.priority === 'High'
+                                      ? 'bg-rose-50 border-rose-300 text-rose-700'
+                                      : task.priority === 'Medium'
+                                        ? 'bg-amber-50 border-amber-300 text-amber-800'
+                                        : 'bg-slate-100 border-slate-300 text-slate-600'
+                                  }`}>
+                                    {task.priority === 'High' ? 'Khẩn cấp' : task.priority === 'Medium' ? 'Trung' : 'Thường'}
+                                  </span>
+                                </td>
+                                <td className="p-3 text-center">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleTaskStatus(task.id)}
+                                    className={`px-2.5 py-1 text-[11px] font-extrabold rounded-lg border cursor-pointer transition ${
+                                      task.status === 'Completed'
+                                        ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                                        : task.status === 'In_Progress'
+                                          ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                          : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
+                                    }`}
+                                  >
+                                    {task.status === 'Completed' ? 'Đã xong' : task.status === 'In_Progress' ? 'Đang làm' : 'Chưa làm'}
+                                  </button>
+                                </td>
+                                <td className="p-3">
+                                  <div className="flex items-center justify-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => handlePushTaskToDailyLog(task)}
+                                      className="p-1.5 rounded-lg hover:bg-emerald-50 text-emerald-700 cursor-pointer"
+                                      title="Đẩy sang Báo cáo ngày QLCL"
+                                    >
+                                      <Send className="w-3.5 h-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDuplicateTask(task)}
+                                      className="p-1.5 rounded-lg hover:bg-blue-50 text-blue-600 cursor-pointer"
+                                      title="Nhân bản tác vụ"
+                                    >
+                                      <Copy className="w-3.5 h-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleOpenEditModal(task)}
+                                      className="p-1.5 rounded-lg hover:bg-blue-50 text-blue-600 cursor-pointer"
+                                      title="Chỉnh sửa tác vụ"
+                                    >
+                                      <Edit className="w-3.5 h-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteTask(task.id)}
+                                      className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600 cursor-pointer"
+                                      title="Xóa tác vụ"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </Fragment>
+                      ));
+                    })()}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
-
-          {/* SECTION 3: CÔNG VIỆC PTSP (R&D PRODUCTS) */}
-          <div className={`${boardLayout === 'scroll' ? 'w-80 shrink-0' : ''} bg-slate-50/80 rounded-2xl border border-slate-200/80 p-4 space-y-4`}>
-            <div className="flex justify-between items-center bg-indigo-950 text-white p-2.5 rounded-xl tracking-tight shadow-xs border border-indigo-900">
-              <div className="flex items-center gap-2">
-                <Cpu className="w-4 h-4 text-indigo-400" />
-                <h3 className="text-xs font-extrabold uppercase">3. Phát triển xe mới</h3>
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  onClick={() => setZoomedColumn('ptsp')}
-                  className="p-1 hover:bg-indigo-900 rounded text-indigo-300 hover:text-white transition cursor-pointer"
-                  title="Phóng to bảng PTSP"
-                >
-                  <Maximize2 className="w-3.5 h-3.5" />
-                </button>
-                <span className="bg-indigo-900 border border-indigo-800 text-indigo-200 font-mono font-black text-[10px] px-2 py-0.5 rounded">
-                  {ptspTasks.length}
-                </span>
-              </div>
-            </div>
-
-            <div className="space-y-3 max-h-[450px] overflow-y-auto">
-              {ptspTasks.length === 0 ? (
-                <div className="py-12 text-center text-slate-400 text-xs font-normal border-2 border-dashed border-slate-200 rounded-xl bg-white">
-                  Chưa ghi nhận tác vụ chất lượng R&D nào.
+        ) : (
+          /* 5 COLUMNS SECTION LAYOUT — ĐỒNG BỘ HOÀN TOÀN ĐẦU SÁNG, VIỀN RÕ */
+          <div className={boardLayout === 'scroll'
+            ? "flex overflow-x-auto pb-4 gap-5 scrollbar-thin scrollbar-thumb-blue-500/30 scrollbar-track-slate-100 w-full"
+            : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4"
+          }>
+            {([
+              {
+                key: 'backlog' as const,
+                title: '1. Công việc tồn đọng',
+                emptyText: 'Không còn công việc tồn đọng.',
+                icon: <Clock className="w-4 h-4 text-blue-600 shrink-0" />,
+                dotClass: 'bg-blue-600',
+                list: filteredBacklogTasks
+              },
+              {
+                key: 'capa' as const,
+                title: '2. Biên bản CAPA mở',
+                emptyText: 'Tuyệt vời! Toàn bộ CAPA đã được xử lý khắc phục dứt điểm.',
+                icon: <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />,
+                dotClass: 'bg-rose-600',
+                list: filteredOpenCapaTasks
+              },
+              {
+                key: 'ptsp' as const,
+                title: '3. Phát triển xe mới',
+                emptyText: 'Chưa ghi nhận tác vụ chất lượng PTSP nào.',
+                icon: <Cpu className="w-4 h-4 text-blue-600 shrink-0" />,
+                dotClass: 'bg-blue-600',
+                list: filteredPtspTasks
+              },
+              {
+                key: 'coordination' as const,
+                title: '4. Phối hợp liên ban',
+                emptyText: 'Không ghi nhận công việc phối hợp liên phòng.',
+                icon: <ArrowRightLeft className="w-4 h-4 text-emerald-600 shrink-0" />,
+                dotClass: 'bg-emerald-600',
+                list: filteredCoordinationTasks
+              },
+              {
+                key: 'eco' as const,
+                title: '5. Cải tiến kỹ thuật (ECO)',
+                emptyText: 'Chưa ghi nhận tác vụ thay đổi kỹ thuật ECO nào.',
+                icon: <Wrench className="w-4 h-4 text-amber-600 shrink-0" />,
+                dotClass: 'bg-amber-600',
+                list: filteredEcoTasks
+              }
+            ]).map(col => (
+              <div
+                key={col.key}
+                className={`${boardLayout === 'scroll' ? 'w-84 shrink-0' : ''} bg-white rounded-2xl border-2 border-slate-300 p-3.5 space-y-3 shadow-sm flex flex-col`}
+              >
+                <div className="flex justify-between items-center gap-1.5 bg-slate-100 border border-slate-300 text-slate-900 p-2.5 rounded-xl tracking-tight">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    {col.icon}
+                    <h3 className="text-xs font-extrabold uppercase truncate">{col.title}</h3>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => openAddTaskForSection(col.key)}
+                      className="p-1 bg-white hover:bg-blue-600 text-blue-600 hover:text-white border border-slate-300 hover:border-blue-700 rounded-md transition cursor-pointer"
+                      title={`Thêm nhanh tác vụ vào cột ${col.title}`}
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setZoomedColumn(col.key)}
+                      className="p-1 hover:bg-slate-200 rounded-md text-slate-500 hover:text-slate-900 transition cursor-pointer"
+                      title={`Phóng to cột ${col.title}`}
+                    >
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="bg-white border border-slate-300 text-slate-800 font-mono font-black text-[10px] px-2 py-0.5 rounded-md">
+                      {col.list.length}
+                    </span>
+                  </div>
                 </div>
-              ) : (
-                ptspTasks.map(task => (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    onToggle={handleToggleTaskStatus}
-                    onDelete={handleDeleteTask}
-                    onEdit={handleOpenEditModal}
-                  />
-                ))
-              )}
-            </div>
-          </div>
 
-          {/* SECTION 4: PHỐI HỢP PHÒNG BAN (COORDINATION) */}
-          <div className={`${boardLayout === 'scroll' ? 'w-80 shrink-0' : ''} bg-slate-100/80 rounded-2xl border border-slate-200 p-4 space-y-4`}>
-            <div className="flex justify-between items-center bg-emerald-950 text-emerald-150 border border-emerald-900 p-2.5 rounded-xl tracking-tight shadow-xs">
-              <div className="flex items-center gap-2">
-                <ArrowRightLeft className="w-4 h-4 text-emerald-400" />
-                <h3 className="text-xs font-extrabold uppercase" style={{ color: '#ffffff' }}>4. Phối hợp liên ban</h3>
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  onClick={() => setZoomedColumn('coordination')}
-                  className="p-1 hover:bg-emerald-900 rounded text-emerald-400 hover:text-white transition cursor-pointer"
-                  title="Phóng to bảng liên ban"
-                >
-                  <Maximize2 className="w-3.5 h-3.5" />
-                </button>
-                <span className="bg-emerald-900/60 border border-emerald-800 text-emerald-200 font-mono font-black text-[10px] px-2 py-0.5 rounded">
-                  {coordinationTasks.length}
-                </span>
-              </div>
-            </div>
-
-            <div className="space-y-3 max-h-[450px] overflow-y-auto">
-              {coordinationTasks.length === 0 ? (
-                <div className="py-12 text-center text-slate-400 text-xs font-normal border-2 border-dashed border-slate-200 rounded-xl bg-white">
-                  Không ghi nhận công việc liên xưởng/liên phòng.
+                <div className="space-y-3 max-h-[520px] overflow-y-auto pr-0.5 flex-1">
+                  {col.list.length === 0 ? (
+                    <div className="py-10 px-3 text-center text-slate-400 text-xs font-normal border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                      {col.emptyText}
+                    </div>
+                  ) : (
+                    col.list.map(task => (
+                      <TaskCard
+                        key={task.id}
+                        task={task}
+                        todayYmd={todayYmd}
+                        onToggle={handleToggleTaskStatus}
+                        onDelete={handleDeleteTask}
+                        onEdit={handleOpenEditModal}
+                        onDuplicate={handleDuplicateTask}
+                        onPushDailyLog={handlePushTaskToDailyLog}
+                      />
+                    ))
+                  )}
                 </div>
-              ) : (
-                coordinationTasks.map(task => (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    onToggle={handleToggleTaskStatus}
-                    onDelete={handleDeleteTask}
-                    onEdit={handleOpenEditModal}
-                  />
-                ))
-              )}
-            </div>
-          </div>
-
-          {/* SECTION 5: CÔNG VIỆC CẢI TIẾN (ECO) */}
-          <div className={`${boardLayout === 'scroll' ? 'w-80 shrink-0' : ''} bg-slate-50/80 rounded-2xl border border-slate-200/80 p-4 space-y-4`}>
-            <div className="flex justify-between items-center bg-cyan-950 text-cyan-100 border border-cyan-900 p-2.5 rounded-xl tracking-tight shadow-xs">
-              <div className="flex items-center gap-2">
-                <Wrench className="w-4 h-4 text-cyan-400" />
-                <h3 className="text-xs font-extrabold uppercase">5. Cải tiến kỹ thuật (ECO)</h3>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  onClick={() => setZoomedColumn('eco')}
-                  className="p-1 hover:bg-cyan-900 rounded text-cyan-400 hover:text-white transition cursor-pointer"
-                  title="Phóng to bảng ECO"
-                >
-                  <Maximize2 className="w-3.5 h-3.5" />
-                </button>
-                <span className="bg-cyan-900 border border-cyan-800 text-cyan-200 font-mono font-black text-[10px] px-2 py-0.5 rounded">
-                  {ecoTasks.length}
-                </span>
-              </div>
-            </div>
-
-            <div className="space-y-3 max-h-[450px] overflow-y-auto">
-              {ecoTasks.length === 0 ? (
-                <div className="py-12 text-center text-slate-400 text-xs font-normal border-2 border-dashed border-slate-200 rounded-xl bg-white">
-                  Chưa ghi nhận tác vụ thay đổi kỹ thuật ECO nào.
-                </div>
-              ) : (
-                ecoTasks.map(task => (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    onToggle={handleToggleTaskStatus}
-                    onDelete={handleDeleteTask}
-                    onEdit={handleOpenEditModal}
-                  />
-                ))
-              )}
-            </div>
+            ))}
           </div>
-
-        </div>
+        )}
       </div>
 
-      {/* OVERLAY MODAL: THÊM TÁC VỤ CHẤT LƯỢNG MỚI */}
+      {/* OVERLAY MODAL: THÊM / SỬA TÁC VỤ CHẤT LƯỢNG — ĐỒNG BỘ PHONG CÁCH SÁNG, CÓ MỤC TIÊU, BỎ KHUYẾN NGHỊ QMS */}
       <AnimatePresence>
         {showAddTaskModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
             <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
+              initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white rounded-2xl border border-slate-200 p-6 w-full max-w-xl shadow-2xl relative overflow-hidden space-y-4"
+              exit={{ scale: 0.96, opacity: 0 }}
+              className="bg-white rounded-2xl border-2 border-slate-300 w-full max-w-2xl shadow-2xl relative overflow-hidden my-auto max-h-[92vh] flex flex-col"
             >
-              <div className="bg-indigo-900 text-white p-4 -mx-6 -mt-6 flex justify-between items-center">
-                <h3 className="text-sm font-black uppercase tracking-wider flex items-center gap-2">
-                  {editingTask ? <Edit className="w-4 h-4" /> : <Plus className="w-4 h-4" />} {editingTask ? 'Cập nhật tác vụ chất lượng' : 'Khai báo tác vụ chất lượng mới'}
+              <div className="bg-slate-100 border-b-2 border-slate-300 text-slate-900 px-6 py-4 flex justify-between items-center shrink-0">
+                <h3 className="text-sm sm:text-base font-extrabold uppercase tracking-tight flex items-center gap-2">
+                  {editingTask ? <Edit className="w-4 h-4 text-blue-600" /> : <Plus className="w-4 h-4 text-blue-600" />}
+                  {editingTask ? 'Cập nhật tác vụ chất lượng' : 'Khai báo tác vụ chất lượng mới'}
                 </h3>
                 <button
+                  type="button"
                   onClick={() => {
                     setShowAddTaskModal(false);
                     setEditingTask(null);
                   }}
-                  className="p-1 text-slate-400 hover:text-white rounded-lg transition"
+                  className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-200 rounded-lg transition cursor-pointer"
                 >
-                  ✕
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <form onSubmit={handleSubmitTask} className="space-y-4">
+              <form onSubmit={handleSubmitTask} className="p-5 sm:p-6 space-y-4 overflow-y-auto">
+                {/* Gợi ý nhanh từ lịch sử tác vụ (khi thêm mới) */}
+                {!editingTask && taskHistoryTemplates.length > 0 && (
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+                    <div className="text-[11px] font-extrabold text-slate-600 flex items-center gap-1">
+                      <History className="w-3.5 h-3.5 text-blue-600" />
+                      <span>Chọn nhanh từ lịch sử đầu việc đã lập:</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto">
+                      {taskHistoryTemplates.slice(0, 8).map((tpl, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => {
+                            setNewTaskTitle(tpl.title);
+                            if (tpl.target) setNewTaskTarget(tpl.target);
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 border border-slate-300 hover:border-blue-400 text-[11px] font-semibold text-slate-700 hover:text-blue-800 truncate max-w-[260px] transition cursor-pointer"
+                          title={tpl.target ? `${tpl.title} — Mục tiêu: ${tpl.target}` : tpl.title}
+                        >
+                          {tpl.title}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="col-span-1 md:col-span-2">
-                    <label className="block text-xs font-bold text-slate-500 mb-1">Nội dung công việc - Đầu việc chất lượng cần lập</label>
+                    <label className="block text-xs font-extrabold text-slate-700 mb-1">
+                      Nội dung công việc <span className="text-rose-600">*</span>
+                    </label>
                     <textarea
                       required
                       rows={2}
-                      placeholder="Nhập chi tiết đầu việc (Ví dụ: Thử kín nước mẻ rơle điện mới...)"
+                      placeholder="Nhập chi tiết đầu việc cần thực hiện (VD: Làm việc với NCC Trùng Việt về layout đèn xe Gogo...)"
                       value={newTaskTitle}
                       onChange={(e) => setNewTaskTitle(e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg border-slate-300 focus:outline-hidden focus:border-indigo-500 text-xs font-semibold placeholder-slate-400"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-hidden focus:border-blue-600 text-xs font-semibold text-slate-900 placeholder-slate-400 bg-white"
+                    />
+                  </div>
+
+                  {/* MỤC TIÊU CÔNG VIỆC — YÊU CẦU TRỌNG TÂM */}
+                  <div className="col-span-1 md:col-span-2">
+                    <label className="block text-xs font-extrabold text-blue-800 mb-1 flex items-center gap-1">
+                      <Target className="w-3.5 h-3.5 text-blue-600" />
+                      <span>Mục tiêu / Kết quả đầu ra cần đạt <span className="text-rose-600">*</span></span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="VD: Chốt bản vẽ & mẫu chuẩn trước 18/12, 100% xe đạt test kín nước, giảm tỷ lệ lỗi dưới 1%..."
+                      value={newTaskTarget}
+                      onChange={(e) => setNewTaskTarget(e.target.value)}
+                      className="w-full px-3 py-2 border border-blue-300 rounded-lg focus:outline-hidden focus:border-blue-600 text-xs font-semibold text-slate-900 placeholder-slate-400 bg-blue-50/30"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1">Phân ban tác vụ</label>
+                    <label className="block text-xs font-extrabold text-slate-700 mb-1">Phân ban tác vụ</label>
                     <select
                       value={newTaskSection}
                       onChange={(e) => setNewTaskSection(e.target.value as any)}
-                      className="w-full px-3 py-2 border rounded-lg border-slate-300 text-xs font-bold text-slate-700 bg-white"
+                      className="w-full px-3 py-2 border rounded-lg border-slate-300 text-xs font-bold text-slate-800 bg-white focus:border-blue-600"
                     >
                       <option value="backlog">1. Công việc tồn đọng (Backlog)</option>
-                      <option value="capa">2. Đặc nhiệm CAPA đang mở</option>
+                      <option value="capa">2. Biên bản CAPA đang mở</option>
                       <option value="ptsp">3. Phát triển sản phẩm (PTSP)</option>
-                      <option value="coordination">4. Tác vụ phối hợp liên xưởng</option>
-                      <option value="eco">5. Công việc Cải tiến (ECO)</option>
+                      <option value="coordination">4. Phối hợp liên ban / liên xưởng</option>
+                      <option value="eco">5. Cải tiến kỹ thuật (ECO)</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1">Cán bộ phụ trách (Assignee)</label>
+                    <label className="block text-xs font-extrabold text-slate-700 mb-1">Cán bộ phụ trách (Assignee)</label>
                     <SearchableSelect
                       value={newTaskAssignee}
                       onChange={setNewTaskAssignee}
@@ -5799,94 +6670,256 @@ export default function QualityPlanning({
                       focusColor="indigo"
                       containerClassName="w-full"
                     />
-                    {qmsRecommendationText && (
-                      <p className="mt-1.5 text-[10.5px] font-bold text-amber-800 bg-amber-50 rounded-md p-2 border border-amber-250 leading-normal">
-                        💡 {qmsRecommendationText}
-                      </p>
-                    )}
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1">Độ khẩn / Ưu tiên</label>
+                    <label className="block text-xs font-extrabold text-slate-700 mb-1">Độ khẩn / Ưu tiên</label>
                     <select
                       value={newTaskPriority}
                       onChange={(e) => setNewTaskPriority(e.target.value as any)}
-                      className="w-full px-3 py-2 border rounded-lg border-slate-300 text-xs font-bold text-slate-700 bg-white"
+                      className="w-full px-3 py-2 border rounded-lg border-slate-300 text-xs font-bold text-slate-800 bg-white focus:border-blue-600"
                     >
-                      <option value="High">Cao (HIGH)</option>
+                      <option value="High">Khẩn cấp (HIGH)</option>
                       <option value="Medium">Trung bình (MEDIUM)</option>
                       <option value="Low">Thấp (LOW)</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1">Hạn hoàn thành (Deadline)</label>
+                    <label className="block text-xs font-extrabold text-slate-700 mb-1">Hạn hoàn thành (Deadline)</label>
                     <input
                       type="date"
                       required
                       value={newTaskDeadline}
                       onChange={(e) => setNewTaskDeadline(e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg border-slate-300 text-xs font-bold font-mono text-slate-700"
+                      className="w-full px-3 py-2 border rounded-lg border-slate-300 text-xs font-bold font-mono text-slate-800 focus:border-blue-600"
                     />
                   </div>
 
-                  <div className="col-span-1 md:col-span-1">
-                    <label className="block text-xs font-bold text-slate-500 mb-1">Dòng xe liên quan (Model)</label>
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-700 mb-1">Dòng xe liên quan (chọn hoặc gõ tự do)</label>
                     <SearchableSelect
                       value={newTaskModel}
                       onChange={setNewTaskModel}
                       options={masterModelNames}
-                      placeholder="-- Chọn Dòng Xe --"
+                      placeholder="-- Chọn hoặc gõ (VD: Các model) --"
                       focusColor="indigo"
                       containerClassName="w-full"
+                      allowCustom
                     />
                   </div>
 
-                  <div className="col-span-1 md:col-span-1">
-                    <label className="block text-xs font-bold text-slate-500 mb-1">Nhà cung cấp liên quan (Supplier)</label>
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-700 mb-1">Nhà cung cấp liên quan (chọn hoặc gõ tự do)</label>
                     <SearchableSelect
                       value={newTaskSupplier}
                       onChange={setNewTaskSupplier}
                       options={masterSupplierNames}
-                      placeholder="-- Chọn Nhà Cung Cấp --"
+                      placeholder="-- Chọn hoặc gõ tên NCC --"
                       focusColor="emerald"
                       containerClassName="w-full"
+                      allowCustom
                     />
                   </div>
 
-                  <div className="col-span-1 md:col-span-2">
-                    <label className="block text-xs font-bold text-slate-500 mb-1">Trạng thái thực thi (Execution Status)</label>
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-700 mb-1">Trạng thái thực thi</label>
                     <select
                       value={newTaskStatus}
                       onChange={(e) => setNewTaskStatus(e.target.value as any)}
-                      className="w-full px-3 py-2 border rounded-lg border-slate-300 text-xs font-bold text-slate-750 bg-amber-50/20 font-sans"
+                      className="w-full px-3 py-2 border rounded-lg border-slate-300 text-xs font-bold text-slate-800 bg-white focus:border-blue-600"
                     >
-                      <option value="Pending">⏳ Chưa làm (Pending)</option>
-                      <option value="In_Progress">⚡ Đang thực hiện (In Progress)</option>
-                      <option value="Completed">✓ Hoàn thiện (Completed)</option>
+                      <option value="Pending">Chưa làm (Pending)</option>
+                      <option value="In_Progress">Đang thực hiện (In Progress)</option>
+                      <option value="Completed">Đã hoàn thành (Completed)</option>
                     </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-700 mb-1">Ghi chú tiến độ / Vướng mắc</label>
+                    <input
+                      type="text"
+                      placeholder="VD: Đã gửi mẫu cho NCC, chờ phản hồi..."
+                      value={newTaskNotes}
+                      onChange={(e) => setNewTaskNotes(e.target.value)}
+                      className="w-full px-3 py-2 border rounded-lg border-slate-300 text-xs font-medium text-slate-800 bg-white focus:border-blue-600"
+                    />
                   </div>
                 </div>
 
-                <div className="flex gap-3 justify-end pt-2 border-t border-slate-200">
+                <div className="flex flex-wrap gap-2 justify-end pt-3 border-t border-slate-200">
                   <button
                     type="button"
                     onClick={() => {
                       setShowAddTaskModal(false);
                       setEditingTask(null);
                     }}
-                    className="px-4 py-2 text-xs font-extrabold text-slate-500 hover:text-slate-800 bg-slate-100 rounded-lg shrink-0 cursor-pointer"
+                    className="px-4 py-2 text-xs font-extrabold text-slate-700 hover:text-slate-900 bg-white border-2 border-slate-300 hover:bg-slate-50 rounded-xl shrink-0 cursor-pointer"
                   >
-                    Huỷ bốc
+                    Hủy
                   </button>
+                  {!editingTask && (
+                    <button
+                      type="submit"
+                      onClick={() => {
+                        saveAndContinueRef.current = true;
+                      }}
+                      className="px-4 py-2 text-xs font-extrabold text-blue-700 bg-blue-50 hover:bg-blue-100 border-2 border-blue-300 rounded-xl shrink-0 cursor-pointer transition"
+                    >
+                      Lưu &amp; Thêm tiếp
+                    </button>
+                  )}
                   <button
                     type="submit"
-                    className="px-5 py-2 text-xs font-extrabold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition shrink-0 cursor-pointer"
+                    onClick={() => {
+                      saveAndContinueRef.current = false;
+                    }}
+                    className="px-5 py-2 text-xs font-extrabold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition shrink-0 cursor-pointer"
                   >
-                    {editingTask ? 'Cập nhật thay đổi' : 'Ghim gá tác vụ'}
+                    {editingTask ? 'Cập nhật tác vụ' : 'Lưu tác vụ'}
                   </button>
                 </div>
               </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* OVERLAY MODAL: LẤY VIỆC TỪ HỆ THỐNG (CAPA / PTSP / ECO / PHẢN ÁNH KH) */}
+      <AnimatePresence>
+        {showImportSystemModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+            <motion.div
+              initial={{ scale: 0.96, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.96, opacity: 0 }}
+              className="bg-white rounded-2xl border-2 border-slate-300 w-full max-w-3xl max-h-[85vh] shadow-2xl overflow-hidden flex flex-col"
+            >
+              <div className="bg-slate-100 border-b-2 border-slate-300 px-5 py-4 flex items-center justify-between gap-2 shrink-0">
+                <div>
+                  <h3 className="text-sm sm:text-base font-extrabold text-slate-900 uppercase flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-blue-600" />
+                    <span>Lấy Đầu Việc Đang Mở Từ Hệ Thống DK QMS</span>
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Chọn các đầu việc đang mở từ CAPA, PTSP, ECO hoặc Phản ánh khách hàng để đưa nhanh vào kế hoạch kỳ này.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowImportSystemModal(false)}
+                  className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-200 rounded-lg cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* 4 Tab nguồn dữ liệu */}
+              <div className="px-5 pt-3 pb-2 border-b border-slate-200 bg-white shrink-0">
+                <div className="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-300">
+                  {([
+                    { id: 'capa' as const, label: 'CAPA mở' },
+                    { id: 'ptsp' as const, label: 'PTSP & ĐG mẫu' },
+                    { id: 'eco' as const, label: 'Cải tiến ECO' },
+                    { id: 'defects' as const, label: 'Phản ánh KH' }
+                  ]).map(tb => {
+                    const cnt = systemImportCandidates.filter(c => c.source === tb.id).length;
+                    return (
+                      <button
+                        key={tb.id}
+                        type="button"
+                        onClick={() => setImportSystemTab(tb.id)}
+                        className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer ${
+                          importSystemTab === tb.id
+                            ? 'bg-blue-600 text-white shadow-xs'
+                            : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
+                        }`}
+                      >
+                        {tb.label} ({cnt})
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Danh sách chọn */}
+              <div className="p-5 overflow-y-auto space-y-2 flex-1">
+                {(() => {
+                  const tabItems = systemImportCandidates.filter(c => c.source === importSystemTab);
+                  if (tabItems.length === 0) {
+                    return (
+                      <div className="py-12 text-center text-xs text-slate-500 border-2 border-dashed border-slate-200 rounded-xl">
+                        Không có đầu việc đang mở nào trong phân hệ này.
+                      </div>
+                    );
+                  }
+                  return tabItems.map(item => {
+                    const checked = importSelectedKeys.includes(item.key);
+                    return (
+                      <label
+                        key={item.key}
+                        className={`flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition ${
+                          checked ? 'bg-blue-50/70 border-blue-500' : 'bg-white border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => {
+                            setImportSelectedKeys(prev =>
+                              prev.includes(item.key) ? prev.filter(k => k !== item.key) : [...prev, item.key]
+                            );
+                          }}
+                          className="mt-1 w-4 h-4 accent-blue-600 cursor-pointer shrink-0"
+                        />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-mono text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700">
+                              {item.code}
+                            </span>
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800">
+                              {item.badge}
+                            </span>
+                            <span className="text-[11px] font-bold text-slate-600 flex items-center gap-1">
+                              <User className="w-3 h-3 text-blue-600" /> {item.assignee}
+                            </span>
+                            {item.modelOrSupplier && (
+                              <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">
+                                {item.modelOrSupplier}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs font-extrabold text-slate-900">{item.title}</div>
+                          <div className="text-[11px] text-blue-800 font-semibold">Mục tiêu gợi ý: {item.target}</div>
+                        </div>
+                      </label>
+                    );
+                  });
+                })()}
+              </div>
+
+              <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                <span className="text-xs font-bold text-slate-600">
+                  Đã chọn: <strong className="text-blue-700">{importSelectedKeys.length}</strong> đầu việc
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowImportSystemModal(false)}
+                    className="px-4 py-2 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-extrabold cursor-pointer"
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    type="button"
+                    disabled={importSelectedKeys.length === 0}
+                    onClick={handleImportSelectedSystemItems}
+                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-extrabold shadow-sm cursor-pointer"
+                  >
+                    Đưa vào kế hoạch ({importSelectedKeys.length})
+                  </button>
+                </div>
+              </div>
             </motion.div>
           </div>
         )}
@@ -6121,6 +7154,11 @@ export default function QualityPlanning({
                     setZoomedColumn(null);
                     handleOpenEditModal(task);
                   }}
+                  onDuplicate={(task) => {
+                    setZoomedColumn(null);
+                    handleDuplicateTask(task);
+                  }}
+                  onPushDailyLog={handlePushTaskToDailyLog}
                 />
               </motion.div>
             </div>
@@ -6132,66 +7170,174 @@ export default function QualityPlanning({
   );
 }
 
-// Sub Component: Card Tác vụ Chất lượng cực đẹp
-function TaskCard({ task, onToggle, onDelete, onEdit }: { task: QualityTask; onToggle: (id: string) => void; onDelete: (id: string) => void; onEdit: (task: QualityTask) => void; key?: string }) {
-  return (
-    <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-xs hover:shadow-md transition-all duration-200 relative group space-y-2.5">
-      <div className="flex justify-between items-center gap-2">
-        <span className={`px-2 py-0.5 text-[9px] font-black uppercase rounded-md font-mono border ${task.priority === 'High'
-            ? 'bg-rose-50 border-rose-300 text-rose-700 animate-pulse'
-            : task.priority === 'Medium'
-              ? 'bg-amber-50 border-amber-300 text-amber-700'
-              : 'bg-slate-100 border-slate-300 text-slate-600'
-          }`}>
-          {task.priority === 'High' ? 'Khẩn cấp' : task.priority === 'Medium' ? 'Trung' : 'Thường'}
-        </span>
+// Sub Component: Card Tác vụ Chất lượng — Hiện Mục tiêu, Cán bộ phụ trách, Cảnh báo quá hạn, Nhân bản & Đẩy BC ngày
+function TaskCard({
+  task,
+  todayYmd,
+  onToggle,
+  onDelete,
+  onEdit,
+  onDuplicate,
+  onPushDailyLog
+}: {
+  task: QualityTask;
+  todayYmd?: string;
+  onToggle: (id: string) => void;
+  onDelete: (id: string) => void;
+  onEdit: (task: QualityTask) => void;
+  onDuplicate?: (task: QualityTask) => void;
+  onPushDailyLog?: (task: QualityTask) => void;
+  key?: string;
+}) {
+  const refToday = todayYmd || getLocalYmd(new Date());
+  let deadlineDiffDays: number | null = null;
+  if (task.status !== 'Completed' && task.deadline && /^\d{4}-\d{2}-\d{2}$/.test(task.deadline.trim())) {
+    const d1 = new Date(`${refToday}T00:00:00`).getTime();
+    const d2 = new Date(`${task.deadline.trim()}T00:00:00`).getTime();
+    if (!isNaN(d1) && !isNaN(d2)) {
+      deadlineDiffDays = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+    }
+  }
+  const isOverdue = deadlineDiffDays !== null && deadlineDiffDays < 0;
+  const isDueSoon = deadlineDiffDays !== null && deadlineDiffDays >= 0 && deadlineDiffDays <= 1;
 
-        <div className="flex items-center gap-1.5 shrink-0 opacity-85 group-hover:opacity-100 transition-opacity">
-          <button
-            onClick={() => onEdit(task)}
-            className="p-1 text-slate-400 hover:text-indigo-600 hover:bg-slate-100 rounded transition duration-150 cursor-pointer flex items-center justify-center"
-            title="Sửa đổi tác vụ chất lượng"
+  return (
+    <div
+      className={`rounded-xl p-3.5 shadow-xs hover:shadow-md transition-all duration-200 relative group space-y-2 border-2 ${
+        isOverdue
+          ? 'bg-rose-50/30 border-rose-300 hover:border-rose-400'
+          : isDueSoon
+            ? 'bg-amber-50/20 border-amber-300 hover:border-amber-400'
+            : 'bg-white border-slate-200 hover:border-blue-400'
+      }`}
+    >
+      {/* Hàng 1: Mức ưu tiên + Cảnh báo hạn + Nút thao tác */}
+      <div className="flex justify-between items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1">
+          <span
+            className={`px-2 py-0.5 text-[9.5px] font-extrabold uppercase rounded-md border ${
+              task.priority === 'High'
+                ? 'bg-rose-50 border-rose-300 text-rose-700'
+                : task.priority === 'Medium'
+                  ? 'bg-amber-50 border-amber-300 text-amber-800'
+                  : 'bg-slate-100 border-slate-300 text-slate-600'
+            }`}
           >
-            <Edit className="w-3.5 h-3.5 text-indigo-600" />
+            {task.priority === 'High' ? 'Khẩn cấp' : task.priority === 'Medium' ? 'Trung' : 'Thường'}
+          </span>
+          {isOverdue && (
+            <span className="px-1.5 py-0.5 text-[9.5px] font-extrabold rounded-md bg-rose-600 text-white">
+              Quá hạn {Math.abs(deadlineDiffDays!)} ngày
+            </span>
+          )}
+          {!isOverdue && isDueSoon && (
+            <span className="px-1.5 py-0.5 text-[9.5px] font-extrabold rounded-md bg-amber-500 text-white">
+              {deadlineDiffDays === 0 ? 'Hạn hôm nay' : 'Còn 1 ngày'}
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-0.5 shrink-0 opacity-90 group-hover:opacity-100 transition-opacity">
+          {onPushDailyLog && (
+            <button
+              type="button"
+              onClick={() => onPushDailyLog(task)}
+              className="p-1 text-emerald-700 hover:bg-emerald-50 rounded transition cursor-pointer"
+              title="Đẩy sang Báo cáo ngày QLCL"
+            >
+              <Send className="w-3.5 h-3.5" />
+            </button>
+          )}
+          {onDuplicate && (
+            <button
+              type="button"
+              onClick={() => onDuplicate(task)}
+              className="p-1 text-blue-600 hover:bg-blue-50 rounded transition cursor-pointer"
+              title="Nhân bản tác vụ này"
+            >
+              <Copy className="w-3.5 h-3.5" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onEdit(task)}
+            className="p-1 text-blue-600 hover:bg-blue-50 rounded transition cursor-pointer"
+            title="Sửa tác vụ"
+          >
+            <Edit className="w-3.5 h-3.5" />
           </button>
           <button
+            type="button"
             onClick={() => onDelete(task.id)}
-            className="p-1 text-slate-400 hover:text-rose-600 hover:bg-slate-100 rounded transition duration-150 cursor-pointer flex items-center justify-center"
-            title="Xoá bỏ tác vụ"
+            className="p-1 text-rose-600 hover:bg-rose-50 rounded transition cursor-pointer"
+            title="Xóa tác vụ"
           >
-            <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+            <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
-      <div className="text-[11.5px] font-extrabold text-slate-800 leading-snug">
+      {/* Hàng 2: Nội dung công việc */}
+      <div className="text-xs font-extrabold text-slate-900 leading-snug">
         {task.title}
       </div>
 
-      {task.modelOrSupplier && (
-        <span className="inline-flex items-center gap-1 text-[9.5px] font-black text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100 leading-none">
-          🏷️ {task.modelOrSupplier}
-        </span>
+      {/* Hàng 3: Mục tiêu cần đạt */}
+      {task.target && (
+        <div className="text-[11px] font-semibold text-blue-900 bg-blue-50/80 border border-blue-200 rounded-lg px-2 py-1.5 flex items-start gap-1.5 leading-snug">
+          <Target className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
+          <span><strong className="text-blue-700">Mục tiêu:</strong> {task.target}</span>
+        </div>
       )}
 
-      <div className="h-px bg-slate-100"></div>
+      {/* Hàng 4: Người phụ trách + Model / NCC */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {task.assignee && (
+          <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-300">
+            <User className="w-3 h-3 text-blue-600" />
+            {task.assignee}
+          </span>
+        )}
+        {task.modelOrSupplier && (
+          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
+            {task.modelOrSupplier}
+          </span>
+        )}
+        {task.pushedToDailyLogDate && (
+          <span className="inline-flex items-center gap-1 text-[9.5px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+            ✓ Đã đẩy BC ({task.pushedToDailyLogDate})
+          </span>
+        )}
+      </div>
 
+      {/* Ghi chú tiến độ (nếu có) */}
+      {task.notes && (
+        <div className="text-[10.5px] text-slate-600 bg-slate-50 border border-slate-200 rounded-md px-2 py-1 italic leading-snug">
+          {task.notes}
+        </div>
+      )}
+
+      <div className="h-px bg-slate-200/80"></div>
+
+      {/* Hàng cuối: Hạn chót + Nút đổi trạng thái */}
       <div className="flex justify-between items-center gap-2">
         <div className="space-y-0.5">
-          <span className="text-[10px] text-slate-400 block font-normal">Hạn chót:</span>
-          <span className="text-[10px] font-mono text-slate-500 font-extrabold block">
+          <span className="text-[10px] text-slate-500 block font-medium">Hạn chót:</span>
+          <span className={`text-[10.5px] font-mono font-extrabold block ${isOverdue ? 'text-rose-700' : 'text-slate-700'}`}>
             {task.deadline}
           </span>
         </div>
 
         <button
+          type="button"
           onClick={() => onToggle(task.id)}
-          className={`px-3 py-1 text-[10px] font-black rounded-lg transition-all border flex items-center gap-1 cursor-pointer ${task.status === 'Completed'
+          className={`px-2.5 py-1 text-[10.5px] font-extrabold rounded-lg transition-all border flex items-center gap-1 cursor-pointer ${
+            task.status === 'Completed'
               ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
               : task.status === 'In_Progress'
-                ? 'bg-amber-50 text-amber-850 border-amber-300 animate-pulse'
-                : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100/80'
-            }`}
+                ? 'bg-amber-50 text-amber-800 border-amber-300'
+                : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
+          }`}
         >
           {task.status === 'Completed' ? (
             <>
@@ -6199,12 +7345,10 @@ function TaskCard({ task, onToggle, onDelete, onEdit }: { task: QualityTask; onT
             </>
           ) : task.status === 'In_Progress' ? (
             <>
-              <Clock className="w-3 h-3 text-amber-500" /> Đang làm
+              <Clock className="w-3 h-3 text-amber-600" /> Đang làm
             </>
           ) : (
-            <>
-              Chưa làm
-            </>
+            <>Chưa làm</>
           )}
         </button>
       </div>
@@ -6218,13 +7362,17 @@ function ZoomedColumnContent({
   zoomedColumn,
   onToggle,
   onDelete,
-  onEdit
+  onEdit,
+  onDuplicate,
+  onPushDailyLog
 }: {
   details: { title: string; tasks: QualityTask[]; icon: any };
   zoomedColumn: 'backlog' | 'capa' | 'ptsp' | 'coordination' | 'eco';
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
   onEdit: (task: QualityTask) => void;
+  onDuplicate?: (task: QualityTask) => void;
+  onPushDailyLog?: (task: QualityTask) => void;
 }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
@@ -6448,6 +7596,8 @@ function ZoomedColumnContent({
                       onToggle={onToggle}
                       onDelete={onDelete}
                       onEdit={onEdit}
+                      onDuplicate={onDuplicate}
+                      onPushDailyLog={onPushDailyLog}
                     />
                   ))}
                 </div>
@@ -6478,9 +7628,14 @@ function ZoomedColumnContent({
                               {task.priority === 'High' ? 'Khẩn cấp' : task.priority === 'Medium' ? 'Trung' : 'Thường'}
                             </span>
                           </td>
-                          {/* Title */}
-                          <td className="px-4 py-3 text-[11px] font-extrabold text-slate-800 leading-snug min-w-[450px]">
-                            {task.title}
+                          {/* Title & Target */}
+                          <td className="px-4 py-3 text-xs font-extrabold text-slate-900 leading-snug min-w-[450px]">
+                            <div>{task.title}</div>
+                            {task.target && (
+                              <div className="mt-1 text-[11px] font-semibold text-blue-800 bg-blue-50 border border-blue-200 rounded px-2 py-0.5 inline-block">
+                                Mục tiêu: {task.target}
+                              </div>
+                            )}
                           </td>
                           {/* Assignee */}
                           <td className="whitespace-nowrap px-4 py-3 text-[11px] text-slate-600 font-bold">
