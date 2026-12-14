@@ -3318,7 +3318,7 @@ export default function QualityPlanning({
     }
 
     const formatPriorityVi = (p?: string) =>
-      p === 'High' ? 'Khẩn cấp' : p === 'Low' ? 'Thấp' : 'Trung bình';
+      p === 'High' ? 'A' : p === 'Low' ? 'C' : 'B';
 
     const formatTaskStatusForExcel = (t: QualityTask) => {
       const ov = isTaskOverdue(t);
@@ -6405,9 +6405,9 @@ export default function QualityPlanning({
                 className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 focus:bg-white focus:border-blue-600"
               >
                 <option value="All">Ưu tiên: Tất cả</option>
-                <option value="High">Khẩn cấp</option>
-                <option value="Medium">Trung bình</option>
-                <option value="Low">Thấp</option>
+                <option value="High">Mức A (Khẩn cấp)</option>
+                <option value="Medium">Mức B (Trung bình)</option>
+                <option value="Low">Mức C (Thấp)</option>
               </select>
               {hasActiveTaskFilters && (
                 <button
@@ -6468,11 +6468,12 @@ export default function QualityPlanning({
                   <thead className="bg-slate-100 border-b-2 border-slate-300 text-slate-700 text-xs font-extrabold uppercase">
                     <tr>
                       <th className="p-3 w-10 text-center">STT</th>
-                      <th className="p-3">Nội dung công việc &amp; Mục tiêu</th>
+                      <th className="p-3">Nội dung công việc</th>
+                      <th className="p-3 w-64">Mục tiêu</th>
                       <th className="p-3 w-40">Phân ban / Đối tượng</th>
-                      <th className="p-3 w-36">Phụ trách</th>
+                      <th className="p-3 w-28">Phụ trách</th>
                       <th className="p-3 w-28 text-center">Hạn chót</th>
-                      <th className="p-3 w-24 text-center">Ưu tiên</th>
+                      <th className="p-3 w-20 text-center">Ưu tiên</th>
                       <th className="p-3 w-28 text-center">Trạng thái</th>
                       <th className="p-3 w-28 text-center">Thao tác</th>
                     </tr>
@@ -6499,7 +6500,7 @@ export default function QualityPlanning({
                       return Object.entries(groups).map(([groupTitle, items]) => (
                         <Fragment key={`grp-wrap-${groupTitle}`}>
                           <tr className="bg-blue-50/70 border-y border-blue-200">
-                            <td colSpan={8} className="px-3 py-2 text-xs font-extrabold text-blue-900">
+                            <td colSpan={9} className="px-3 py-2 text-xs font-extrabold text-blue-900">
                               {groupTitle} <span className="font-mono text-blue-600 ml-1">({items.length} việc)</span>
                             </td>
                           </tr>
@@ -6511,14 +6512,15 @@ export default function QualityPlanning({
                                 <td className="p-3 text-center font-mono font-bold text-slate-500">{rowIdx}</td>
                                 <td className="p-3">
                                   <div className="font-extrabold text-slate-900 leading-snug">{task.title}</div>
-                                  {task.target && (
-                                    <div className="mt-1 text-[11px] font-semibold text-blue-800 bg-blue-50/80 border border-blue-200 rounded-md px-2 py-1 inline-flex items-start gap-1">
-                                      <Target className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
-                                      <span><strong>Mục tiêu:</strong> {task.target}</span>
-                                    </div>
-                                  )}
                                   {task.notes && (
                                     <div className="mt-1 text-[11px] text-slate-500 italic">Ghi chú: {task.notes}</div>
+                                  )}
+                                </td>
+                                <td className="p-3 text-xs font-semibold text-blue-900 leading-snug">
+                                  {task.target ? (
+                                    <span>{task.target}</span>
+                                  ) : (
+                                    <span className="text-slate-300 font-normal">—</span>
                                   )}
                                 </td>
                                 <td className="p-3">
@@ -6541,14 +6543,17 @@ export default function QualityPlanning({
                                   )}
                                 </td>
                                 <td className="p-3 text-center">
-                                  <span className={`px-2 py-0.5 text-[10px] font-extrabold uppercase rounded-md border ${
-                                    task.priority === 'High'
-                                      ? 'bg-rose-50 border-rose-300 text-rose-700'
-                                      : task.priority === 'Medium'
-                                        ? 'bg-amber-50 border-amber-300 text-amber-800'
-                                        : 'bg-slate-100 border-slate-300 text-slate-600'
-                                  }`}>
-                                    {task.priority === 'High' ? 'Khẩn cấp' : task.priority === 'Medium' ? 'Trung' : 'Thường'}
+                                  <span
+                                    title={task.priority === 'High' ? 'Mức A — Khẩn cấp' : task.priority === 'Medium' ? 'Mức B — Trung bình' : 'Mức C — Thấp'}
+                                    className={`inline-flex items-center justify-center w-7 h-6 text-xs font-black uppercase rounded-md border ${
+                                      task.priority === 'High'
+                                        ? 'bg-rose-50 border-rose-300 text-rose-700'
+                                        : task.priority === 'Medium'
+                                          ? 'bg-amber-50 border-amber-300 text-amber-800'
+                                          : 'bg-slate-100 border-slate-300 text-slate-600'
+                                    }`}
+                                  >
+                                    {task.priority === 'High' ? 'A' : task.priority === 'Medium' ? 'B' : 'C'}
                                   </span>
                                 </td>
                                 <td className="p-3 text-center">
@@ -6891,9 +6896,9 @@ export default function QualityPlanning({
                       onChange={(e) => setNewTaskPriority(e.target.value as any)}
                       className="w-full px-3 py-2 border rounded-lg border-slate-300 text-xs font-bold text-slate-800 bg-white focus:border-blue-600"
                     >
-                      <option value="High">Khẩn cấp (HIGH)</option>
-                      <option value="Medium">Trung bình (MEDIUM)</option>
-                      <option value="Low">Thấp (LOW)</option>
+                      <option value="High">Mức A — Khẩn cấp</option>
+                      <option value="Medium">Mức B — Trung bình</option>
+                      <option value="Low">Mức C — Thấp</option>
                     </select>
                   </div>
 
@@ -7416,7 +7421,8 @@ function TaskCard({
       <div className="flex justify-between items-center gap-1.5">
         <div className="flex flex-wrap items-center gap-1">
           <span
-            className={`px-2 py-0.5 text-[9.5px] font-extrabold uppercase rounded-md border ${
+            title={task.priority === 'High' ? 'Mức A — Khẩn cấp' : task.priority === 'Medium' ? 'Mức B — Trung bình' : 'Mức C — Thấp'}
+            className={`px-2 py-0.5 text-[10px] font-black uppercase rounded-md border ${
               task.priority === 'High'
                 ? 'bg-rose-50 border-rose-300 text-rose-700'
                 : task.priority === 'Medium'
@@ -7424,7 +7430,7 @@ function TaskCard({
                   : 'bg-slate-100 border-slate-300 text-slate-600'
             }`}
           >
-            {task.priority === 'High' ? 'Khẩn cấp' : task.priority === 'Medium' ? 'Trung' : 'Thường'}
+            {task.priority === 'High' ? 'A' : task.priority === 'Medium' ? 'B' : 'C'}
           </span>
           {isOverdue && (
             <span className="px-1.5 py-0.5 text-[9.5px] font-extrabold rounded-md bg-rose-600 text-white">
@@ -7823,14 +7829,16 @@ function ZoomedColumnContent({
                         <tr key={task.id} className="hover:bg-slate-50/50 transition duration-150">
                           {/* Priority */}
                           <td className="whitespace-nowrap px-4 py-3">
-                            <span className={`inline-flex px-1.5 py-0.5 text-[8.5px] font-black uppercase rounded-md font-mono border ${task.priority === 'High'
-                                ? 'bg-rose-50 border-rose-200 text-rose-700'
-                                : task.priority === 'Medium'
-                                  ? 'bg-amber-50 border-amber-200 text-amber-700'
-                                  : 'bg-slate-50 border-slate-200 text-slate-600'
-                              }`}>
-                              {task.priority === 'High' ? 'Khẩn cấp' : task.priority === 'Medium' ? 'Trung' : 'Thường'}
-                            </span>
+                              <span
+                                title={task.priority === 'High' ? 'Mức A — Khẩn cấp' : task.priority === 'Medium' ? 'Mức B — Trung bình' : 'Mức C — Thấp'}
+                                className={`inline-flex items-center justify-center w-6 h-5 text-[11px] font-black uppercase rounded-md border ${task.priority === 'High'
+                                  ? 'bg-rose-50 border-rose-200 text-rose-700'
+                                  : task.priority === 'Medium'
+                                    ? 'bg-amber-50 border-amber-200 text-amber-700'
+                                    : 'bg-slate-50 border-slate-200 text-slate-600'
+                                }`}>
+                                {task.priority === 'High' ? 'A' : task.priority === 'Medium' ? 'B' : 'C'}
+                              </span>
                           </td>
                           {/* Title & Target */}
                           <td className="px-4 py-3 text-xs font-extrabold text-slate-900 leading-snug min-w-[450px]">
