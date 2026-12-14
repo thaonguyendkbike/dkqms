@@ -1535,13 +1535,32 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                           </td>
                           <td className="p-2 text-slate-900">
                             <div className="font-semibold">{task.title}</div>
+                            {(task as any).target && (
+                              <div className="text-[11px] font-semibold text-blue-700 mt-0.5">
+                                Mục tiêu: {(task as any).target}
+                              </div>
+                            )}
                             {(task.modelOrSupplier || task.notes) && (
                               <div className="text-[11px] text-slate-500">
                                 {[task.modelOrSupplier, task.notes].filter(Boolean).join(' • ')}
                               </div>
                             )}
                           </td>
-                          <td className="p-2 text-slate-700 whitespace-nowrap">{task.assignee || '--'}</td>
+                          <td className="p-2 text-slate-700 whitespace-nowrap font-semibold" title={task.assignee || ''}>
+                            {task.assignee
+                              ? task.assignee
+                                  .split(/[,;/|+&]+/)
+                                  .map((s: string) => {
+                                    const t = s.trim();
+                                    const lower = t.toLowerCase();
+                                    if (!t || lower.startsWith('phòng ') || lower.startsWith('ban ') || lower.startsWith('tổ ')) return t;
+                                    const parts = t.split(/\s+/);
+                                    return parts.length >= 2 ? parts[parts.length - 1] : t;
+                                  })
+                                  .filter(Boolean)
+                                  .join(', ')
+                              : '--'}
+                          </td>
                           <td className="p-2 text-center text-slate-700 whitespace-nowrap">
                             {task.deadline ? formatDateStrVi(task.deadline) : task.week || '--'}
                           </td>
