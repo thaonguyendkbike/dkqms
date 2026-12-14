@@ -2574,7 +2574,8 @@ export default function QualityPlanning({
           type === 'table-data-model-plan' ||
           type === 'table-data-supplier-plan' ||
           type === 'table-data-plan-target' ||
-          type === 'table-data-log';
+          type === 'table-data-log' ||
+          type === 'table-data-task-v2';
         const isZebra = isDataType && dataStripeIdx % 2 === 1;
         if (isDataType) dataStripeIdx++;
         else if (type === 'table-header' || type === 'section-heading') dataStripeIdx = 0;
@@ -2704,6 +2705,43 @@ export default function QualityPlanning({
               const val = rowInfo?.pctVal || 0;
               cell.s.fill = { fgColor: { rgb: val === 100 ? "D1FAE5" : (val >= 50 ? "DBEAFE" : "FEF3C7") } };
               cell.s.font = { name: "Arial", sz: 9.2, bold: true, color: { rgb: val === 100 ? "065F46" : (val >= 50 ? "1E40AF" : "92400E") } };
+            }
+          } else if (type === 'summary-strip') {
+            cell.s = {
+              fill: { fgColor: { rgb: "EFF6FF" } },
+              font: { name: "Arial", sz: 9.5, bold: true, color: { rgb: "1E3A8A" } },
+              alignment: { horizontal: "center", vertical: "center", wrapText: true },
+              border: {
+                top: { style: "thin", color: { rgb: "93C5FD" } },
+                bottom: { style: "thin", color: { rgb: "93C5FD" } },
+                left: { style: "thin", color: { rgb: "93C5FD" } },
+                right: { style: "thin", color: { rgb: "93C5FD" } }
+              }
+            };
+          } else if (type === 'table-data-task-v2') {
+            const isCenterCol = c === 0 || c === 1 || c === 4 || c === 5 || c === 6 || c === 7;
+            cell.s = {
+              fill: isZebra ? { fgColor: { rgb: COLOR_BG_LIGHT } } : undefined,
+              font: { name: "Arial", sz: 9.5, bold: c === 2, color: { rgb: c === 3 ? "1E40AF" : "0F172A" } },
+              alignment: { horizontal: isCenterCol ? "center" : "left", vertical: "center", wrapText: true },
+              border: cellBordersNormal
+            };
+            if (c === 7) {
+              const isOv = Boolean(rowInfo?.isOverdue);
+              const val = rowInfo?.pctVal || 0;
+              if (isOv) {
+                cell.s.fill = { fgColor: { rgb: "FEE2E2" } };
+                cell.s.font = { name: "Arial", sz: 9.2, bold: true, color: { rgb: "B91C1C" } };
+              } else if (val === 100) {
+                cell.s.fill = { fgColor: { rgb: "D1FAE5" } };
+                cell.s.font = { name: "Arial", sz: 9.2, bold: true, color: { rgb: "065F46" } };
+              } else if (val >= 50) {
+                cell.s.fill = { fgColor: { rgb: "DBEAFE" } };
+                cell.s.font = { name: "Arial", sz: 9.2, bold: true, color: { rgb: "1E40AF" } };
+              } else {
+                cell.s.fill = { fgColor: { rgb: "FEF3C7" } };
+                cell.s.font = { name: "Arial", sz: 9.2, bold: true, color: { rgb: "92400E" } };
+              }
             }
           } else if (type === 'signature-label') {
             cell.s = {
@@ -3197,10 +3235,10 @@ export default function QualityPlanning({
     // Bao gồm 5 phân mục:
     //   I.   Công việc tồn đọng QMS (Backlogs)
     //   II.  Biên bản khắc phục CAPA đang mở (Open CAPAs)
-    //   III. Dự án phát triển xe mới (PTSP)
-    //   IV.  Kế hoạch phối hợp liên phòng ban (Coordinations)
-    //   V.   Cải tiến kỹ thuật & Thay đổi vật liệu (ECO)
     // =========================================================================
+    // SHEET 3: BẢNG PHÂN BAN & QUẢN LÝ TÁC VỤ CHẤT LƯỢNG (9 CỘT — CÓ MỤC TIÊU, GHI CHÚ & CẢNH BÁO QUÁ HẠN)
+    // =========================================================================
+    const COLS3 = 9;
     const aoaData3: any[][] = [];
     const rowTracker3: any[] = [];
     const merges3: any[] = [];
@@ -3209,163 +3247,227 @@ export default function QualityPlanning({
       merges3.push({ s: { r: sr, c: sc }, e: { r: er, c: ec } });
     }
 
-    // Company Header (8 cột: 0..3 bên trái, 4..7 bên phải)
-    aoaData3.push(["CÔNG TY TNHH XE ĐIỆN DK VIỆT NHẬT", "", "", "", "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "", "", ""]);
+    const formatPriorityVi = (p?: string) =>
+      p === 'High' ? 'Khẩn cấp' : p === 'Low' ? 'Thấp' : 'Trung bình';
+
+    const formatTaskStatusForExcel = (t: QualityTask) => {
+      const ov = isTaskOverdue(t);
+      const prio = formatPriorityVi(t.priority);
+      const stLabel = t.status === 'Completed' ? 'Đã xong' : t.status === 'In_Progress' ? 'Đang làm' : 'Chưa làm';
+      const pctVal = t.status === 'Completed' ? 100 : t.status === 'In_Progress' ? 50 : 0;
+      return {
+        text: ov ? `${prio} | ${stLabel} (QUÁ HẠN)` : `${prio} | ${stLabel}`,
+        pctVal,
+        isOverdue: ov
+      };
+    };
+
+    const taskTableHeaderRow3 = [
+      "STT",
+      "Mã tác vụ",
+      "Nội dung công việc",
+      "Mục tiêu / Kết quả cần đạt",
+      "Dòng xe / Nhà cung cấp",
+      "Cán bộ phụ trách",
+      "Hạn hoàn thành",
+      "Ưu tiên & Trạng thái",
+      "Ghi chú tiến độ / Vướng mắc"
+    ];
+
+    // Company Header (9 cột: 0..3 bên trái, 4..8 bên phải)
+    aoaData3.push(["CÔNG TY TNHH XE ĐIỆN DK VIỆT NHẬT — DKBike", "", "", "", "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "", "", "", ""]);
     rowTracker3.push({ type: 'header-company' });
     addMerge3(0, 0, 0, 3);
-    addMerge3(0, 4, 0, 7);
+    addMerge3(0, 4, 0, 8);
 
-    aoaData3.push(["Phòng: Quản lý Chất lượng (QLCL) - DK QMS", "", "", "", "Độc lập - Tự do - Hạnh phúc", "", "", ""]);
+    aoaData3.push(["Phòng Quản lý chất lượng (QLCL / DK QMS) • Xe cho cả gia đình", "", "", "", "Độc lập - Tự do - Hạnh phúc", "", "", "", ""]);
     rowTracker3.push({ type: 'header-slogan' });
     addMerge3(1, 0, 1, 3);
-    addMerge3(1, 4, 1, 7);
+    addMerge3(1, 4, 1, 8);
 
-    const codeForm3 = `Hệ thống tracking: BM-DKB-TASK-BOARDS-${selectedMonth}`;
-    aoaData3.push([codeForm3, "", "", "", dateStrLoc, "", "", ""]);
+    const codeForm3 = `Mã biểu mẫu: BM-DKB-TASK-BOARDS-${selectedMonth}/${selectedYear}`;
+    aoaData3.push([codeForm3, "", "", "", dateStrLoc, "", "", "", ""]);
     rowTracker3.push({ type: 'header-meta' });
     addMerge3(2, 0, 2, 3);
-    addMerge3(2, 4, 2, 7);
+    addMerge3(2, 4, 2, 8);
 
     // Spacer
-    aoaData3.push(new Array(8).fill(""));
+    aoaData3.push(new Array(COLS3).fill(""));
     rowTracker3.push({ type: 'spacer' });
 
     // Main Title & Subtitle
-    aoaData3.push(["KHU VỰC PHÂN BAN & QUẢN LÝ TÁC VỤ HÀNH ĐỘNG CHẤT LƯỢNG (QUALITY ACTIONS TRACKER)", "", "", "", "", "", "", ""]);
+    aoaData3.push(["KHU VỰC PHÂN BAN & QUẢN LÝ TÁC VỤ HÀNH ĐỘNG CHẤT LƯỢNG (QUALITY ACTIONS TRACKER)", "", "", "", "", "", "", "", ""]);
     rowTracker3.push({ type: 'main-title' });
-    addMerge3(4, 0, 4, 7);
+    addMerge3(4, 0, 4, 8);
 
-    aoaData3.push([`Hành động thực thi chu kỳ: ${curPeriodLabel} | Công việc tồn đọng • Biên bản CAPA mở • Phát triển xe mới (PTSP) • Phối hợp liên ban • Cải tiến kỹ thuật (ECO)`, "", "", "", "", "", "", ""]);
+    aoaData3.push([`Chu kỳ thực hiện: ${curPeriodLabel} | Công việc tồn đọng • Biên bản CAPA mở • Phát triển xe mới (PTSP) • Phối hợp liên ban • Cải tiến kỹ thuật (ECO)`, "", "", "", "", "", "", "", ""]);
     rowTracker3.push({ type: 'main-subtitle' });
-    addMerge3(5, 0, 5, 7);
+    addMerge3(5, 0, 5, 8);
+
+    // Thanh tổng kết tiến độ kỳ
+    aoaData3.push([
+      `TỔNG HỢP TIẾN ĐỘ KỲ:  Tổng ${periodTaskStats.total} tác vụ  •  Đã xong: ${periodTaskStats.completed} (${periodTaskStats.pct}%)  •  Đang làm: ${periodTaskStats.inProgress}  •  Chưa làm: ${periodTaskStats.pending}  •  Quá hạn: ${periodTaskStats.overdue}`,
+      "", "", "", "", "", "", "", ""
+    ]);
+    rowTracker3.push({ type: 'summary-strip' });
+    addMerge3(6, 0, 6, 8);
 
     // Spacer
-    aoaData3.push(new Array(8).fill(""));
+    aoaData3.push(new Array(COLS3).fill(""));
     rowTracker3.push({ type: 'spacer' });
 
     // -------------------------------------------------------------------------
     // PHẦN I: CÔNG VIỆC TỒN ĐỌNG QMS (BACKLOGS)
     // -------------------------------------------------------------------------
-    aoaData3.push(["I. CÔNG VIỆC TỒN ĐỌNG QMS CHƯA HOÀN THÀNH - ĐANG TRONG TIẾN TRÌNH (QMS BACKLOGS)", "", "", "", "", "", "", ""]);
-    rowTracker3.push({ type: 'section-heading', bgColor: '1E293B' });
-    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 7);
+    aoaData3.push(["I. CÔNG VIỆC TỒN ĐỌNG QMS (BACKLOGS)", "", "", "", "", "", "", "", ""]);
+    rowTracker3.push({ type: 'section-heading' });
+    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 8);
 
-    aoaData3.push(["STT", "Mã tác vụ", "Chi tiết công việc tồn đọng / Chỉ đạo hành động dở dang", "Người phụ trách", "Thời hạn hoàn thành", "Mức độ ưu tiên", "Trạng thái thực thi", "Phân nhóm QMS"]);
+    aoaData3.push(taskTableHeaderRow3);
     rowTracker3.push({ type: 'table-header' });
 
-    const backlogTasksForExport = currentMonthTasks.filter(t => t.section === 'backlog' && t.status !== 'Completed' && t.status !== 'Finished' && !t.title.includes('[Tự động OQC]'));
-
-    if (backlogTasksForExport.length === 0) {
-      aoaData3.push(["-", "Tuyệt vời! Không có công việc tồn đọng dở dang nào chưa đạt trong kỳ này.", "", "", "", "", "", ""]);
+    if (backlogTasks.length === 0) {
+      aoaData3.push(["-", "Không có công việc tồn đọng nào trong kỳ này.", "", "", "", "", "", "", ""]);
       rowTracker3.push({ type: 'table-data-empty' });
-      addMerge3(aoaData3.length - 1, 1, aoaData3.length - 1, 7);
+      addMerge3(aoaData3.length - 1, 1, aoaData3.length - 1, 8);
     } else {
-      backlogTasksForExport.forEach((item, idx) => {
-        let grStr = "Tồn đọng sụt sạt";
-        if (item.modelOrSupplier) grStr = `Tồn đọng (${item.modelOrSupplier})`;
-
-        const isInProgress = item.status === 'In_Progress' || item.status === 'In Progress' || item.status === 'Developing';
-        const statusText = isInProgress ? "Đang xử lý dở dang" : "Chờ kích hoạt xử lý";
-
+      backlogTasks.forEach((item, idx) => {
+        const st = formatTaskStatusForExcel(item);
         aoaData3.push([
           idx + 1,
           item.id,
-          item.target ? `${item.title}\n[Mục tiêu: ${item.target}]` : item.title,
-          item.assignee,
+          item.title,
+          item.target || "Hoàn thành dứt điểm đúng hạn",
+          item.modelOrSupplier || "—",
+          item.assignee || "Phòng QLCL",
           item.deadline || "Trong kỳ",
-          item.priority,
-          statusText,
-          grStr
+          st.text,
+          item.notes || ""
         ]);
-        rowTracker3.push({ type: 'table-data-log', pctVal: isInProgress ? 50 : 0 });
+        rowTracker3.push({ type: 'table-data-task-v2', pctVal: st.pctVal, isOverdue: st.isOverdue });
       });
     }
 
-    // Spacer
-    aoaData3.push(new Array(8).fill(""));
+    aoaData3.push(new Array(COLS3).fill(""));
     rowTracker3.push({ type: 'spacer' });
 
     // -------------------------------------------------------------------------
-    // PHẦN II: BIÊN BẢN CAPA ĐANG MỞ (OPEN CAPAS)
+    // PHẦN II: BIÊN BẢN CAPA ĐANG MỞ (OPEN CAPAS) — GỘP CẢ TÁC VỤ CAPA TRONG KẾ HOẠCH & HỒ SƠ CAPA
     // -------------------------------------------------------------------------
-    aoaData3.push(["II. DANH SÁCH BIÊN BẢN KHẮC PHỤC CAPA ĐANG MỞ (OPEN CAPAS - TIÊU CHUẨN ISO 9001:2015)", "", "", "", "", "", "", ""]);
-    rowTracker3.push({ type: 'section-heading', bgColor: '4C0519' });
-    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 7);
+    aoaData3.push(["II. BIÊN BẢN KHẮC PHỤC & PHÒNG NGỪA CAPA ĐANG MỞ (ISO 9001:2015)", "", "", "", "", "", "", "", ""]);
+    rowTracker3.push({ type: 'section-heading' });
+    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 8);
 
-    aoaData3.push(["STT", "Mã biên bản", "Mô tả sự cố / Vấn đề phát hiện", "Cán bộ chịu trách nhiệm", "Thời hạn hoàn thành", "Phân tích nguyên nhân cốt lõi", "Biện pháp khắc phục chi tiết", "Trạng thái thực thi"]);
+    aoaData3.push(taskTableHeaderRow3);
     rowTracker3.push({ type: 'table-header' });
 
-    let activeCapas: any[] = [];
+    const capaExportRows: {
+      id: string;
+      title: string;
+      target: string;
+      ref: string;
+      assignee: string;
+      deadline: string;
+      statusText: string;
+      pctVal: number;
+      isOverdue: boolean;
+      notes: string;
+    }[] = [];
+    const seenCapaKeys = new Set<string>();
+
+    // 2a. Các tác vụ CAPA trong bảng kế hoạch kỳ này
+    openCapaTasks.forEach(item => {
+      const key = (item.title || '').trim().toLowerCase();
+      seenCapaKeys.add(key);
+      const st = formatTaskStatusForExcel(item);
+      capaExportRows.push({
+        id: item.id,
+        title: item.title,
+        target: item.target || "Khắc phục triệt để và đóng biên bản CAPA",
+        ref: item.modelOrSupplier || "—",
+        assignee: item.assignee || "Phòng QLCL",
+        deadline: item.deadline || "Trong kỳ",
+        statusText: st.text,
+        pctVal: st.pctVal,
+        isOverdue: st.isOverdue,
+        notes: item.notes || ""
+      });
+    });
+
+    // 2b. Bổ sung các hồ sơ CAPA mở trong dk_capas cùng tháng/năm nếu chưa có
     try {
       const savedCapasStr = localStorage.getItem('dk_capas');
       if (savedCapasStr) {
         const parsed = JSON.parse(savedCapasStr);
         if (Array.isArray(parsed)) {
-          activeCapas = parsed.filter((c: any) => {
+          parsed.forEach((c: any) => {
             const statusStr = (c.Status || c.status || '').toLowerCase();
             const isOpen = !statusStr.includes('đóng') && !statusStr.includes('closed') && !statusStr.includes('đã đạt');
-            if (!isOpen) return false;
-
-            let mValue = selectedMonth;
-            let yValue = selectedYear;
-            const due = c.DueDate || c.targetDate;
-            if (due && typeof due === 'string') {
-              const matchesYMD = due.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-              const matchesDMY = due.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-              if (matchesYMD) {
-                mValue = Number(matchesYMD[2]);
-                yValue = Number(matchesYMD[1]);
-              } else if (matchesDMY) {
-                mValue = Number(matchesDMY[2]);
-                yValue = Number(matchesDMY[3]);
-              }
-            }
-            return mValue === selectedMonth && yValue === selectedYear;
+            if (!isOpen) return;
+            const due = c.DueDate || c.targetDate || '';
+            const { month: mVal, year: yVal } = parseDateYearMonth(due, selectedMonth, selectedYear);
+            if (mVal !== selectedMonth || yVal !== selectedYear) return;
+            const titleStr = c.Issue || c.title || "Xử lý biên bản CAPA";
+            if (seenCapaKeys.has(titleStr.trim().toLowerCase())) return;
+            seenCapaKeys.add(titleStr.trim().toLowerCase());
+            const isOv = Boolean(due && /^\d{4}-\d{2}-\d{2}$/.test(due) && due < todayYmd);
+            capaExportRows.push({
+              id: String(c.CAPAID || c.id || "CAPA"),
+              title: titleStr,
+              target: c.Correction || c.actions || c.CorrectiveAction || "Khắc phục triệt để và đóng CAPA",
+              ref: [c.modelName || c.model, c.supplierName || c.supplier].filter(Boolean).join(" | ") || "—",
+              assignee: c.Owner || c.assignee || "Phòng QLCL",
+              deadline: due || "Trong kỳ",
+              statusText: isOv ? `Khẩn cấp | ${c.Status || c.status || 'Mở'} (QUÁ HẠN)` : `Khẩn cấp | ${c.Status || c.status || 'Mở'}`,
+              pctVal: statusStr.includes('đang') ? 50 : 0,
+              isOverdue: isOv,
+              notes: c.RootCause || c.rootCause ? `Nguyên nhân: ${c.RootCause || c.rootCause}` : ""
+            });
           });
         }
       }
     } catch (_) { }
 
-    if (activeCapas.length === 0) {
-      aoaData3.push(["-", "Tuyệt vời! Không có hồ sơ CAPA lỗi sụt sạt nào chưa xử lý dứt điểm trong kỳ này.", "", "", "", "", "", ""]);
+    if (capaExportRows.length === 0) {
+      aoaData3.push(["-", "Không có biên bản CAPA mở nào trong kỳ này.", "", "", "", "", "", "", ""]);
       rowTracker3.push({ type: 'table-data-empty' });
-      addMerge3(aoaData3.length - 1, 1, aoaData3.length - 1, 7);
+      addMerge3(aoaData3.length - 1, 1, aoaData3.length - 1, 8);
     } else {
-      activeCapas.forEach((item, idx) => {
+      capaExportRows.forEach((row, idx) => {
         aoaData3.push([
           idx + 1,
-          item.CAPAID || item.id,
-          item.Issue || item.title || "Sụt sạt lắp ráp",
-          item.Owner || item.assignee || "Phòng QLCL",
-          item.DueDate || item.targetDate || "Trong chu kỳ",
-          item.RootCause || item.rootCause || "Chờ phân tích 5-Why",
-          item.Correction || item.actions || item.CorrectiveAction || "Đang rà soát biện pháp",
-          item.Status || item.status || "Đang mở"
+          row.id,
+          row.title,
+          row.target,
+          row.ref,
+          row.assignee,
+          row.deadline,
+          row.statusText,
+          row.notes
         ]);
-        rowTracker3.push({ type: 'table-data-supplier-plan', pctVal: 30 });
+        rowTracker3.push({ type: 'table-data-task-v2', pctVal: row.pctVal, isOverdue: row.isOverdue });
       });
     }
 
-    // Spacer
-    aoaData3.push(new Array(8).fill(""));
+    aoaData3.push(new Array(COLS3).fill(""));
     rowTracker3.push({ type: 'spacer' });
 
     // -------------------------------------------------------------------------
     // PHẦN III: DỰ ÁN PHÁT TRIỂN XE MỚI (PTSP - NEW VEHICLES)
     // -------------------------------------------------------------------------
-    aoaData3.push(["III. DỰ ÁN PHÁT TRIỂN MẪU XE MỚI & TIẾN ĐỘ CHẠY MẪU HÀNG LOẠT (PTSP - R&D NEW VEHICLES)", "", "", "", "", "", "", ""]);
-    rowTracker3.push({ type: 'section-heading', bgColor: '1E1B4B' });
-    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 7);
+    aoaData3.push(["III. PHÁT TRIỂN SẢN PHẨM MỚI & ĐÁNH GIÁ MẪU (PTSP)", "", "", "", "", "", "", "", ""]);
+    rowTracker3.push({ type: 'section-heading' });
+    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 8);
 
-    aoaData3.push(["STT", "Mã nhiệm vụ", "Nội dung công việc phát triển / Chạy mẫu thử nghiệm xe mới", "Kỹ sư phụ trách", "Thời hạn hoàn thành", "Mức độ ưu tiên", "Trạng thái thực thi", "Dòng xe áp dụng"]);
+    aoaData3.push(taskTableHeaderRow3);
     rowTracker3.push({ type: 'table-header' });
 
     const ptspTasksForExport = currentMonthTasks.filter(t => t.section === 'ptsp');
 
     if (ptspTasksForExport.length === 0) {
-      aoaData3.push(["-", "Chưa phát sinh công việc quản trị phát triển xe mới (PTSP) nào cần thực hiện trong kỳ kế hoạch này.", "", "", "", "", "", ""]);
+      aoaData3.push(["-", "Chưa phát sinh tác vụ Phát triển sản phẩm (PTSP) nào trong kỳ này.", "", "", "", "", "", "", ""]);
       rowTracker3.push({ type: 'table-data-empty' });
-      addMerge3(aoaData3.length - 1, 1, aoaData3.length - 1, 7);
+      addMerge3(aoaData3.length - 1, 1, aoaData3.length - 1, 8);
     } else {
       const ptspGroups: Record<string, QualityTask[]> = {};
       ptspTasksForExport.forEach(task => {
@@ -3373,10 +3475,8 @@ export default function QualityPlanning({
         if (model.includes('|')) {
           model = model.split('|')[0].trim();
         }
-        const groupName = model ? `Dòng xe mới ${model}` : 'Chung / Mẫu xe thử nghiệm khác';
-        if (!ptspGroups[groupName]) {
-          ptspGroups[groupName] = [];
-        }
+        const groupName = model ? `Dòng xe: ${model}` : 'Chung / Các mẫu xe thử nghiệm khác';
+        if (!ptspGroups[groupName]) ptspGroups[groupName] = [];
         ptspGroups[groupName].push(task);
       });
 
@@ -3387,96 +3487,84 @@ export default function QualityPlanning({
       });
 
       const sortTasksByDeadline = (taskList: QualityTask[]) => {
-        return [...taskList].sort((a, b) => {
-          const dA = a.deadline || '';
-          const dB = b.deadline || '';
-          if (!dA && !dB) return 0;
-          if (!dA) return 1;
-          if (!dB) return -1;
-          const dateA = new Date(dA).getTime();
-          const dateB = new Date(dB).getTime();
-          if (!isNaN(dateA) && !isNaN(dateB)) return dateA - dateB;
-          return dA.localeCompare(dB);
-        });
+        return [...taskList].sort((a, b) => (a.deadline || '9999-12-31').localeCompare(b.deadline || '9999-12-31'));
       };
 
       let sttPtsp = 1;
       orderedPtspKeys.forEach(groupKey => {
         const sortedGroupTasks = sortTasksByDeadline(ptspGroups[groupKey]);
         if (sortedGroupTasks.length > 0) {
-          aoaData3.push([groupKey.toUpperCase(), "", "", "", "", "", "", ""]);
+          aoaData3.push([groupKey.toUpperCase(), "", "", "", "", "", "", "", ""]);
           rowTracker3.push({ type: 'table-header-group' });
-          addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 7);
+          addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 8);
 
           sortedGroupTasks.forEach(item => {
-            const isCompleted = item.status === 'Completed';
-            let rawModel = (item.modelOrSupplier || '').trim();
-            if (rawModel.includes('|')) rawModel = rawModel.split('|')[0].trim();
+            const st = formatTaskStatusForExcel(item);
             aoaData3.push([
               sttPtsp++,
               item.id,
-              item.target ? `${item.title}\n[Mục tiêu: ${item.target}]` : item.title,
-              item.assignee,
-              item.deadline || "Chu kỳ",
-              item.priority,
-              isCompleted ? "Đã đạt" : "Đang thực hiện",
-              rawModel || "Mẫu xe mới"
+              item.title,
+              item.target || "Đạt chuẩn mẫu & tiến độ PTSP",
+              item.modelOrSupplier || "Mẫu xe mới",
+              item.assignee || "Nguyễn Xuân Thao",
+              item.deadline || "Trong kỳ",
+              st.text,
+              item.notes || ""
             ]);
-            rowTracker3.push({ type: 'table-data-log', pctVal: isCompleted ? 100 : 50 });
+            rowTracker3.push({ type: 'table-data-task-v2', pctVal: st.pctVal, isOverdue: st.isOverdue });
           });
         }
       });
     }
 
-    // Spacer
-    aoaData3.push(new Array(8).fill(""));
+    aoaData3.push(new Array(COLS3).fill(""));
     rowTracker3.push({ type: 'spacer' });
 
     // -------------------------------------------------------------------------
     // PHẦN IV: KẾ HOẠCH PHỐI HỢP LIÊN PHÒNG BAN (COORDINATIONS)
     // -------------------------------------------------------------------------
-    aoaData3.push(["IV. KẾ HOẠCH PHỐI HỢP LIÊN PHÒNG BAN & GIÁM SÁT SẢN XUẤT SONG HÀNH (COORDINATIONS)", "", "", "", "", "", "", ""]);
-    rowTracker3.push({ type: 'section-heading', bgColor: '064E3B' });
-    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 7);
+    aoaData3.push(["IV. KẾ HOẠCH PHỐI HỢP LIÊN PHÒNG BAN / LIÊN XƯỞNG (COORDINATIONS)", "", "", "", "", "", "", "", ""]);
+    rowTracker3.push({ type: 'section-heading' });
+    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 8);
 
-    aoaData3.push(["STT", "Mã nhiệm vụ", "Nội dung chỉ định phối hợp liên phòng ban", "Cán bộ chịu trách nhiệm chính", "Thời hạn thực thi", "Mức độ ưu tiên", "Trạng thái phối hợp", "Đơn vị / Tham chiếu"]);
+    aoaData3.push(taskTableHeaderRow3);
     rowTracker3.push({ type: 'table-header' });
 
     const coordinationTasksForExport = currentMonthTasks.filter(t => t.section === 'coordination');
 
     if (coordinationTasksForExport.length === 0) {
-      aoaData3.push(["-", "Không phát sinh nhiệm vụ phối hợp liên ban nào đặc biệt trong chu kỳ này.", "", "", "", "", "", ""]);
+      aoaData3.push(["-", "Không phát sinh tác vụ phối hợp liên phòng ban nào trong kỳ này.", "", "", "", "", "", "", ""]);
       rowTracker3.push({ type: 'table-data-empty' });
-      addMerge3(aoaData3.length - 1, 1, aoaData3.length - 1, 7);
+      addMerge3(aoaData3.length - 1, 1, aoaData3.length - 1, 8);
     } else {
       coordinationTasksForExport.forEach((item, idx) => {
-        const isCompleted = item.status === 'Completed' || item.status === 'Finished';
+        const st = formatTaskStatusForExcel(item);
         aoaData3.push([
           idx + 1,
           item.id,
-          item.target ? `${item.title}\n[Mục tiêu: ${item.target}]` : item.title,
-          item.assignee,
-          item.deadline || "Chu kỳ",
-          item.priority,
-          isCompleted ? "Đã đạt" : "Đang thực hiện",
-          item.modelOrSupplier || "Liên phòng ban"
+          item.title,
+          item.target || "Hoàn thành phối hợp đúng tiến độ",
+          item.modelOrSupplier || "Liên phòng ban",
+          item.assignee || "Nguyễn Xuân Thao",
+          item.deadline || "Trong kỳ",
+          st.text,
+          item.notes || ""
         ]);
-        rowTracker3.push({ type: 'table-data-log', pctVal: isCompleted ? 100 : 50 });
+        rowTracker3.push({ type: 'table-data-task-v2', pctVal: st.pctVal, isOverdue: st.isOverdue });
       });
     }
 
-    // Spacer
-    aoaData3.push(new Array(8).fill(""));
+    aoaData3.push(new Array(COLS3).fill(""));
     rowTracker3.push({ type: 'spacer' });
 
     // -------------------------------------------------------------------------
     // PHẦN V: CẢI TIẾN KỸ THUẬT & THAY ĐỔI VẬT LIỆU (ECO)
     // -------------------------------------------------------------------------
-    aoaData3.push(["V. DANH SÁCH CHI TIẾT CÁC CẢI TIẾN KỸ THUẬT & THAY ĐỔI VẬT LIỆU (ENGINEERING CHANGE ORDERS - ECO)", "", "", "", "", "", "", ""]);
-    rowTracker3.push({ type: 'section-heading', bgColor: '083344' });
-    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 7);
+    aoaData3.push(["V. CẢI TIẾN KỸ THUẬT & THAY ĐỔI VẬT LIỆU (ECO)", "", "", "", "", "", "", "", ""]);
+    rowTracker3.push({ type: 'section-heading' });
+    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 8);
 
-    aoaData3.push(["STT", "Mã ECO / ECR", "Nội dung cải tiến kỹ thuật / Thay đổi vật liệu", "Mảng cải tiến", "Dòng xe áp dụng", "Kỹ sư đề đạt", "Ngày thử nghiệm áp dụng", "Trạng thái"]);
+    aoaData3.push(taskTableHeaderRow3);
     rowTracker3.push({ type: 'table-header' });
 
     let activeEcos: any[] = [];
@@ -3484,28 +3572,30 @@ export default function QualityPlanning({
       const savedEcosStr = localStorage.getItem('dk_ecos');
       if (savedEcosStr) {
         const parsed = JSON.parse(savedEcosStr);
-        if (Array.isArray(parsed)) {
-          activeEcos = parsed;
-        }
+        if (Array.isArray(parsed)) activeEcos = parsed;
       }
     } catch (_) { }
 
     const ecoTasksForExport = currentMonthTasks.filter(t => t.section === 'eco');
 
     if (ecoTasksForExport.length === 0) {
-      aoaData3.push(["-", "Không có hoạt động hay hồ sơ thay đổi kỹ thuật ECO nào phát sinh trong kỳ kế hoạch này.", "", "", "", "", "", ""]);
+      aoaData3.push(["-", "Không có tác vụ cải tiến kỹ thuật (ECO) nào phát sinh trong kỳ này.", "", "", "", "", "", "", ""]);
       rowTracker3.push({ type: 'table-data-empty' });
-      addMerge3(aoaData3.length - 1, 1, aoaData3.length - 1, 7);
+      addMerge3(aoaData3.length - 1, 1, aoaData3.length - 1, 8);
     } else {
       const resolvedList = ecoTasksForExport.map(task => {
         let ecrId = task.id;
         let content = task.title;
-        let category = "Cải tiến kỹ thuật";
+        let target = task.target || "Hoàn thành cải tiến & xác nhận hiệu lực ECO";
         let rawModel = task.modelOrSupplier || "Toàn bộ";
         let model = rawModel.includes("|") ? rawModel.split("|")[0].trim() : rawModel;
-        let proposer = task.assignee || "Phòng Công nghệ";
-        let applyDate = task.deadline || "Đang rà soát";
-        let statusStr = task.status === 'Completed' ? "Đã áp dụng" : (task.status === 'In_Progress' ? "Đang thử nghiệm" : "Chờ áp dụng");
+        let proposer = task.assignee || "Nguyễn Xuân Thao";
+        let applyDate = task.deadline || "Trong kỳ";
+        const st = formatTaskStatusForExcel(task);
+        let statusText = st.text;
+        let pctVal = st.pctVal;
+        let isOverdue = st.isOverdue;
+        let notes = task.notes || "";
 
         if (task.id.startsWith('LINK-ECO-')) {
           const realId = task.id.replace('LINK-ECO-', '');
@@ -3513,32 +3603,38 @@ export default function QualityPlanning({
           if (originalEco) {
             ecrId = originalEco.ecrId || originalEco.id || ecrId;
             content = originalEco.content || content;
-            category = originalEco.category || category;
+            target = task.target || originalEco.rootCause || target;
             model = originalEco.model || model;
             proposer = originalEco.proposer || proposer;
             applyDate = originalEco.applyDate || originalEco.ImplementationDate || applyDate;
-            statusStr = originalEco.status || statusStr;
+            if (originalEco.status) {
+              const applied = originalEco.status.toLowerCase().includes('đã áp dụng');
+              pctVal = applied ? 100 : 50;
+              statusText = `${formatPriorityVi(task.priority)} | ${originalEco.status}`;
+            }
           }
         }
 
         return {
           ecrId,
           content,
-          category,
+          target,
+          ref: rawModel,
           model: (model || '').trim(),
           proposer,
           applyDate,
-          statusStr
+          statusText,
+          pctVal,
+          isOverdue,
+          notes
         };
       });
 
       const ecoGroups: Record<string, typeof resolvedList> = {};
       resolvedList.forEach(item => {
         const m = item.model;
-        const groupName = (m && m !== "Toàn bộ") ? `Dòng xe ${m}` : 'Chung / Áp dụng toàn bộ';
-        if (!ecoGroups[groupName]) {
-          ecoGroups[groupName] = [];
-        }
+        const groupName = (m && m !== "Toàn bộ") ? `Dòng xe: ${m}` : 'Chung / Áp dụng toàn bộ';
+        if (!ecoGroups[groupName]) ecoGroups[groupName] = [];
         ecoGroups[groupName].push(item);
       });
 
@@ -3548,95 +3644,76 @@ export default function QualityPlanning({
         return a.localeCompare(b, 'vi');
       });
 
-      const parseDateToTime = (str: string) => {
-        if (!str) return Infinity;
-        const clean = str.trim();
-        const dmy = clean.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-        if (dmy) return new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1])).getTime();
-        const ymd = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-        if (ymd) return new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3])).getTime();
-        const t = Date.parse(clean);
-        return isNaN(t) ? Infinity : t;
-      };
-
-      const sortTasksByApplyDate = (list: typeof resolvedList) => {
-        return [...list].sort((a, b) => {
-          const tA = parseDateToTime(a.applyDate);
-          const tB = parseDateToTime(b.applyDate);
-          if (tA !== tB) return tA - tB;
-          return a.applyDate.localeCompare(b.applyDate);
-        });
-      };
-
       let sttEco = 1;
       orderedEcoKeys.forEach(groupKey => {
-        const sortedGroupTasks = sortTasksByApplyDate(ecoGroups[groupKey]);
+        const sortedGroupTasks = [...ecoGroups[groupKey]].sort((a, b) => (a.applyDate || '').localeCompare(b.applyDate || ''));
         if (sortedGroupTasks.length > 0) {
-          aoaData3.push([groupKey.toUpperCase(), "", "", "", "", "", "", ""]);
+          aoaData3.push([groupKey.toUpperCase(), "", "", "", "", "", "", "", ""]);
           rowTracker3.push({ type: 'table-header-group' });
-          addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 7);
+          addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 8);
 
           sortedGroupTasks.forEach(item => {
-            const isApplied = item.statusStr.toLowerCase().includes('đã áp dụng') || item.statusStr.toLowerCase().includes('hoàn thành');
             aoaData3.push([
               sttEco++,
               item.ecrId,
               item.content,
-              item.category,
-              item.model || "Toàn bộ",
+              item.target,
+              item.ref || "Toàn bộ",
               item.proposer,
               item.applyDate,
-              item.statusStr
+              item.statusText,
+              item.notes
             ]);
-            rowTracker3.push({ type: 'table-data-supplier-plan', pctVal: isApplied ? 100 : 50 });
+            rowTracker3.push({ type: 'table-data-task-v2', pctVal: item.pctVal, isOverdue: item.isOverdue });
           });
         }
       });
     }
 
     // Spacer
-    aoaData3.push(new Array(8).fill(""));
+    aoaData3.push(new Array(COLS3).fill(""));
     rowTracker3.push({ type: 'spacer' });
 
     // -------------------------------------------------------------------------
-    // KHỐI CHỮ KÝ PHÊ DUYỆT CUỐI TRANG (Độ rộng gộp cột 0..1 = 36 ký tự, không mất chữ)
+    // KHỐI CHỮ KÝ PHÊ DUYỆT CUỐI TRANG (9 cột: 0..2 | 3..5 | 6..8)
     // -------------------------------------------------------------------------
-    aoaData3.push(["Người lập biểu mẫu (KCS xác thực)", "", "Trưởng phòng QLCL (Thẩm duyệt số liệu)", "", "", "Ban Giám Đốc Nhà Máy (Xác nhận thông báo)", "", ""]);
+    aoaData3.push(["Người lập kế hoạch", "", "", "Trưởng phòng Quản lý chất lượng", "", "", "Ban Giám đốc phê duyệt", "", ""]);
     rowTracker3.push({ type: 'signature-label' });
-    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 1);
-    addMerge3(aoaData3.length - 1, 2, aoaData3.length - 1, 4);
-    addMerge3(aoaData3.length - 1, 5, aoaData3.length - 1, 7);
+    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 2);
+    addMerge3(aoaData3.length - 1, 3, aoaData3.length - 1, 5);
+    addMerge3(aoaData3.length - 1, 6, aoaData3.length - 1, 8);
 
-    aoaData3.push(["(Ký và ghi rõ họ tên)", "", "(Ký và ghi rõ họ tên)", "", "", "(Phê duyệt / Chỉ đạo)", "", ""]);
+    aoaData3.push(["(Ký và ghi rõ họ tên)", "", "", "(Ký và ghi rõ họ tên)", "", "", "(Phê duyệt / Chỉ đạo)", "", ""]);
     rowTracker3.push({ type: 'signature-sub' });
-    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 1);
-    addMerge3(aoaData3.length - 1, 2, aoaData3.length - 1, 4);
-    addMerge3(aoaData3.length - 1, 5, aoaData3.length - 1, 7);
+    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 2);
+    addMerge3(aoaData3.length - 1, 3, aoaData3.length - 1, 5);
+    addMerge3(aoaData3.length - 1, 6, aoaData3.length - 1, 8);
 
-    aoaData3.push(["", "", "", "", "", "", "", ""]);
+    aoaData3.push(new Array(COLS3).fill(""));
     rowTracker3.push({ type: 'spacer-sig' });
-    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 1);
-    addMerge3(aoaData3.length - 1, 2, aoaData3.length - 1, 4);
-    addMerge3(aoaData3.length - 1, 5, aoaData3.length - 1, 7);
+    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 2);
+    addMerge3(aoaData3.length - 1, 3, aoaData3.length - 1, 5);
+    addMerge3(aoaData3.length - 1, 6, aoaData3.length - 1, 8);
 
-    aoaData3.push(["Chuyên viên QMS Core", "", "NGUYỄN XUÂN THAO", "", "", "BAN GIÁM ĐỐC DKBIKE", "", ""]);
+    aoaData3.push(["Phòng QLCL (DK QMS)", "", "", "NGUYỄN XUÂN THAO", "", "", "BAN GIÁM ĐỐC DKBIKE", "", ""]);
     rowTracker3.push({ type: 'signature-name' });
-    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 1);
-    addMerge3(aoaData3.length - 1, 2, aoaData3.length - 1, 4);
-    addMerge3(aoaData3.length - 1, 5, aoaData3.length - 1, 7);
+    addMerge3(aoaData3.length - 1, 0, aoaData3.length - 1, 2);
+    addMerge3(aoaData3.length - 1, 3, aoaData3.length - 1, 5);
+    addMerge3(aoaData3.length - 1, 6, aoaData3.length - 1, 8);
 
     const colWidths3 = [
-      { wch: 8 },
-      { wch: 28 },
-      { wch: 58 },
-      { wch: 26 },
-      { wch: 22 },
+      { wch: 6 },
+      { wch: 18 },
+      { wch: 42 },
       { wch: 36 },
-      { wch: 44 },
-      { wch: 28 }
+      { wch: 24 },
+      { wch: 20 },
+      { wch: 15 },
+      { wch: 24 },
+      { wch: 30 }
     ];
     const ws3 = XLSXStyle.utils.aoa_to_sheet(aoaData3);
-    styleSheet(ws3, rowTracker3, 8);
+    styleSheet(ws3, rowTracker3, COLS3);
     ws3['!merges'] = merges3;
     ws3['!cols'] = colWidths3;
     setRowHeights(ws3, rowTracker3, aoaData3, colWidths3);
