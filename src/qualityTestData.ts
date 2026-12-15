@@ -38,18 +38,102 @@ export interface IQCRecord {
   items?: IQCLineItem[];     // Chi tiết từng dòng linh kiện (optional - phiếu cũ không có)
 }
 
+export type PqcZoneName =
+  | 'Tổ hợp Khung'
+  | 'Tổ hợp Điện'
+  | 'Tổ hợp Nhựa'
+  | 'KCS & Hỗ trợ chuyền';
+
+export type PqcCheckType =
+  | 'Kiểm 1,5 giờ đầu lệnh'
+  | 'Tuần tra công đoạn'
+  | 'Tái kiểm sau dừng trạm'
+  | 'Ghi nhận sự cố';
+
+export interface PqcStationOption {
+  code: string;
+  zone: PqcZoneName;
+  name: string;
+  fullLabel: string;
+}
+
+export const PQC_DEFAULT_STATIONS: PqcStationOption[] = [
+  // Tổ hợp Khung
+  { code: 'BK', zone: 'Tổ hợp Khung', name: 'Bốc khung', fullLabel: 'Bốc khung' },
+  { code: 'LC01', zone: 'Tổ hợp Khung', name: 'Kiểm tra số khung, ép bát phốt', fullLabel: 'Lắp chính 01 — Kiểm tra số khung, ép bát phốt' },
+  { code: 'LC02', zone: 'Tổ hợp Khung', name: 'Lắp trục giữa, nhông', fullLabel: 'Lắp chính 02 — Lắp trục giữa, nhông' },
+  { code: 'LC03', zone: 'Tổ hợp Khung', name: 'Lắp chắn càng sau, chân chống', fullLabel: 'Lắp chính 03 — Lắp chắn càng sau, chân chống' },
+  { code: 'LC04', zone: 'Tổ hợp Khung', name: 'Lắp xích, động cơ, lò xo chân chống', fullLabel: 'Lắp chính 04 — Lắp xích, động cơ, lò xo chân chống' },
+  { code: 'LC05', zone: 'Tổ hợp Khung', name: 'Đi dây tổng, lắp cổ phốt, khay AQ', fullLabel: 'Lắp chính 05 — Đi dây tổng, lắp cổ phốt, khay AQ' },
+  { code: 'LP01', zone: 'Tổ hợp Khung', name: 'Lắp lốp vành trước, động cơ, đĩa', fullLabel: 'Lắp phụ 01 — Lắp lốp vành trước, động cơ, đĩa' },
+  { code: 'LP02', zone: 'Tổ hợp Khung', name: 'Lắp lốp vành trước, động cơ, đĩa', fullLabel: 'Lắp phụ 02 — Lắp lốp vành trước, động cơ, đĩa' },
+  { code: 'LP03', zone: 'Tổ hợp Khung', name: 'Chuẩn bị cụm càng trước, chắn bùn trước', fullLabel: 'Lắp phụ 03 — Chuẩn bị cụm càng trước, chắn bùn trước' },
+
+  // Tổ hợp Điện
+  { code: 'LC06', zone: 'Tổ hợp Điện', name: 'Lắp IC, dây động cơ', fullLabel: 'Lắp chính 06 — Lắp IC, dây động cơ' },
+  { code: 'LC07', zone: 'Tổ hợp Điện', name: 'Lắp đổi nguồn, ghi đông, khay AQ, sắt bắt khóa cốp', fullLabel: 'Lắp chính 07 — Lắp đổi nguồn, ghi đông, khay AQ, sắt bắt khóa cốp' },
+  { code: 'LC08', zone: 'Tổ hợp Điện', name: 'Lắp dây phanh, cụm tay phanh, nhựa ốp đầu cuối', fullLabel: 'Lắp chính 08 — Lắp dây phanh, cụm tay phanh, nhựa ốp đầu cuối' },
+  { code: 'LC09', zone: 'Tổ hợp Điện', name: 'Cắm rắc dây tổng', fullLabel: 'Lắp chính 09 — Cắm rắc dây tổng' },
+  { code: 'LC10', zone: 'Tổ hợp Điện', name: 'Lắp còi, khóa điện, attomat', fullLabel: 'Lắp chính 10 — Lắp còi, khóa điện, attomat' },
+  { code: 'LP04', zone: 'Tổ hợp Điện', name: 'Chuẩn bị cụm ghi đông, đồng hồ, đèn pha, xi nhan, phản quang, đèn soi biển', fullLabel: 'Lắp phụ 04 — Chuẩn bị cụm ghi đông, đồng hồ, đèn pha, xi nhan trước, phản quang, đèn soi biển' },
+
+  // Tổ hợp Nhựa
+  { code: 'LC11', zone: 'Tổ hợp Nhựa', name: 'Làm số khung, số máy, lắp nhựa chắn xích, chắn bùn sau', fullLabel: 'Lắp chính 11 — Làm số khung, số máy, lắp nhựa chắn xích, chắn bùn sau' },
+  { code: 'LC12', zone: 'Tổ hợp Nhựa', name: 'Lắp ủ đầu, kiểm tra hệ thống điện', fullLabel: 'Lắp chính 12 — Lắp ủ đầu, kiểm tra hệ thống điện' },
+  { code: 'LC13', zone: 'Tổ hợp Nhựa', name: 'Lắp cụm sườn xe phải, sắt chắn nước', fullLabel: 'Lắp chính 13 — Lắp cụm sườn xe phải, sắt chắn nước' },
+  { code: 'LC14', zone: 'Tổ hợp Nhựa', name: 'Lắp cụm sườn xe trái', fullLabel: 'Lắp chính 14 — Lắp cụm sườn xe trái' },
+  { code: 'LC15', zone: 'Tổ hợp Nhựa', name: 'Lắp yếm sau, sườn sàn, móc treo, phản quang trái', fullLabel: 'Lắp chính 15 — Lắp yếm sau, sườn sàn, móc treo, phản quang trái' },
+  { code: 'LC16', zone: 'Tổ hợp Nhựa', name: 'Lắp yếm trước P, để chân P, tay xách', fullLabel: 'Lắp chính 16 — Lắp yếm trước P, để chân P, tay xách' },
+  { code: 'LC17', zone: 'Tổ hợp Nhựa', name: 'Lắp gầm, yếm trước, ốp càng trái, đùi, để chân trái', fullLabel: 'Lắp chính 17 — Lắp gầm, yếm trước, ốp càng trái, đùi, để chân trái' },
+  { code: 'LC18', zone: 'Tổ hợp Nhựa', name: 'Lắp cụm cốp yên, đùi phải', fullLabel: 'Lắp chính 18 — Lắp cụm cốp yên, đùi phải' },
+  { code: 'LP05', zone: 'Tổ hợp Nhựa', name: 'Chuẩn bị cụm chắn bùn sau, nhựa ốp bụng', fullLabel: 'Lắp phụ 05 — Chuẩn bị cụm chắn bùn sau, nhựa ốp bụng' },
+  { code: 'LP06', zone: 'Tổ hợp Nhựa', name: 'Chuẩn bị cụm sườn', fullLabel: 'Lắp phụ 06 — Chuẩn bị cụm sườn' },
+  { code: 'LP07', zone: 'Tổ hợp Nhựa', name: 'Chuẩn bị yếm trước, cốp yên', fullLabel: 'Lắp phụ 07 — Chuẩn bị yếm trước, cốp yên' },
+
+  // KCS & Hỗ trợ chuyền
+  { code: 'KCS1', zone: 'KCS & Hỗ trợ chuyền', name: 'KT điện, thử phụ kiện', fullLabel: 'KCS1 — KT điện, thử phụ kiện' },
+  { code: 'KCS2', zone: 'KCS & Hỗ trợ chuyền', name: 'KT ngoại quan', fullLabel: 'KCS2 — KT ngoại quan' },
+  { code: 'QLDC', zone: 'KCS & Hỗ trợ chuyền', name: 'Quản lý dây chuyền', fullLabel: 'Quản lý dây chuyền' },
+  { code: 'SC', zone: 'KCS & Hỗ trợ chuyền', name: 'Sửa chữa', fullLabel: 'Sửa chữa' }
+];
+
+export const PQC_DEFAULT_SHARED_PERSONNEL: string[] = [
+  'Nguyễn Xuân Thao',
+  'Hà Khắc Việt',
+  'Hoàng Văn Phấn',
+  'Đoàn Anh Hùng',
+  'Trần Thế Quảng',
+  'Nguyễn Văn Diệm',
+  'Tân',
+  'Thể'
+];
+
 export interface PQCRecord {
   id: string;
   lsx: string;
   model: string;
   date: string;
-  qty: number;
-  checkedBy: string;
-  findings: string;
+  checkTime?: string;          // Giờ kiểm tra thực tế (HH:mm)
+  checkType?: PqcCheckType;    // Kiểm 1,5 giờ đầu lệnh | Tuần tra công đoạn | Tái kiểm sau dừng trạm | Ghi nhận sự cố
+  zone?: PqcZoneName;          // Tổ hợp Khung | Tổ hợp Điện | Tổ hợp Nhựa | KCS & Hỗ trợ chuyền
+  stage?: string;              // Trạm công đoạn chi tiết theo Lưu đồ lắp ráp
+  qty: number;                 // SLLR xe của lệnh SX
+  sampleQty?: number;          // Số lượng xe kiểm tra mẫu trong lượt
+  failedQty?: number;          // Số lượng xe phát hiện lỗi trong lượt
+  checkedBy: string;           // Người kiểm tra (dùng chung danh sách cố định)
+  auditedPerson?: string;      // Người được kiểm tra / Phụ trách trạm (dùng chung danh sách cố định)
+  result?: 'Đạt' | 'Không đạt';// Kết luận lượt kiểm tra
+  findings: string;            // Nội dung ghi nhận / lỗi phát hiện
+  rootCause?: string;          // Nguyên nhân gốc (khóa QA03)
+  treatment?: string;          // Biện pháp khắc phục / hướng xử lý
+  repeatCount?: number;        // Số lần lỗi lặp cùng LSX + Trạm
+  stationStopped?: boolean;    // Cờ kích hoạt quy tắc 3 lỗi lặp dừng trạm
+  stopTime?: string;           // Giờ dừng trạm
+  resumeTime?: string;         // Giờ xác nhận cho chạy lại trạm
+  resumedBy?: string;          // Người xác nhận mở lại trạm
   status: 'Đang cải tiến' | 'Đã cải tiến' | 'Đạt hoàn toàn';
   imageUrl?: string;
   imageUrls?: string[];
-  treatment?: string;
   updatedAt?: string;
 }
 

@@ -169,6 +169,9 @@ function isIqcLotPassed(r: any): boolean {
 }
 
 function isPqcRecordPassed(r: any): boolean {
+  if (r?.result === 'Không đạt') return false;
+  if (r?.result === 'Đạt') return true;
+  if (Number(r?.failedQty || 0) > 0) return false;
   const st = String(r?.status || '').trim();
   return st === 'Đạt hoàn toàn' || st === 'Đã cải tiến' || st === 'Đạt';
 }
@@ -1197,7 +1200,7 @@ export default function KPIDashboard({
         // QA03: Tỷ lệ bản ghi lỗi có đầy đủ nguyên nhân gốc & hướng xử lý (OQC + PQC + IQC)
         const failedOqc = curOqc.filter(r => !isOqcRecordPassed(r));
         const failedIqc = curIqc.filter(r => !isIqcLotPassed(r) || Number(r?.failedQty || 0) > 0);
-        const failedPqc = curPqc.filter(r => !isPqcRecordPassed(r) || Boolean(r?.findings && String(r.findings).trim()));
+        const failedPqc = curPqc.filter(r => !isPqcRecordPassed(r));
 
         const isNonEmptyRoot = (v: any) => {
           const s = String(v || '').trim().toLowerCase();
@@ -1205,7 +1208,7 @@ export default function KPIDashboard({
         };
         const oqcRootFilled = failedOqc.filter(r => isNonEmptyRoot(r?.rootCause || r?.defectCauseDetail)).length;
         const iqcRootFilled = failedIqc.filter(r => isNonEmptyRoot(r?.defectDetail || r?.note || r?.content)).length;
-        const pqcRootFilled = failedPqc.filter(r => isNonEmptyRoot(r?.findings) && isNonEmptyRoot(r?.treatment || r?.status)).length;
+        const pqcRootFilled = failedPqc.filter(r => isNonEmptyRoot(r?.rootCause) || (isNonEmptyRoot(r?.findings) && isNonEmptyRoot(r?.treatment))).length;
 
         const totalDefectRecs = failedOqc.length + failedIqc.length + failedPqc.length;
         const totalRootFilled = oqcRootFilled + iqcRootFilled + pqcRootFilled;
@@ -1300,19 +1303,32 @@ export default function KPIDashboard({
         const oqcLsxSet = new Set<string>(curOqc.map(r => normalizeLsx(r?.lsx)).filter(Boolean));
         const pqcLsxSet = new Set<string>(curPqc.map(r => normalizeLsx(r?.lsx)).filter(Boolean));
         const allLsxSet = new Set<string>([...Array.from(oqcLsxSet), ...Array.from(pqcLsxSet)]);
-        const coveredLsxCount = Array.from(allLsxSet).filter(lsx => pqcLsxSet.has(lsx)).length;
+        const coveredLsxCount = Array.from(allLsxSet).filter(lsx => {
+          const logs = curPqc.filter(r => normalizeLsx(r?.lsx) === lsx);
+          return logs.some(l => Boolean(l?.lsx && l?.model && l?.checkedBy && (l?.result || l?.status)));
+        }).length;
+        const first15hLsxCount = Array.from(allLsxSet).filter(lsx =>
+          curPqc.some(r => normalizeLsx(r?.lsx) === lsx && r?.checkType === 'Kiểm 1,5 giờ đầu lệnh')
+        ).length;
+        const pqcStopCount = curPqc.filter(r => Boolean(r?.stationStopped)).length;
+        const pqcPassTurns = curPqc.filter(isPqcRecordPassed).length;
+        const pqcNgTurns = curPqc.length - pqcPassTurns;
         const pqcLsxCoverageRate =
           allLsxSet.size > 0 ? Number(((coveredLsxCount / allLsxSet.size) * 100).toFixed(1)) : 0;
         const pqcLsxRows: DrilldownRecordRow[] = Array.from(allLsxSet).slice(0, 50).map(lsx => {
           const logsForLsx = curPqc.filter(r => normalizeLsx(r?.lsx) === lsx);
           const oqcCountForLsx = curOqc.filter(r => normalizeLsx(r?.lsx) === lsx).length;
-          const hasLog = logsForLsx.length > 0;
+          const has15h = logsForLsx.some(r => r?.checkType === 'Kiểm 1,5 giờ đầu lệnh');
+          const stopsForLsx = logsForLsx.filter(r => Boolean(r?.stationStopped)).length;
+          const passForLsx = logsForLsx.filter(isPqcRecordPassed).length;
+          const ngForLsx = logsForLsx.length - passForLsx;
+          const hasLog = logsForLsx.some(l => Boolean(l?.lsx && l?.model && l?.checkedBy && (l?.result || l?.status)));
           return {
             id: `LSX ${lsx}`,
             date: hasLog ? formatDateStrVi(logsForLsx[0]?.date) : label,
-            title: `Lệnh SX ${lsx} (${logsForLsx[0]?.model || curOqc.find(r => normalizeLsx(r?.lsx) === lsx)?.model || '--'}) • PQC: ${logsForLsx.length} lượt • OQC: ${oqcCountForLsx} xe`,
+            title: `Lệnh SX ${lsx} (${logsForLsx[0]?.model || curOqc.find(r => normalizeLsx(r?.lsx) === lsx)?.model || '--'}) • PQC: ${logsForLsx.length} lượt (${passForLsx} Đạt / ${ngForLsx} Lỗi${has15h ? ' • Có 1,5h đầu' : ''}${stopsForLsx > 0 ? ` • Dừng trạm: ${stopsForLsx}` : ''}) • OQC: ${oqcCountForLsx} xe`,
             actor: hasLog ? (logsForLsx[0]?.checkedBy || 'Hoàng Văn Phấn') : 'CHƯA CÓ NHẬT KÝ PQC',
-            resultText: hasLog ? `Đã lưu (${logsForLsx.length} lượt)` : 'Thiếu nhật ký PQC',
+            resultText: hasLog ? `Đủ nhật ký (${logsForLsx.length} lượt)` : 'Thiếu nhật ký PQC',
             isPass: hasLog
           };
         });
@@ -1430,7 +1446,7 @@ export default function KPIDashboard({
             numericValue: pqcLsxCoverageRate,
             evidenceText:
               allLsxSet.size > 0
-                ? `Dữ liệu ${label}: ${coveredLsxCount}/${allLsxSet.size} lệnh sản xuất có nhật ký PQC (${curPqc.length} lượt ghi nhận) • Thiếu: ${allLsxSet.size - coveredLsxCount} LSX`
+                ? `Dữ liệu ${label}: ${coveredLsxCount}/${allLsxSet.size} LSX đủ nhật ký PQC (${curPqc.length} lượt: ${pqcPassTurns} Đạt / ${pqcNgTurns} Lỗi • ${first15hLsxCount} LSX kiểm 1,5h đầu • ${pqcStopCount} lần dừng trạm)`
                 : `Chưa phát sinh lệnh sản xuất PQC/OQC trong ${label}`,
             hasData: allLsxSet.size > 0,
             targetTab: 'quality_inspection_records',

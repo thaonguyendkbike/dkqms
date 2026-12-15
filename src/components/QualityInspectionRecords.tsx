@@ -11,6 +11,7 @@ import {
 // flushSync removed (Change 1: replaced with regular setState for smoother UX)
 import XLSXStyle from 'xlsx-js-style';
 import * as htmlToImage from 'html-to-image';
+import PqcProcessLogPanel from './PqcProcessLogPanel';
 import {
   Wrench,
   Plus,
@@ -4197,6 +4198,8 @@ export default function QualityInspectionRecords({
   // Modals visibility
   const [showAddIqcModal, setShowAddIqcModal] = useState(false);
   const [showAddPqcModal, setShowAddPqcModal] = useState(false);
+  const [pqcExternalAddTrigger, setPqcExternalAddTrigger] = useState(0);
+  const [pqcExternalExportTrigger, setPqcExternalExportTrigger] = useState(0);
   const [showAddOqcModal, setShowAddOqcModal] = useState(false);
   const [showImportOqcModal, setShowImportOqcModal] = useState(false);
   const [oqcImportText, setOqcImportText] = useState('');
@@ -8368,10 +8371,11 @@ return (
         )}
         {qcMainSubTab === 'pqc' && (
           <button
-            onClick={() => setShowAddPqcModal(true)}
+            type="button"
+            onClick={() => setPqcExternalAddTrigger(v => v + 1)}
             className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer border border-blue-700"
           >
-            <Plus className="w-3.5 h-3.5" /> Ghi Nhận Sự Cố PQC
+            <Plus className="w-3.5 h-3.5" /> Ghi Nhật Ký PQC
           </button>
         )}
         {qcMainSubTab === 'oqc' && (
@@ -8463,7 +8467,7 @@ return (
             } else if (qcMainSubTab === 'iqc') {
               handleExportIqcCSV();
             } else if (qcMainSubTab === 'pqc') {
-              handleExportPqcCSV();
+              setPqcExternalExportTrigger(v => v + 1);
             } else if (qcMainSubTab === 'oqc') {
               if (oqcSubView === 'handover' && handoverExportHandlerRef.current) {
                 handoverExportHandlerRef.current();
@@ -9345,286 +9349,19 @@ return (
     {qcMainSubTab === 'pqc' && (
       <div className="space-y-4">
         {renderActivePlanTargetsBanner('PQC')}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-sm">
-            <div className="text-xs font-bold uppercase text-slate-500">Sự cố công đoạn phát hiện</div>
-            <div className="mt-1 text-3xl font-extrabold text-slate-900">{pqcRecords.length}</div>
-            <div className="text-xs text-slate-600 mt-1">Tổng vụ việc ghi nhận</div>
-          </div>
-          <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-sm">
-            <div className="text-xs font-bold uppercase text-slate-500">Đang khắc phục cải tiến</div>
-            <div className="mt-1 text-3xl font-extrabold text-amber-500">
-              {pqcRecords.filter(r => r.status === 'Đang cải tiến').length}
-            </div>
-            <div className="text-xs text-slate-600 mt-1">Vụ việc đang theo dõi</div>
-          </div>
-          <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-sm">
-            <div className="text-xs font-bold uppercase text-slate-500">Tỷ lệ cải tiến thành công</div>
-            <div className="mt-1 text-3xl font-extrabold text-emerald-600">
-              {pqcRecords.length > 0
-                ? `${Math.round((pqcRecords.filter(r => r.status === 'Đạt hoàn toàn' || r.status === 'Đã cải tiến').length / pqcRecords.length) * 100)}%`
-                : '0%'}
-            </div>
-            <div className="text-xs text-slate-600 mt-1">
-              Đã đạt {pqcRecords.filter(r => r.status === 'Đạt hoàn toàn' || r.status === 'Đã cải tiến').length}/{pqcRecords.length} vụ việc
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white p-2.5 sm:p-4 rounded-xl border border-slate-200 space-y-3 sm:space-y-4">
-          {/* Elegant PQC Filter Controls Header */}
-          <div className="flex justify-between items-center pb-2 border-b border-slate-100">
-            <div className="flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-indigo-500" />
-              <span className="text-xs font-bold text-slate-700 uppercase tracking-wide">Bộ lọc tìm kiếm nâng cao (PQC)</span>
-            </div>
-            <div className="flex items-center gap-2">
-              {(pqcFilterMonth !== 'All' || pqcFilterStatus !== 'All' || pqcFilterModel !== 'All' || pqcFilterWeek !== 'All' || pqcSearch !== '') && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPqcFilterMonth('All');
-                    setPqcFilterStatus('All');
-                    setPqcFilterModel('All');
-                    setPqcFilterWeek('All');
-                    setPqcSearch('');
-                  }}
-                  className="text-[9px] sm:text-[10px] bg-red-50 text-red-650 hover:bg-red-100 border border-red-200 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-bold transition flex items-center gap-1 cursor-pointer active:scale-95 mr-2"
-                >
-                  ✕ Nhập lại bộ lọc (Reset)
-                </button>
-              )}
-              <button
-                onClick={() => setIsPqcFilterExpanded(!isPqcFilterExpanded)}
-                className="flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-indigo-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 px-2 py-1 rounded-lg transition-all cursor-pointer"
-              >
-                {isPqcFilterExpanded ? (
-                  <>Thu gọn <ChevronUp className="w-3.5 h-3.5" /></>
-                ) : (
-                  <>Mở rộng <ChevronDown className="w-3.5 h-3.5" /></>
-                )}
-              </button>
-            </div>
-          </div>
-
-          {isPqcFilterExpanded && (
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-2 sm:gap-4 bg-slate-50 p-2.5 sm:p-4 rounded-xl border border-slate-100 transition-all">
-              <div className="col-span-2 md:col-span-1 space-y-0.5 sm:space-y-1">
-                <label className="text-[8.5px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                  <Search className="w-3 h-3 text-indigo-505" /> Từ khóa tìm kiếm
-                </label>
-                <input
-                  type="text"
-                  value={pqcSearch}
-                  onChange={(e) => setPqcSearch(e.target.value)}
-                  placeholder="Lệnh LSX, model xe, lỗi, PIC phụ trách..."
-                  className="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 sm:py-2 text-xs focus:outline-none focus:border-indigo-650 font-bold"
-                />
-              </div>
-
-              <div className="col-span-1 space-y-0.5 sm:space-y-1">
-                <label className="text-[8.5px] sm:text-[10px] font-bold text-slate-550 uppercase tracking-wider flex items-center gap-1">
-                  <Calendar className="w-3 h-3 text-indigo-505" /> Tháng ghi nhận
-                </label>
-                <select
-                  value={pqcFilterMonth}
-                  onChange={(e) => setPqcFilterMonth(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 sm:py-2 text-xs focus:outline-none focus:border-indigo-650 font-bold text-slate-705 pointer-events-auto cursor-pointer"
-                >
-                  <option value="All">Tất cả các tháng</option>
-                  {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                    <option key={m} value={m.toString()}>Tháng {m}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="col-span-1 space-y-0.5 sm:space-y-1">
-                <label className="text-[8.5px] sm:text-[10px] font-bold text-slate-550 uppercase tracking-wider flex items-center gap-1">
-                  <Truck className="w-3 h-3 text-indigo-505" /> Dòng xe Model ({uniquePqcModels.length})
-                </label>
-                <select
-                  value={pqcFilterModel}
-                  onChange={(e) => setPqcFilterModel(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 sm:py-2 text-xs focus:outline-none focus:border-indigo-650 font-bold text-slate-705 pointer-events-auto cursor-pointer"
-                >
-                  <option value="All">Tất cả các dòng xe (Model)</option>
-                  {uniquePqcModels.map((mdl, idx) => (
-                    <option key={`${mdl}-${idx}`} value={mdl}>{mdl}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="col-span-1 space-y-0.5 sm:space-y-1">
-                <label className="text-[8.5px] sm:text-[10px] font-bold text-slate-550 uppercase tracking-wider flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-indigo-505" /> Trạng thái cải tiến
-                </label>
-                <select
-                  value={pqcFilterStatus}
-                  onChange={(e) => setPqcFilterStatus(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 sm:py-2 text-xs focus:outline-none focus:border-indigo-650 font-bold text-slate-705 pointer-events-auto cursor-pointer"
-                >
-                  <option value="All">Tất cả trạng thái</option>
-                  <option value="Đạt hoàn toàn">Đạt hoàn toàn</option>
-                  <option value="Đã cải tiến">Đã cải tiến</option>
-                  <option value="Đang cải tiến">Đang cải tiến</option>
-                </select>
-              </div>
-
-              <div className="col-span-1 space-y-0.5 sm:space-y-1">
-                <label className="text-[8.5px] sm:text-[10px] font-bold text-slate-550 uppercase tracking-wider flex items-center gap-1">
-                  <Calendar className="w-3 h-3 text-indigo-550" /> Tuần làm việc
-                </label>
-                <select
-                  value={pqcFilterWeek}
-                  onChange={(e) => setPqcFilterWeek(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 sm:py-2 text-xs focus:outline-none focus:border-indigo-650 font-bold text-slate-705 pointer-events-auto cursor-pointer"
-                >
-                  <option value="All">Tất cả các tuần (T1-T5)</option>
-                  <option value="T1">Tuần 1 (T1)</option>
-                  <option value="T2">Tuần 2 (T2)</option>
-                  <option value="T3">Tuần 3 (T3)</option>
-                  <option value="T4">Tuần 4 (T4)</option>
-                  <option value="T5">Tuần 5 (T5)</option>
-                </select>
-              </div>
-            </div>
-          )}
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-[11px] md:text-xs">
-              <thead>
-                <tr className="bg-slate-100 border-b text-slate-500 font-extrabold text-[9.5px] md:text-[10px] uppercase">
-                  <th className="py-2 px-1.5 md:p-2.5 w-10 md:w-12 text-center">ID</th>
-                  <th className="py-2 px-1.5 md:p-2.5 w-16 md:w-20 text-center">Lệnh LSX</th>
-                  <th className="py-2 px-1.5 md:p-2.5 w-24 md:w-32">Dòng xe (Model)</th>
-                  <th className="py-2 px-1.5 md:p-2.5 w-18 md:w-24 text-center">Ngày kiểm</th>
-                  <th className="py-2 px-1.5 md:p-2.5 w-16 md:w-20 text-right">Quy cách</th>
-                  <th className="py-2 px-1.5 md:p-2.5 w-24 md:w-28">Người rà soát</th>
-                  <th className="py-2 px-1.5 md:p-2.5 min-w-[260px] md:min-w-[340px]">Nội dung lỗi phát hiện & Chỉ đạo xử lý</th>
-                  <th className="py-2 px-1.5 md:p-2.5 w-20 md:w-26 text-center">Trạng thái</th>
-                  <th className="py-2 px-1.5 md:p-2.5 w-16 md:w-20 text-center">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredPqc.length === 0 ? (
-                  <tr>
-                    <td colSpan={9} className="p-8 text-center text-slate-400 italic">
-                      Không tìm thấy sự cố công đoạn nào tương ứng với bộ lọc đã chọn.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredPqc.map((r, i) => (
-                    <tr key={i} className="hover:bg-slate-50/60 transition">
-                      <td className="py-2 px-1.5 md:p-2.5 text-center font-bold text-slate-400">
-                        <button
-                          type="button"
-                          onClick={() => setViewDetailModal?.({ type: 'pqc_record', data: r })}
-                          className="text-indigo-650 hover:underline hover:text-indigo-800 font-bold font-mono cursor-pointer"
-                          title="Click xem chi tiết"
-                        >
-                          {r.id}
-                        </button>
-                      </td>
-                      <td className="py-2 px-1.5 md:p-2.5 text-center">
-                        <span className="bg-slate-150 text-slate-700 font-extrabold px-1.5 py-0.5 rounded font-mono text-[9px] md:text-[10px]">{r.lsx}</span>
-                      </td>
-                      <td className="py-2 px-1.5 md:p-2.5 font-extrabold text-slate-800">{r.model}</td>
-                      <td className="py-2 px-1.5 md:p-2.5 text-slate-600 text-center font-medium">{r.date}</td>
-                      <td className="py-2 px-1.5 md:p-2.5 text-right font-bold text-slate-700 font-mono">{r.qty.toLocaleString('vi-VN')}</td>
-                      <td className="py-2 px-1.5 md:p-2.5 font-semibold text-slate-600">{r.checkedBy}</td>
-                      <td className="py-2 px-1.5 md:p-2.5 text-slate-600 font-medium leading-relaxed break-words whitespace-normal">{r.findings}</td>
-                      <td className="py-2 px-1.5 md:p-2.5 text-center">
-                        <span className={`px-2 py-0.5 rounded-full text-[8.5px] md:text-[9px] font-black uppercase border ${r.status === 'Đạt hoàn toàn' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                            r.status === 'Đã cải tiến' ? 'bg-blue-50 text-blue-700 border-blue-200' :
-                              'bg-amber-50 text-amber-600 border-amber-200 animate-pulse'
-                          }`}>
-                          {r.status}
-                        </span>
-                      </td>
-                      <td className="py-2 px-1.5 md:p-2.5 text-center">
-                        <div className="flex items-center justify-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setViewDetailModal?.({ type: 'pqc_record', data: r })}
-                            className="text-emerald-600 hover:text-emerald-800 p-1 cursor-pointer"
-                            title="Xác định chi tiết"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleEditPqcClick(r)}
-                            className="text-indigo-650 hover:text-indigo-805 p-1 cursor-pointer"
-                            title="Chỉnh sửa phiếu PQC"
-                          >
-                            <Pencil className="w-3.5 h-3.5" />
-                          </button>
-                          {r.status === 'Đang cải tiến' && setCapas && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const current = Array.isArray(capas) ? capas : [];
-                                const nextNum = current.reduce((mx, c) => {
-                                  const m = String(c?.id || c?.CAPAID || '').match(/CAPA-2026-(\d+)/);
-                                  return m ? Math.max(mx, parseInt(m[1], 10)) : mx;
-                                }, 0) + 1;
-                                const nextId = `CAPA-2026-${String(nextNum).padStart(3, '0')}`;
-                                const title = `[PQC] ${r.model || 'Dòng xe'} (${r.stage || 'Công đoạn'}): ${r.findings || ''}`;
-                                const due = getLocalYmd(new Date(Date.now() + 7 * 86400000));
-                                const newCapa: CAPA = {
-                                  id: nextId,
-                                  CAPAID: nextId,
-                                  title,
-                                  Issue: title,
-                                  issue: title,
-                                  source: 'PQC / Sản xuất',
-                                  assignee: r.checkedBy || 'Tổ trưởng QA/QC',
-                                  Owner: r.checkedBy || 'Tổ trưởng QA/QC',
-                                  owner: r.checkedBy || 'Tổ trưởng QA/QC',
-                                  targetDate: due,
-                                  DueDate: due,
-                                  dueDate: due,
-                                  status: 'Mở',
-                                  Status: 'Mở',
-                                  rootCause: r.findings || 'Phát hiện lỗi công đoạn PQC',
-                                  RootCause: r.findings || 'Phát hiện lỗi công đoạn PQC',
-                                  modelName: r.model || '',
-                                  locationOfOrigin: 'Kho LK/Xưởng lắp ráp',
-                                  priority: 'Cao',
-                                  Effectiveness: 'Chưa đánh giá',
-                                  effectiveness: 'Chưa đánh giá',
-                                  images: r.imageUrl ? [r.imageUrl] : [],
-                                  imageUrl: r.imageUrl || ''
-                                };
-                                const updated = [newCapa, ...current];
-                                setCapas(updated);
-                                safeStorage.setItem('dk_capas', JSON.stringify(updated));
-                                safeStorage.setItem('dk_capas_is_dirty', 'true');
-                                (window as any).syncToServer?.('dk_capas', updated);
-                                alert(`Đã tạo nhanh hồ sơ ${nextId} từ phiếu PQC ${r.id} và đồng bộ lên Cloud!`);
-                              }}
-                              className="px-1 py-0.5 text-[9px] font-extrabold text-amber-800 bg-amber-50 hover:bg-amber-100 rounded border border-amber-200 cursor-pointer"
-                              title="Tạo nhanh hồ sơ CAPA từ phiếu PQC đang cải tiến này"
-                            >
-                              +CAPA
-                            </button>
-                          )}
-                          <button
-                            onClick={() => handleDeletePqcClick(r.id)}
-                            className="text-rose-605 hover:text-rose-800 p-1 cursor-pointer"
-                            title="Xóa phiếu"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <PqcProcessLogPanel
+          pqcRecords={pqcRecords}
+          savePqcRecords={savePqcRecords}
+          oqcRecords={oqcRecords}
+          modelNames={modelNames}
+          capas={capas}
+          setCapas={setCapas}
+          setViewDetailModal={setViewDetailModal}
+          uploadQmsImage={uploadQmsImage}
+          setLocalZoomImage={setLocalZoomImage}
+          externalOpenAddTrigger={pqcExternalAddTrigger}
+          externalExportTrigger={pqcExternalExportTrigger}
+        />
       </div>
     )}
 
