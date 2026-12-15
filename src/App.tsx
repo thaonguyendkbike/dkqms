@@ -15266,16 +15266,6 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => switchTab('qms_workflow')}
-              className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'qms_workflow' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
-                }`}
-              id="nav_qms_workflow"
-            >
-              <Workflow className={`w-5 h-5 shrink-0 ${activeTab === 'qms_workflow' ? 'text-white' : 'text-blue-600'}`} />
-              Sơ đồ Quy trình QMS
-            </button>
-
-            <button
               onClick={() => switchTab('kpi_dashboard')}
               className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'kpi_dashboard' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
@@ -15399,6 +15389,16 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               <Wrench className={`w-5 h-5 shrink-0 ${activeTab === 'master_lists' ? 'text-white' : 'text-blue-600'}`} />
               Quản lý danh sách (Master)
             </button>
+
+            <button
+              onClick={() => switchTab('qms_workflow')}
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'qms_workflow' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
+                }`}
+              id="nav_qms_workflow"
+            >
+              <Workflow className={`w-5 h-5 shrink-0 ${activeTab === 'qms_workflow' ? 'text-white' : 'text-blue-600'}`} />
+              Sơ đồ Quy trình QMS
+            </button>
           </div>
 
           <div className="p-4 border-t border-slate-150 shrink-0 bg-slate-50">
@@ -15495,6 +15495,19 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               suppliers={suppliers}
               models={models}
               staff={staff}
+              capas={capas}
+              planningTasks={planningTasks}
+              ptspModels={ptspModels}
+              ptspSampleEvaluations={ptspSampleEvaluations}
+              partEvaluations={partEvaluations}
+              equipmentIncidents={equipmentIncidents}
+              copqs={copqs}
+              oqcColorChanges={oqcColorChanges}
+              supplierProductionAudits={supplierProductionAudits}
+              onNavigateTab={(tab, qcSubTab) => {
+                if (qcSubTab) setQcMainSubTab(qcSubTab);
+                switchTab(tab as any);
+              }}
             />
           )}
 
