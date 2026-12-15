@@ -220,13 +220,18 @@ const getLastName = (fullName?: string): string => {
   return words[words.length - 1] || '';
 };
 
-// HELPER TO RENDER HIGH-FIDELITY CONSOLIDATED OQC SECTION IN EMAILS
+// HELPER TO RENDER COMPACT OQC SECTION IN EMAILS
 const renderOqcHtmlSection = (oqcList: any[], titleText: string) => {
   if (!oqcList || oqcList.length === 0) {
     return `
       <!-- OQC SECTION (EMPTY) -->
-      <div style="margin-bottom: 25px; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 15px; background-color: #f8fafc; font-size: 13px; color: #64748b; text-align: center;">
-        <strong>📋 ${titleText}:</strong> Chưa có dữ liệu nghiệm thu xuất xưởng (OQC) được chốt cho ngày này.
+      <div style="margin-bottom: 16px;">
+        <div style="font-size: 12.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; padding-left: 8px; border-left: 3px solid #0284c7; margin-bottom: 6px;">
+          ${titleText}
+        </div>
+        <div style="border: 1px dashed #cbd5e1; border-radius: 6px; padding: 10px 12px; background-color: #f8fafc; font-size: 12px; color: #64748b; text-align: center;">
+          Chưa có dữ liệu nghiệm thu xuất xưởng (OQC) trong ngày này.
+        </div>
       </div>
     `;
   }
@@ -244,8 +249,8 @@ const renderOqcHtmlSection = (oqcList: any[], titleText: string) => {
   const passedOqc = passedList.length;
   const failedOqc = totalOqc - passedOqc;
   const yieldRate = totalOqc > 0 ? ((passedOqc / totalOqc) * 100).toFixed(1) : "100.0";
+  const yieldColor = Number(yieldRate) >= 95 ? '#059669' : '#dc2626';
 
-  // Group stats by model to structure model, pass rate, defective, top defects per model
   const modelStatsMap = new Map<string, {
     model: string;
     total: number;
@@ -255,7 +260,7 @@ const renderOqcHtmlSection = (oqcList: any[], titleText: string) => {
   }>();
 
   oqcList.forEach(rec => {
-    const rawModel = rec.model || 'Dòng xe thô';
+    const rawModel = rec.model || 'Dòng xe khác';
     const modelName = rawModel.trim();
     if (!modelStatsMap.has(modelName)) {
       modelStatsMap.set(modelName, {
@@ -295,99 +300,59 @@ const renderOqcHtmlSection = (oqcList: any[], titleText: string) => {
     };
   });
 
-  // Render HTML rows for Model stats
-  const modelRowsHtml = modelStatsList.map((mStat, idx) => {
+  const modelRowsHtml = modelStatsList.map((mStat) => {
     let defectSummaryText = '';
     if (mStat.topDefects.length === 0) {
-      defectSummaryText = '<span style="color:#047857; font-weight:600;">✓ Sạch lỗi 100% (Đạt tuyệt đối)</span>';
+      defectSummaryText = '<span style="color:#059669; font-weight:600;">Đạt 100% (không lỗi)</span>';
     } else {
-      defectSummaryText = mStat.topDefects.map(d => `• Lỗi: <strong>${d.defect}</strong> (ảnh hưởng <span style="color:#e11d48; font-weight:bold;">${d.count} xe</span>)`).join('<br/>');
+      defectSummaryText = mStat.topDefects
+        .map(d => `• ${d.defect} <strong style="color:#dc2626;">(${d.count} xe)</strong>`)
+        .join(' &nbsp;');
     }
 
     return `
-      <tr style="border-bottom: 1px solid #e2e8f0; font-size: 12px; background-color: ${mStat.failed > 0 ? '#fffbf8' : '#ffffff'};">
-        <td style="padding: 12px 10px; font-weight: bold; color: #64748b; font-family: monospace; width: 4%; min-width: 35px;">${idx + 1}</td>
-        <td style="padding: 12px 10px; font-weight: 800; color: #1e293b; width: 12%; min-width: 100px;">
-          <span style="padding: 3px 8px; background-color: #f1f5f9; border-radius: 4px; border-left: 3.5px solid #2563eb;">
-            ${mStat.model}
-          </span>
-        </td>
-        <td style="padding: 12px 10px; text-align: center; font-weight: bold; color: #2563eb; width: 8%; min-width: 70px;">${mStat.total} xe</td>
-        <td style="padding: 12px 10px; text-align: center; font-weight: bold; color: #16a34a; width: 8%; min-width: 70px;">${mStat.passed} xe</td>
-        <td style="padding: 12px 10px; text-align: center; font-weight: bold; color: ${mStat.failed > 0 ? '#dc2626' : '#64748b'}; width: 8%; min-width: 70px;">${mStat.failed} xe</td>
-        <td style="padding: 12px 10px; text-align: center; font-weight: 900; font-family: monospace; color: ${Number(mStat.yieldRate) < 95 ? '#ea580c' : '#16a34a'}; width: 10%; min-width: 80px;">
-          ${mStat.yieldRate}%
-        </td>
-        <td style="padding: 12px 10px; font-size: 11.5px; color: #431407; width: 50%; min-width: 250px; line-height: 1.5; word-break: break-all; word-wrap: break-word; overflow-wrap: break-word;">
-          ${defectSummaryText}
-        </td>
+      <tr style="border-bottom: 1px solid #e2e8f0; font-size: 12px; background-color: #ffffff;">
+        <td data-label="Model" style="padding: 7px 8px; font-weight: 800; color: #0f172a; white-space: nowrap;">${mStat.model}</td>
+        <td data-label="Kiểm" style="padding: 7px 6px; text-align: center; font-weight: 700; color: #2563eb; white-space: nowrap;">${mStat.total}</td>
+        <td data-label="Đạt" style="padding: 7px 6px; text-align: center; font-weight: 700; color: #059669; white-space: nowrap;">${mStat.passed}</td>
+        <td data-label="Lỗi" style="padding: 7px 6px; text-align: center; font-weight: 700; color: ${mStat.failed > 0 ? '#dc2626' : '#64748b'}; white-space: nowrap;">${mStat.failed}</td>
+        <td data-label="Tỷ lệ" style="padding: 7px 6px; text-align: center; font-weight: 800; color: ${Number(mStat.yieldRate) < 95 ? '#dc2626' : '#059669'}; white-space: nowrap;">${mStat.yieldRate}%</td>
+        <td data-label="Top lỗi" style="padding: 7px 8px; color: #334155; line-height: 1.45; word-wrap: break-word;">${defectSummaryText}</td>
       </tr>
     `;
   }).join('');
 
   return `
-    <!-- OQC HIGH-FIDELITY DASHBOARD & MODEL PERFORMANCE -->
-    <div style="margin-top: 25px; margin-bottom: 25px; border: 1px solid #0284c7; border-radius: 12px; overflow: hidden; background-color: #ffffff; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08); font-family: system-ui, -apple-system, sans-serif;">
-      
-      <!-- Header -->
-      <div style="background-image: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); padding: 15px 20px; color: #ffffff;">
-        <strong style="font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 8px;">
-          🚚 ${titleText}
-        </strong>
-      </div>
-      
-      <!-- Key KPI Numbers (Metrics Summary Card) -->
-      <div style="padding: 15px 20px; background-color: #f0f9ff; border-bottom: 1.5px solid #bae6fd; display: table; width: 100%; box-sizing: border-box;">
-        <div style="display: table-row; width: 100%;">
-          <div style="display: table-cell; width: 25%; padding: 6px; text-align: center; border-right: 1px solid #e0f2fe; vertical-align: middle;">
-            <span style="font-size: 11px; font-weight: 700; color: #0284c7; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 3px;">TỔNG NGHIỆM THU</span>
-            <strong style="font-size: 18px; color: #0369a1; font-family:-apple-system,BlinkMacSystemFont,monospace;">${totalOqc} xe</strong>
-          </div>
-          <div style="display: table-cell; width: 25%; padding: 6px; text-align: center; border-right: 1px solid #e0f2fe; vertical-align: middle;">
-            <span style="font-size: 11px; font-weight: 700; color: #16a34a; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 3px;">ĐẠT TIÊU CHUẨN</span>
-            <strong style="font-size: 18px; color: #16a34a; font-family:-apple-system,BlinkMacSystemFont,monospace;">${passedOqc} xe</strong>
-          </div>
-          <div style="display: table-cell; width: 25%; padding: 6px; text-align: center; border-right: 1px solid #e0f2fe; vertical-align: middle;">
-            <span style="font-size: 11px; font-weight: 700; color: #dc2626; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 3px;">PHÁT HIỆN LỖI</span>
-            <strong style="font-size: 18px; color: #dc2626; font-family:-apple-system,BlinkMacSystemFont,monospace;">${failedOqc} xe</strong>
-          </div>
-          <div style="display: table-cell; width: 25%; padding: 6px; text-align: center; vertical-align: middle;">
-            <span style="padding: 6px 14px; background-color: #0284c7; color: #ffffff; border-radius: 20px; font-weight: 900; font-family:-apple-system,BlinkMacSystemFont,monospace; font-size: 14px; display: inline-block; box-shadow: 0 2px 4px rgba(2,132,199,0.2);">
-              OQC YIELD: ${yieldRate}%
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Dashboard Grid -->
-      <div style="padding: 15px;">
-        <div style="color: #475569; font-size: 11px; font-weight: bold; padding-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em;">
-          📊 DASHBOARD CHI TIẾT OQC THEO TỪNG MODEL XE ĐIỆN DKBike
-        </div>
-        
-        <div style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;">
-          <table class="responsive-table" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; min-width: 600px;">
-            <thead>
-              <tr style="background-color: #f8fafc; border-bottom: 2px solid #cbd5e1; font-size: 11px; color: #475569; text-transform: uppercase; font-weight: 800;">
-                <th style="padding: 10px; width: 4%; min-width: 35px;">STT</th>
-                <th style="padding: 10px; width: 12%; min-width: 100px;">Dòng Xe (Model)</th>
-                <th style="padding: 10px; text-align: center; width: 8%; min-width: 70px;">Tổng Kiểm</th>
-                <th style="padding: 10px; text-align: center; width: 8%; min-width: 70px;">Đạt chuẩn</th>
-                <th style="padding: 10px; text-align: center; width: 8%; min-width: 70px;">Xe Lỗi</th>
-                <th style="padding: 10px; text-align: center; width: 10%; min-width: 80px;">Tỉ Lệ Đạt</th>
-                <th style="padding: 10px; width: 50%; min-width: 250px;">Phân tích Top lỗi xuất hiện nhiều theo Model</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${modelRowsHtml}
-            </tbody>
-          </table>
-        </div>
-        
-        <div style="margin-top: 15px; font-size: 11.5px; color: #64748b; line-height: 1.45; background-color: #f8fafc; padding: 10px 12px; border-radius: 6px; border-left: 3.5px solid #0284c7;">
-          💡 <strong>Chú thích:</strong> Các lỗi hư hỏng trên sườn sản xuất (như lệch ngàm nhựa, trầy xước nước sơn, độ rơ tay ga...) được nhân sự OQC kiểm chuẩn kĩ càng tại công đoạn kiểm tra chất lượng xuất xưởng của nhà máy xe điện DKBike để kịp thời đưa vào trạm sửa chữa (Rework) trước khi xuất thành phẩm bàn giao cho Tổng kho điều phối.
-        </div>
-      </div>
+    <!-- COMPACT OQC SECTION -->
+    <div style="margin-bottom: 16px;">
+      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 8px;">
+        <tr>
+          <td style="font-size: 12.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; padding-left: 8px; border-left: 3px solid #0284c7;">
+            ${titleText}
+          </td>
+          <td style="text-align: right; font-size: 11.5px; color: #475569; white-space: nowrap;">
+            Tổng: <strong style="color: #0f172a;">${totalOqc}</strong> &nbsp;|&nbsp;
+            Đạt: <strong style="color: #059669;">${passedOqc}</strong> &nbsp;|&nbsp;
+            Lỗi: <strong style="color: ${failedOqc > 0 ? '#dc2626' : '#64748b'};">${failedOqc}</strong> &nbsp;|&nbsp;
+            <strong style="color: ${yieldColor};">Yield ${yieldRate}%</strong>
+          </td>
+        </tr>
+      </table>
+      <table class="responsive-table" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse; font-size: 12px; border: 1px solid #cbd5e1; text-align: left;">
+        <thead>
+          <tr style="background-color: #f1f5f9; border-bottom: 1px solid #cbd5e1;">
+            <th style="padding: 7px 8px; font-weight: 700; color: #334155; width: 96px;">Model</th>
+            <th style="padding: 7px 6px; text-align: center; font-weight: 700; color: #334155; width: 48px;">Kiểm</th>
+            <th style="padding: 7px 6px; text-align: center; font-weight: 700; color: #059669; width: 44px;">Đạt</th>
+            <th style="padding: 7px 6px; text-align: center; font-weight: 700; color: #dc2626; width: 44px;">Lỗi</th>
+            <th style="padding: 7px 6px; text-align: center; font-weight: 700; color: #334155; width: 56px;">Tỷ lệ</th>
+            <th style="padding: 7px 8px; font-weight: 700; color: #334155;">Top lỗi phát hiện</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${modelRowsHtml}
+        </tbody>
+      </table>
     </div>
   `;
 };
@@ -556,220 +521,155 @@ const renderExecutiveSummary = (config: {
   `;
 };
 
-// Generate Template layouts
-export const generateDailyLogEmailTemplate = (logs: any[], dateStr: string, senderName: string, oqcRecords?: any[], colorChanges?: any[]) => {
-  const rows = logs.map((log, idx) => `
-    <tr style="border-bottom: 1px solid #e1e8ed;">
-      <td data-label="STT" style="padding: 10px; font-weight: bold; font-family: monospace; color: #475569; white-space: nowrap; width: 4%; min-width: 40px; max-width: 40px;">${idx + 1}</td>
-      <td data-label="Hạng Mục" style="padding: 10px; color: #1e293b; font-weight: 600; width: 15%; min-width: 120px;">
-        <span style="display: inline-block; padding: 2px 6px; font-size: 11px; font-weight: bold; border-radius: 4px; line-height: 1.25; word-break: keep-all; ${
-          log.category === 'IQC' ? 'background-color: #fce8e6; color: #a51d24;' :
-          log.category === 'PQC' ? 'background-color: #fef3c7; color: #b45309;' :
-          log.category === 'OQC' ? 'background-color: #ecfdf5; color: #047857;' :
-          log.category === 'SQC/QA' ? 'background-color: #fce8e6; color: #a51d24; border: 1px solid #fecdd3;' :
-          'background-color: #f1f5f9; color: #475569;'
-        }">${log.category || 'QA/QC'}</span>
-      </td>
-      <td data-label="Công Việc" style="padding: 10px; color: #1e293b; line-height: 1.4; width: 29%; min-width: 210px; page-break-inside: avoid; word-break: break-all; word-wrap: break-word; overflow-wrap: break-word; white-space: normal;">${(log.content || '').replace(/\n/g, '<br/>')}</td>
-      <td data-label="Chỉ Tiêu" style="padding: 10px; color: #475569; text-align: center; white-space: nowrap; width: 11%; min-width: 90px;">${log.target || '1'} / ${log.unit || 'Lượt'}</td>
-      <td data-label="Hiệu Suất" style="padding: 10px; color: #1e293b; font-weight: bold; text-align: center; white-space: nowrap; width: 9%; min-width: 75px;">${log.statusPercent || '100%'}</td>
-      <td data-label="Đánh Giá" style="padding: 10px; color: #334155; line-height: 1.4; width: 23%; min-width: 185px; word-break: break-all; word-wrap: break-word; overflow-wrap: break-word; white-space: normal;">${(log.note || '-').replace(/\n/g, '<br/>')}</td>
-      <td data-label="Nhân Sự" style="padding: 10px; color: #64748b; font-size: 11px; font-family: sans-serif; white-space: nowrap; width: 9%; min-width: 70px; text-overflow: ellipsis; overflow: hidden;">${getLastName(log.assignee) || ''}</td>
-    </tr>
-  `).join('');
+// Helper render compact row for Daily Report emails (no horizontal overflow, clean typography)
+const renderCompactDailyLogRows = (logs: any[], includeProgressCol: boolean) => {
+  const colSpan = includeProgressCol ? 5 : 4;
+  if (!logs || logs.length === 0) {
+    return `<tr><td colspan="${colSpan}" style="padding: 14px; text-align: center; color: #94a3b8; font-style: italic; font-size: 12px;">Không có hoạt động ghi nhận</td></tr>`;
+  }
+  return logs
+    .map((log, idx) => {
+      const contentHtml = (log.content || '').replace(/\n/g, '<br/>');
+      const category = (log.category || '').trim();
+      const rawNote = (log.note || '').trim();
+      const hasNote = Boolean(rawNote && rawNote !== '-' && rawNote !== '—');
+      const pctRaw = String(log.statusPercent || '100%').trim();
+      const pctNum = parseInt(pctRaw.replace('%', ''), 10);
+      const pctStyle =
+        pctNum >= 100
+          ? 'background-color: #dcfce7; color: #166534;'
+          : pctNum > 0
+            ? 'background-color: #fef3c7; color: #92400e;'
+            : 'background-color: #f1f5f9; color: #475569;';
+      const subParts: string[] = [];
+      if (category) subParts.push(`<span>${category}</span>`);
+      if (hasNote) subParts.push(`<span style="color: #2563eb;">${rawNote.replace(/\n/g, ' • ')}</span>`);
+      const targetStr = `${log.target || '1'} / ${log.unit || 'Lượt'}`;
+      const shortPerson = getLastName(log.assignee) || '—';
+
+      return `
+      <tr style="border-bottom: 1px solid #e2e8f0; background-color: #ffffff;">
+        <td data-label="STT" style="padding: 7px 6px; text-align: center; color: #64748b; font-weight: 600; width: 32px; vertical-align: top;">${idx + 1}</td>
+        <td data-label="Nội dung" style="padding: 7px 8px; color: #0f172a; line-height: 1.4; vertical-align: top; word-wrap: break-word;">
+          <div style="font-weight: 700; color: #0f172a;">${contentHtml}</div>
+          ${subParts.length > 0 ? `<div style="font-size: 11px; color: #64748b; margin-top: 2px;">${subParts.join(' &nbsp;•&nbsp; ')}</div>` : ''}
+        </td>
+        <td data-label="${includeProgressCol ? 'Chỉ tiêu' : 'Dự kiến'}" style="padding: 7px 8px; text-align: center; color: #334155; white-space: nowrap; vertical-align: top;">${targetStr}</td>
+        ${
+          includeProgressCol
+            ? `<td data-label="Đạt" style="padding: 7px 8px; text-align: center; vertical-align: top;">
+                <span style="display: inline-block; padding: 2px 7px; border-radius: 999px; font-weight: 800; font-size: 11px; ${pctStyle}">${pctRaw}</span>
+              </td>`
+            : ''
+        }
+        <td data-label="Phụ trách" style="padding: 7px 8px; text-align: center; font-weight: 700; color: #334155; white-space: nowrap; vertical-align: top;">${shortPerson}</td>
+      </tr>
+    `;
+    })
+    .join('');
+};
+
+const COMPACT_EMAIL_RESPONSIVE_CSS = `
+  <style>
+    @media only screen and (max-width: 640px) {
+      .email-wrapper { padding: 8px !important; }
+      .email-container { width: 100% !important; max-width: 100% !important; border-radius: 8px !important; }
+      .email-body { padding: 12px !important; }
+      .responsive-table, .responsive-table thead, .responsive-table tbody, .responsive-table tr, .responsive-table td {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .responsive-table thead { display: none !important; }
+      .responsive-table tr {
+        margin-bottom: 8px !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        padding: 8px 10px !important;
+        background-color: #ffffff !important;
+      }
+      .responsive-table td {
+        padding: 3px 0 !important;
+        border-bottom: none !important;
+        text-align: left !important;
+        white-space: normal !important;
+      }
+      .responsive-table td::before {
+        content: attr(data-label) ": ";
+        font-weight: 700;
+        color: #64748b;
+        font-size: 11px;
+        margin-right: 4px;
+      }
+    }
+  </style>
+`;
+
+// Generate Template layouts (Bản gọn gàng — không 3 thẻ thống kê, không tràn ngang)
+export const generateDailyLogEmailTemplate = (
+  logs: any[],
+  dateStr: string,
+  senderName: string,
+  oqcRecords?: any[],
+  colorChanges?: any[],
+  includeOqc: boolean = true
+) => {
+  const rows = renderCompactDailyLogRows(logs, true);
+  const showOqc = includeOqc && oqcRecords !== undefined;
 
   return `
-    <div class="email-wrapper" style="background-color: #f8fafc; padding: 30px; font-family: system-ui, -apple-system, sans-serif;">
-      
-      <style>
-        /* Modern high-quality responsive email layout */
-        @media only screen and (max-width: 768px) {
-          .email-wrapper {
-            padding: 10px !important;
-          }
-          .email-container {
-            width: 100% !important;
-            max-width: 100% !important;
-            border-radius: 8px !important;
-          }
-          .email-header {
-            padding: 24px 15px !important;
-          }
-          .email-header h2 {
-            font-size: 18px !important;
-          }
-          .email-body {
-            padding: 16px 12px !important;
-          }
-          
-          /* Transform tables to clean touch-focused mobile cards */
-          .responsive-table {
-            display: block !important;
-            width: 100% !important;
-          }
-          .responsive-table thead {
-            display: none !important;
-          }
-          .responsive-table tbody {
-            display: block !important;
-            width: 100% !important;
-          }
-          .responsive-table tr {
-            display: block !important;
-            width: 100% !important;
-            margin-bottom: 16px !important;
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 10px !important;
-            padding: 12px 14px !important;
-            background-color: #ffffff !important;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
-            box-sizing: border-box !important;
-          }
-          .responsive-table td {
-            display: block !important;
-            width: 100% !important;
-            padding: 5px 0 !important;
-            border-bottom: 1px dotted #f1f5f9 !important;
-            text-align: left !important;
-            font-size: 13px !important;
-            box-sizing: border-box !important;
-          }
-          .responsive-table td:last-child {
-            border-bottom: none !important;
-          }
-          
-          /* Dynamic label display */
-          .responsive-table td::before {
-            content: attr(data-label) ": ";
-            display: inline-block;
-            width: 95px;
-            font-weight: 800;
-            color: #64748b;
-            font-size: 10px;
-            text-transform: uppercase;
-            background-color: #f1f5f9;
-            padding: 2px 6px;
-            border-radius: 4px;
-            margin-right: 10px;
-            text-align: center;
-          }
-          
-          /* Summary cards stackable row */
-          .metrics-table, .metrics-table tr, .metrics-table td {
-            display: block !important;
-            width: 100% !important;
-            box-sizing: border-box !important;
-          }
-          .metrics-table td {
-            padding: 6px 10px !important;
-            border-bottom: 1px solid #e0f2fe !important;
-            text-align: left !important;
-          }
-          .metrics-table td:last-child {
-            border-bottom: none !important;
-          }
-          
-          /* CAPA tabular stack */
-          .capa-details-table, .capa-details-table tr, .capa-details-table td {
-            display: block !important;
-            width: 100% !important;
-            box-sizing: border-box !important;
-          }
-          .capa-details-table tr {
-            border-bottom: 1px solid #f1f5f9 !important;
-            padding: 8px 0 !important;
-          }
-          .capa-details-table td {
-            padding: 4px 0 !important;
-          }
-          .capa-details-table td:first-child {
-            font-weight: 850 !important;
-            color: #475569 !important;
-            font-size: 11px !important;
-            text-transform: uppercase !important;
-          }
-        }
-      </style>
+    <div class="email-wrapper" style="background-color: #f8fafc; padding: 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+      ${COMPACT_EMAIL_RESPONSIVE_CSS}
+      <div class="email-container" style="max-width: 760px; margin: 0 auto; background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden;">
 
-      <div class="email-container" style="max-width: 950px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; overflow: hidden;">
-        
-        <!-- Header -->
-        <div class="email-header" style="background-image: linear-gradient(135deg, #4f46e5 0%, #312e81 100%); padding: 16px 20px; text-align: center; color: #ffffff;">
-          <h2 style="margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; text-transform: uppercase;">
-             Báo Cáo Công Việc QA/QC DKBike
-          </h2>
-          <p style="margin: 4px 0 0 0; font-size: 12px; opacity: 0.9; font-weight: 500;">
-            Ngày gửi: <strong style="color: #38bdf8;">${dateStr}</strong> | Người lập: <strong>${senderName}</strong>
-          </p>
+        <!-- Header gọn chuẩn thương hiệu DKBike -->
+        <div style="border-top: 4px solid #2563eb; padding: 14px 20px 12px 20px; border-bottom: 1px solid #e2e8f0; background-color: #ffffff;">
+          <div style="font-size: 11px; font-weight: 700; color: #2563eb; text-transform: uppercase; letter-spacing: 0.04em;">
+            CÔNG TY TNHH XE ĐIỆN DK VIỆT NHẬT — DKBike
+          </div>
+          <div style="font-size: 17px; font-weight: 800; color: #0f172a; margin-top: 2px; line-height: 1.3;">
+            BÁO CÁO CÔNG VIỆC NGÀY ${dateStr}
+          </div>
+          <div style="font-size: 12px; color: #64748b; margin-top: 3px;">
+            Phòng Quản lý chất lượng (QLCL / DK QMS) &nbsp;•&nbsp; Người lập: <strong style="color: #334155;">${senderName}</strong>
+          </div>
         </div>
 
         <!-- Body -->
-        <div class="email-body" style="padding: 16px 20px;">
-          <p style="font-size: 12.5px; color: #475569; margin: 0 0 10px 0;">
-            Kính gửi Ban Giám đốc và Quản lý phòng QA/QC, tóm tắt kết quả kiểm soát chất lượng QMS ngày <strong>${dateStr}</strong>:
-          </p>
+        <div class="email-body" style="padding: 14px 20px 16px 20px;">
 
-          ${renderExecutiveSummary({
-            dateStr: dateStr,
-            todayCount: logs.length,
-            todayDoneCount: logs.filter(l => l.statusPercent === '100%' || l.status === 'Hoàn thành').length,
-            oqcList: oqcRecords
-          })}
-
-          <!-- REPORT DETAIL SECTION (INLINE - NO ACCORDION) -->
-          <div style="margin: 10px 0 14px 0; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #ffffff; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-            
-            <!-- Section Header -->
-            <div style="padding: 10px 14px; background: linear-gradient(135deg, #0284c7 0%, #1e40af 100%); color: #ffffff;">
-              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="color: #ffffff; font-size: 12px; font-weight: 800;">
-                <tr>
-                  <td style="text-align: left; vertical-align: middle;">
-                    <span>📊 BÁO CÁO CHI TIẾT CÔNG VIỆC QA/QC</span>
-                  </td>
+          <!-- 1. Kết quả công việc trong ngày -->
+          <div style="margin-bottom: 16px;">
+            <div style="font-size: 12.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; padding-left: 8px; border-left: 3px solid #2563eb; margin-bottom: 8px;">
+              1. Kết quả công việc ngày ${dateStr}
+            </div>
+            <table class="responsive-table" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse; font-size: 12px; border: 1px solid #cbd5e1; text-align: left;">
+              <thead>
+                <tr style="background-color: #f1f5f9; border-bottom: 1px solid #cbd5e1;">
+                  <th style="padding: 7px 6px; text-align: center; font-weight: 700; color: #334155; width: 32px;">#</th>
+                  <th style="padding: 7px 8px; font-weight: 700; color: #334155;">Nội dung công việc</th>
+                  <th style="padding: 7px 8px; text-align: center; font-weight: 700; color: #334155; width: 84px;">Chỉ tiêu</th>
+                  <th style="padding: 7px 8px; text-align: center; font-weight: 700; color: #334155; width: 68px;">Đạt</th>
+                  <th style="padding: 7px 8px; text-align: center; font-weight: 700; color: #334155; width: 68px;">Phụ trách</th>
                 </tr>
-              </table>
-            </div>
-            
-            <div style="padding: 14px; background-color: #fafbfc;">
-              <!-- Table -->
-              <div style="width: 100%; min-width: 100%; display: block; clear: both; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; margin: 5px 0 15px 0;">
-                <table class="responsive-table" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; min-width: 820px; border-collapse: collapse; font-size: 13px; text-align: left; table-layout: fixed;">
-                  <thead>
-                    <tr style="background-color: #f1f5f9; border-bottom: 2px solid #e2e8f0;">
-                      <th style="padding: 12px 10px; font-weight: 700; color: #334155; width: 4%; min-width: 40px; white-space: nowrap;">STT</th>
-                      <th style="padding: 12px 10px; font-weight: 700; color: #334155; width: 15%; min-width: 120px;">Mục</th>
-                      <th style="padding: 12px 10px; font-weight: 700; color: #334155; width: 29%; min-width: 210px;">Nội Dung Công Việc</th>
-                      <th style="padding: 12px 10px; font-weight: 700; color: #334155; text-align: center; width: 11%; min-width: 90px; white-space: nowrap;">Mục Tiêu/ĐVT</th>
-                      <th style="padding: 12px 10px; font-weight: 700; color: #334155; text-align: center; width: 9%; min-width: 75px; white-space: nowrap;">Hiệu Suất</th>
-                      <th style="padding: 12px 10px; font-weight: 700; color: #334155; width: 23%; min-width: 185px;">Đánh giá</th>
-                      <th style="padding: 12px 10px; font-weight: 700; color: #334155; width: 9%; min-width: 70px; white-space: nowrap;">Nhân Sự</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${rows.length > 0 ? rows : `<tr><td colspan="7" style="padding: 30px; text-align: center; color: #94a3b8; font-style: italic;">Không có công việc nào được báo cáo.</td></tr>`}
-                  </tbody>
-                </table>
-              </div>
-
-              <!-- OQC Dynamic Section -->
-              ${oqcRecords ? renderOqcHtmlSection(oqcRecords, `TỔNG HỢP KẾT QUẢ NGHIỆM THU OQC XUẤT XƯỞNG NGÀY ${dateStr}`) : ''}
-
-              <!-- Color Change Dynamic Section -->
-              ${colorChanges && colorChanges.length > 0 ? renderColorChangeHtmlSection(colorChanges, `DANH SÁCH XE THÀNH PHẨM KCS ĐỔI MÀU TRONG NGÀY (${dateStr})`) : ''}
-            </div>
+              </thead>
+              <tbody>
+                ${rows}
+              </tbody>
+            </table>
           </div>
 
-          <!-- Bottom Summary Status -->
-          <div style="margin-top: 15px; padding: 15px; background-color: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1; font-size: 13px;">
-            <strong style="color: #1e293b; display: block; margin-bottom: 5px;">📍 Ghi chú tổng hợp:</strong>
-            <span style="color: #475569;">Báo cáo được lập tự động từ DK QMS Cloud Dashboard. Mọi thông tin phản hồi, xin phản hồi trực tiếp qua hòm thư của người báo cáo.</span>
-          </div>
+          <!-- 2. Nghiệm thu OQC xuất xưởng (ẩn/hiện theo tùy chọn) -->
+          ${showOqc ? renderOqcHtmlSection(oqcRecords || [], `2. Nghiệm thu OQC xuất xưởng (${dateStr})`) : ''}
+
+          <!-- Đổi màu xe (nếu có) -->
+          ${colorChanges && colorChanges.length > 0 ? renderColorChangeHtmlSection(colorChanges, `Danh sách xe thành phẩm KCS đổi màu (${dateStr})`) : ''}
+
         </div>
 
-        <!-- Footer -->
-        <div style="background-color: #f1f5f9; padding: 20px; text-align: center; font-size: 11px; color: #94a3b8; border-top: 1px solid #e2e8f0;">
-          <p style="margin: 0 0 5px 0; font-weight: 600;">HỆ THỐNG QUẢN LÝ CHẤT LƯỢNG SẢN XUẤT DKBIKE - QMS CLOUD</p>
-          <p style="margin: 0;">Trụ sở: Lạng Sơn, Việt Nam | Bản quyền thuộc về DK Việt Nhật</p>
+        <!-- Footer 1 dòng sạch sẽ -->
+        <div style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 10px 20px; text-align: center; font-size: 11px; color: #64748b;">
+          <strong>Công ty TNHH Xe điện DK Việt Nhật — DKBike</strong> (<em>Xe cho cả gia đình</em>) &nbsp;•&nbsp; Phòng Quản lý chất lượng (QLCL / DK QMS)
         </div>
       </div>
     </div>
@@ -974,271 +874,93 @@ export const generateTodayAndTomorrowEmailTemplate = (
   oqcRecordsToday?: any[],
   oqcRecordsTomorrow?: any[],
   colorChangesToday?: any[],
-  colorChangesTomorrow?: any[]
+  colorChangesTomorrow?: any[],
+  includeOqc: boolean = true
 ) => {
-  const makeRows = (logs: any[]) => {
-    if (logs.length === 0) {
-      return `<tr><td colspan="7" style="padding: 20px; text-align: center; color: #94a3b8; font-style: italic;">Không có hoạt động ghi nhận</td></tr>`;
-    }
-    return logs.map((log, idx) => `
-      <tr style="border-bottom: 1px solid #f1f5f9;">
-        <td data-label="STT" style="padding: 8px 10px; font-weight: bold; font-family: monospace; color: #64748b; white-space: nowrap; width: 4%; min-width: 40px; max-width: 40px;">${idx + 1}</td>
-        <td data-label="Hạng Mục" style="padding: 8px 10px; color: #1e293b; font-weight: 600; width: 15%; min-width: 120px;">
-          <span style="display: inline-block; padding: 2px 6px; font-size: 10px; font-weight: bold; border-radius: 4px; line-height: 1.25; word-break: keep-all; ${
-            log.category === 'IQC' ? 'background-color: #fce8e6; color: #a51d24;' :
-            log.category === 'PQC' ? 'background-color: #fef3c7; color: #b45309;' :
-            log.category === 'OQC' ? 'background-color: #ecfdf5; color: #047857;' :
-            log.category === 'SQC/QA' ? 'background-color: #fce8e6; color: #a51d24; border: 1px solid #fecdd3;' :
-            'background-color: #f1f5f9; color: #475569;'
-          }">${log.category || 'QA/QC'}</span>
-        </td>
-        <td data-label="Công Việc" style="padding: 8px 10px; color: #1e293b; line-height: 1.4; width: 29%; min-width: 210px; page-break-inside: avoid; word-break: break-all; word-wrap: break-word; overflow-wrap: break-word; white-space: normal;">${(log.content || '').replace(/\n/g, '<br/>')}</td>
-        <td data-label="Chỉ tiêu" style="padding: 8px 10px; color: #475569; text-align: center; white-space: nowrap; width: 11%; min-width: 90px;">${log.target || '1'} / ${log.unit || 'Lượt'}</td>
-        <td data-label="Hiệu Suất" style="padding: 8px 10px; color: #1e293b; font-weight: bold; text-align: center; white-space: nowrap; width: 9%; min-width: 75px;">${log.statusPercent || '100%'}</td>
-        <td data-label="Đánh giá" style="padding: 8px 10px; color: #334155; line-height: 1.4; width: 23%; min-width: 185px; word-break: break-all; word-wrap: break-word; overflow-wrap: break-word; white-space: normal;">${(log.note || '-').replace(/\n/g, '<br/>')}</td>
-        <td data-label="Nhân Sự" style="padding: 8px 10px; color: #64748b; font-size: 11px; white-space: nowrap; width: 9%; min-width: 70px; text-overflow: ellipsis; overflow: hidden;">${getLastName(log.assignee) || ''}</td>
-      </tr>
-    `).join('');
-  };
-
-  const todayRows = makeRows(todayLogs);
-  const tomorrowRows = makeRows(tomorrowLogs);
+  const todayRows = renderCompactDailyLogRows(todayLogs, true);
+  const tomorrowRows = renderCompactDailyLogRows(tomorrowLogs, false);
+  const showOqcToday = includeOqc && oqcRecordsToday !== undefined;
+  const planSectionNo = showOqcToday ? 3 : 2;
 
   return `
-    <div class="email-wrapper" style="background-color: #f8fafc; padding: 25px; font-family: system-ui, -apple-system, sans-serif;">
-      
-      <style>
-        /* Modern high-quality responsive email layout */
-        @media only screen and (max-width: 768px) {
-          .email-wrapper {
-            padding: 10px !important;
-          }
-          .email-container {
-            width: 100% !important;
-            max-width: 100% !important;
-            border-radius: 8px !important;
-          }
-          .email-header {
-            padding: 24px 15px !important;
-          }
-          .email-header h2 {
-            font-size: 18px !important;
-          }
-          .email-body {
-            padding: 16px 12px !important;
-          }
-          
-          /* Transform tables to clean touch-focused mobile cards */
-          .responsive-table {
-            display: block !important;
-            width: 100% !important;
-          }
-          .responsive-table thead {
-            display: none !important;
-          }
-          .responsive-table tbody {
-            display: block !important;
-            width: 100% !important;
-          }
-          .responsive-table tr {
-            display: block !important;
-            width: 100% !important;
-            margin-bottom: 16px !important;
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 10px !important;
-            padding: 12px 14px !important;
-            background-color: #ffffff !important;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
-            box-sizing: border-box !important;
-          }
-          .responsive-table td {
-            display: block !important;
-            width: 100% !important;
-            padding: 5px 0 !important;
-            border-bottom: 1px dotted #f1f5f9 !important;
-            text-align: left !important;
-            font-size: 13px !important;
-            box-sizing: border-box !important;
-          }
-          .responsive-table td:last-child {
-            border-bottom: none !important;
-          }
-          
-          /* Dynamic label display */
-          .responsive-table td::before {
-            content: attr(data-label) ": ";
-            display: inline-block;
-            width: 95px;
-            font-weight: 800;
-            color: #64748b;
-            font-size: 10px;
-            text-transform: uppercase;
-            background-color: #f1f5f9;
-            padding: 2px 6px;
-            border-radius: 4px;
-            margin-right: 10px;
-            text-align: center;
-          }
-          
-          /* Summary cards stackable row */
-          .metrics-table, .metrics-table tr, .metrics-table td {
-            display: block !important;
-            width: 100% !important;
-            box-sizing: border-box !important;
-          }
-          .metrics-table td {
-            padding: 6px 10px !important;
-            border-bottom: 1px solid #e0f2fe !important;
-            text-align: left !important;
-          }
-          .metrics-table td:last-child {
-            border-bottom: none !important;
-          }
-          
-          /* CAPA tabular stack */
-          .capa-details-table, .capa-details-table tr, .capa-details-table td {
-            display: block !important;
-            width: 100% !important;
-            box-sizing: border-box !important;
-          }
-          .capa-details-table tr {
-            border-bottom: 1px solid #f1f5f9 !important;
-            padding: 8px 0 !important;
-          }
-          .capa-details-table td {
-            padding: 4px 0 !important;
-          }
-          .capa-details-table td:first-child {
-            font-weight: 850 !important;
-            color: #475569 !important;
-            font-size: 11px !important;
-            text-transform: uppercase !important;
-          }
-        }
-      </style>
+    <div class="email-wrapper" style="background-color: #f8fafc; padding: 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+      ${COMPACT_EMAIL_RESPONSIVE_CSS}
+      <div class="email-container" style="max-width: 760px; margin: 0 auto; background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden;">
 
-      <div class="email-container" style="max-width: 950px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; overflow: hidden;">
-        
-        <!-- Header -->
-        <div class="email-header" style="background-image: linear-gradient(135deg, #0284c7 0%, #1e3a8a 100%); padding: 16px 20px; text-align: center; color: #ffffff;">
-          <h2 style="margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; text-transform: uppercase;">
-             BÁO CÁO NGÀY ${todayStr} & KẾ HOẠCH NGÀY ${tomorrowStr}
-          </h2>
-          <p style="margin: 4px 0 0 0; font-size: 12px; opacity: 0.9; font-weight: 500;">
-            Phòng: <strong>Quản lý Chất lượng DKBike</strong> | Người lập: <strong>${senderName}</strong>
-          </p>
+        <!-- 1. Header gọn gàng chuẩn thương hiệu DKBike -->
+        <div style="border-top: 4px solid #2563eb; padding: 14px 20px 12px 20px; border-bottom: 1px solid #e2e8f0; background-color: #ffffff;">
+          <div style="font-size: 11px; font-weight: 700; color: #2563eb; text-transform: uppercase; letter-spacing: 0.04em;">
+            CÔNG TY TNHH XE ĐIỆN DK VIỆT NHẬT — DKBike
+          </div>
+          <div style="font-size: 17px; font-weight: 800; color: #0f172a; margin-top: 2px; line-height: 1.3;">
+            BÁO CÁO NGÀY ${todayStr} &amp; KẾ HOẠCH ${tomorrowStr}
+          </div>
+          <div style="font-size: 12px; color: #64748b; margin-top: 3px;">
+            Phòng Quản lý chất lượng (QLCL / DK QMS) &nbsp;•&nbsp; Người lập: <strong style="color: #334155;">${senderName}</strong>
+          </div>
         </div>
 
-        <!-- Body -->
-        <div class="email-body" style="padding: 16px 20px;">
-          
-          <p style="font-size: 12.5px; color: #475569; margin: 0 0 10px 0;">
-            Kính gửi Ban Giám đốc và Quản lý DKBike, tóm tắt kết quả QMS ngày <strong>${todayStr}</strong> và kế hoạch ngày <strong>${tomorrowStr}</strong>:
-          </p>
+        <!-- Body (bỏ 3 thẻ thống kê trên cùng, vào thẳng bảng nội dung) -->
+        <div class="email-body" style="padding: 14px 20px 16px 20px;">
 
-          ${renderExecutiveSummary({
-            dateStr: todayStr,
-            todayCount: todayLogs.length,
-            todayDoneCount: todayLogs.filter(l => l.statusPercent === '100%' || l.status === 'Hoàn thành').length,
-            tomorrowCount: tomorrowLogs.length,
-            tomorrowStr: tomorrowStr,
-            oqcList: oqcRecordsToday
-          })}
-
-          <!-- REPORT DETAIL SECTION (INLINE - NO ACCORDION) -->
-          <div style="margin: 10px 0 14px 0; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #ffffff; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-            
-            <!-- Section Header -->
-            <div style="padding: 10px 14px; background: linear-gradient(135deg, #0284c7 0%, #1e40af 100%); color: #ffffff;">
-              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="color: #ffffff; font-size: 12px; font-weight: 800;">
-                <tr>
-                  <td style="text-align: left; vertical-align: middle;">
-                    <span>📊 BÁO CÁO CHI TIẾT CÔNG VIỆC QA/QC</span>
-                  </td>
+          <!-- PHẦN 1: KẾT QUẢ CÔNG VIỆC HÔM NAY -->
+          <div style="margin-bottom: 16px;">
+            <div style="font-size: 12.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; padding-left: 8px; border-left: 3px solid #2563eb; margin-bottom: 8px;">
+              1. Kết quả công việc hôm nay (${todayStr})
+            </div>
+            <table class="responsive-table" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse; font-size: 12px; border: 1px solid #cbd5e1; text-align: left;">
+              <thead>
+                <tr style="background-color: #f1f5f9; border-bottom: 1px solid #cbd5e1;">
+                  <th style="padding: 7px 6px; text-align: center; font-weight: 700; color: #334155; width: 32px;">#</th>
+                  <th style="padding: 7px 8px; font-weight: 700; color: #334155;">Nội dung công việc</th>
+                  <th style="padding: 7px 8px; text-align: center; font-weight: 700; color: #334155; width: 84px;">Chỉ tiêu</th>
+                  <th style="padding: 7px 8px; text-align: center; font-weight: 700; color: #334155; width: 68px;">Đạt</th>
+                  <th style="padding: 7px 8px; text-align: center; font-weight: 700; color: #334155; width: 68px;">Phụ trách</th>
                 </tr>
-              </table>
-            </div>
-            
-            <div style="padding: 14px; background-color: #fafbfc;">
-              <!-- SECTION 1: TODAY LOGS -->
-              <div style="margin-bottom: 25px; border: 1px solid #bae6fd; border-radius: 8px; overflow: hidden; background-color: #ffffff;">
-                <div style="background-color: #e0f2fe; padding: 10px 15px; border-bottom: 1px solid #bae6fd;">
-                  <strong style="color: #0369a1; font-size: 13.5px; text-transform: uppercase; display: flex; align-items: center; gap: 6px;">
-                    📅 1. BÁO CÁO CÔNG VIỆC THỰC HIỆN HÔM NAY (${todayStr})
-                  </strong>
-                </div>
-                <div style="width: 100%; min-width: 100%; display: block; clear: both; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; margin: 10px 0;">
-                  <table class="responsive-table" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; min-width: 820px; border-collapse: collapse; font-size: 12.5px; text-align: left; table-layout: fixed;">
-                    <thead>
-                      <tr style="background-color: #f8fafc; border-bottom: 2px solid #e2e8f0;">
-                        <th style="padding: 8px 10px; font-weight: 700; color: #334155; width: 4%; min-width: 40px; white-space: nowrap;">STT</th>
-                        <th style="padding: 8px 10px; font-weight: 700; color: #334155; width: 15%; min-width: 120px;">Mục</th>
-                        <th style="padding: 8px 10px; font-weight: 700; color: #334155; width: 29%; min-width: 210px;">Nội Dung QA/QC</th>
-                        <th style="padding: 8px 10px; font-weight: 700; color: #334155; text-align: center; width: 11%; min-width: 90px; white-space: nowrap;">Chỉ tiêu</th>
-                        <th style="padding: 8px 10px; font-weight: 700; color: #334155; text-align: center; width: 9%; min-width: 75px; white-space: nowrap;">H.Suất</th>
-                        <th style="padding: 8px 10px; font-weight: 700; color: #334155; width: 23%; min-width: 185px;">Đánh giá</th>
-                        <th style="padding: 8px 10px; font-weight: 700; color: #334155; width: 9%; min-width: 70px; white-space: nowrap;">Nhân Sự</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      ${todayRows}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <!-- OQC Dynamic Section Today -->
-              ${oqcRecordsToday ? renderOqcHtmlSection(oqcRecordsToday, `KẾT QUẢ NGHIỆM THU OQC XUẤT XƯỞNG HÔM NAY (${todayStr})`) : ''}
-
-              <!-- Color Change Dynamic Section Today -->
-              ${colorChangesToday && colorChangesToday.length > 0 ? renderColorChangeHtmlSection(colorChangesToday, `DANH SÁCH XE THÀNH PHẨM KCS ĐỔI MÀU HÔM NAY (${todayStr})`) : ''}
-
-              <!-- SECTION 2: TOMORROW PLANS -->
-              <div style="margin-bottom: 25px; border: 1px solid #fecdd3; border-radius: 8px; overflow: hidden; background-color: #ffffff;">
-                <div style="background-color: #ffe4e6; padding: 10px 15px; border-bottom: 1px solid #fecdd3;">
-                  <strong style="color: #be123c; font-size: 13.5px; text-transform: uppercase; display: flex; align-items: center; gap: 6px;">
-                    🎯 2. KẾ HOẠCH CÔNG VIỆC CHI TIẾT NGÀY MAI (${tomorrowStr})
-                  </strong>
-                </div>
-                <div style="width: 100%; min-width: 100%; display: block; clear: both; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; margin: 10px 0;">
-                  <table class="responsive-table" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; min-width: 820px; border-collapse: collapse; font-size: 12.5px; text-align: left; table-layout: fixed;">
-                    <thead>
-                      <tr style="background-color: #f8fafc; border-bottom: 2px solid #e2e8f0;">
-                        <th style="padding: 8px 10px; font-weight: 700; color: #334155; width: 4%; min-width: 40px; white-space: nowrap;">STT</th>
-                        <th style="padding: 8px 10px; font-weight: 700; color: #334155; width: 15%; min-width: 120px;">Mục</th>
-                        <th style="padding: 8px 10px; font-weight: 700; color: #334155; width: 29%; min-width: 210px;">Nội Dung Kế Hoạch</th>
-                        <th style="padding: 8px 10px; font-weight: 700; color: #334155; text-align: center; width: 11%; min-width: 90px; white-space: nowrap;">Dự kiến</th>
-                        <th style="padding: 8px 10px; font-weight: 700; color: #334155; text-align: center; width: 9%; min-width: 75px; white-space: nowrap;">H.Suất</th>
-                        <th style="padding: 8px 10px; font-weight: 700; color: #334155; width: 23%; min-width: 185px;">Đánh giá</th>
-                        <th style="padding: 8px 10px; font-weight: 700; color: #334155; width: 9%; min-width: 70px; white-space: nowrap;">Nhân Sự</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      ${tomorrowRows}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <!-- OQC Dynamic Section Tomorrow -->
-              ${oqcRecordsTomorrow && oqcRecordsTomorrow.length > 0 ? renderOqcHtmlSection(oqcRecordsTomorrow, `KẾT QUẢ NGHIỆM THU OQC XUẤT XƯỞNG DỰ KIẾN NGÀY MAI (${tomorrowStr})`) : ''}
-
-              <!-- Color Change Dynamic Section Tomorrow -->
-              ${colorChangesTomorrow && colorChangesTomorrow.length > 0 ? renderColorChangeHtmlSection(colorChangesTomorrow, `KẾ HOẠCH XE THÀNH PHẨM KCS ĐỔI MÀU DỰ KIẾN NGÀY MAI (${tomorrowStr})`) : ''}
-            </div>
+              </thead>
+              <tbody>
+                ${todayRows}
+              </tbody>
+            </table>
           </div>
 
-          <!-- Note -->
-          <div style="padding: 15px; background-color: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1; font-size: 12px; color: #475569;">
-            <strong>💡 Ghi chú Đồng bộ:</strong> Báo cáo này đại diện cho dữ liệu đồng thời từ lưới quản lý DK QMS Cloud. Mọi kế hoạch điều động và phối kiểm tra chất lượng sẽ được thông báo trực tiếp trên dây chuyền theo phân xưởng.
+          <!-- PHẦN 2: NGHIỆM THU OQC XUẤT XƯỞNG (ẨN/HIỆN THEO NÚT CHỨC NĂNG) -->
+          ${showOqcToday ? renderOqcHtmlSection(oqcRecordsToday || [], `2. Nghiệm thu OQC xuất xưởng (${todayStr})`) : ''}
+
+          <!-- Đổi màu xe hôm nay (nếu có) -->
+          ${colorChangesToday && colorChangesToday.length > 0 ? renderColorChangeHtmlSection(colorChangesToday, `Danh sách xe thành phẩm KCS đổi màu (${todayStr})`) : ''}
+
+          <!-- PHẦN 3 (HOẶC 2 KHI ẨN OQC): KẾ HOẠCH CÔNG VIỆC NGÀY MAI -->
+          <div style="margin-bottom: 12px;">
+            <div style="font-size: 12.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; padding-left: 8px; border-left: 3px solid #e11d48; margin-bottom: 8px;">
+              ${planSectionNo}. Kế hoạch công việc ngày mai (${tomorrowStr})
+            </div>
+            <table class="responsive-table" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse; font-size: 12px; border: 1px solid #cbd5e1; text-align: left;">
+              <thead>
+                <tr style="background-color: #f1f5f9; border-bottom: 1px solid #cbd5e1;">
+                  <th style="padding: 7px 6px; text-align: center; font-weight: 700; color: #334155; width: 32px;">#</th>
+                  <th style="padding: 7px 8px; font-weight: 700; color: #334155;">Nội dung kế hoạch</th>
+                  <th style="padding: 7px 8px; text-align: center; font-weight: 700; color: #334155; width: 88px;">Dự kiến</th>
+                  <th style="padding: 7px 8px; text-align: center; font-weight: 700; color: #334155; width: 68px;">Phụ trách</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tomorrowRows}
+              </tbody>
+            </table>
           </div>
+
+          <!-- OQC ngày mai (nếu có và đang bật hiện OQC) -->
+          ${includeOqc && oqcRecordsTomorrow && oqcRecordsTomorrow.length > 0 ? renderOqcHtmlSection(oqcRecordsTomorrow, `Nghiệm thu OQC dự kiến (${tomorrowStr})`) : ''}
+
+          <!-- Đổi màu xe ngày mai (nếu có) -->
+          ${colorChangesTomorrow && colorChangesTomorrow.length > 0 ? renderColorChangeHtmlSection(colorChangesTomorrow, `Kế hoạch xe thành phẩm KCS đổi màu (${tomorrowStr})`) : ''}
 
         </div>
 
-        <!-- Footer -->
-        <div style="background-color: #f1f5f9; padding: 20px; text-align: center; font-size: 10px; color: #94a3b8; border-top: 1px solid #e2e8f0;">
-          <p style="margin: 0 0 5px 0; font-weight: bold; text-transform: uppercase;">HỆ THỐNG ĐIỀU ĐỘNG CHẤT LƯỢNG DKBIKE - QMS SMART WORKSPACE</p>
-          <p style="margin: 0;">Xuất bản tự động qua tài khoản kết nối Gmail của người lập báo cáo</p>
+        <!-- Footer 1 dòng sạch sẽ -->
+        <div style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 10px 20px; text-align: center; font-size: 11px; color: #64748b;">
+          <strong>Công ty TNHH Xe điện DK Việt Nhật — DKBike</strong> (<em>Xe cho cả gia đình</em>) &nbsp;•&nbsp; Phòng Quản lý chất lượng (QLCL / DK QMS)
         </div>
 
       </div>

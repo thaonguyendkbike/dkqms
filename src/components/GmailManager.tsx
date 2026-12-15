@@ -25,7 +25,9 @@ import {
   ChevronDown,
   Info,
   Plus,
-  Trash2
+  Trash2,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { QualityStaff, CAPA } from '../types';
 import { DailyLogRecord } from '../dailyLogsData';
@@ -171,6 +173,23 @@ export default function GmailManager({
   const [threadId, setThreadId] = useState<string | null>(null);
   const [lastMessageId, setLastMessageId] = useState<string | null>(null);
   const [isSearchingThread, setIsSearchingThread] = useState(false);
+  const [includeOqcInReport, setIncludeOqcInReport] = useState<boolean>(() => {
+    try {
+      return safeStorage.getItem('dk_daily_report_include_oqc') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+
+  const handleToggleIncludeOqc = () => {
+    setIncludeOqcInReport((prev) => {
+      const next = !prev;
+      try {
+        safeStorage.setItem('dk_daily_report_include_oqc', String(next));
+      } catch { }
+      return next;
+    });
+  };
 
   // Helper code for date parsing
   const parseLogDate = (dateStr: string): Date | null => {
@@ -392,7 +411,8 @@ export default function GmailManager({
         oqcToday, 
         oqcTomorrow,
         colorChangesToday,
-        colorChangesTomorrow
+        colorChangesTomorrow,
+        includeOqcInReport
       );
 
       return { 
@@ -430,7 +450,7 @@ export default function GmailManager({
 
       const subject = `[DKBike QMS] Báo cáo công việc QA/QC ngày ${ddmmyyyy}`;
       const senderName = googleUser?.displayName || initialSenderName;
-      const htmlBody = generateDailyLogEmailTemplate(filteredLogs, ddmmyyyy, senderName, oqcSelected, colorChangesSelected);
+      const htmlBody = generateDailyLogEmailTemplate(filteredLogs, ddmmyyyy, senderName, oqcSelected, colorChangesSelected, includeOqcInReport);
       
       return { subject, htmlBody, count: filteredLogs.length, formattedDate: ddmmyyyy };
     } 
@@ -471,7 +491,7 @@ export default function GmailManager({
       const preview = getPreviewEmailContent();
       setEmailBody(preview.htmlBody);
     }
-  }, [presetMode, selectedLogDate, selectedReportDate, selectedPlanDate, selectedCapaId, dailyLogs, googleUser, oqcColorChanges]);
+  }, [presetMode, selectedLogDate, selectedReportDate, selectedPlanDate, selectedCapaId, dailyLogs, googleUser, oqcColorChanges, includeOqcInReport]);
 
   // Load saved recipients when selectedThread changes
   useEffect(() => {
@@ -805,9 +825,26 @@ export default function GmailManager({
               Xem nội dung báo cáo
             </h3>
           </div>
-          <span className="text-xs font-bold text-slate-700 truncate max-w-full">
-            {emailSubject || '(Chưa có tiêu đề)'}
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {(presetMode === 'two_days' || presetMode === 'daily_log') && (
+              <button
+                type="button"
+                onClick={handleToggleIncludeOqc}
+                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition flex items-center gap-1.5 cursor-pointer ${
+                  includeOqcInReport
+                    ? 'bg-blue-600 text-white border-blue-700 hover:bg-blue-700 shadow-xs'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                }`}
+                title="Ẩn hoặc hiện mục 2. Nghiệm thu OQC xuất xưởng trong nội dung báo cáo gửi đi"
+              >
+                {includeOqcInReport ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                <span>{includeOqcInReport ? 'Đang hiện mục 2. OQC' : 'Đang ẩn mục 2. OQC'}</span>
+              </button>
+            )}
+            <span className="text-xs font-bold text-slate-700 truncate max-w-full">
+              {emailSubject || '(Chưa có tiêu đề)'}
+            </span>
+          </div>
         </div>
 
         <div className="p-5 overflow-x-auto bg-white">
