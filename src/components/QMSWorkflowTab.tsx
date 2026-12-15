@@ -330,7 +330,7 @@ export default function QMSWorkflowTab({
   onNavigateTab
 }: QMSWorkflowProps) {
   const [selectedSubTab, setSelectedSubTab] = useState<'map' | 'handbook'>('map');
-  const [selectedNodeId, setSelectedNodeId] = useState<string>('planning');
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [handbookSearch, setHandbookSearch] = useState('');
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
@@ -485,12 +485,119 @@ export default function QMSWorkflowTab({
     todayYmd
   ]);
 
-  const selectedNode = PROCESS_NODES.find(n => n.id === selectedNodeId) || PROCESS_NODES[0];
-  const selectedStat = liveMetrics.byNode[selectedNode.id];
-
   const tier1Nodes = PROCESS_NODES.filter(n => n.tier === 'tier1_management');
   const tier2Nodes = PROCESS_NODES.filter(n => n.tier === 'tier2_operations');
+  const tier2Row1 = tier2Nodes.slice(0, 3);
+  const tier2Row2 = tier2Nodes.slice(3, 6);
   const tier3Nodes = PROCESS_NODES.filter(n => n.tier === 'tier3_support');
+
+  const handleToggleNode = (nodeId: string) => {
+    setSelectedNodeId(prev => (prev === nodeId ? null : nodeId));
+  };
+
+  const handleSelectBottleneck = (nodeId: string) => {
+    setSelectedNodeId(nodeId);
+    setTimeout(() => {
+      const el = document.getElementById(`qms_node_${nodeId}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 40);
+  };
+
+  const renderInlineDetailPanel = (nodesInRow: ProcessNodeConfig[]) => {
+    if (!selectedNodeId) return null;
+    const node = nodesInRow.find(n => n.id === selectedNodeId);
+    if (!node) return null;
+    const stat = liveMetrics.byNode[node.id];
+
+    return (
+      <div className="bg-white rounded-2xl border-2 border-blue-600 shadow-sm overflow-hidden">
+        <div className="bg-blue-50/70 border-b-2 border-blue-200 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="text-xs font-extrabold uppercase tracking-wide text-blue-700">
+              {node.code}
+            </div>
+            <h4 className="text-lg font-extrabold text-slate-900">
+              {node.title}
+            </h4>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
+              <span>
+                Phụ trách: <strong className="text-slate-900">{node.owner}</strong>
+              </span>
+              <span>
+                Số liệu hiện tại: <strong className="text-blue-700">{stat?.primary}</strong> ({stat?.secondary})
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {node.id === 'reports_kpi' && onNavigateTab ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleOpenModule('dashboard')}
+                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition cursor-pointer"
+                >
+                  Mở Báo cáo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleOpenModule('kpi_dashboard')}
+                  className="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-300 text-slate-800 text-sm font-extrabold transition cursor-pointer"
+                >
+                  Mở KPI QLCL
+                </button>
+              </>
+            ) : onNavigateTab ? (
+              <button
+                type="button"
+                onClick={() => handleOpenModule(node.targetTab, node.targetQcSubTab)}
+                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition cursor-pointer"
+              >
+                Mở phân hệ này
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => setSelectedNodeId(null)}
+              className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border-2 border-slate-300 text-slate-700 text-sm font-bold transition cursor-pointer"
+            >
+              Thu gọn
+            </button>
+          </div>
+        </div>
+
+        <div className="p-5 grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div className="space-y-2">
+            <h5 className="text-sm font-extrabold text-slate-900 uppercase">
+              1. Mục tiêu &amp; Tiêu chuẩn
+            </h5>
+            <p className="text-sm text-slate-700 leading-relaxed">{node.desc}</p>
+            <p className="text-xs text-slate-600 pt-2 border-t border-slate-200">
+              <strong className="text-slate-800">Tiêu chuẩn:</strong> {node.standards}
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <h5 className="text-sm font-extrabold text-slate-900 uppercase">
+              2. Hướng dẫn thao tác
+            </h5>
+            <p className="text-sm text-slate-700 leading-relaxed">{node.howToUse}</p>
+            <div className="text-xs text-slate-600 pt-2 border-t border-slate-200 space-y-1">
+              <div><strong className="text-slate-800">Đầu vào:</strong> {node.inputs}</div>
+              <div><strong className="text-slate-800">Đầu ra:</strong> {node.outputs}</div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <h5 className="text-sm font-extrabold text-slate-900 uppercase">
+              3. Liên thông dữ liệu
+            </h5>
+            <p className="text-sm text-slate-700 leading-relaxed">{node.connections}</p>
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   const filteredHandbookNodes = useMemo(() => {
     const q = handbookSearch.trim().toLowerCase();
@@ -519,11 +626,12 @@ export default function QMSWorkflowTab({
     return (
       <button
         key={node.id}
+        id={`qms_node_${node.id}`}
         type="button"
-        onClick={() => setSelectedNodeId(node.id)}
+        onClick={() => handleToggleNode(node.id)}
         className={`w-full text-left p-4 rounded-2xl border-2 transition cursor-pointer flex flex-col justify-between gap-2.5 shadow-sm ${
           isActive
-            ? 'bg-blue-50/60 border-blue-600'
+            ? 'bg-blue-50/70 border-blue-600'
             : hasAlert
               ? 'bg-white border-rose-300 hover:border-blue-500'
               : 'bg-white border-slate-300 hover:border-blue-500'
@@ -549,8 +657,11 @@ export default function QMSWorkflowTab({
           <div className="text-lg font-black text-slate-900 mt-1.5">
             {stat?.primary || '—'}
           </div>
-          <div className="text-xs font-semibold text-slate-500 mt-1 border-t border-slate-200 pt-1.5">
-            {stat?.secondary || ''}
+          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500 mt-1.5 border-t border-slate-200 pt-1.5">
+            <span className="truncate">{stat?.secondary || ''}</span>
+            <span className={`shrink-0 font-bold ${isActive ? 'text-blue-700' : 'text-slate-400'}`}>
+              {isActive ? 'Thu gọn ▴' : 'Xem chi tiết ▾'}
+            </span>
           </div>
         </div>
       </button>
@@ -629,7 +740,7 @@ export default function QMSWorkflowTab({
                 <button
                   key={i}
                   type="button"
-                  onClick={() => setSelectedNodeId(b.nodeId)}
+                  onClick={() => handleSelectBottleneck(b.nodeId)}
                   className="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-sm font-bold transition cursor-pointer"
                 >
                   {b.label}
@@ -645,16 +756,17 @@ export default function QMSWorkflowTab({
                 Tầng 1 — Hoạch định, Điều hành &amp; Đánh giá KPI
               </h3>
               <span className="text-xs font-medium text-slate-500">
-                Bấm vào từng thẻ để xem hướng dẫn chi tiết bên dưới
+                Bấm vào thẻ bất kỳ để mở rộng xem chi tiết ngay tại chỗ
               </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {tier1Nodes.map(renderNodeCard)}
             </div>
+            {renderInlineDetailPanel(tier1Nodes)}
           </div>
 
-          {/* TẦNG 2: CHUỖI KIỂM SOÁT SẢN PHẨM & THỊ TRƯỜNG */}
-          <div className="space-y-3">
+          {/* TẦNG 2: CHUỖI KIỂM SOÁT SẢN PHẨM & THỊ TRƯỜNG (2 HÀNG ĐỂ MỞ DROPDOWN NGAY DƯỚI HÀNG ĐANG BẤM) */}
+          <div className="space-y-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-sm font-extrabold uppercase tracking-wide text-slate-700">
                 Tầng 2 — Chuỗi Kiểm soát Sản phẩm &amp; Thị trường
@@ -663,8 +775,19 @@ export default function QMSWorkflowTab({
                 Thứ tự: 1. PTSP → 2. NCC/SQC → 3. IQC → 4. PQC → 5. OQC → 6. Thị trường
               </span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {tier2Nodes.map(renderNodeCard)}
+
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {tier2Row1.map(renderNodeCard)}
+              </div>
+              {renderInlineDetailPanel(tier2Row1)}
+            </div>
+
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {tier2Row2.map(renderNodeCard)}
+              </div>
+              {renderInlineDetailPanel(tier2Row2)}
             </div>
           </div>
 
@@ -676,86 +799,7 @@ export default function QMSWorkflowTab({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {tier3Nodes.map(renderNodeCard)}
             </div>
-          </div>
-
-          {/* KHUNG CHI TIẾT CÔNG ĐOẠN ĐANG CHỌN */}
-          <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden">
-            <div className="bg-slate-100 border-b-2 border-slate-300 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <div className="text-xs font-extrabold uppercase tracking-wide text-blue-700">
-                  {selectedNode.code}
-                </div>
-                <h3 className="text-lg font-extrabold text-slate-900">
-                  {selectedNode.title}
-                </h3>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
-                  <span>
-                    Phụ trách: <strong className="text-slate-900">{selectedNode.owner}</strong>
-                  </span>
-                  <span>
-                    Số liệu hiện tại: <strong className="text-blue-700">{selectedStat?.primary}</strong> ({selectedStat?.secondary})
-                  </span>
-                </div>
-              </div>
-
-              {onNavigateTab && (
-                <button
-                  type="button"
-                  onClick={() => handleOpenModule(selectedNode.targetTab, selectedNode.targetQcSubTab)}
-                  className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition cursor-pointer shrink-0"
-                >
-                  Mở phân hệ này
-                </button>
-              )}
-            </div>
-
-            <div className="p-5 grid grid-cols-1 lg:grid-cols-3 gap-5">
-              <div className="space-y-2">
-                <h4 className="text-sm font-extrabold text-slate-900 uppercase">
-                  1. Mục tiêu &amp; Tiêu chuẩn
-                </h4>
-                <p className="text-sm text-slate-700 leading-relaxed">{selectedNode.desc}</p>
-                <p className="text-xs text-slate-600 pt-2 border-t border-slate-200">
-                  <strong className="text-slate-800">Tiêu chuẩn:</strong> {selectedNode.standards}
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <h4 className="text-sm font-extrabold text-slate-900 uppercase">
-                  2. Hướng dẫn thao tác
-                </h4>
-                <p className="text-sm text-slate-700 leading-relaxed">{selectedNode.howToUse}</p>
-                <div className="text-xs text-slate-600 pt-2 border-t border-slate-200 space-y-1">
-                  <div><strong className="text-slate-800">Đầu vào:</strong> {selectedNode.inputs}</div>
-                  <div><strong className="text-slate-800">Đầu ra:</strong> {selectedNode.outputs}</div>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <h4 className="text-sm font-extrabold text-slate-900 uppercase">
-                  3. Liên thông dữ liệu
-                </h4>
-                <p className="text-sm text-slate-700 leading-relaxed">{selectedNode.connections}</p>
-                {selectedNode.id === 'reports_kpi' && onNavigateTab && (
-                  <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenModule('dashboard')}
-                      className="px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-blue-500 text-xs font-extrabold text-slate-800 cursor-pointer"
-                    >
-                      Mở phân hệ Báo cáo
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenModule('kpi_dashboard')}
-                      className="px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-blue-500 text-xs font-extrabold text-slate-800 cursor-pointer"
-                    >
-                      Mở phân hệ KPI QLCL
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
+            {renderInlineDetailPanel(tier3Nodes)}
           </div>
         </div>
       )}
