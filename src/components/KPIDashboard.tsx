@@ -3,14 +3,23 @@ import XLSXStyle from 'xlsx-js-style';
 import {
   DEFAULT_DETAILED_KPIS,
   STAFF_BM_KPI_PROFILES,
+  KPI_DEPARTMENT_GROUPS,
+  STRATEGIC_PILLARS_2027,
+  DATA_GAPS_2027,
+  resolveKpiDepartmentGroup,
   DetailedKPI,
+  KpiDepartmentGroup,
   StaffBmKpiProfile,
   StaffKpiPeriodEvaluation
 } from '../initialKpis';
 export {
   DEFAULT_DETAILED_KPIS,
   STAFF_BM_KPI_PROFILES,
+  KPI_DEPARTMENT_GROUPS,
+  STRATEGIC_PILLARS_2027,
+  DATA_GAPS_2027,
   type DetailedKPI,
+  type KpiDepartmentGroup,
   type StaffBmKpiProfile,
   type StaffKpiPeriodEvaluation
 } from '../initialKpis';
@@ -240,9 +249,9 @@ function parseTargetConstraint(
   }
   const txt = String(targetText).trim();
   let direction = fallbackDirection;
-  if (txt.includes('<=') || txt.startsWith('<')) {
+  if (txt.includes('<=') || txt.includes('≤') || txt.startsWith('<')) {
     direction = 'lower_is_better';
-  } else if (txt.includes('>=') || txt.startsWith('>')) {
+  } else if (txt.includes('>=') || txt.includes('≥') || txt.startsWith('>')) {
     direction = 'higher_is_better';
   }
   const parsedVal = parseNumericFromActualString(txt);
@@ -287,7 +296,7 @@ export default function KPIDashboard({
   const now = new Date();
   const todayStartMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
 
-  const [activeSubTab, setActiveSubTab] = useState<'dept_kpi' | 'staff_kpi'>('dept_kpi');
+  const [activeSubTab, setActiveSubTab] = useState<'dept_kpi' | 'strategic_2027' | 'staff_kpi'>('dept_kpi');
 
   // Dynamic Period Selection (Month / Quarter / Year)
   const [periodMode, setPeriodMode] = useState<'month' | 'quarter' | 'year'>('month');
@@ -295,10 +304,11 @@ export default function KPIDashboard({
   const [selectedMonth, setSelectedMonth] = useState<number>(now.getMonth() + 1);
   const [selectedQuarter, setSelectedQuarter] = useState<number>(Math.floor(now.getMonth() / 3) + 1);
 
-  // Filters for Tab 1 (KPI Phòng QLCL)
-  const [typeFilter, setTypeFilter] = useState<'ALL' | 'Mục tiêu hoạt động chung' | 'Mục tiêu hoạt động chuyên môn'>('ALL');
+  // Filters for Tab 1 (KPI Phòng QLCL — 5 nhóm bộ phận 2027)
+  const [deptGroupFilter, setDeptGroupFilter] = useState<'ALL' | KpiDepartmentGroup>('ALL');
   const [sourceFilter, setSourceFilter] = useState<'ALL' | 'auto' | 'manual'>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [expandedActionKpiId, setExpandedActionKpiId] = useState<string | null>(null);
   const [showExportMenu, setShowExportMenu] = useState<boolean>(false);
 
   // Drill-down modal state for inspecting source records transferred from other modules
@@ -324,13 +334,13 @@ export default function KPIDashboard({
     return [];
   }, [propsHandoverList]);
 
-  // Local fallbacks if parent doesn't pass state
+  // Local fallbacks if parent doesn't pass state (tự động nâng cấp lên bộ 22 chỉ số QT01–KT04 năm 2027)
   const [localKpis, setLocalKpis] = useState<DetailedKPI[]>(() => {
     try {
       const saved = safeStorage.getItem('dk_kpis');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.some((x: any) => x.id === 'KPI-COM-01')) {
+        if (Array.isArray(parsed) && parsed.some((x: any) => x.id === 'QT01')) {
           return parsed;
         }
       }
@@ -353,16 +363,33 @@ export default function KPIDashboard({
 
   const kpis = useMemo(() => {
     const raw = propsKpis && propsKpis.length > 0 ? propsKpis : localKpis;
-    if (!raw.some((x: any) => x.id === 'KPI-COM-01')) {
+    if (!raw.some((x: any) => x.id === 'QT01')) {
       return DEFAULT_DETAILED_KPIS;
     }
-    return raw;
+    const defaultById = new Map(DEFAULT_DETAILED_KPIS.map(d => [d.id, d]));
+    return raw.map((item: DetailedKPI) => {
+      const def = defaultById.get(item.id);
+      if (!def) {
+        return { ...item, departmentGroup: resolveKpiDepartmentGroup(item) };
+      }
+      return {
+        ...def,
+        ...item,
+        departmentGroup: item.departmentGroup || def.departmentGroup,
+        owner: item.owner || def.owner,
+        formula: item.formula || def.formula,
+        dataSource: item.dataSource || def.dataSource,
+        actionPlan: item.actionPlan && item.actionPlan.length > 0 ? item.actionPlan : def.actionPlan,
+        baseline2026: item.baseline2026 || def.baseline2026,
+        strategicPillarCode: item.strategicPillarCode || def.strategicPillarCode
+      };
+    });
   }, [propsKpis, localKpis]);
 
   const staffEvals = propsStaffEvals || localStaffEvals;
 
   useEffect(() => {
-    if (propsKpis && propsKpis.length > 0 && !propsKpis.some((x: any) => x.id === 'KPI-COM-01')) {
+    if (propsKpis && propsKpis.length > 0 && !propsKpis.some((x: any) => x.id === 'QT01')) {
       persistKpis(DEFAULT_DETAILED_KPIS);
     }
   }, []);
@@ -1134,9 +1161,312 @@ export default function KPIDashboard({
         targetTab: 'machinery_maintenance',
         targetTabLabel: 'Thiết bị',
         sourceRecords: equipRows
-      }
+      },
+
+      // =======================================================================
+      // CÁC CHỈ SỐ TỰ ĐỘNG MỚI THEO BỘ 22 KPI NĂM 2027 (QA01..KT04)
+      // =======================================================================
+      ...(() => {
+        // QA01: Dự án PTSP vượt đủ 7 Cổng đúng hạn
+        const allPtspModels = Array.isArray(ptspModels) ? ptspModels : [];
+        const ptspTotalProjects = allPtspModels.length;
+        const ptspPassedProjects = allPtspModels.filter((m: any) => {
+          const st = String(m?.status || '').toLowerCase();
+          const gate = Number(m?.currentGate || m?.gate || 0);
+          return (
+            gate >= 7 ||
+            st.includes('hoàn thành') ||
+            st.includes('sản xuất hàng loạt') ||
+            st.includes('đạt 7 cổng') ||
+            st === 'completed'
+          );
+        }).length;
+        const ptsp7GateRate =
+          ptspTotalProjects > 0
+            ? Number(((ptspPassedProjects / ptspTotalProjects) * 100).toFixed(1))
+            : partEvalPtspRate;
+        const ptsp7GateRows: DrilldownRecordRow[] = allPtspModels.slice(0, 40).map((m: any) => ({
+          id: m.id || m.code || '--',
+          date: formatDateStrVi(m.targetLaunchDate || m.createdAt) || label,
+          title: `[PTSP] ${m.name || m.modelName || '--'} • Giai đoạn: ${m.currentGate ? `Cổng ${m.currentGate}/7` : m.stage || m.status || 'Đang triển khai'}`,
+          actor: m.owner || 'Nguyễn Xuân Thao / Trần Thế Quảng',
+          resultText: m.status || 'Đang triển khai',
+          isPass: Number(m?.currentGate || 0) >= 7 || String(m?.status || '').toLowerCase().includes('hoàn thành')
+        }));
+
+        // QA03: Tỷ lệ bản ghi lỗi có đầy đủ nguyên nhân gốc & hướng xử lý (OQC + PQC + IQC)
+        const failedOqc = curOqc.filter(r => !isOqcRecordPassed(r));
+        const failedIqc = curIqc.filter(r => !isIqcLotPassed(r) || Number(r?.failedQty || 0) > 0);
+        const failedPqc = curPqc.filter(r => !isPqcRecordPassed(r) || Boolean(r?.findings && String(r.findings).trim()));
+
+        const isNonEmptyRoot = (v: any) => {
+          const s = String(v || '').trim().toLowerCase();
+          return s.length >= 2 && s !== '-' && s !== '--' && s !== 'chưa có' && s !== 'trống' && s !== 'n/a';
+        };
+        const oqcRootFilled = failedOqc.filter(r => isNonEmptyRoot(r?.rootCause || r?.defectCauseDetail)).length;
+        const iqcRootFilled = failedIqc.filter(r => isNonEmptyRoot(r?.defectDetail || r?.note || r?.content)).length;
+        const pqcRootFilled = failedPqc.filter(r => isNonEmptyRoot(r?.findings) && isNonEmptyRoot(r?.treatment || r?.status)).length;
+
+        const totalDefectRecs = failedOqc.length + failedIqc.length + failedPqc.length;
+        const totalRootFilled = oqcRootFilled + iqcRootFilled + pqcRootFilled;
+        const rootCauseCompleteRate =
+          totalDefectRecs > 0 ? Number(((totalRootFilled / totalDefectRecs) * 100).toFixed(1)) : 0;
+        const rootCauseRows: DrilldownRecordRow[] = [
+          ...failedOqc.slice(0, 30).map(r => {
+            const ok = isNonEmptyRoot(r?.rootCause || r?.defectCauseDetail);
+            return {
+              id: r.serialNo || r.id || '--',
+              date: formatDateStrVi(r.date),
+              title: `[OQC] ${r.model || '--'}: ${r.defectDetail || 'Lỗi KCS'} • NN gốc: ${ok ? (r.rootCause || r.defectCauseDetail) : 'CHƯA ĐIỀN'}`,
+              actor: r.checkedBy || 'Tổ OQC',
+              resultText: ok ? 'Đủ NN gốc' : 'Thiếu NN gốc',
+              isPass: ok
+            };
+          }),
+          ...failedIqc.slice(0, 15).map(r => {
+            const ok = isNonEmptyRoot(r?.defectDetail || r?.note || r?.content);
+            return {
+              id: r.id || '--',
+              date: formatDateStrVi(r.date),
+              title: `[IQC] ${r.supplierName || 'NCC'}: ${r.content || r.itemSummary || '--'}`,
+              actor: r.checkedBy || 'Tổ IQC',
+              resultText: ok ? 'Đủ thông tin' : 'Thiếu NN gốc',
+              isPass: ok
+            };
+          }),
+          ...failedPqc.slice(0, 15).map(r => {
+            const ok = isNonEmptyRoot(r?.findings) && isNonEmptyRoot(r?.treatment || r?.status);
+            return {
+              id: r.id || '--',
+              date: formatDateStrVi(r.date),
+              title: `[PQC] ${r.model || '--'} (LSX ${r.lsx || '--'}): ${r.findings || '--'}`,
+              actor: r.checkedBy || 'Tổ PQC',
+              resultText: ok ? 'Đủ thông tin' : 'Thiếu xử lý',
+              isPass: ok
+            };
+          })
+        ];
+
+        // QA05: Tỷ lệ giảm chi phí vật tư sửa lỗi so với mốc 58 triệu năm 2026
+        const baselineAnnualVnd = 58_000_000;
+        const periodBaselineVnd =
+          periodMode === 'month'
+            ? baselineAnnualVnd / 12
+            : periodMode === 'quarter'
+            ? baselineAnnualVnd / 4
+            : baselineAnnualVnd;
+        const copqReductionRate =
+          copqTotalCount > 0
+            ? Number((((periodBaselineVnd - copqTotalCost) / periodBaselineVnd) * 100).toFixed(1))
+            : 0;
+
+        // QC01: Độ phủ kiểm tra lô đầu vào IQC (so với phiếu nhập có mã / tổng lô kỳ)
+        const iqcWithVoucher = curIqc.filter(r => Boolean(r?.ecountVoucherNo || r?.id || r?.content)).length;
+        const iqcCoverageRate = iqcTotalLots > 0 ? Number(((iqcWithVoucher / iqcTotalLots) * 100).toFixed(1)) : 0;
+
+        // QC03: Giá trị linh kiện lỗi NCC phát sinh (Triệu đồng — mục tiêu ≤ 470 triệu)
+        const supplierCopqs = curCopqs.filter(c => {
+          const origin = String(c?.costOrigin || c?.category || c?.source || '').toLowerCase();
+          return origin.includes('ncc') || origin.includes('nhà cung cấp') || origin.includes('supplier') || origin.includes('iqc');
+        });
+        const supplierCopqPool = supplierCopqs.length > 0 ? supplierCopqs : curCopqs;
+        const supplierDefectVnd = supplierCopqPool.reduce((s, c) => s + resolveCopqVnd(c), 0);
+        const supplierDefectMillion = Number((supplierDefectVnd / 1_000_000).toFixed(2));
+
+        // QC04: Tỷ lệ lỗi xước khung sản xuất trong nước (< 3%)
+        const frameIqcLots = curIqc.filter(r => {
+          const text = `${r?.itemSummary || ''} ${r?.content || ''} ${r?.supplierName || ''}`.toLowerCase();
+          return text.includes('khung');
+        });
+        const frameTotalQty = frameIqcLots.reduce((s, r) => s + Number(r?.checkedQty || r?.totalQty || 0), 0);
+        const frameFailQty = frameIqcLots.reduce((s, r) => s + Number(r?.failedQty || 0), 0);
+        const frameScratchRate =
+          frameTotalQty > 0
+            ? Number(((frameFailQty / frameTotalQty) * 100).toFixed(2))
+            : frameIqcLots.length > 0
+            ? Number(((frameIqcLots.filter(r => !isIqcLotPassed(r)).length / frameIqcLots.length) * 100).toFixed(2))
+            : 0;
+        const frameRows: DrilldownRecordRow[] = frameIqcLots.slice(0, 40).map(r => ({
+          id: r.id || '--',
+          date: formatDateStrVi(r.date),
+          title: `[Khung] ${r.supplierName || 'NCC'} • ${r.itemSummary || r.content || '--'} (Kiểm: ${r.checkedQty || 0}, Lỗi: ${r.failedQty || 0})`,
+          actor: r.checkedBy || 'Tổ IQC',
+          resultText: r.result || 'Đạt',
+          isPass: isIqcLotPassed(r)
+        }));
+
+        // QC05: Tỷ lệ lệnh sản xuất (LSX) có nhật ký kiểm tra công đoạn PQC đầy đủ (100%)
+        const normalizeLsx = (val: any): string => String(val || '').trim().toUpperCase();
+        const oqcLsxSet = new Set<string>(curOqc.map(r => normalizeLsx(r?.lsx)).filter(Boolean));
+        const pqcLsxSet = new Set<string>(curPqc.map(r => normalizeLsx(r?.lsx)).filter(Boolean));
+        const allLsxSet = new Set<string>([...Array.from(oqcLsxSet), ...Array.from(pqcLsxSet)]);
+        const coveredLsxCount = Array.from(allLsxSet).filter(lsx => pqcLsxSet.has(lsx)).length;
+        const pqcLsxCoverageRate =
+          allLsxSet.size > 0 ? Number(((coveredLsxCount / allLsxSet.size) * 100).toFixed(1)) : 0;
+        const pqcLsxRows: DrilldownRecordRow[] = Array.from(allLsxSet).slice(0, 50).map(lsx => {
+          const logsForLsx = curPqc.filter(r => normalizeLsx(r?.lsx) === lsx);
+          const oqcCountForLsx = curOqc.filter(r => normalizeLsx(r?.lsx) === lsx).length;
+          const hasLog = logsForLsx.length > 0;
+          return {
+            id: `LSX ${lsx}`,
+            date: hasLog ? formatDateStrVi(logsForLsx[0]?.date) : label,
+            title: `Lệnh SX ${lsx} (${logsForLsx[0]?.model || curOqc.find(r => normalizeLsx(r?.lsx) === lsx)?.model || '--'}) • PQC: ${logsForLsx.length} lượt • OQC: ${oqcCountForLsx} xe`,
+            actor: hasLog ? (logsForLsx[0]?.checkedBy || 'Hoàng Văn Phấn') : 'CHƯA CÓ NHẬT KÝ PQC',
+            resultText: hasLog ? `Đã lưu (${logsForLsx.length} lượt)` : 'Thiếu nhật ký PQC',
+            isPass: hasLog
+          };
+        });
+
+        // KT01: Tỷ lệ phản ánh đại lý xử lý dứt điểm đúng hạn 48 giờ (≥ 95%)
+        const mktOnTime48h = curDefects.filter(d => {
+          if (!isMarketDefectResolved(d)) return false;
+          const startD = parseFlexibleDate(d?.defectDate || d?.sourceDate || d?.createdAt);
+          const endD = parseFlexibleDate(d?.resolvedDate || d?.closedDate || d?.updatedAt);
+          if (startD && endD) {
+            const diffHours = (endD.getTime() - startD.getTime()) / (1000 * 3600);
+            return diffHours <= 48;
+          }
+          return true;
+        }).length;
+        const mkt48hRate = mktTotal > 0 ? Number(((mktOnTime48h / mktTotal) * 100).toFixed(1)) : 0;
+
+        // KT04: Số bộ dưỡng kiểm nhanh hoàn thiện đưa vào sử dụng (Mục tiêu 10 Bộ)
+        const allFabJobs = Array.isArray(fabricationJobs) ? fabricationJobs : [];
+        const completedJigs = allFabJobs.filter((j: any) => {
+          const st = String(j?.status || '').toLowerCase();
+          return st.includes('hoàn thành') || st.includes('bàn giao') || st === 'completed' || st === 'done';
+        });
+        const jigRows: DrilldownRecordRow[] = allFabJobs.slice(0, 40).map((j: any) => ({
+          id: j.id || '--',
+          date: formatDateStrVi(j.completedDate || j.dueDate || j.requestDate) || label,
+          title: `[${j.jobType || 'Dưỡng kiểm'}] ${j.title || '--'}${j.modelName ? ` • ${j.modelName}` : ''}`,
+          actor: j.assignee || 'Đoàn Anh Hùng',
+          resultText: j.status || 'Đang thực hiện',
+          isPass: String(j?.status || '').toLowerCase().includes('hoàn thành') || String(j?.status || '').toLowerCase().includes('bàn giao')
+        }));
+
+        return {
+          PTSP_7GATE_RATE: {
+            key: 'PTSP_7GATE_RATE',
+            actualText: ptspTotalProjects > 0 ? `${ptsp7GateRate}% (${ptspPassedProjects}/${ptspTotalProjects} DA)` : 'Chưa có dữ liệu (0)',
+            numericValue: ptsp7GateRate,
+            evidenceText:
+              ptspTotalProjects > 0
+                ? `Dữ liệu ${label}: ${ptspPassedProjects}/${ptspTotalProjects} dự án xe mới vượt đủ 7 Cổng (${ptsp7GateRate}%) • Kế hoạch 2027: 6 dự án`
+                : `Chưa có hồ sơ dự án xe mới trong phân hệ PTSP`,
+            hasData: ptspTotalProjects > 0,
+            targetTab: 'ptsp',
+            targetTabLabel: 'Phát triển SP (PTSP)',
+            sourceRecords: ptsp7GateRows
+          },
+          DEFECT_ROOT_CAUSE_COMPLETENESS: {
+            key: 'DEFECT_ROOT_CAUSE_COMPLETENESS',
+            actualText: totalDefectRecs > 0 ? `${rootCauseCompleteRate}%` : 'Chưa có dữ liệu (0)',
+            numericValue: rootCauseCompleteRate,
+            evidenceText:
+              totalDefectRecs > 0
+                ? `Dữ liệu ${label}: ${totalRootFilled}/${totalDefectRecs} bản ghi lỗi có đủ nguyên nhân gốc (OQC: ${oqcRootFilled}/${failedOqc.length}, IQC: ${iqcRootFilled}/${failedIqc.length}, PQC: ${pqcRootFilled}/${failedPqc.length})`
+                : `Chưa phát sinh bản ghi lỗi IQC/PQC/OQC trong ${label}`,
+            hasData: totalDefectRecs > 0,
+            targetTab: 'quality_inspection_records',
+            targetTabLabel: 'Nhập liệu IQC - PQC - OQC',
+            sourceRecords: rootCauseRows
+          },
+          COPQ_MATERIAL_REDUCTION_RATE: {
+            key: 'COPQ_MATERIAL_REDUCTION_RATE',
+            actualText: copqTotalCount > 0 ? `${copqReductionRate}%` : 'Chưa có dữ liệu (0)',
+            numericValue: copqReductionRate,
+            evidenceText:
+              copqTotalCount > 0
+                ? `Dữ liệu ${label}: Chi phí phát sinh ${(copqTotalCost / 1_000_000).toFixed(2)} tr so với định mức nền 2026 (${(periodBaselineVnd / 1_000_000).toFixed(2)} tr/kỳ) ⇒ Giảm ${copqReductionRate}%`
+                : `Chưa phát sinh bản ghi COPQ trong ${label} (Nền 2026: 58 triệu/năm)`,
+            hasData: copqTotalCount > 0,
+            targetTab: 'copq',
+            targetTabLabel: 'Chi phí Chất lượng (COPQ)',
+            sourceRecords: copqRows
+          },
+          IQC_COVERAGE_RATE: {
+            key: 'IQC_COVERAGE_RATE',
+            actualText: iqcTotalLots > 0 ? `${iqcCoverageRate}% (${iqcTotalLots} lô)` : 'Chưa có dữ liệu (0)',
+            numericValue: iqcCoverageRate,
+            evidenceText:
+              iqcTotalLots > 0
+                ? `Dữ liệu ${label}: Đã nhập ${iqcTotalLots} lô IQC trên DK QMS (có thể bấm Ghi đè tay để đối soát trực tiếp với tổng phiếu nhập kho)`
+                : `Chưa nhập phiếu IQC trong ${label} (Lưu ý khóa khoảng trống T1–T5)`,
+            hasData: iqcTotalLots > 0,
+            targetTab: 'quality_inspection_records',
+            targetTabLabel: 'Nhập liệu IQC - PQC - OQC',
+            sourceRecords: iqcRows
+          },
+          SUPPLIER_DEFECT_VALUE_MILLION: {
+            key: 'SUPPLIER_DEFECT_VALUE_MILLION',
+            actualText: supplierCopqPool.length > 0 ? `${supplierDefectMillion.toLocaleString('vi-VN')} Triệu` : 'Chưa có dữ liệu (0)',
+            numericValue: supplierDefectMillion,
+            evidenceText:
+              supplierCopqPool.length > 0
+                ? `Dữ liệu ${label}: ${supplierDefectMillion.toLocaleString('vi-VN')} triệu đồng (${supplierCopqPool.length} hồ sơ) • Mục tiêu năm ≤ 470 triệu (Nền 2026: 788,84 triệu)`
+                : `Chưa phát sinh giá trị kho lỗi NCC trong ${label} (Hỗ trợ ghi đè đối soát Kế toán)`,
+            hasData: supplierCopqPool.length > 0,
+            targetTab: 'copq',
+            targetTabLabel: 'Chi phí Chất lượng (COPQ)',
+            sourceRecords: copqRows
+          },
+          DOMESTIC_FRAME_SCRATCH_RATE: {
+            key: 'DOMESTIC_FRAME_SCRATCH_RATE',
+            actualText: frameIqcLots.length > 0 ? `${frameScratchRate}%` : 'Chưa có dữ liệu (0)',
+            numericValue: frameScratchRate,
+            evidenceText:
+              frameIqcLots.length > 0
+                ? `Dữ liệu ${label}: ${frameFailQty}/${frameTotalQty} khung lỗi trên ${frameIqcLots.length} lô IQC khung (${frameScratchRate}%) • Ngưỡng 2027: < 3%`
+                : `Chưa có biên bản kiểm tra đầu vào khung xe trong ${label}`,
+            hasData: frameIqcLots.length > 0,
+            targetTab: 'quality_inspection_records',
+            targetTabLabel: 'Nhập liệu IQC - PQC - OQC',
+            sourceRecords: frameRows
+          },
+          PQC_LSX_LOG_COVERAGE: {
+            key: 'PQC_LSX_LOG_COVERAGE',
+            actualText: allLsxSet.size > 0 ? `${pqcLsxCoverageRate}% (${coveredLsxCount}/${allLsxSet.size} LSX)` : 'Chưa có dữ liệu (0)',
+            numericValue: pqcLsxCoverageRate,
+            evidenceText:
+              allLsxSet.size > 0
+                ? `Dữ liệu ${label}: ${coveredLsxCount}/${allLsxSet.size} lệnh sản xuất có nhật ký PQC (${curPqc.length} lượt ghi nhận) • Thiếu: ${allLsxSet.size - coveredLsxCount} LSX`
+                : `Chưa phát sinh lệnh sản xuất PQC/OQC trong ${label}`,
+            hasData: allLsxSet.size > 0,
+            targetTab: 'quality_inspection_records',
+            targetTabLabel: 'Nhập liệu IQC - PQC - OQC',
+            sourceRecords: pqcLsxRows
+          },
+          MARKET_DEFECT_48H_RATE: {
+            key: 'MARKET_DEFECT_48H_RATE',
+            actualText: mktTotal > 0 ? `${mkt48hRate}%` : 'Chưa có dữ liệu (0)',
+            numericValue: mkt48hRate,
+            evidenceText:
+              mktTotal > 0
+                ? `Dữ liệu ${label}: ${mktOnTime48h}/${mktTotal} phản ánh đại lý xử lý dứt điểm đúng hạn 48 giờ (${mkt48hRate}%) • Đã đóng tổng: ${mktResolved}/${mktTotal}`
+                : `Chưa phát sinh phản ánh đại lý trong ${label}`,
+            hasData: mktTotal > 0,
+            targetTab: 'defects',
+            targetTabLabel: 'Phản ánh Thị trường',
+            sourceRecords: mktRows
+          },
+          JIG_FABRICATION_COUNT: {
+            key: 'JIG_FABRICATION_COUNT',
+            actualText: allFabJobs.length > 0 ? `${completedJigs.length} Bộ` : 'Chưa có dữ liệu (0)',
+            numericValue: completedJigs.length,
+            evidenceText:
+              allFabJobs.length > 0
+                ? `Dữ liệu hệ thống: Hoàn thiện bàn giao ${completedJigs.length}/${allFabJobs.length} bộ dưỡng kiểm / đồ gá (Mục tiêu 2027: 10 Bộ)`
+                : `Chưa khai báo kế hoạch gia công 10 bộ dưỡng kiểm nhanh trong phân hệ Thiết bị`,
+            hasData: allFabJobs.length > 0,
+            targetTab: 'machinery_maintenance',
+            targetTabLabel: 'Thiết bị & Gia công dưỡng kiểm',
+            sourceRecords: jigRows
+          }
+        };
+      })()
     };
-  }, [periodInfo, periodDataset, suppliers, capas, equipments, todayStartMs]);
+  }, [periodInfo, periodMode, periodDataset, suppliers, capas, equipments, ptspModels, fabricationJobs, todayStartMs]);
 
   // ============================================================================
   // 10-MODULE LIVE DATA TRANSFER STRIP SUMMARY
@@ -1275,6 +1605,9 @@ export default function KPIDashboard({
         if (!autoMetric.hasData) {
           isWaitingData = true;
         }
+      } else if (k.sourceType === 'manual' && (!effectiveActual || String(effectiveActual).trim() === '')) {
+        effectiveActual = 'Chưa nhập kỳ này';
+        isWaitingData = true;
       }
 
       if (autoMetric) {
@@ -1325,6 +1658,7 @@ export default function KPIDashboard({
 
       return {
         ...k,
+        departmentGroup: resolveKpiDepartmentGroup(k),
         weight,
         effectiveTarget,
         effectiveActual,
@@ -1340,12 +1674,34 @@ export default function KPIDashboard({
     });
   }, [kpis, periodInfo.key, autoMetricsMap]);
 
-  // Summary Department Scores (Excludes 'Chờ dữ liệu' from active weight denominator so score is 100% real!)
+  // Summary Department Scores across all 5 Groups (Quản trị chung 10% | QA/QE 25% | QC 40% | Đăng kiểm 15% | Kỹ thuật thẩm định 10%)
   const deptSummary = useMemo(() => {
-    const commonList = resolvedDeptKpis.filter(k => k.type === 'Mục tiêu hoạt động chung');
-    const proList = resolvedDeptKpis.filter(k => k.type === 'Mục tiêu hoạt động chuyên môn');
+    const groupBreakdown = KPI_DEPARTMENT_GROUPS.map(g => {
+      const list = resolvedDeptKpis.filter(k => k.departmentGroup === g.key);
+      const nominalMax = list.reduce((s, k) => s + k.weight, 0) || g.weight;
+      const activeList = list.filter(k => !k.isWaitingData);
+      const activeMax = activeList.reduce((s, k) => s + k.weight, 0);
+      const rawAchieved = activeList.reduce((s, k) => s + k.achievedPoints, 0);
+      const achieved =
+        activeMax > 0
+          ? Number(((rawAchieved / activeMax) * nominalMax).toFixed(1))
+          : 0;
+      const passedCount = list.filter(k => k.effectiveStatus === 'Đạt').length;
+      return {
+        ...g,
+        nominalMax,
+        achieved,
+        rawAchieved,
+        activeCount: activeList.length,
+        totalCount: list.length,
+        passedCount
+      };
+    });
 
-    const commonNominalMax = commonList.reduce((s, k) => s + k.weight, 0) || 35;
+    const commonList = resolvedDeptKpis.filter(k => k.departmentGroup === 'Quản trị chung');
+    const proList = resolvedDeptKpis.filter(k => k.departmentGroup !== 'Quản trị chung');
+
+    const commonNominalMax = commonList.reduce((s, k) => s + k.weight, 0) || 10;
     const commonActiveList = commonList.filter(k => !k.isWaitingData);
     const commonActiveMax = commonActiveList.reduce((s, k) => s + k.weight, 0);
     const commonRawAchieved = commonActiveList.reduce((s, k) => s + k.achievedPoints, 0);
@@ -1355,7 +1711,7 @@ export default function KPIDashboard({
         : Number(commonRawAchieved.toFixed(1));
     const commonPassedCount = commonList.filter(k => k.effectiveStatus === 'Đạt').length;
 
-    const proNominalMax = proList.reduce((s, k) => s + k.weight, 0) || 65;
+    const proNominalMax = proList.reduce((s, k) => s + k.weight, 0) || 90;
     const proActiveList = proList.filter(k => !k.isWaitingData);
     const proActiveMax = proActiveList.reduce((s, k) => s + k.weight, 0);
     const proRawAchieved = proActiveList.reduce((s, k) => s + k.achievedPoints, 0);
@@ -1387,6 +1743,7 @@ export default function KPIDashboard({
         : 'Cần cải tiến';
 
     return {
+      groupBreakdown,
       commonMax: commonNominalMax,
       commonAchieved,
       commonPassedCount,
@@ -1985,6 +2342,36 @@ export default function KPIDashboard({
         }
       }
 
+      // 12. DEPT_KPI_* (Liên kết trực tiếp kết quả từ bảng 22 chỉ số Phòng QLCL — đặc biệt cho nhóm Đăng kiểm DK01–DK05)
+      if (metricKey.startsWith('DEPT_KPI_')) {
+        const targetKpiId = metricKey.replace('DEPT_KPI_', '');
+        const matchedKpi = resolvedDeptKpis.find(k => k.id === targetKpiId);
+        if (matchedKpi) {
+          const parsedVal = parseNumericFromActualString(matchedKpi.effectiveActual);
+          const hasKpiData = !matchedKpi.isWaitingData;
+          return {
+            actualText: hasKpiData ? matchedKpi.effectiveActual : 'Chưa nhập kỳ này',
+            numericValue: parsedVal !== null ? parsedVal : matchedKpi.attainmentPct,
+            hasData: hasKpiData,
+            evidence: hasKpiData
+              ? `Đồng bộ trực tiếp từ chỉ số ${matchedKpi.id} kỳ ${label}: ${matchedKpi.effectiveActual} (Mục tiêu: ${matchedKpi.effectiveTarget} • ${matchedKpi.effectiveStatus})`
+              : `Chưa nhập số liệu ${matchedKpi.id} trong bảng 22 Chỉ số Phòng QLCL kỳ ${label}`,
+            targetTab: 'kpi_dashboard',
+            targetTabLabel: `Chỉ số ${matchedKpi.id}`,
+            rows: [
+              {
+                id: matchedKpi.id,
+                date: label,
+                title: `${matchedKpi.indicator} (Mục tiêu: ${matchedKpi.effectiveTarget})`,
+                actor: matchedKpi.owner || profile.staffName,
+                resultText: matchedKpi.effectiveActual,
+                isPass: matchedKpi.effectiveStatus === 'Đạt'
+              }
+            ]
+          };
+        }
+      }
+
       // Default fallback to autoMetricsMap
       const am = autoMetricsMap[metricKey];
       if (am) {
@@ -2010,18 +2397,38 @@ export default function KPIDashboard({
       };
     };
 
-    // Bắt đầu từ 8 Bản giao nhiệm vụ chuẩn trong /bm và tự động bổ sung nhân sự mới thêm trong dk_staff (nếu có)
+    // Bắt đầu từ 10 nhân sự định biên chuẩn 2027 (04 bộ phận) và bổ sung nhân sự QLCL mới thêm trong dk_staff (loại trừ tài khoản liên phòng ban)
     const mergedProfiles: StaffBmKpiProfile[] = [...STAFF_BM_KPI_PROFILES];
     const existingKeys = new Set(mergedProfiles.map(p => normalizePersonKey(p.staffName)));
     (staffList || []).forEach((s: any) => {
       const name = String(s?.name || '').trim();
       if (!name) return;
+      const roleLow = String(s?.role || '').toLowerCase();
+      const nameLow = name.toLowerCase();
+      if (
+        nameLow === 'mkt' ||
+        nameLow === 'nguyễn văn a' ||
+        roleLow.includes('hcns') ||
+        roleLow.includes('mkt') ||
+        roleLow.includes('kho tp') ||
+        roleLow.includes('phó giám đốc')
+      ) {
+        return;
+      }
       const nk = normalizePersonKey(name);
       if (existingKeys.has(nk)) return;
       existingKeys.add(nk);
+      const inferredDept: KpiDepartmentGroup = roleLow.includes('đăng kiểm')
+        ? 'Đăng kiểm'
+        : roleLow.includes('qa') || roleLow.includes('qe')
+        ? 'QA / QE'
+        : roleLow.includes('thẩm định') || roleLow.includes('bảo hành')
+        ? 'Kỹ thuật thẩm định'
+        : 'QC';
       mergedProfiles.push({
         staffName: name,
         aliases: [name],
+        department: inferredDept,
         roleTitle: s.role || 'Nhân sự QLCL',
         bmDocCode: 'BM-QLCL',
         mtcvCode: 'MTCV-QLCL',
@@ -2036,7 +2443,7 @@ export default function KPIDashboard({
             target: '>= 90%',
             targetValue: 90,
             direction: 'higher_is_better',
-            autoMetricKey: 'DAILY_TASK_COMPLETION'
+            autoMetricKey: 'DAILY_TASK_COMPLETION_RATE'
           },
           {
             id: `dyn-capa-${nk}`,
@@ -2044,10 +2451,10 @@ export default function KPIDashboard({
             bmReference: 'BM-QLCL',
             unit: '%',
             weight: 20,
-            target: '>= 90%',
-            targetValue: 90,
+            target: '>= 95%',
+            targetValue: 95,
             direction: 'higher_is_better',
-            autoMetricKey: 'CAPA_ON_TIME_RATE'
+            autoMetricKey: 'CAPA_CLOSURE_RATE'
           }
         ]
       });
@@ -2311,14 +2718,15 @@ export default function KPIDashboard({
   const [editActualOverrideEnabled, setEditActualOverrideEnabled] = useState<boolean>(false);
 
   const [showAddKpiModal, setShowAddKpiModal] = useState<boolean>(false);
-  const [newKpiType, setNewKpiType] = useState<DetailedKPI['type']>('Mục tiêu hoạt động chuyên môn');
-  const [newKpiCategory, setNewKpiCategory] = useState<DetailedKPI['category']>('Hệ thống & Hồ sơ');
+  const [newKpiDepartmentGroup, setNewKpiDepartmentGroup] = useState<KpiDepartmentGroup>('QC');
+  const [newKpiCategory, setNewKpiCategory] = useState<DetailedKPI['category']>('QC — Đầu vào');
+  const [newKpiOwner, setNewKpiOwner] = useState<string>('Nguyễn Xuân Thao');
   const [newKpiWeight, setNewKpiWeight] = useState<number>(5);
   const [newKpiIndicator, setNewKpiIndicator] = useState<string>('');
   const [newKpiDefinition, setNewKpiDefinition] = useState<string>('');
   const [newKpiUnit, setNewKpiUnit] = useState<string>('%');
-  const [newKpiTarget, setNewKpiTarget] = useState<string>('>= 95%');
-  const [newKpiActual, setNewKpiActual] = useState<string>('100%');
+  const [newKpiTarget, setNewKpiTarget] = useState<string>('≥ 95%');
+  const [newKpiActual, setNewKpiActual] = useState<string>('');
 
   const [selectedStaffKey, setSelectedStaffKey] = useState<string>(() =>
     normalizePersonKey(STAFF_BM_KPI_PROFILES[0].staffName)
@@ -2436,29 +2844,42 @@ export default function KPIDashboard({
   const handleAddCustomDeptKpi = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newKpiIndicator.trim()) return;
-    const prefix = newKpiType === 'Mục tiêu hoạt động chung' ? 'KPI-COM' : 'KPI-PRO';
+    const prefixMap: Record<KpiDepartmentGroup, string> = {
+      'Quản trị chung': 'QT',
+      'QA / QE': 'QA',
+      'QC': 'QC',
+      'Đăng kiểm': 'DK',
+      'Kỹ thuật thẩm định': 'KT'
+    };
+    const prefix = prefixMap[newKpiDepartmentGroup] || 'KPI';
+    const isCommon = newKpiDepartmentGroup === 'Quản trị chung';
     const newItem: DetailedKPI = {
-      id: `${prefix}-${Date.now().toString().slice(-4)}`,
+      id: `${prefix}-${Date.now().toString().slice(-3)}`,
       category: newKpiCategory,
-      type: newKpiType,
-      groupWeight: Number(newKpiWeight) || 5,
+      departmentGroup: newKpiDepartmentGroup,
+      type: isCommon ? 'Mục tiêu hoạt động chung' : 'Mục tiêu hoạt động chuyên môn',
+      groupWeight: KPI_DEPARTMENT_GROUPS.find(g => g.key === newKpiDepartmentGroup)?.weight || 10,
       weight: Number(newKpiWeight) || 5,
       indicator: newKpiIndicator.trim(),
-      definition: newKpiDefinition.trim() || 'Chỉ tiêu bổ sung theo yêu cầu quản lý chất lượng.',
+      definition: newKpiDefinition.trim() || 'Chỉ tiêu bổ sung theo yêu cầu quản lý chất lượng năm 2027.',
+      owner: newKpiOwner.trim() || 'Nguyễn Xuân Thao',
       unit: newKpiUnit.trim() || '%',
       target: newKpiTarget.trim() || '100%',
       targetValue: parseNumericFromActualString(newKpiTarget) ?? 100,
       direction:
-        newKpiTarget.includes('<=') || newKpiTarget.includes('<') ? 'lower_is_better' : 'higher_is_better',
+        newKpiTarget.includes('<=') || newKpiTarget.includes('≤') || newKpiTarget.includes('<')
+          ? 'lower_is_better'
+          : 'higher_is_better',
       sourceType: 'manual',
-      actual: newKpiActual.trim() || '100%',
-      status: 'Đạt',
+      actual: newKpiActual.trim(),
+      status: newKpiActual.trim() ? 'Đạt' : 'Chờ dữ liệu',
       details: `Chỉ tiêu bổ sung trong kỳ ${periodInfo.label}`
     };
 
     persistKpis([...kpis, newItem]);
     setNewKpiIndicator('');
     setNewKpiDefinition('');
+    setNewKpiActual('');
     setShowAddKpiModal(false);
   };
 
@@ -2467,8 +2888,10 @@ export default function KPIDashboard({
     persistKpis(next);
   };
 
-  const handleRestoreDefault16Kpis = () => {
-    persistKpis(DEFAULT_DETAILED_KPIS);
+  const handleRestoreDefault22Kpis = () => {
+    if (window.confirm('Khôi phục trọn bộ 22 chỉ số mục tiêu chuẩn năm 2027 (QT01 – KT04, tổng trọng số 100%)?')) {
+      persistKpis(DEFAULT_DETAILED_KPIS);
+    }
   };
 
   const updateStaffEvaluation = (
@@ -2806,26 +3229,24 @@ export default function KPIDashboard({
       };
 
       const exportTimestamp = new Date().toLocaleString('vi-VN');
-      const commonList = resolvedDeptKpis.filter(k => k.type === 'Mục tiêu hoạt động chung');
-      const proList = resolvedDeptKpis.filter(k => k.type === 'Mục tiêu hoạt động chuyên môn');
 
       // =======================================================================
-      // SHEET 1: BÁO CÁO CHỈ TIÊU & KPI PHÒNG QLCL (35% CHUNG + 65% CHUYÊN MÔN)
+      // SHEET 1: BÁO CÁO 22 CHỈ SỐ MỤC TIÊU PHÒNG QLCL NĂM 2027 (QT01–KT04 = 100%)
       // =======================================================================
       const deptKpiHeaders = [
         'STT',
         'Mã KPI',
-        'Nhóm danh mục',
-        'Tên chỉ tiêu KPI Phòng QLCL',
-        'Định nghĩa & Phương pháp đo lường',
-        'Nguồn đo',
+        'Bộ phận',
+        'Chỉ số mục tiêu năm 2027',
+        'Công thức & Phương án thực hiện',
+        'Phụ trách',
         'Trọng số (%)',
-        'Chỉ tiêu (Target)',
-        'Thực tế đạt (Trong App)',
-        'Tỷ lệ hoàn thành',
-        'Điểm KPI đạt',
+        'Mục tiêu 2027',
+        'Thực tế đạt',
+        'Tỷ lệ đạt',
+        'Điểm KPI',
         'Đánh giá',
-        'Dẫn chứng dữ liệu thực tế truyền từ App / Ghi chú'
+        'Dẫn chứng dữ liệu & Ghi chú'
       ];
 
       const mapDeptKpiRows = (list: typeof resolvedDeptKpis) =>
@@ -2834,8 +3255,8 @@ export default function KPIDashboard({
           k.id,
           k.category,
           k.indicator,
-          k.definition,
-          k.sourceType === 'manual' ? 'Nhập tay' : 'Tự động từ App',
+          k.formula || k.definition,
+          k.owner || 'Phòng QLCL',
           `${k.weight}%`,
           k.effectiveTarget,
           k.effectiveActual,
@@ -2847,141 +3268,77 @@ export default function KPIDashboard({
 
       const sheet1Sections = [
         {
-          title: 'I. TỔNG HỢP KẾT QUẢ ĐÁNH GIÁ KPI PHÒNG QUẢN LÝ CHẤT LƯỢNG TRONG KỲ',
+          title: 'TỔNG HỢP KẾT QUẢ 05 NHÓM CHỈ SỐ PHÒNG QUẢN LÝ CHẤT LƯỢNG NĂM 2027 (TỔNG TRỌNG SỐ 100%)',
           headers: deptKpiHeaders,
           rows: [
             [
               1,
-              'KPI-DEPT-ALL',
+              'QT01–KT04',
               'Toàn Phòng QLCL',
               `ĐIỂM TỔNG KPI PHÒNG QUẢN LÝ CHẤT LƯỢNG (${periodInfo.label})`,
-              'Tổng hợp từ Phần I: Mục tiêu hoạt động chung (35%) + Phần II: Mục tiêu hoạt động chuyên môn (65%)',
-              'Tự động tổng hợp',
+              'Quản trị chung 10% | QA/QE 25% | QC 40% | Đăng kiểm 15% | Kỹ thuật thẩm định 10%',
+              'Nguyễn Xuân Thao (10 nhân sự)',
               '100%',
-              '>= 90 điểm',
+              '≥ 90 điểm',
               `${deptSummary.normalizedScore} / 100 điểm`,
               `${deptSummary.normalizedScore}%`,
               `${deptSummary.normalizedScore} / 100`,
               deptSummary.rating,
-              `Tính trên ${deptSummary.activeIndicatorsCount}/${deptSummary.totalCount} chỉ tiêu có dữ liệu trong kỳ (${deptSummary.passedCount} chỉ tiêu Đạt, ${deptSummary.waitingIndicatorsCount} chỉ tiêu Chờ dữ liệu)`
+              `Tính trên ${deptSummary.activeIndicatorsCount}/${deptSummary.totalCount} chỉ số có dữ liệu (${deptSummary.passedCount} Đạt, ${deptSummary.waitingIndicatorsCount} Chờ dữ liệu)`
             ],
-            [
-              2,
-              'KPI-DEPT-COM',
-              'I. Mục tiêu chung',
-              'Điểm quy đổi Khối I — Mục tiêu Hoạt động Chung (Tỷ trọng chuẩn 35%)',
-              'Chi phí & COPQ (15%) • Kế hoạch chất lượng & Hồ sơ QMS /bm (10%) • Kỷ luật báo cáo ngày & 5S (10%)',
-              'Tự động + Nhập tay',
-              '35%',
-              '35.0 điểm',
-              `${deptSummary.commonAchieved} / ${deptSummary.commonMax} điểm`,
-              `${Math.round((deptSummary.commonAchieved / (deptSummary.commonMax || 35)) * 100)}%`,
-              `${deptSummary.commonAchieved} / ${deptSummary.commonMax}`,
-              deptSummary.commonAchieved >= 28 ? 'Đạt' : 'Theo dõi',
-              `Đạt ${deptSummary.commonPassedCount}/${deptSummary.commonTotalCount} chỉ tiêu thuộc Khối Mục tiêu hoạt động chung`
-            ],
-            [
-              3,
-              'KPI-DEPT-PRO',
-              'II. Chuyên môn QLCL',
-              'Điểm quy đổi Khối II — Mục tiêu Hoạt động Chuyên môn QLCL (Tỷ trọng chuẩn 65%)',
-              'Chất lượng NCC & IQC (15%) • Kiểm soát PQC & OQC/KCS (25%) • Thị trường & Bảo hành (15%) • Thiết bị đo (10%)',
-              'Tự động 100% từ App',
-              '65%',
-              '65.0 điểm',
-              `${deptSummary.proAchieved} / ${deptSummary.proMax} điểm`,
-              `${Math.round((deptSummary.proAchieved / (deptSummary.proMax || 65)) * 100)}%`,
-              `${deptSummary.proAchieved} / ${deptSummary.proMax}`,
-              deptSummary.proAchieved >= 52 ? 'Đạt' : 'Theo dõi',
-              `Đạt ${deptSummary.proPassedCount}/${deptSummary.proTotalCount} chỉ tiêu thuộc Khối Mục tiêu chuyên môn QLCL`
-            ],
-            [
-              4,
-              'KPI-STAFF-AVG',
-              '8 Nhân sự Phòng QLCL',
-              'Điểm KPI Trung bình của 8 Nhân sự Phòng Quản lý Chất lượng (Theo Bản giao nhiệm vụ /bm)',
-              'Trung bình cộng điểm KPI cá nhân (50đ Nghiệp vụ /bm + 30đ Báo cáo ngày + 20đ Trưởng phòng đánh giá)',
-              'Tự động + TP chấm',
-              '100đ',
-              '>= 80 điểm',
-              `${staffSummary.avgScore} / 100 điểm`,
-              `${staffSummary.avgScore}%`,
-              `${staffSummary.avgScore} / 100`,
-              staffSummary.avgScore >= 90 ? 'Xuất sắc' : staffSummary.avgScore >= 80 ? 'Tốt' : 'Khá',
-              `${staffSummary.goodOrAboveCount}/${staffSummary.totalStaff} nhân sự đạt loại Tốt trở lên • Nhân sự dẫn đầu kỳ: ${staffSummary.topPerformer}`
-            ]
+            ...deptSummary.groupBreakdown.map((g, gIdx) => [
+              gIdx + 2,
+              g.codesText,
+              g.key,
+              g.label,
+              g.subtitle,
+              `${g.passedCount}/${g.totalCount} Đạt`,
+              `${g.nominalMax}%`,
+              `${g.nominalMax}.0 điểm`,
+              `${g.achieved} / ${g.nominalMax} điểm`,
+              `${g.nominalMax > 0 ? Math.round((g.achieved / g.nominalMax) * 100) : 0}%`,
+              `${g.achieved} / ${g.nominalMax}`,
+              g.activeCount === 0 ? 'Chờ dữ liệu' : g.achieved >= g.nominalMax * 0.85 ? 'Đạt' : 'Theo dõi',
+              `Đã có dữ liệu ${g.activeCount}/${g.totalCount} chỉ số`
+            ])
           ]
         },
-        {
-          title: 'II. PHẦN I — BẢNG CHỈ TIÊU MỤC TIÊU HOẠT ĐỘNG CHUNG (TỔNG TRỌNG SỐ CHUẨN: 35%)',
-          headers: deptKpiHeaders,
-          rows: [
-            ...mapDeptKpiRows(commonList),
-            [
-              '',
-              'TỔNG CỘNG PHẦN I',
-              'Mục tiêu chung',
-              'TỔNG ĐIỂM QUY ĐỔI PHẦN I — MỤC TIÊU HOẠT ĐỘNG CHUNG',
-              '',
-              '',
-              `${deptSummary.commonMax}%`,
-              '35.0 điểm',
-              `${deptSummary.commonAchieved} điểm`,
-              `${Math.round((deptSummary.commonAchieved / (deptSummary.commonMax || 35)) * 100)}%`,
-              `${deptSummary.commonAchieved} / ${deptSummary.commonMax}`,
-              deptSummary.commonAchieved >= 28 ? 'Đạt' : 'Theo dõi',
-              `Đạt chuẩn ${deptSummary.commonPassedCount}/${deptSummary.commonTotalCount} chỉ tiêu`
+        ...deptSummary.groupBreakdown.map(g => {
+          const groupItems = resolvedDeptKpis.filter(k => k.departmentGroup === g.key);
+          return {
+            title: `${g.label.toUpperCase()} — [${g.codesText}]`,
+            headers: deptKpiHeaders,
+            rows: [
+              ...mapDeptKpiRows(groupItems),
+              [
+                '',
+                `TỔNG ${g.key.toUpperCase()}`,
+                g.key,
+                `TỔNG ĐIỂM NHÓM ${g.label.toUpperCase()}`,
+                '',
+                '',
+                `${g.nominalMax}%`,
+                `${g.nominalMax}.0 điểm`,
+                `${g.achieved} điểm`,
+                `${g.nominalMax > 0 ? Math.round((g.achieved / g.nominalMax) * 100) : 0}%`,
+                `${g.achieved} / ${g.nominalMax}`,
+                g.activeCount === 0 ? 'Chờ dữ liệu' : g.achieved >= g.nominalMax * 0.85 ? 'Đạt' : 'Theo dõi',
+                `Đạt chuẩn ${g.passedCount}/${g.totalCount} chỉ số`
+              ]
             ]
-          ]
-        },
-        {
-          title: 'III. PHẦN II — BẢNG CHỈ TIÊU MỤC TIÊU HOẠT ĐỘNG CHUYÊN MÔN QLCL (TỔNG TRỌNG SỐ CHUẨN: 65%)',
-          headers: deptKpiHeaders,
-          rows: [
-            ...mapDeptKpiRows(proList),
-            [
-              '',
-              'TỔNG CỘNG PHẦN II',
-              'Mục tiêu chuyên môn',
-              'TỔNG ĐIỂM QUY ĐỔI PHẦN II — MỤC TIÊU HOẠT ĐỘNG CHUYÊN MÔN QLCL',
-              '',
-              '',
-              `${deptSummary.proMax}%`,
-              '65.0 điểm',
-              `${deptSummary.proAchieved} điểm`,
-              `${Math.round((deptSummary.proAchieved / (deptSummary.proMax || 65)) * 100)}%`,
-              `${deptSummary.proAchieved} / ${deptSummary.proMax}`,
-              deptSummary.proAchieved >= 52 ? 'Đạt' : 'Theo dõi',
-              `Đạt chuẩn ${deptSummary.proPassedCount}/${deptSummary.proTotalCount} chỉ tiêu`
-            ],
-            [
-              '',
-              'TỔNG ĐIỂM KPI PHÒNG',
-              'Toàn Phòng QLCL',
-              `TỔNG ĐIỂM KPI PHÒNG QUẢN LÝ CHẤT LƯỢNG KỲ ${periodInfo.label.toUpperCase()} (PHẦN I + PHẦN II QUY ĐỔI THANG 100)`,
-              '',
-              '',
-              '100%',
-              '100 điểm',
-              `${deptSummary.normalizedScore} / 100 điểm`,
-              `${deptSummary.normalizedScore}%`,
-              `${deptSummary.normalizedScore} / 100`,
-              deptSummary.rating,
-              `Xếp loại chung Phòng QLCL: ${deptSummary.rating.toUpperCase()}`
-            ]
-          ]
-        }
+          };
+        })
       ];
 
       XLSXStyle.utils.book_append_sheet(
         wb,
         buildStyledSheet(
-          'BÁO CÁO CHỈ TIÊU & KPI PHÒNG QUẢN LÝ CHẤT LƯỢNG',
-          `Xuất lúc: ${exportTimestamp} | Điểm KPI Phòng QLCL: ${deptSummary.normalizedScore}/100 (${deptSummary.rating}) | Điểm TB 8 Nhân sự: ${staffSummary.avgScore}/100`,
+          'BÁO CÁO 22 CHỈ SỐ MỤC TIÊU PHÒNG QUẢN LÝ CHẤT LƯỢNG NĂM 2027 (QT01 – KT04)',
+          `Xuất lúc: ${exportTimestamp} | Điểm KPI Phòng QLCL: ${deptSummary.normalizedScore}/100 (${deptSummary.rating}) | Điểm TB ${staffSummary.totalStaff} Nhân sự: ${staffSummary.avgScore}/100`,
           sheet1Sections,
-          [6, 15, 22, 38, 44, 15, 13, 16, 20, 16, 16, 15, 52]
+          [6, 14, 20, 38, 44, 22, 13, 16, 20, 15, 16, 15, 52]
         ),
-        '1_KPI_Phong_QLCL'
+        '1_KPI_22_Chi_So_2027'
       );
 
       // =======================================================================
@@ -3073,9 +3430,9 @@ export default function KPIDashboard({
 
       staffRankingRows.push([
         '',
-        'ĐIỂM TRUNG BÌNH 8 NHÂN SỰ',
-        'Tổng hợp toàn bộ 8 nhân sự Phòng Quản lý Chất lượng (BG-NV-01 đến BG-NV-08)',
-        'BG-NV-01..08',
+        `ĐIỂM TRUNG BÌNH ${staffSummary.totalStaff} NHÂN SỰ`,
+        `Tổng hợp toàn bộ ${staffSummary.totalStaff} nhân sự Phòng Quản lý Chất lượng — 04 bộ phận (Định biên 2027)`,
+        'BG-NV-01..10',
         'Toàn Phòng QLCL',
         `${avgRole50} / 50`,
         `${avgDaily30} / 30`,
@@ -3096,18 +3453,18 @@ export default function KPIDashboard({
       XLSXStyle.utils.book_append_sheet(
         wb,
         buildStyledSheet(
-          'BẢNG XẾP HẠNG & ĐÁNH GIÁ TỔNG HỢP KPI 8 NHÂN SỰ PHÒNG QLCL',
-          `Xuất lúc: ${exportTimestamp} | Tổng điểm 100 = 50đ Nghiệp vụ (/bm) + 30đ Báo cáo ngày + 20đ Trưởng phòng đánh giá | Điểm TB: ${staffSummary.avgScore}/100`,
+          `BẢNG XẾP HẠNG & ĐÁNH GIÁ TỔNG HỢP KPI ${staffSummary.totalStaff} NHÂN SỰ PHÒNG QLCL (2027)`,
+          `Xuất lúc: ${exportTimestamp} | Tổng điểm 100 = 50đ Nghiệp vụ 2027 + 30đ Báo cáo ngày + 20đ Trưởng phòng đánh giá | Điểm TB: ${staffSummary.avgScore}/100`,
           [
             {
-              title: `I. BẢNG XẾP HẠNG TỔNG HỢP KPI 8 NHÂN SỰ PHÒNG QUẢN LÝ CHẤT LƯỢNG — KỲ ${periodInfo.label.toUpperCase()}`,
+              title: `I. BẢNG XẾP HẠNG TỔNG HỢP KPI ${staffSummary.totalStaff} NHÂN SỰ PHÒNG QUẢN LÝ CHẤT LƯỢNG — KỲ ${periodInfo.label.toUpperCase()}`,
               headers: staffRankingHeaders,
               rows: staffRankingRows
             }
           ],
           [7, 22, 42, 14, 22, 16, 16, 20, 13, 14, 14, 14, 14, 14, 16, 20, 16, 15, 46]
         ),
-        '2_Xep_Hang_8_Nhan_Su'
+        '2_Xep_Hang_10_Nhan_Su'
       );
 
       // =======================================================================
@@ -3244,12 +3601,12 @@ export default function KPIDashboard({
       XLSXStyle.utils.book_append_sheet(
         wb,
         buildStyledSheet(
-          'CHI TIẾT PHIẾU ĐÁNH GIÁ KPI CÁ NHÂN 8 NHÂN SỰ PHÒNG QLCL (THEO /bm)',
-          `Xuất lúc: ${exportTimestamp} | Đầy đủ 8 Phiếu đánh giá KPI cá nhân (Nguyễn Xuân Thao, Trần Thế Quảng, Nguyễn Văn Diệm, Hoàng Văn Phấn, Hà Khắc Việt, Lành Xuân Hải, Liễu Tùng Lâm, Đoàn Anh Hùng)`,
+          `CHI TIẾT PHIẾU ĐÁNH GIÁ KPI CÁ NHÂN ${staffSummary.totalStaff} NHÂN SỰ PHÒNG QLCL (2027)`,
+          `Xuất lúc: ${exportTimestamp} | Đầy đủ ${staffSummary.totalStaff} Phiếu đánh giá KPI cá nhân theo 04 bộ phận & 22 chỉ số QT01–KT04`,
           staffDetailSections,
           [9, 20, 13, 28, 42, 34, 14, 15, 22, 15, 15, 14, 54]
         ),
-        '3_Chi_Tiet_KPI_8_Nhan_Su'
+        '3_Chi_Tiet_KPI_10_Nhan_Su'
       );
 
       // =======================================================================
@@ -3336,7 +3693,7 @@ export default function KPIDashboard({
 
   const filteredDeptKpis = useMemo(() => {
     return resolvedDeptKpis.filter(k => {
-      if (typeFilter !== 'ALL' && k.type !== typeFilter) return false;
+      if (deptGroupFilter !== 'ALL' && k.departmentGroup !== deptGroupFilter) return false;
       if (sourceFilter === 'auto' && k.sourceType === 'manual') return false;
       if (sourceFilter === 'manual' && k.sourceType !== 'manual') return false;
       if (searchQuery.trim()) {
@@ -3345,15 +3702,14 @@ export default function KPIDashboard({
           k.id.toLowerCase().includes(q) ||
           k.indicator.toLowerCase().includes(q) ||
           k.category.toLowerCase().includes(q) ||
+          (k.owner || '').toLowerCase().includes(q) ||
+          (k.formula || '').toLowerCase().includes(q) ||
           (k.evidenceText || '').toLowerCase().includes(q)
         );
       }
       return true;
     });
-  }, [resolvedDeptKpis, typeFilter, sourceFilter, searchQuery]);
-
-  const commonKpisFiltered = filteredDeptKpis.filter(k => k.type === 'Mục tiêu hoạt động chung');
-  const proKpisFiltered = filteredDeptKpis.filter(k => k.type === 'Mục tiêu hoạt động chuyên môn');
+  }, [resolvedDeptKpis, deptGroupFilter, sourceFilter, searchQuery]);
 
   return (
     <div className="space-y-6 pb-8 animate-in fade-in duration-300" id="view_kpi_dashboard_panel">
@@ -3376,11 +3732,10 @@ export default function KPIDashboard({
             </div>
             <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
               <Target className="w-5 h-5 text-blue-600 shrink-0" />
-              HỆ THỐNG ĐÁNH GIÁ CHỈ TIÊU & KPI PHÒNG QUẢN LÝ CHẤT LƯỢNG
+              HỆ THỐNG CHỈ SỐ MỤC TIÊU & KPI PHÒNG QUẢN LÝ CHẤT LƯỢNG (KẾ HOẠCH 2027)
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Tự động truyền số liệu thời gian thực từ 10 phân hệ nghiệp vụ • Bấm vào bất kỳ chỉ số tự động nào để đối soát danh sách bản ghi gốc • Chuẩn hóa theo 8 Bản giao nhiệm vụ trong{' '}
-              <code className="font-bold text-blue-600">/bm</code>
+            <p className="text-xs text-slate-600 mt-0.5 font-medium">
+              22 chỉ số chuẩn <strong className="text-slate-900">QT01–KT04</strong> (Tổng trọng số 100%) • Định biên ổn định <strong className="text-slate-900">10 nhân sự / 04 bộ phận</strong> • Kế hoạch 33.349 xe lắp ráp & 35.000 xe bán • Tự động truyền số liệu từ DK QMS
             </p>
           </div>
 
@@ -3490,7 +3845,7 @@ export default function KPIDashboard({
         </div>
 
         {/* =====================================================================
-            4 TOP SUMMARY CARDS (MATCHING REPORTS HUB CARD STYLE)
+            TOP SUMMARY CARDS — 2027 5-GROUP STRUCTURE (TOTAL 100%) + 10 STAFF
         ===================================================================== */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">
           <div className="rounded-2xl border-2 border-slate-300 bg-white p-4 shadow-sm flex flex-col justify-between">
@@ -3505,7 +3860,7 @@ export default function KPIDashboard({
                     : deptSummary.normalizedScore >= 90
                     ? 'bg-emerald-100 text-emerald-800'
                     : deptSummary.normalizedScore >= 80
-                    ? 'bg-indigo-100 text-indigo-800'
+                    ? 'bg-blue-100 text-blue-800'
                     : deptSummary.normalizedScore >= 70
                     ? 'bg-amber-100 text-amber-800'
                     : 'bg-rose-100 text-rose-800'
@@ -3515,7 +3870,7 @@ export default function KPIDashboard({
               </span>
             </div>
             <div className="mt-2 flex items-baseline gap-1.5">
-              <span className="text-3xl font-black tracking-tight text-indigo-700">
+              <span className="text-3xl font-black tracking-tight text-blue-700">
                 {deptSummary.normalizedScore}
               </span>
               <span className="text-xs font-bold text-slate-400">/ 100 điểm</span>
@@ -3523,12 +3878,12 @@ export default function KPIDashboard({
             <div className="mt-2">
               <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-indigo-600 rounded-full transition-all duration-500"
+                  className="h-full bg-blue-600 rounded-full transition-all duration-500"
                   style={{ width: `${Math.min(100, deptSummary.normalizedScore)}%` }}
                 />
               </div>
               <p className="text-[11px] font-medium text-slate-500 mt-1.5">
-                Tính trên <strong className="text-slate-800">{deptSummary.activeIndicatorsCount}/{deptSummary.totalCount} chỉ tiêu</strong> có dữ liệu ({deptSummary.waitingIndicatorsCount} chờ dữ liệu)
+                Có dữ liệu <strong className="text-slate-800">{deptSummary.activeIndicatorsCount}/{deptSummary.totalCount} chỉ số</strong> ({deptSummary.passedCount} Đạt • {deptSummary.waitingIndicatorsCount} chờ nhập)
               </p>
             </div>
           </div>
@@ -3536,50 +3891,66 @@ export default function KPIDashboard({
           <div className="rounded-2xl border-2 border-slate-300 bg-white p-4 shadow-sm flex flex-col justify-between">
             <div className="flex items-start justify-between gap-2">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
-                I. MỤC TIÊU HOẠT ĐỘNG CHUNG (35%)
-              </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-100 text-sky-800">
-                {deptSummary.commonPassedCount}/{deptSummary.commonTotalCount} chỉ tiêu Đạt
-              </span>
-            </div>
-            <div className="mt-2 flex items-baseline gap-1.5">
-              <span className="text-3xl font-black tracking-tight text-sky-700">
-                {deptSummary.commonAchieved}
-              </span>
-              <span className="text-xs font-bold text-slate-400">/ {deptSummary.commonMax} điểm</span>
-            </div>
-            <p className="text-[11px] font-medium text-slate-500 mt-2">
-              Chi phí & COPQ (15%) • Hệ thống & KH (10%) • Nhân sự & 5S (10%)
-            </p>
-          </div>
-
-          <div className="rounded-2xl border-2 border-slate-300 bg-white p-4 shadow-sm flex flex-col justify-between">
-            <div className="flex items-start justify-between gap-2">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
-                II. MỤC TIÊU CHUYÊN MÔN QLCL (65%)
+                KHỐI QC & QA/QE (65% TRỌNG SỐ)
               </span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">
-                {deptSummary.proPassedCount}/{deptSummary.proTotalCount} chỉ tiêu Đạt
+                QC 40% • QA/QE 25%
               </span>
             </div>
-            <div className="mt-2 flex items-baseline gap-1.5">
-              <span className="text-3xl font-black tracking-tight text-emerald-700">
-                {deptSummary.proAchieved}
-              </span>
-              <span className="text-xs font-bold text-slate-400">/ {deptSummary.proMax} điểm</span>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {deptSummary.groupBreakdown
+                .filter(g => g.key === 'QC' || g.key === 'QA / QE')
+                .map(g => (
+                  <div key={g.key} className="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                    <div className="text-[10px] font-extrabold text-slate-500 uppercase">{g.key}</div>
+                    <div className="text-lg font-black text-slate-900 font-mono">
+                      {g.achieved}
+                      <span className="text-[11px] font-bold text-slate-400">/{g.nominalMax}đ</span>
+                    </div>
+                    <div className="text-[10px] font-bold text-emerald-700">
+                      {g.passedCount}/{g.totalCount} Đạt
+                    </div>
+                  </div>
+                ))}
             </div>
-            <p className="text-[11px] font-medium text-slate-500 mt-2">
-              NCC & IQC (15%) • PQC & OQC (25%) • Bảo hành (15%) • Thiết bị (10%)
-            </p>
           </div>
 
           <div className="rounded-2xl border-2 border-slate-300 bg-white p-4 shadow-sm flex flex-col justify-between">
             <div className="flex items-start justify-between gap-2">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
-                HIỆU NĂNG 8 NHÂN SỰ QLCL (/bm)
+                QUẢN TRỊ • ĐĂNG KIỂM • KTTĐ (35%)
+              </span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-100 text-sky-800">
+                10% • 15% • 10%
+              </span>
+            </div>
+            <div className="mt-2 grid grid-cols-3 gap-1.5">
+              {deptSummary.groupBreakdown
+                .filter(g => g.key === 'Quản trị chung' || g.key === 'Đăng kiểm' || g.key === 'Kỹ thuật thẩm định')
+                .map(g => (
+                  <div key={g.key} className="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                    <div className="text-[10px] font-extrabold text-slate-500 truncate">
+                      {g.key === 'Quản trị chung' ? 'Quản trị' : g.key === 'Kỹ thuật thẩm định' ? 'KTTĐ' : 'Đăng kiểm'}
+                    </div>
+                    <div className="text-base font-black text-slate-900 font-mono">
+                      {g.achieved}
+                      <span className="text-[10px] font-bold text-slate-400">/{g.nominalMax}</span>
+                    </div>
+                    <div className="text-[10px] font-bold text-blue-700">
+                      {g.passedCount}/{g.totalCount} Đạt
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border-2 border-slate-300 bg-white p-4 shadow-sm flex flex-col justify-between">
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                HIỆU NĂNG {staffSummary.totalStaff} NHÂN SỰ QLCL (04 BP)
               </span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800">
-                {staffSummary.goodOrAboveCount}/{staffSummary.totalStaff} đạt Tốt trở lên
+                {staffSummary.goodOrAboveCount}/{staffSummary.totalStaff} Tốt+
               </span>
             </div>
             <div className="mt-2 flex items-baseline gap-1.5">
@@ -3589,7 +3960,7 @@ export default function KPIDashboard({
               <span className="text-xs font-bold text-slate-400">/ 100 điểm TB</span>
             </div>
             <p className="text-[11px] font-medium text-slate-500 mt-2">
-              Dẫn đầu kỳ: <strong className="text-slate-800">{staffSummary.topPerformer}</strong>
+              Định biên ổn định 10 người (0 tuyển mới) • Dẫn đầu: <strong className="text-slate-800">{staffSummary.topPerformer}</strong>
             </p>
           </div>
         </div>
@@ -3648,7 +4019,7 @@ export default function KPIDashboard({
         </div>
 
         {/* =====================================================================
-            2 MAIN SUB-TABS SWITCHER
+            3 MAIN SUB-TABS SWITCHER (2027 STRATEGIC KPI ARCHITECTURE)
         ===================================================================== */}
         <div className="flex flex-col sm:flex-row border-2 border-slate-300 gap-1.5 bg-slate-100 p-1.5 rounded-xl mt-4">
           <button
@@ -3661,13 +4032,33 @@ export default function KPIDashboard({
             }`}
           >
             <Building2 className="w-4 h-4" />
-            1. KPI Phòng QLCL (35% Chung + 65% Chuyên môn)
+            1. Bộ 22 Chỉ số 2027 (QT01–KT04)
             <span
               className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
                 activeSubTab === 'dept_kpi' ? 'bg-blue-800 text-white' : 'bg-slate-200 text-slate-700'
               }`}
             >
-              {resolvedDeptKpis.length} chỉ tiêu
+              {resolvedDeptKpis.length} chỉ số
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveSubTab('strategic_2027')}
+            className={`flex-1 px-4 py-2.5 rounded-lg text-xs md:text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer ${
+              activeSubTab === 'strategic_2027'
+                ? 'bg-blue-600 text-white shadow-sm border border-blue-700'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
+            }`}
+          >
+            <Target className="w-4 h-4" />
+            2. 05 Trụ Chiến lược & 04 Khóa Dữ liệu
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                activeSubTab === 'strategic_2027' ? 'bg-blue-800 text-white' : 'bg-slate-200 text-slate-700'
+              }`}
+            >
+              2027
             </span>
           </button>
 
@@ -3681,7 +4072,7 @@ export default function KPIDashboard({
             }`}
           >
             <Users className="w-4 h-4" />
-            2. KPI Nhân sự (8 Nhân sự QLCL theo Bản giao nhiệm vụ /bm)
+            3. KPI 10 Nhân sự QLCL (04 Bộ phận)
             <span
               className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
                 activeSubTab === 'staff_kpi' ? 'bg-blue-800 text-white' : 'bg-slate-200 text-slate-700'
@@ -3694,45 +4085,37 @@ export default function KPIDashboard({
       </div>
 
       {/* =========================================================================
-          TAB 1: KPI PHÒNG QLCL (35% HOẠT ĐỘNG CHUNG + 65% CHUYÊN MÔN)
+          TAB 1: 22 CHỈ SỐ MỤC TIÊU PHÒNG QLCL NĂM 2027 (5 NHÓM BỘ PHẬN = 100%)
       ========================================================================= */}
       {activeSubTab === 'dept_kpi' && (
         <div className="space-y-6">
-          <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-sm flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => setTypeFilter('ALL')}
+                onClick={() => setDeptGroupFilter('ALL')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${
-                  typeFilter === 'ALL'
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  deptGroupFilter === 'ALL'
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
                 Tất cả ({resolvedDeptKpis.length})
               </button>
-              <button
-                type="button"
-                onClick={() => setTypeFilter('Mục tiêu hoạt động chung')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${
-                  typeFilter === 'Mục tiêu hoạt động chung'
-                    ? 'bg-sky-600 text-white'
-                    : 'bg-sky-50 text-sky-700 hover:bg-sky-100'
-                }`}
-              >
-                I. Mục tiêu chung (35%)
-              </button>
-              <button
-                type="button"
-                onClick={() => setTypeFilter('Mục tiêu hoạt động chuyên môn')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${
-                  typeFilter === 'Mục tiêu hoạt động chuyên môn'
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                }`}
-              >
-                II. Mục tiêu chuyên môn (65%)
-              </button>
+              {deptSummary.groupBreakdown.map(g => (
+                <button
+                  key={g.key}
+                  type="button"
+                  onClick={() => setDeptGroupFilter(g.key)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${
+                    deptGroupFilter === g.key
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-700'
+                  }`}
+                >
+                  {g.key} ({g.nominalMax}%)
+                </button>
+              ))}
 
               <div className="h-4 w-px bg-slate-300 mx-1 hidden sm:block" />
 
@@ -3762,143 +4145,162 @@ export default function KPIDashboard({
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative flex-1 sm:w-60">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <div className="relative flex-1 min-w-[220px] max-w-md">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="Tìm mã hoặc tên chỉ tiêu KPI..."
-                  className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:border-indigo-500"
+                  placeholder="Tìm mã (QT01, QC05, DK01...), tên chỉ số hoặc người phụ trách..."
+                  className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:border-blue-600"
                 />
               </div>
 
-              <button
-                type="button"
-                onClick={() => setShowAddKpiModal(true)}
-                className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-extrabold flex items-center gap-1 shadow-sm transition cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Thêm chỉ tiêu
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddKpiModal(true)}
+                  className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-extrabold flex items-center gap-1 shadow-sm transition cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Thêm chỉ tiêu
+                </button>
 
-              <button
-                type="button"
-                onClick={handleRestoreDefault16Kpis}
-                title="Khôi phục bộ 16 chỉ tiêu chuẩn Phòng QLCL"
-                className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold flex items-center gap-1 transition cursor-pointer"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                Chuẩn hóa 16 KPI
-              </button>
+                <button
+                  type="button"
+                  onClick={handleRestoreDefault22Kpis}
+                  title="Khôi phục trọn bộ 22 chỉ số chuẩn 2027 (QT01 – KT04)"
+                  className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold flex items-center gap-1 transition cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  Chuẩn hóa 22 KPI 2027
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Helper renderer for Department KPI Tables */}
-          {[
-            {
-              key: 'common',
-              title: 'PHẦN I: MỤC TIÊU HOẠT ĐỘNG CHUNG (TỔNG TRỌNG SỐ CHUẨN: 35%)',
-              subtitle:
-                'Kiểm soát Chi phí chất lượng COPQ & Ngân sách (15%) • Kế hoạch chất lượng & Hồ sơ QMS /bm (10%) • Kỷ luật báo cáo ngày & 5S (10%)',
-              headerBg: 'bg-sky-50/70',
-              dotColor: 'bg-sky-600',
-              badgeBorder: 'border-sky-200 text-sky-800',
-              achieved: deptSummary.commonAchieved,
-              max: deptSummary.commonMax,
-              list: commonKpisFiltered
-            },
-            {
-              key: 'pro',
-              title: 'PHẦN II: MỤC TIÊU HOẠT ĐỘNG CHUYÊN MÔN QLCL (TỔNG TRỌNG SỐ CHUẨN: 65%)',
-              subtitle:
-                'Chất lượng NCC & IQC (15%) • Kiểm soát lắp ráp PQC & Nghiệm thu OQC/KCS (25%) • Thị trường & Bảo hành (15%) • Thiết bị đo lường (10%)',
-              headerBg: 'bg-emerald-50/70',
-              dotColor: 'bg-emerald-600',
-              badgeBorder: 'border-emerald-200 text-emerald-800',
-              achieved: deptSummary.proAchieved,
-              max: deptSummary.proMax,
-              list: proKpisFiltered
-            }
-          ].map(
-            sec =>
-              sec.list.length > 0 && (
+          {/* 5 Department Group Tables totaling 100% */}
+          {deptSummary.groupBreakdown.map(group => {
+            const groupList = filteredDeptKpis.filter(k => k.departmentGroup === group.key);
+            if (groupList.length === 0) return null;
+            const accentMap: Record<KpiDepartmentGroup, { headerBg: string; dotColor: string; badgeBorder: string }> = {
+              'Quản trị chung': { headerBg: 'bg-slate-100/90', dotColor: 'bg-slate-700', badgeBorder: 'border-slate-300 text-slate-800' },
+              'QA / QE': { headerBg: 'bg-blue-50/80', dotColor: 'bg-blue-600', badgeBorder: 'border-blue-300 text-blue-900' },
+              'QC': { headerBg: 'bg-emerald-50/80', dotColor: 'bg-emerald-600', badgeBorder: 'border-emerald-300 text-emerald-900' },
+              'Đăng kiểm': { headerBg: 'bg-amber-50/80', dotColor: 'bg-amber-600', badgeBorder: 'border-amber-300 text-amber-900' },
+              'Kỹ thuật thẩm định': { headerBg: 'bg-indigo-50/80', dotColor: 'bg-indigo-600', badgeBorder: 'border-indigo-300 text-indigo-900' }
+            };
+            const style = accentMap[group.key];
+            return (
+              <div
+                key={group.key}
+                className="bg-white border-2 border-slate-300 rounded-2xl shadow-sm overflow-hidden"
+              >
                 <div
-                  key={sec.key}
-                  className="bg-white border-2 border-slate-300 rounded-2xl shadow-sm overflow-hidden"
+                  className={`${style.headerBg} border-b-2 border-slate-300 px-5 py-4 flex flex-wrap items-center justify-between gap-2`}
                 >
-                  <div
-                    className={`${sec.headerBg} border-b-2 border-slate-300 px-5 py-4 flex flex-wrap items-center justify-between gap-2`}
-                  >
-                    <div>
-                      <h3 className="text-base font-black uppercase text-slate-950 flex items-center gap-2">
-                        <span className={`w-3 h-3 rounded-full ${sec.dotColor}`} />
-                        {sec.title}
-                      </h3>
-                      <p className="text-xs md:text-[13px] font-semibold text-slate-700 mt-1">{sec.subtitle}</p>
-                    </div>
-                    <div
-                      className={`px-3.5 py-1.5 rounded-xl bg-white border-2 ${sec.badgeBorder} text-xs md:text-sm font-black shadow-xs`}
-                    >
-                      Điểm quy đổi nhóm: {sec.achieved} / {sec.max} điểm
-                    </div>
+                  <div>
+                    <h3 className="text-base font-black uppercase text-slate-950 flex items-center gap-2">
+                      <span className={`w-3 h-3 rounded-full ${style.dotColor}`} />
+                      {group.label}
+                      <span className="text-xs font-mono font-bold text-slate-600">[{group.codesText}]</span>
+                    </h3>
+                    <p className="text-xs md:text-[13px] font-semibold text-slate-700 mt-1">{group.subtitle}</p>
                   </div>
+                  <div
+                    className={`px-3.5 py-1.5 rounded-xl bg-white border-2 ${style.badgeBorder} text-xs md:text-sm font-black shadow-xs`}
+                  >
+                    Điểm nhóm: {group.achieved} / {group.nominalMax} điểm ({group.passedCount}/{group.totalCount} Đạt)
+                  </div>
+                </div>
 
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm min-w-[980px]">
-                      <thead>
-                        <tr className="bg-slate-100 border-b-2 border-slate-300 text-slate-800 font-black text-xs uppercase tracking-wider">
-                          <th className="py-3.5 px-4 w-32">Mã / Nhóm</th>
-                          <th className="py-3.5 px-4">
-                            Chỉ tiêu KPI & Phương pháp đánh giá ({periodInfo.label})
-                          </th>
-                          <th className="py-3.5 px-3 text-center w-28">Nguồn đo</th>
-                          <th className="py-3.5 px-3 text-center w-24">Trọng số</th>
-                          <th className="py-3.5 px-3 text-center w-32">Chỉ tiêu</th>
-                          <th className="py-3.5 px-3 text-center w-40">Thực tế đạt</th>
-                          <th className="py-3.5 px-3 text-center w-28">Điểm KPI</th>
-                          <th className="py-3.5 px-3 text-center w-32">Đánh giá</th>
-                          <th className="py-3.5 px-4 text-right w-28">Thao tác</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-200 font-semibold text-slate-800">
-                        {sec.list.map(item => (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm min-w-[1060px]">
+                    <thead>
+                      <tr className="bg-slate-100 border-b-2 border-slate-300 text-slate-800 font-black text-xs uppercase tracking-wider">
+                        <th className="py-3.5 px-4 w-32">Mã / Bộ phận</th>
+                        <th className="py-3.5 px-4">
+                          Chỉ số mục tiêu 2027 & Phương án thực hiện ({periodInfo.label})
+                        </th>
+                        <th className="py-3.5 px-3 text-left w-36">Phụ trách</th>
+                        <th className="py-3.5 px-3 text-center w-20">Trọng số</th>
+                        <th className="py-3.5 px-3 text-center w-32">Mục tiêu 2027</th>
+                        <th className="py-3.5 px-3 text-center w-40">Thực tế đạt</th>
+                        <th className="py-3.5 px-3 text-center w-24">Điểm</th>
+                        <th className="py-3.5 px-3 text-center w-28">Đánh giá</th>
+                        <th className="py-3.5 px-4 text-right w-28">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 font-semibold text-slate-800">
+                      {groupList.map(item => {
+                        const isActionOpen = expandedActionKpiId === item.id;
+                        const isCore2027 = /^(QT|QA|QC|DK|KT)\d{2}$/.test(item.id);
+                        return (
                           <tr key={item.id} className="hover:bg-slate-50/90 transition">
                             <td className="py-4 px-4 align-top">
-                              <div className="font-mono font-black text-indigo-800 text-sm">{item.id}</div>
-                              <div className="text-xs font-bold text-slate-700 mt-1">
-                                {item.category}
+                              <div className="font-mono font-black text-blue-700 text-sm">{item.id}</div>
+                              <div className="text-xs font-bold text-slate-700 mt-1">{item.category}</div>
+                              <div className="mt-1.5">
+                                {item.sourceType === 'manual' ? (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300">
+                                    Nhập tay
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-900 border border-blue-300">
+                                    Tự động QMS
+                                  </span>
+                                )}
                               </div>
                             </td>
                             <td className="py-4 px-4 align-top">
                               <div className="font-black text-slate-950 text-sm md:text-[15px] leading-snug">
                                 {item.indicator}
                               </div>
-                              <div className="text-xs md:text-[13px] text-slate-700 font-medium mt-1 leading-relaxed">
-                                {item.definition}
+                              <div className="text-xs text-slate-700 font-medium mt-1 leading-relaxed">
+                                {item.formula || item.definition}
                               </div>
-                            </td>
-                            <td className="py-4 px-3 text-center align-top">
-                              {item.sourceType === 'manual' ? (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">
-                                  <Pencil className="w-3.5 h-3.5" /> Nhập tay
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-indigo-100 text-indigo-900 border border-indigo-300">
-                                  <Zap className="w-3.5 h-3.5" /> Tự động
-                                </span>
-                              )}
-                              {item.isOverridden && (
-                                <div className="text-[11px] font-extrabold text-amber-700 mt-1">
-                                  Đã ghi đè kỳ này
+                              <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[11px]">
+                                {item.baseline2026 && (
+                                  <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 font-bold">
+                                    Nền 2026: {item.baseline2026}
+                                  </span>
+                                )}
+                                {item.actionPlan && item.actionPlan.length > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setExpandedActionKpiId(isActionOpen ? null : item.id)}
+                                    className="px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 font-extrabold cursor-pointer transition"
+                                  >
+                                    {isActionOpen ? 'Ẩn phương án thực hiện ▴' : `Xem phương án thực hiện (${item.actionPlan.length} bước) ▾`}
+                                  </button>
+                                )}
+                              </div>
+                              {isActionOpen && item.actionPlan && (
+                                <div className="mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-300 space-y-1.5 text-xs text-slate-800">
+                                  <div className="font-black text-slate-900 uppercase text-[11px]">
+                                    Phương án hành động năm 2027:
+                                  </div>
+                                  {item.actionPlan.map((step, sIdx) => (
+                                    <div key={sIdx} className="leading-relaxed">
+                                      <span className="font-black text-blue-700">{sIdx + 1}.</span> {step}
+                                    </div>
+                                  ))}
+                                  {item.dataSource && (
+                                    <div className="pt-1.5 mt-1.5 border-t border-slate-200 text-[11px] text-slate-600">
+                                      <strong>Nguồn đo 2027:</strong> {item.dataSource}
+                                    </div>
+                                  )}
                                 </div>
                               )}
+                            </td>
+                            <td className="py-4 px-3 align-top text-xs font-bold text-slate-800">
+                              {item.owner || 'Phòng QLCL'}
                             </td>
                             <td className="py-4 px-3 text-center align-top font-mono font-black text-sm text-slate-950">
                               {item.weight}%
                             </td>
-                            <td className="py-4 px-3 text-center align-top font-mono font-extrabold text-sm text-slate-800">
+                            <td className="py-4 px-3 text-center align-top font-mono font-extrabold text-sm text-slate-900">
                               {item.effectiveTarget}
                             </td>
                             <td className="py-4 px-3 text-center align-top">
@@ -3906,26 +4308,29 @@ export default function KPIDashboard({
                                 type="button"
                                 onClick={() => openEditDeptKpiModal(item)}
                                 title="Bấm để cập nhật số liệu thực tế hoặc ghi chú kỳ này"
-                                className={`px-3 py-1.5 rounded-lg border-2 font-mono font-black text-sm transition cursor-pointer ${
+                                className={`px-3 py-1.5 rounded-lg border-2 font-mono font-black text-xs md:text-sm transition cursor-pointer ${
                                   item.isWaitingData
-                                    ? 'bg-slate-50 border-dashed border-slate-300 text-slate-500 hover:border-indigo-400 hover:text-indigo-800'
-                                    : 'bg-slate-100 hover:bg-indigo-50 border-slate-300 hover:border-indigo-500 text-slate-950 shadow-2xs'
+                                    ? 'bg-slate-50 border-dashed border-slate-300 text-slate-500 hover:border-blue-500 hover:text-blue-700'
+                                    : 'bg-slate-100 hover:bg-blue-50 border-slate-300 hover:border-blue-600 text-slate-950 shadow-2xs'
                                 }`}
                               >
                                 {item.effectiveActual}
                               </button>
+                              {item.isOverridden && (
+                                <div className="text-[10px] font-extrabold text-amber-700 mt-1">
+                                  Đã nhập/ghi đè kỳ
+                                </div>
+                              )}
                             </td>
                             <td className="py-4 px-3 text-center align-top">
                               {item.isWaitingData ? (
-                                <span className="text-xs font-extrabold text-slate-500 italic">
-                                  Không tính mẫu
-                                </span>
+                                <span className="text-xs font-bold text-slate-400 italic">Chờ dữ liệu</span>
                               ) : (
                                 <>
-                                  <div className="font-mono font-black text-sm text-indigo-800">
+                                  <div className="font-mono font-black text-sm text-blue-800">
                                     {item.achievedPoints} / {item.weight}
                                   </div>
-                                  <div className="w-20 mx-auto h-2 bg-slate-200 rounded-full overflow-hidden mt-1.5">
+                                  <div className="w-16 mx-auto h-2 bg-slate-200 rounded-full overflow-hidden mt-1.5">
                                     <div
                                       className={`h-full rounded-full ${
                                         item.attainmentPct >= 95
@@ -3942,7 +4347,7 @@ export default function KPIDashboard({
                             </td>
                             <td className="py-4 px-3 text-center align-top">
                               <span
-                                className={`inline-block px-3 py-1 rounded-full text-xs font-black uppercase border ${
+                                className={`inline-block px-2.5 py-1 rounded-full text-xs font-black uppercase border ${
                                   item.effectiveStatus === 'Đạt'
                                     ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
                                     : item.effectiveStatus === 'Theo dõi'
@@ -3972,7 +4377,7 @@ export default function KPIDashboard({
                                         rows: item.autoMetric!.sourceRecords
                                       })
                                     }
-                                    className="p-2 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 border border-indigo-300 transition cursor-pointer"
+                                    className="p-2 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-800 border border-blue-300 transition cursor-pointer"
                                     title="Đối soát danh sách bản ghi gốc"
                                   >
                                     <Layers className="w-4 h-4" />
@@ -3981,12 +4386,12 @@ export default function KPIDashboard({
                                 <button
                                   type="button"
                                   onClick={() => openEditDeptKpiModal(item)}
-                                  className="p-2 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-800 hover:text-indigo-800 border border-slate-300 transition cursor-pointer"
-                                  title="Chỉnh sửa chỉ tiêu / Nhập kết quả kỳ"
+                                  className="p-2 rounded-lg bg-slate-100 hover:bg-blue-100 text-slate-800 hover:text-blue-800 border border-slate-300 transition cursor-pointer"
+                                  title="Cập nhật kết quả kỳ / Sửa chỉ tiêu"
                                 >
                                   <Pencil className="w-4 h-4" />
                                 </button>
-                                {!item.id.startsWith('KPI-COM-0') && !item.id.startsWith('KPI-PRO-0') && (
+                                {!isCore2027 && (
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteDeptKpi(item.id)}
@@ -3999,13 +4404,165 @@ export default function KPIDashboard({
                               </div>
                             </td>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
-              )
-          )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* =========================================================================
+          TAB 2: 05 TRỤ CHIẾN LƯỢC KHỐI SX & 04 KHOẢNG TRỐNG DỮ LIỆU 2027
+      ========================================================================= */}
+      {activeSubTab === 'strategic_2027' && (
+        <div className="space-y-6">
+          {/* 05 Trụ chiến lược Khối SX */}
+          <div className="bg-white border-2 border-slate-300 rounded-2xl shadow-sm overflow-hidden">
+            <div className="bg-blue-50/80 border-b-2 border-slate-300 px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-black uppercase text-slate-950">
+                  I. 05 TRỤ MỤC TIÊU CHIẾN LƯỢC PHÒNG QLCL NĂM 2027 (TỔNG TRỌNG SỐ 100%)
+                </h3>
+                <p className="text-xs font-semibold text-slate-700 mt-1">
+                  Liên kết trực tiếp mã mục tiêu Khối Sản xuất với 22 chỉ số tác nghiệp QT01–KT04 • Sản lượng nền 2027: 33.349 xe lắp ráp / 35.000 xe bán • Ngân sách 1.725 triệu
+                </p>
+              </div>
+              <span className="px-3 py-1.5 rounded-xl bg-white border-2 border-blue-300 text-blue-900 text-xs font-black">
+                5 Trụ = 100%
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm min-w-[980px]">
+                <thead>
+                  <tr className="bg-slate-100 border-b-2 border-slate-300 text-slate-800 font-black text-xs uppercase tracking-wider">
+                    <th className="py-3.5 px-4 w-32">Mã liên kết</th>
+                    <th className="py-3.5 px-4">Chỉ tiêu chiến lược 2027 & Quy tắc chấm điểm</th>
+                    <th className="py-3.5 px-3 text-center w-24">Trọng số</th>
+                    <th className="py-3.5 px-3 text-center w-28">Nền 2026</th>
+                    <th className="py-3.5 px-3 text-center w-28">Mục tiêu 2027</th>
+                    <th className="py-3.5 px-3 text-center w-44">Thực tế kỳ {periodInfo.label}</th>
+                    <th className="py-3.5 px-4 w-44">Chủ trì</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 font-semibold text-slate-800">
+                  {STRATEGIC_PILLARS_2027.map(pillar => {
+                    const linkedKpis = resolvedDeptKpis.filter(k => pillar.kpiCodes.includes(k.id));
+                    return (
+                      <tr key={pillar.id} className="hover:bg-slate-50 transition">
+                        <td className="py-4 px-4 align-top">
+                          <div className="font-mono font-black text-blue-700 text-sm">
+                            {pillar.kpiCodes.join(' & ')}
+                          </div>
+                          <div className="text-[11px] font-bold text-slate-600 mt-1">{pillar.parentCode}</div>
+                        </td>
+                        <td className="py-4 px-4 align-top">
+                          <div className="font-black text-slate-950 text-sm md:text-[15px]">{pillar.title}</div>
+                          <div className="text-xs text-slate-700 font-medium mt-1">{pillar.scoringRule}</div>
+                        </td>
+                        <td className="py-4 px-3 text-center align-top font-mono font-black text-base text-slate-950">
+                          {pillar.weight}%
+                        </td>
+                        <td className="py-4 px-3 text-center align-top font-mono font-bold text-slate-600">
+                          {pillar.baseline2026}
+                        </td>
+                        <td className="py-4 px-3 text-center align-top">
+                          <div className="font-mono font-black text-emerald-700">{pillar.target2027}</div>
+                          <div className="text-[11px] font-bold text-blue-700 mt-0.5">{pillar.deltaText}</div>
+                        </td>
+                        <td className="py-4 px-3 align-top">
+                          <div className="space-y-1.5">
+                            {linkedKpis.map(lk => (
+                              <div
+                                key={lk.id}
+                                className="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs"
+                              >
+                                <span className="font-mono font-black text-blue-700">{lk.id}</span>
+                                <span className="font-mono font-bold text-slate-900">{lk.effectiveActual}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </td>
+                        <td className="py-4 px-4 align-top text-xs font-bold text-slate-800">{pillar.owner}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* 04 Khoảng trống dữ liệu 2026 cần khóa chặt từ 01/01/2027 */}
+          <div className="bg-white border-2 border-slate-300 rounded-2xl shadow-sm overflow-hidden">
+            <div className="bg-amber-50/80 border-b-2 border-slate-300 px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-black uppercase text-slate-950">
+                  II. 04 KHOẢNG TRỐNG DỮ LIỆU NĂM 2026 CẦN KHÓA CHẶT TỪ 01/01/2027
+                </h3>
+                <p className="text-xs font-semibold text-slate-700 mt-1">
+                  Theo dõi tiến độ khóa chặt 4 điểm mù dữ liệu đã chỉ ra trong Báo cáo 2026 — Kế hoạch 2027
+                </p>
+              </div>
+              <span className="px-3 py-1.5 rounded-xl bg-white border-2 border-amber-300 text-amber-900 text-xs font-black">
+                4 Hạng mục khóa cứng
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-5">
+              {DATA_GAPS_2027.map((gap, idx) => {
+                const kpi = resolvedDeptKpis.find(k => k.id === gap.relatedKpiCode);
+                return (
+                  <div
+                    key={gap.id}
+                    className="rounded-2xl border-2 border-slate-300 bg-white p-4 flex flex-col justify-between gap-3 shadow-xs"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-blue-600 text-white font-mono text-xs font-black">
+                          #{idx + 1} • {gap.relatedKpiCode}
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-extrabold text-slate-700">
+                          Hạn: {gap.deadline}
+                        </span>
+                      </div>
+                      <h4 className="font-black text-slate-950 text-base leading-snug">{gap.title}</h4>
+                      <div className="text-xs text-slate-700 leading-relaxed">
+                        <strong className="text-rose-700">Tác động 2026:</strong> {gap.impact2026}
+                      </div>
+                      <div className="text-xs text-slate-800 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                        <strong className="text-blue-700">Giải pháp khóa 2027:</strong> {gap.solution2027}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 text-xs">
+                      <div>
+                        <span className="text-slate-500 font-bold">Đầu mối: </span>
+                        <strong className="text-slate-900">{gap.owner}</strong>
+                        {kpi && (
+                          <span className="ml-2 font-mono font-black text-blue-700">
+                            ({kpi.id}: {kpi.effectiveActual})
+                          </span>
+                        )}
+                      </div>
+                      {onNavigateToTab && (
+                        <button
+                          type="button"
+                          onClick={() => onNavigateToTab(gap.targetTab)}
+                          className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-extrabold flex items-center gap-1 cursor-pointer transition"
+                        >
+                          Mở phân hệ <ExternalLink className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       )}
 
@@ -4018,16 +4575,16 @@ export default function KPIDashboard({
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-200 pb-3.5 mb-4">
               <div>
                 <h3 className="text-sm md:text-base font-black uppercase text-slate-900 flex items-center gap-2">
-                  <UserCheck className="w-4 h-4 text-indigo-600" />
-                  BẢNG XẾP HẠNG & ĐÁNH GIÁ TỔNG HỢP KPI 8 NHÂN SỰ PHÒNG QLCL — KỲ {periodInfo.label.toUpperCase()}
+                  <UserCheck className="w-4 h-4 text-blue-600" />
+                  BẢNG XẾP HẠNG & ĐÁNH GIÁ TỔNG HỢP KPI {staffEvaluationsComputed.length} NHÂN SỰ PHÒNG QLCL — KỲ {periodInfo.label.toUpperCase()}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Tổng điểm 100 = <strong>50đ Chỉ tiêu Nghiệp vụ theo Bản giao nhiệm vụ (<code className="text-indigo-600">/bm</code>)</strong> + <strong>30đ Kỷ luật Báo cáo ngày & Công việc (<code className="text-sky-700">statusPercent = 100%</code>)</strong> + <strong>20đ Trưởng phòng Đánh giá</strong>.
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Tổng điểm 100 = <strong>50đ Chỉ tiêu Nghiệp vụ 2027 (QT01–KT04)</strong> + <strong>30đ Kỷ luật Báo cáo ngày & Công việc (<code className="text-sky-700">statusPercent = 100%</code>)</strong> + <strong>20đ Trưởng phòng Đánh giá</strong>.
                 </p>
               </div>
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
-                <BookOpen className="w-4 h-4 text-indigo-600" />
-                <span>Chuẩn hóa theo 8 Bản giao nhiệm vụ BG-NV-01..08 (/bm)</span>
+              <div className="flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+                <BookOpen className="w-4 h-4 text-blue-600" />
+                <span>Định biên ổn định 10 nhân sự — 04 Bộ phận (QA/QE, QC, Đăng kiểm, KTTĐ)</span>
               </div>
             </div>
 
@@ -5013,34 +5570,50 @@ export default function KPIDashboard({
             <form onSubmit={handleAddCustomDeptKpi} className="space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-extrabold text-slate-700 mb-1">Khối mục tiêu</label>
+                  <label className="block font-extrabold text-slate-700 mb-1">Nhóm bộ phận (2027)</label>
                   <select
-                    value={newKpiType}
-                    onChange={e => setNewKpiType(e.target.value as DetailedKPI['type'])}
+                    value={newKpiDepartmentGroup}
+                    onChange={e => {
+                      const grp = e.target.value as KpiDepartmentGroup;
+                      setNewKpiDepartmentGroup(grp);
+                      setNewKpiCategory(grp === 'QC' ? 'QC — Đầu vào' : grp);
+                    }}
                     className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold"
                   >
-                    <option value="Mục tiêu hoạt động chung">I. Mục tiêu hoạt động chung</option>
-                    <option value="Mục tiêu hoạt động chuyên môn">II. Mục tiêu hoạt động chuyên môn</option>
+                    <option value="Quản trị chung">I. Quản trị chung (10%)</option>
+                    <option value="QA / QE">II. QA / QE (25%)</option>
+                    <option value="QC">III. QC — Đầu vào/Công đoạn/Xuất xưởng (40%)</option>
+                    <option value="Đăng kiểm">IV. Đăng kiểm (15%)</option>
+                    <option value="Kỹ thuật thẩm định">V. Kỹ thuật thẩm định (10%)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block font-extrabold text-slate-700 mb-1">Nhóm danh mục</label>
+                  <label className="block font-extrabold text-slate-700 mb-1">Phân mục chi tiết</label>
                   <select
                     value={newKpiCategory}
                     onChange={e => setNewKpiCategory(e.target.value as DetailedKPI['category'])}
                     className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold"
                   >
-                    <option value="Chi phí bộ phận">Chi phí bộ phận & COPQ</option>
-                    <option value="Báo cáo kế hoạch">Báo cáo kế hoạch</option>
-                    <option value="Hệ thống & Hồ sơ">Hệ thống & Hồ sơ / Thiết bị</option>
-                    <option value="Nhân sự">Nhân sự</option>
-                    <option value="6S, Cải tiến">6S, Cải tiến</option>
-                    <option value="Chất lượng NCC">Chất lượng NCC (SQC)</option>
-                    <option value="IQC - Chất lượng đầu vào">IQC - Chất lượng đầu vào</option>
-                    <option value="PQC - Chất lượng quá trình">PQC - Chất lượng quá trình</option>
-                    <option value="OQC - Chất lượng đầu ra">OQC - Chất lượng đầu ra & Bảo hành</option>
+                    <option value="Quản trị chung">Quản trị chung</option>
+                    <option value="QA / QE">QA / QE</option>
+                    <option value="QC — Đầu vào">QC — Đầu vào</option>
+                    <option value="QC — Công đoạn">QC — Công đoạn</option>
+                    <option value="QC — Xuất xưởng">QC — Xuất xưởng</option>
+                    <option value="Đăng kiểm">Đăng kiểm</option>
+                    <option value="Kỹ thuật thẩm định">Kỹ thuật thẩm định</option>
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label className="block font-extrabold text-slate-700 mb-1">Nhân sự phụ trách</label>
+                <input
+                  type="text"
+                  value={newKpiOwner}
+                  onChange={e => setNewKpiOwner(e.target.value)}
+                  placeholder="VD: Nguyễn Xuân Thao | Trần Thế Quảng"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold"
+                />
               </div>
 
               <div>
