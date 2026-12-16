@@ -695,15 +695,46 @@ export default function PqcProcessLogPanel({
   };
 
   return (
-    <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-sm p-4 space-y-4">
-      {/* SINGLE COMPACT TOP BAR: TABS + SUMMARY BADGE + ACTIONS */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-200 pb-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-300">
+    <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-sm p-3 sm:p-4 space-y-3 sm:space-y-4">
+      {/* MOBILE-FIRST TOP BAR: PROMINENT 1-THUMB CTA + TABS + COMPACT SUMMARY */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3 border-b border-slate-200 pb-3">
+        {/* Primary mobile CTA at very top for one-handed field entry */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 lg:order-2">
+          <button
+            type="button"
+            onClick={() => openCreateModal()}
+            className="w-full sm:w-auto px-4 py-3 sm:py-2 rounded-xl sm:rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-sm sm:text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer transition"
+          >
+            <Plus className="w-4 h-4" />
+            Ghi nhận PQC
+          </button>
+          <div className="grid grid-cols-2 sm:flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowConfigModal(true)}
+              className="px-3 py-2.5 sm:py-2 rounded-xl sm:rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+              title="Quản lý danh sách nhân sự cố định & trạm"
+            >
+              <Settings className="w-3.5 h-3.5" />
+              Nhân sự
+            </button>
+            <button
+              type="button"
+              onClick={handleExportPqcExcel}
+              className="px-3 py-2.5 sm:py-2 rounded-xl sm:rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Xuất Excel
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 lg:order-1">
+          <div className="grid grid-cols-2 sm:inline-flex bg-slate-100 p-1 rounded-xl border border-slate-300">
             <button
               type="button"
               onClick={() => setSubView('logs')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${
+              className={`px-3 py-2 sm:py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-center ${
                 subView === 'logs' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-700 hover:bg-white'
               }`}
             >
@@ -712,93 +743,196 @@ export default function PqcProcessLogPanel({
             <button
               type="button"
               onClick={() => setSubView('lsx')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${
+              className={`px-3 py-2 sm:py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-center ${
                 subView === 'lsx' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-700 hover:bg-white'
               }`}
             >
-              Đối chiếu LSX — QC05 ({summary.coveredLsx}/{summary.totalLsx})
+              Đối chiếu LSX ({summary.coveredLsx}/{summary.totalLsx})
             </button>
           </div>
 
-          <span className="text-xs font-bold text-slate-600 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200">
-            QC05: <strong className={summary.qc05Rate >= 100 ? 'text-emerald-700' : 'text-blue-700'}>{summary.qc05Rate}%</strong>
-            {' • '}
+          <div className="text-xs font-bold text-slate-600 px-3 py-1.5 sm:py-1 rounded-lg bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-center sm:justify-start gap-x-1.5 gap-y-0.5">
+            <span>
+              QC05: <strong className={summary.qc05Rate >= 100 ? 'text-emerald-700' : 'text-blue-700'}>{summary.qc05Rate}%</strong>
+            </span>
+            <span>•</span>
             <span className="text-emerald-700">{summary.passCount} Đạt</span>
-            {' / '}
+            <span>/</span>
             <span className={summary.ngCount > 0 ? 'text-rose-600' : 'text-slate-500'}>{summary.ngCount} Lỗi</span>
             {summary.stopCount > 0 && (
-              <span className="text-rose-700 font-black"> • {summary.stopCount} Dừng trạm</span>
+              <span className="text-rose-700 font-black">• {summary.stopCount} Dừng trạm</span>
             )}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => openCreateModal()}
-            className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer transition"
-          >
-            <Plus className="w-4 h-4" />
-            Ghi nhận PQC
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowConfigModal(true)}
-            className="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold flex items-center gap-1 cursor-pointer"
-            title="Quản lý danh sách nhân sự cố định dùng chung & trạm"
-          >
-            <Settings className="w-3.5 h-3.5" />
-            Nhân sự
-          </button>
-          <button
-            type="button"
-            onClick={handleExportPqcExcel}
-            className="px-3 py-2 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-300 text-xs font-bold flex items-center gap-1 cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" />
-            Excel
-          </button>
+          </div>
         </div>
       </div>
 
-      {/* SIMPLE 1-ROW FILTER */}
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative flex-1 min-w-[220px]">
+      {/* MOBILE-FRIENDLY FILTER BAR (16px TEXT ON MOBILE TO PREVENT AUTO-ZOOM) */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+        <div className="relative flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchText}
             onChange={e => setSearchText(e.target.value)}
-            placeholder="Tìm theo LSX, Model, Trạm công đoạn, Người kiểm hoặc Lỗi..."
-            className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:border-blue-600"
+            placeholder="Tìm LSX, Model, Trạm, Người KT, Lỗi..."
+            className="w-full pl-9 pr-3 py-2.5 sm:py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-medium focus:bg-white focus:outline-none focus:border-blue-600"
           />
         </div>
-        <select
-          value={filterResult}
-          onChange={e => setFilterResult(e.target.value as any)}
-          className="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-700"
-        >
-          <option value="All">Tất cả kết quả</option>
-          <option value="Đạt">Đạt (OK)</option>
-          <option value="Không đạt">Không đạt (NG)</option>
-          <option value="Dừng trạm">Dừng trạm (3 lỗi)</option>
-        </select>
-        <select
-          value={filterMonth}
-          onChange={e => setFilterMonth(e.target.value)}
-          className="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-700"
-        >
-          <option value="All">Tất cả tháng</option>
-          {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
-            <option key={m} value={String(m)}>Tháng {m}</option>
-          ))}
-        </select>
+        <div className="grid grid-cols-2 sm:flex items-center gap-2">
+          <select
+            value={filterResult}
+            onChange={e => setFilterResult(e.target.value as any)}
+            className="px-3 py-2.5 sm:py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm sm:text-xs font-bold text-slate-700"
+          >
+            <option value="All">Tất cả kết quả</option>
+            <option value="Đạt">Đạt (OK)</option>
+            <option value="Không đạt">Không đạt (NG)</option>
+            <option value="Dừng trạm">Dừng trạm (3 lỗi)</option>
+          </select>
+          <select
+            value={filterMonth}
+            onChange={e => setFilterMonth(e.target.value)}
+            className="px-3 py-2.5 sm:py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm sm:text-xs font-bold text-slate-700"
+          >
+            <option value="All">Tất cả tháng</option>
+            {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
+              <option key={m} value={String(m)}>Tháng {m}</option>
+            ))}
+          </select>
+        </div>
       </div>
 
-      {/* VIEW 1: CLEAN 6-COLUMN PQC LOG TABLE */}
+      {/* VIEW 1: PQC LOGS — MOBILE CARDS (md:hidden) + DESKTOP 6-COL TABLE (hidden md:block) */}
       {subView === 'logs' && (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm min-w-[880px]">
+        <>
+          {/* Mobile Card List (Zero horizontal scrolling, touch-friendly) */}
+          <div className="md:hidden space-y-3">
+            {filteredRecords.length === 0 ? (
+              <div className="p-6 text-center text-sm text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                Chưa có lượt kiểm tra PQC nào. Bấm <strong>+ Ghi nhận PQC</strong> để lưu vết ngay.
+              </div>
+            ) : (
+              filteredRecords.map(r => {
+                const isNg = isPqcRecordNg(r);
+                const imgs = r.imageUrls && r.imageUrls.length > 0 ? r.imageUrls : r.imageUrl ? [r.imageUrl] : [];
+                return (
+                  <div
+                    key={r.id}
+                    className={`rounded-2xl border-2 p-3.5 space-y-2.5 shadow-2xs ${
+                      r.stationStopped && !r.resumeTime
+                        ? 'border-rose-400 bg-rose-50/40'
+                        : isNg
+                        ? 'border-rose-200 bg-white'
+                        : 'border-slate-200 bg-white'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-mono font-black text-blue-700 text-base">{r.lsx}</span>
+                          <span className="font-bold text-slate-900 text-sm truncate">{r.model}</span>
+                        </div>
+                        <div className="text-xs text-slate-500 font-mono mt-0.5">
+                          {r.date} {r.checkTime ? `• ${r.checkTime}` : ''} • KT: <strong className="text-slate-800">{getShortName(r.checkedBy)}</strong>
+                          {r.sampleQty ? ` • Mẫu ${r.sampleQty} xe` : ''}
+                        </div>
+                      </div>
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        {isNg ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300 text-xs font-black">
+                            <XCircle className="w-3.5 h-3.5" /> Không đạt
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-black">
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Đạt
+                          </span>
+                        )}
+                        {r.stationStopped && (
+                          <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">
+                            DỪNG TRẠM{r.resumeTime ? ` (Mở ${r.resumeTime})` : ''}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-bold text-slate-900 text-xs leading-snug">
+                          {r.stage || 'Chưa phân trạm (Phiếu cũ)'}
+                        </span>
+                        {r.checkType === 'Kiểm 1,5 giờ đầu lệnh' && (
+                          <span className="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-extrabold">
+                            1,5h đầu
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs text-slate-700 leading-relaxed">{r.findings}</div>
+                      {r.rootCause && (
+                        <div className="text-xs text-slate-700 pt-1 border-t border-slate-200">
+                          <strong>NN gốc:</strong> {r.rootCause}
+                          {r.treatment ? <span> • <strong>Xử lý:</strong> {r.treatment}</span> : null}
+                        </div>
+                      )}
+                    </div>
+
+                    {imgs.length > 0 && (
+                      <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+                        {imgs.map((u, idx) => (
+                          <img
+                            key={idx}
+                            src={u}
+                            alt="PQC"
+                            onClick={() => setLocalZoomImage(u)}
+                            className="w-16 h-16 object-cover rounded-lg border border-slate-300 shrink-0 cursor-zoom-in"
+                          />
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handlePrintSinglePqc(r)}
+                          className="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Printer className="w-3.5 h-3.5" /> In phiếu
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(r)}
+                          className="px-3 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" /> Sửa
+                        </button>
+                        {(isNg || r.stationStopped) && setCapas && (
+                          <button
+                            type="button"
+                            onClick={() => handleCreateCapa(r)}
+                            className="px-2.5 py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-black cursor-pointer"
+                          >
+                            +CAPA
+                          </button>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(r.id)}
+                        className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                        title="Xóa"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop 6-Column Table */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm min-w-[880px]">
             <thead>
               <tr className="bg-slate-100 border-b-2 border-slate-300 text-slate-700 font-black text-xs uppercase">
                 <th className="py-3 px-3 w-28">Ngày / Giờ</th>
@@ -929,13 +1063,65 @@ export default function PqcProcessLogPanel({
               )}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       )}
 
-      {/* VIEW 2: COMPACT LSX QC05 COVERAGE TABLE (20 LSX/TRANG, MỚI NHẤT -> CŨ NHẤT) */}
+      {/* VIEW 2: LSX QC05 COVERAGE — MOBILE CARDS (md:hidden) + DESKTOP TABLE (hidden md:block) */}
       {subView === 'lsx' && (
         <div className="space-y-3">
-          <div className="overflow-x-auto">
+          {/* Mobile LSX Card List */}
+          <div className="md:hidden space-y-2.5">
+            {paginatedLsxSummaries.length === 0 ? (
+              <div className="p-6 text-center text-sm text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                Không tìm thấy LSX nào phù hợp.
+              </div>
+            ) : (
+              paginatedLsxSummaries.map(row => (
+                <div key={row.lsx} className="rounded-2xl border-2 border-slate-200 bg-white p-3.5 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-black text-blue-700 text-base">{row.lsx}</span>
+                        {row.latestDate && <span className="text-xs font-mono text-slate-500">{row.latestDate}</span>}
+                      </div>
+                      <div className="font-bold text-slate-900 text-sm mt-0.5">
+                        {row.model}
+                        {row.oqcCount > 0 && <span className="text-xs font-normal text-slate-500 ml-1.5">({row.oqcCount} xe OQC)</span>}
+                      </div>
+                    </div>
+                    {row.isComplete ? (
+                      <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-black shrink-0">Đủ nhật ký</span>
+                    ) : (
+                      <span className="px-2.5 py-1 rounded-full bg-rose-100 text-rose-900 text-xs font-black shrink-0">Thiếu PQC</span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                      <span className="px-2 py-0.5 rounded bg-slate-100 font-bold text-slate-800">{row.totalLogs} lượt PQC</span>
+                      <span className={`px-2 py-0.5 rounded font-bold ${row.hasFirst15h ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}>
+                        {row.hasFirst15h ? 'Có 1,5h đầu' : 'Chưa 1,5h'}
+                      </span>
+                      <span className="font-mono font-bold text-slate-700">
+                        <span className="text-emerald-700">{row.passLogs}</span>/<span className={row.ngLogs > 0 ? 'text-rose-600' : 'text-slate-400'}>{row.ngLogs}</span>
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openCreateModal(row.lsx, row.model !== '--' ? row.model : '')}
+                      className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer shrink-0"
+                    >
+                      + Kiểm
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop LSX Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm min-w-[760px]">
               <thead>
                 <tr className="bg-slate-100 border-b-2 border-slate-300 text-slate-700 font-black text-xs uppercase">
@@ -1001,29 +1187,29 @@ export default function PqcProcessLogPanel({
           </div>
 
           {lsxSummaries.length > LSX_PAGE_SIZE && (
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs">
-              <span className="font-semibold text-slate-600">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs">
+              <span className="font-semibold text-slate-600 text-center sm:text-left">
                 Hiển thị {(safeLsxPage - 1) * LSX_PAGE_SIZE + 1}–{Math.min(safeLsxPage * LSX_PAGE_SIZE, lsxSummaries.length)} / {lsxSummaries.length} LSX (Mới nhất → Cũ nhất)
               </span>
-              <div className="flex items-center gap-1.5">
+              <div className="grid grid-cols-3 sm:flex items-center gap-1.5">
                 <button
                   type="button"
                   disabled={safeLsxPage <= 1}
                   onClick={() => setLsxPage(p => Math.max(1, p - 1))}
-                  className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700 disabled:opacity-40 cursor-pointer"
+                  className="px-3 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700 disabled:opacity-40 cursor-pointer"
                 >
-                  ← Trang trước
+                  ← Trước
                 </button>
-                <span className="px-3 py-1.5 font-mono font-black text-slate-800">
-                  Trang {safeLsxPage} / {totalLsxPages}
+                <span className="px-2 py-2.5 sm:py-1.5 font-mono font-black text-slate-800 text-center">
+                  {safeLsxPage} / {totalLsxPages}
                 </span>
                 <button
                   type="button"
                   disabled={safeLsxPage >= totalLsxPages}
                   onClick={() => setLsxPage(p => Math.min(totalLsxPages, p + 1))}
-                  className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700 disabled:opacity-40 cursor-pointer"
+                  className="px-3 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700 disabled:opacity-40 cursor-pointer"
                 >
-                  Trang sau →
+                  Sau →
                 </button>
               </div>
             </div>
@@ -1032,29 +1218,30 @@ export default function PqcProcessLogPanel({
       )}
 
       {/* =========================================================================
-          MINIMAL 1-SCREEN UNIFIED FORM MODAL (CREATE & EDIT IDENTICAL)
+          MOBILE BOTTOM-SHEET / 1-SCREEN UNIFIED FORM MODAL (CREATE & EDIT IDENTICAL)
       ========================================================================= */}
       {showFormModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-3">
-          <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-2xl max-w-xl w-full max-h-[92vh] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-3">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border-t-2 sm:border-2 border-slate-300 shadow-2xl max-w-xl w-full max-h-[95dvh] sm:max-h-[92vh] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-slate-200 bg-slate-50 shrink-0">
               <h3 className="text-sm font-black text-slate-900 uppercase">
-                {formMode === 'edit' ? `Sửa Nhật ký PQC (${editingId})` : 'Ghi nhận Kiểm tra Công đoạn (PQC)'}
+                {formMode === 'edit' ? `Sửa Nhật ký PQC (${editingId})` : 'Ghi nhận Kiểm tra PQC'}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowFormModal(false)}
-                className="p-1 rounded-lg text-slate-500 hover:bg-slate-200 cursor-pointer"
+                className="p-2 -mr-1 rounded-lg text-slate-500 hover:bg-slate-200 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveForm} className="p-5 space-y-3.5 overflow-y-auto text-xs">
+            <form onSubmit={handleSaveForm} className="flex flex-col flex-1 min-h-0">
+              <div className="p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1 text-sm sm:text-xs">
               {/* Row 1: LSX, Model, Date + Time */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Mã LSX *</label>
+                  <label className="block font-bold text-slate-700 mb-1 text-xs">Mã LSX *</label>
                   <input
                     type="text"
                     value={fLsx}
@@ -1066,7 +1253,7 @@ export default function PqcProcessLogPanel({
                     }}
                     list="pqc-simple-lsx"
                     placeholder="VD: 26-90"
-                    className="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-mono font-bold"
+                    className="w-full px-3 py-2.5 sm:px-2.5 sm:py-2 border border-slate-300 rounded-xl sm:rounded-lg font-mono font-bold text-base sm:text-xs"
                     required
                   />
                   <datalist id="pqc-simple-lsx">
@@ -1076,14 +1263,14 @@ export default function PqcProcessLogPanel({
                   </datalist>
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Model xe *</label>
+                  <label className="block font-bold text-slate-700 mb-1 text-xs">Model xe *</label>
                   <input
                     type="text"
                     value={fModel}
                     onChange={e => setFModel(e.target.value)}
                     list="pqc-simple-models"
                     placeholder="Model..."
-                    className="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-bold"
+                    className="w-full px-3 py-2.5 sm:px-2.5 sm:py-2 border border-slate-300 rounded-xl sm:rounded-lg font-bold text-base sm:text-xs"
                     required
                   />
                   <datalist id="pqc-simple-models">
@@ -1093,36 +1280,36 @@ export default function PqcProcessLogPanel({
                   </datalist>
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Ngày KT *</label>
+                  <label className="block font-bold text-slate-700 mb-1 text-xs">Ngày KT *</label>
                   <input
                     type="text"
                     value={fDate}
                     onChange={e => setFDate(e.target.value)}
-                    className="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-mono font-bold"
+                    className="w-full px-3 py-2.5 sm:px-2.5 sm:py-2 border border-slate-300 rounded-xl sm:rounded-lg font-mono font-bold text-base sm:text-xs"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Giờ KT</label>
+                  <label className="block font-bold text-slate-700 mb-1 text-xs">Giờ KT</label>
                   <input
                     type="time"
                     value={fCheckTime}
                     onChange={e => setFCheckTime(e.target.value)}
-                    className="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-mono font-bold"
+                    className="w-full px-3 py-2.5 sm:px-2.5 sm:py-2 border border-slate-300 rounded-xl sm:rounded-lg font-mono font-bold text-base sm:text-xs"
                   />
                 </div>
               </div>
 
               {/* Row 2: Single grouped Station select + Custom stage input + 1.5h checkbox */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="font-bold text-slate-700">Trạm công đoạn *</label>
-                  <label className="inline-flex items-center gap-1.5 font-extrabold text-blue-700 cursor-pointer">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="font-bold text-slate-700 text-xs">Trạm công đoạn *</label>
+                  <label className="inline-flex items-center gap-2 font-extrabold text-blue-700 cursor-pointer text-xs py-1">
                     <input
                       type="checkbox"
                       checked={fIsFirst15h}
                       onChange={e => setFIsFirst15h(e.target.checked)}
-                      className="w-4 h-4 accent-blue-600"
+                      className="w-4.5 h-4.5 sm:w-4 sm:h-4 accent-blue-600"
                     />
                     Kiểm 1,5 giờ đầu lệnh
                   </label>
@@ -1130,7 +1317,7 @@ export default function PqcProcessLogPanel({
                 <select
                   value={fStage}
                   onChange={e => setFStage(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold text-slate-900"
+                  className="w-full px-3 py-2.5 sm:py-2 border border-slate-300 rounded-xl sm:rounded-lg font-bold text-slate-900 text-base sm:text-xs"
                 >
                   <option value={CUSTOM_STAGE_VALUE}>-- Khác (Tự ghi công đoạn ngoài lưu đồ) --</option>
                   {ZONES.map(zone => (
@@ -1148,8 +1335,8 @@ export default function PqcProcessLogPanel({
                     type="text"
                     value={fCustomStage}
                     onChange={e => setFCustomStage(e.target.value)}
-                    placeholder="Nhập tên công đoạn ngoài lưu đồ (VD: Đóng thùng, Lắp phụ kiện, Sạc ắc quy...)"
-                    className="w-full px-3 py-2 border-2 border-blue-400 bg-blue-50/40 rounded-lg font-semibold text-slate-900"
+                    placeholder="Nhập tên công đoạn ngoài lưu đồ..."
+                    className="w-full px-3 py-2.5 sm:py-2 border-2 border-blue-400 bg-blue-50/40 rounded-xl sm:rounded-lg font-semibold text-slate-900 text-base sm:text-xs"
                     required
                   />
                 )}
@@ -1158,11 +1345,11 @@ export default function PqcProcessLogPanel({
               {/* Row 3: Checker + Sample Qty */}
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Người kiểm tra</label>
+                  <label className="block font-bold text-slate-700 mb-1 text-xs">Người kiểm tra</label>
                   <select
                     value={fCheckedBy}
                     onChange={e => setFCheckedBy(e.target.value)}
-                    className="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-bold"
+                    className="w-full px-3 py-2.5 sm:px-2.5 sm:py-2 border border-slate-300 rounded-xl sm:rounded-lg font-bold text-base sm:text-xs"
                   >
                     {sharedPersonnel.map(p => (
                       <option key={p} value={p}>{getShortName(p)} — {p}</option>
@@ -1173,18 +1360,19 @@ export default function PqcProcessLogPanel({
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">SL kiểm mẫu (xe)</label>
+                  <label className="block font-bold text-slate-700 mb-1 text-xs">SL kiểm mẫu (xe)</label>
                   <input
                     type="number"
                     min={1}
+                    inputMode="numeric"
                     value={fSampleQty}
                     onChange={e => setFSampleQty(Number(e.target.value))}
-                    className="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-mono font-bold"
+                    className="w-full px-3 py-2.5 sm:px-2.5 sm:py-2 border border-slate-300 rounded-xl sm:rounded-lg font-mono font-bold text-base sm:text-xs"
                   />
                 </div>
               </div>
 
-              {/* Row 4: Big Pass / Fail Toggle */}
+              {/* Row 4: Big Thumb-Friendly Pass / Fail Toggle */}
               <div className="grid grid-cols-2 gap-2.5 pt-1">
                 <button
                   type="button"
@@ -1193,13 +1381,13 @@ export default function PqcProcessLogPanel({
                     setFStationStopped(false);
                     setFStatus('Đạt hoàn toàn');
                   }}
-                  className={`py-2.5 rounded-xl border-2 font-black text-sm flex items-center justify-center gap-1.5 cursor-pointer transition ${
+                  className={`py-3.5 sm:py-2.5 rounded-xl border-2 font-black text-base sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition active:scale-[0.98] ${
                     fResult === 'Đạt'
-                      ? 'bg-emerald-600 text-white border-emerald-700'
+                      ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
                       : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-emerald-50'
                   }`}
                 >
-                  <CheckCircle2 className="w-4 h-4" /> ĐẠT (OK)
+                  <CheckCircle2 className="w-5 h-5 sm:w-4 sm:h-4" /> ĐẠT (OK)
                 </button>
                 <button
                   type="button"
@@ -1207,13 +1395,13 @@ export default function PqcProcessLogPanel({
                     setFResult('Không đạt');
                     setFStatus('Đang cải tiến');
                   }}
-                  className={`py-2.5 rounded-xl border-2 font-black text-sm flex items-center justify-center gap-1.5 cursor-pointer transition ${
+                  className={`py-3.5 sm:py-2.5 rounded-xl border-2 font-black text-base sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition active:scale-[0.98] ${
                     fResult === 'Không đạt'
-                      ? 'bg-rose-600 text-white border-rose-700'
+                      ? 'bg-rose-600 text-white border-rose-700 shadow-xs'
                       : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-rose-50'
                   }`}
                 >
-                  <XCircle className="w-4 h-4" /> KHÔNG ĐẠT (NG)
+                  <XCircle className="w-5 h-5 sm:w-4 sm:h-4" /> KHÔNG ĐẠT
                 </button>
               </div>
 
@@ -1224,30 +1412,30 @@ export default function PqcProcessLogPanel({
                     type="text"
                     value={fFindings}
                     onChange={e => setFFindings(e.target.value)}
-                    placeholder="Ghi chú nhanh (không bắt buộc — để trống hệ thống tự ghi Đạt chuẩn)..."
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                    placeholder="Ghi chú nhanh (không bắt buộc)..."
+                    className="w-full px-3 py-2.5 sm:py-2 border border-slate-300 rounded-xl sm:rounded-lg text-base sm:text-xs"
                   />
                 </div>
               ) : (
                 /* If Không đạt: compact NG details + auto 3-repeat stop station + image upload */
-                <div className="space-y-2.5 p-3 rounded-xl bg-rose-50/50 border border-rose-200">
+                <div className="space-y-3 p-3 rounded-xl bg-rose-50/50 border border-rose-200">
                   {(mustTriggerStopStation || projectedRepeatCount === 2 || fStationStopped) && (
                     <div className={`p-2.5 rounded-lg text-xs font-extrabold flex flex-wrap items-center justify-between gap-2 ${
                       mustTriggerStopStation || fStationStopped ? 'bg-rose-100 text-rose-900 border border-rose-300' : 'bg-amber-100 text-amber-900 border border-amber-300'
                     }`}>
                       <span className="flex items-center gap-1.5">
                         {mustTriggerStopStation || fStationStopped ? (
-                          <><ShieldAlert className="w-4 h-4" /> Lỗi lần {projectedRepeatCount} — BẮT BUỘC DỪNG TRẠM!</>
+                          <><ShieldAlert className="w-4 h-4 shrink-0" /> Lỗi lần {projectedRepeatCount} — BẮT BUỘC DỪNG TRẠM!</>
                         ) : (
-                          <><AlertTriangle className="w-4 h-4" /> Cảnh báo: Lỗi lần 2 tại trạm này (lần 3 dừng trạm)</>
+                          <><AlertTriangle className="w-4 h-4 shrink-0" /> Cảnh báo: Lỗi lần 2 tại trạm này (lần 3 dừng trạm)</>
                         )}
                       </span>
-                      <label className="inline-flex items-center gap-1 cursor-pointer">
+                      <label className="inline-flex items-center gap-1.5 cursor-pointer py-1">
                         <input
                           type="checkbox"
                           checked={fStationStopped}
                           onChange={e => setFStationStopped(e.target.checked)}
-                          className="w-4 h-4 accent-rose-600"
+                          className="w-4.5 h-4.5 sm:w-4 sm:h-4 accent-rose-600"
                         />
                         Dừng trạm
                       </label>
@@ -1255,14 +1443,14 @@ export default function PqcProcessLogPanel({
                   )}
 
                   {!mustTriggerStopStation && projectedRepeatCount < 2 && (
-                    <label className="inline-flex items-center gap-1.5 font-bold text-rose-800 cursor-pointer">
+                    <label className="inline-flex items-center gap-2 font-bold text-rose-800 cursor-pointer text-xs py-1">
                       <input
                         type="checkbox"
                         checked={fStationStopped}
                         onChange={e => setFStationStopped(e.target.checked)}
-                        className="w-3.5 h-3.5 accent-rose-600"
+                        className="w-4.5 h-4.5 sm:w-3.5 sm:h-3.5 accent-rose-600"
                       />
-                      Kích hoạt Dừng trạm thủ công (nếu lỗi nghiêm trọng)
+                      Kích hoạt Dừng trạm thủ công
                     </label>
                   )}
 
@@ -1273,75 +1461,75 @@ export default function PqcProcessLogPanel({
                         value={fResumeTime}
                         onChange={e => setFResumeTime(e.target.value)}
                         title="Giờ cho chạy lại trạm"
-                        className="px-2.5 py-1.5 bg-white border border-rose-300 rounded-lg font-mono font-bold"
+                        className="px-2.5 py-2 sm:py-1.5 bg-white border border-rose-300 rounded-xl sm:rounded-lg font-mono font-bold text-base sm:text-xs"
                       />
                       <select
                         value={fResumedBy}
                         onChange={e => setFResumedBy(e.target.value)}
-                        className="px-2.5 py-1.5 bg-white border border-rose-300 rounded-lg font-bold"
+                        className="px-2.5 py-2 sm:py-1.5 bg-white border border-rose-300 rounded-xl sm:rounded-lg font-bold text-sm sm:text-xs"
                       >
-                        <option value="">Người mở lại trạm (chưa mở)</option>
+                        <option value="">Người mở trạm (chưa mở)</option>
                         {sharedPersonnel.map(p => (
-                          <option key={p} value={p}>Mở trạm: {getShortName(p)}</option>
+                          <option key={p} value={p}>Mở: {getShortName(p)}</option>
                         ))}
                       </select>
                     </div>
                   )}
 
                   <div>
-                    <label className="block font-bold text-slate-800 mb-1">Mô tả lỗi phát hiện *</label>
+                    <label className="block font-bold text-slate-800 mb-1 text-xs">Mô tả lỗi phát hiện *</label>
                     <input
                       type="text"
                       value={fFindings}
                       onChange={e => setFFindings(e.target.value)}
                       placeholder="VD: Lỏng ốc càng sau / Xước sườn nhựa..."
-                      className="w-full px-3 py-2 bg-white border border-rose-300 rounded-lg font-semibold"
+                      className="w-full px-3 py-2.5 sm:py-2 bg-white border border-rose-300 rounded-xl sm:rounded-lg font-semibold text-base sm:text-xs"
                       required
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block font-bold text-rose-800 mb-1">Nguyên nhân gốc (QA03) *</label>
+                      <label className="block font-bold text-rose-800 mb-1 text-xs">Nguyên nhân gốc (QA03) *</label>
                       <input
                         type="text"
                         value={fRootCause}
                         onChange={e => setFRootCause(e.target.value)}
-                        placeholder="VD: Thiếu lực siết / Lỗi linh kiện NCC..."
-                        className="w-full px-3 py-2 bg-white border border-rose-300 rounded-lg font-semibold"
+                        placeholder="VD: Thiếu lực siết / Lỗi LK NCC..."
+                        className="w-full px-3 py-2.5 sm:py-2 bg-white border border-rose-300 rounded-xl sm:rounded-lg font-semibold text-base sm:text-xs"
                         required
                       />
                     </div>
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Hướng xử lý tức thời</label>
+                      <label className="block font-bold text-slate-700 mb-1 text-xs">Hướng xử lý tức thời</label>
                       <input
                         type="text"
                         value={fTreatment}
                         onChange={e => setFTreatment(e.target.value)}
-                        placeholder="VD: Siết lại lực chuẩn, nhắc công nhân..."
-                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg"
+                        placeholder="VD: Siết lại lực chuẩn, nhắc CN..."
+                        className="w-full px-3 py-2.5 sm:py-2 bg-white border border-slate-300 rounded-xl sm:rounded-lg text-base sm:text-xs"
                       />
                     </div>
                   </div>
 
-                  {/* Compact Image Upload (Firebase Storage) */}
-                  <div className="flex items-center gap-2 pt-1">
+                  {/* Mobile-Friendly Camera / Photo Upload (Firebase Storage) */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
                     {fImageUrls.map((url, idx) => (
-                      <div key={idx} className="relative w-14 h-14 rounded-lg overflow-hidden border border-slate-300 shrink-0">
+                      <div key={idx} className="relative w-16 h-16 sm:w-14 sm:h-14 rounded-lg overflow-hidden border border-slate-300 shrink-0">
                         <img src={url} alt="PQC" onClick={() => setLocalZoomImage(url)} className="w-full h-full object-cover cursor-zoom-in" />
                         <button
                           type="button"
                           onClick={() => setFImageUrls(prev => prev.filter((_, i) => i !== idx))}
-                          className="absolute top-0.5 right-0.5 bg-rose-600 text-white rounded-full w-4 h-4 text-[10px] font-black cursor-pointer"
+                          className="absolute top-0.5 right-0.5 bg-rose-600 text-white rounded-full w-5 h-5 sm:w-4 sm:h-4 text-[10px] font-black cursor-pointer"
                         >
                           ✕
                         </button>
                       </div>
                     ))}
                     {fImageUrls.length < 3 && (
-                      <label className="px-3 py-2 rounded-lg border border-dashed border-slate-400 bg-white hover:border-blue-600 text-slate-700 font-bold cursor-pointer flex items-center gap-1">
-                        <Plus className="w-3.5 h-3.5" />
-                        {isUploadingImg ? 'Đang tải...' : `Ảnh lỗi (${fImageUrls.length}/3)`}
+                      <label className="px-4 py-3 sm:px-3 sm:py-2 rounded-xl sm:rounded-lg border-2 sm:border border-dashed border-slate-400 bg-white hover:border-blue-600 text-slate-700 text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                        <Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                        {isUploadingImg ? 'Đang tải...' : `Chụp / Chọn ảnh (${fImageUrls.length}/3)`}
                         <input
                           type="file"
                           accept="image/*"
@@ -1366,7 +1554,7 @@ export default function PqcProcessLogPanel({
                       <select
                         value={fStatus}
                         onChange={e => setFStatus(e.target.value as PQCRecord['status'])}
-                        className="ml-auto px-2.5 py-2 bg-white border border-slate-300 rounded-lg font-bold"
+                        className="w-full sm:w-auto sm:ml-auto px-3 py-2.5 sm:px-2.5 sm:py-2 bg-white border border-slate-300 rounded-xl sm:rounded-lg font-bold text-sm sm:text-xs"
                       >
                         <option value="Đang cải tiến">Đang cải tiến</option>
                         <option value="Đã cải tiến">Đã cải tiến</option>
@@ -1376,18 +1564,20 @@ export default function PqcProcessLogPanel({
                   </div>
                 </div>
               )}
+              </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
+              {/* STICKY BOTTOM ACTION BAR (ALWAYS REACHABLE WITH 1 THUMB ON MOBILE) */}
+              <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 bg-slate-50 shrink-0">
                 <button
                   type="button"
                   onClick={() => setShowFormModal(false)}
-                  className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
+                  className="px-4 py-3 sm:py-2 rounded-xl sm:rounded-lg bg-slate-200 sm:bg-slate-100 hover:bg-slate-300 sm:hover:bg-slate-200 text-slate-800 text-sm sm:text-xs font-bold cursor-pointer"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer"
+                  className="px-5 py-3 sm:py-2 rounded-xl sm:rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
                 >
                   <Check className="w-4 h-4" />
                   {formMode === 'edit' ? 'Lưu thay đổi' : 'Lưu PQC'}
