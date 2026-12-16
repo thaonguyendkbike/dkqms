@@ -79,6 +79,42 @@ function parseMonthFromDateStr(dateStr?: string): number | null {
   return null;
 }
 
+function parseDateToMs(dateStr?: string): number {
+  const s = String(dateStr || '').trim();
+  if (!s) return 0;
+  const dm = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (dm) {
+    return Date.UTC(parseInt(dm[3], 10), parseInt(dm[2], 10) - 1, parseInt(dm[1], 10));
+  }
+  const ym = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (ym) {
+    return Date.UTC(parseInt(ym[1], 10), parseInt(ym[2], 10) - 1, parseInt(ym[3], 10));
+  }
+  const parsed = Date.parse(s);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function compareLsxDesc(a: string, b: string): number {
+  const partsA = String(a || '').match(/\d+|[^\d]+/g) || [];
+  const partsB = String(b || '').match(/\d+|[^\d]+/g) || [];
+  const len = Math.max(partsA.length, partsB.length);
+  for (let i = 0; i < len; i++) {
+    const pa = partsA[i] || '';
+    const pb = partsB[i] || '';
+    const na = /^\d+$/.test(pa) ? parseInt(pa, 10) : null;
+    const nb = /^\d+$/.test(pb) ? parseInt(pb, 10) : null;
+    if (na !== null && nb !== null) {
+      if (na !== nb) return nb - na;
+    } else if (pa !== pb) {
+      return pb.localeCompare(pa, 'vi');
+    }
+  }
+  return 0;
+}
+
+const CUSTOM_STAGE_VALUE = '__CUSTOM__';
+const LSX_PAGE_SIZE = 20;
+
 function isPqcRecordNg(r: PQCRecord): boolean {
   if (r.result === 'Không đạt') return true;
   if (r.result === 'Đạt') return false;
@@ -144,10 +180,15 @@ export default function PqcProcessLogPanel({
 
   const sharedPersonnel = pqcConfig.personnel.length > 0 ? pqcConfig.personnel : PQC_DEFAULT_SHARED_PERSONNEL;
 
-  // Compact single-row filters
+  // Compact single-row filters + LSX pagination (20 LSX / page)
   const [searchText, setSearchText] = useState('');
   const [filterMonth, setFilterMonth] = useState('All');
   const [filterResult, setFilterResult] = useState<'All' | 'Đạt' | 'Không đạt' | 'Dừng trạm'>('All');
+  const [lsxPage, setLsxPage] = useState(1);
+
+  useEffect(() => {
+    setLsxPage(1);
+  }, [searchText, filterMonth]);
 
   // Single 1-screen unified modal (Create & Edit share 100% identical fields)
   const [showFormModal, setShowFormModal] = useState(false);
@@ -160,8 +201,8 @@ export default function PqcProcessLogPanel({
   const [fCheckTime, setFCheckTime] = useState(() => getNowTimeHHmm());
   const [fIsFirst15h, setFIsFirst15h] = useState(true);
   const [fStage, setFStage] = useState<string>(PQC_DEFAULT_STATIONS[1].fullLabel);
+  const [fCustomStage, setFCustomStage] = useState<string>('');
   const [fCheckedBy, setFCheckedBy] = useState<string>('Hoàng Văn Phấn');
-  const [fAuditedPerson, setFAuditedPerson] = useState<string>('Tân');
   const [fSampleQty, setFSampleQty] = useState<number>(3);
   const [fResult, setFResult] = useState<'Đạt' | 'Không đạt'>('Đạt');
   const [fFindings, setFFindings] = useState('');
@@ -173,6 +214,8 @@ export default function PqcProcessLogPanel({
   const [fStatus, setFStatus] = useState<PQCRecord['status']>('Đạt hoàn toàn');
   const [fImageUrls, setFImageUrls] = useState<string[]>([]);
   const [isUploadingImg, setIsUploadingImg] = useState(false);
+
+  const resolvedStageText = fStage === CUSTOM_STAGE_VALUE ? fCustomStage.trim() : fStage.trim();
 
   // Known LSX suggestions from OQC & PQC
   const knownLsxOptions = useMemo(() => {
@@ -191,7 +234,7 @@ export default function PqcProcessLogPanel({
   // Rule: 3-Repeat Stop Station auto counter on same LSX + Station
   const existingRepeatNgCount = useMemo(() => {
     const cleanLsx = fLsx.trim().toUpperCase();
-    const cleanStage = fStage.trim();
+    const cleanStage = resolvedStageText;
     if (!cleanLsx || !cleanStage) return 0;
     return pqcRecords.filter(r => {
       if (formMode === 'edit' && r.id === editingId) return false;
@@ -201,7 +244,7 @@ export default function PqcProcessLogPanel({
         isPqcRecordNg(r)
       );
     }).length;
-  }, [pqcRecords, fLsx, fStage, formMode, editingId]);
+  }, [pqcRecords, fLsx, resolvedStageText, formMode, editingId]);
 
   const projectedRepeatCount = fResult === 'Không đạt' ? existingRepeatNgCount + 1 : 0;
   const mustTriggerStopStation = fResult === 'Không đạt' && projectedRepeatCount >= 3;
@@ -221,8 +264,8 @@ export default function PqcProcessLogPanel({
     setFCheckTime(getNowTimeHHmm());
     setFIsFirst15h(false);
     setFStage(PQC_DEFAULT_STATIONS[1].fullLabel);
+    setFCustomStage('');
     setFCheckedBy(sharedPersonnel.includes('Hoàng Văn Phấn') ? 'Hoàng Văn Phấn' : sharedPersonnel[0] || '');
-    setFAuditedPerson(sharedPersonnel.includes('Tân') ? 'Tân' : sharedPersonnel[0] || '');
     setFSampleQty(3);
     setFResult('Đạt');
     setFFindings('');
@@ -245,9 +288,16 @@ export default function PqcProcessLogPanel({
     setFDate(r.date || getNowDateVi());
     setFCheckTime(r.checkTime || '');
     setFIsFirst15h(r.checkType === 'Kiểm 1,5 giờ đầu lệnh');
-    setFStage(r.stage || PQC_DEFAULT_STATIONS[1].fullLabel);
+    const savedStage = String(r.stage || '').trim();
+    const isKnownStage = savedStage ? allStations.some(s => s.fullLabel === savedStage) : false;
+    if (savedStage && !isKnownStage) {
+      setFStage(CUSTOM_STAGE_VALUE);
+      setFCustomStage(savedStage);
+    } else {
+      setFStage(savedStage || PQC_DEFAULT_STATIONS[1].fullLabel);
+      setFCustomStage('');
+    }
     setFCheckedBy(r.checkedBy || sharedPersonnel[0] || '');
-    setFAuditedPerson(r.auditedPerson || '');
     setFSampleQty(Number(r.sampleQty ?? 3));
     setFResult(r.result || (ng ? 'Không đạt' : 'Đạt'));
     setFFindings(r.findings || '');
@@ -293,13 +343,15 @@ export default function PqcProcessLogPanel({
     });
   }, [pqcRecords, searchText, filterMonth, filterResult]);
 
-  // LSX coverage summary for QC05
+  // LSX coverage summary for QC05 (sorted newest LSX -> oldest LSX)
   const lsxSummaries = useMemo(() => {
     const map = new Map<
       string,
       {
         lsx: string;
         model: string;
+        latestDate: string;
+        latestDateMs: number;
         oqcCount: number;
         totalLogs: number;
         hasFirst15h: boolean;
@@ -315,11 +367,14 @@ export default function PqcProcessLogPanel({
       const lsx = String(o.lsx || '').trim().toUpperCase();
       if (!lsx) return;
       if (filterMonth !== 'All' && String(o.month || parseMonthFromDateStr(o.date)) !== filterMonth) return;
+      const dMs = parseDateToMs(o.date);
       const cur = map.get(lsx);
       if (!cur) {
         map.set(lsx, {
           lsx,
           model: o.model || '--',
+          latestDate: o.date || '',
+          latestDateMs: dMs,
           oqcCount: 1,
           totalLogs: 0,
           hasFirst15h: false,
@@ -331,17 +386,24 @@ export default function PqcProcessLogPanel({
         });
       } else {
         cur.oqcCount += 1;
+        if (dMs > cur.latestDateMs) {
+          cur.latestDateMs = dMs;
+          cur.latestDate = o.date || cur.latestDate;
+        }
       }
     });
 
     filteredRecords.forEach(p => {
       const lsx = String(p.lsx || '').trim().toUpperCase();
       if (!lsx) return;
+      const dMs = parseDateToMs(p.date);
       let cur = map.get(lsx);
       if (!cur) {
         cur = {
           lsx,
           model: p.model || '--',
+          latestDate: p.date || '',
+          latestDateMs: dMs,
           oqcCount: 0,
           totalLogs: 0,
           hasFirst15h: false,
@@ -352,6 +414,9 @@ export default function PqcProcessLogPanel({
           isComplete: false
         };
         map.set(lsx, cur);
+      } else if (dMs > cur.latestDateMs) {
+        cur.latestDateMs = dMs;
+        cur.latestDate = p.date || cur.latestDate;
       }
       cur.totalLogs += 1;
       if (p.checkType === 'Kiểm 1,5 giờ đầu lệnh') cur.hasFirst15h = true;
@@ -367,10 +432,17 @@ export default function PqcProcessLogPanel({
       x => !q || x.lsx.toLowerCase().includes(q) || x.model.toLowerCase().includes(q)
     );
     return list.sort((a, b) => {
-      if (a.isComplete !== b.isComplete) return a.isComplete ? 1 : -1;
-      return b.lsx.localeCompare(a.lsx);
+      if (b.latestDateMs !== a.latestDateMs) return b.latestDateMs - a.latestDateMs;
+      return compareLsxDesc(a.lsx, b.lsx);
     });
   }, [oqcRecords, filteredRecords, filterMonth, searchText]);
+
+  const totalLsxPages = Math.max(1, Math.ceil(lsxSummaries.length / LSX_PAGE_SIZE));
+  const safeLsxPage = Math.min(lsxPage, totalLsxPages);
+  const paginatedLsxSummaries = useMemo(() => {
+    const startIdx = (safeLsxPage - 1) * LSX_PAGE_SIZE;
+    return lsxSummaries.slice(startIdx, startIdx + LSX_PAGE_SIZE);
+  }, [lsxSummaries, safeLsxPage]);
 
   const summary = useMemo(() => {
     const totalLsx = lsxSummaries.length;
@@ -389,6 +461,10 @@ export default function PqcProcessLogPanel({
       alert('Vui lòng nhập Mã LSX và Dòng xe (Model)!');
       return;
     }
+    if (!resolvedStageText) {
+      alert('Vui lòng chọn Trạm công đoạn hoặc nhập tên công đoạn ngoài lưu đồ!');
+      return;
+    }
     if (fResult === 'Không đạt' && !fFindings.trim()) {
       alert('Vui lòng mô tả ngắn gọn lỗi phát hiện!');
       return;
@@ -398,7 +474,7 @@ export default function PqcProcessLogPanel({
       return;
     }
 
-    const matchedStation = allStations.find(s => s.fullLabel === fStage);
+    const matchedStation = allStations.find(s => s.fullLabel === resolvedStageText);
     const checkType: PqcCheckType = fIsFirst15h
       ? 'Kiểm 1,5 giờ đầu lệnh'
       : fResult === 'Không đạt'
@@ -413,15 +489,14 @@ export default function PqcProcessLogPanel({
       date: fDate.trim() || getNowDateVi(),
       checkTime: fCheckTime.trim() || getNowTimeHHmm(),
       checkType,
-      zone: matchedStation?.zone || 'Tổ hợp Khung',
-      stage: fStage,
+      zone: matchedStation?.zone,
+      stage: resolvedStageText,
       qty: 0,
       sampleQty: Number(fSampleQty) || 1,
       failedQty: fResult === 'Đạt' ? 0 : 1,
       checkedBy: fCheckedBy,
-      auditedPerson: fAuditedPerson,
       result: fResult,
-      findings: fFindings.trim() || (fResult === 'Đạt' ? `Kiểm tra ${fStage} đạt chuẩn.` : ''),
+      findings: fFindings.trim() || (fResult === 'Đạt' ? `Kiểm tra ${resolvedStageText} đạt chuẩn.` : ''),
       rootCause: fResult === 'Không đạt' ? fRootCause.trim() : undefined,
       treatment: fTreatment.trim() || undefined,
       repeatCount: fResult === 'Không đạt' ? projectedRepeatCount : 0,
@@ -548,56 +623,71 @@ export default function PqcProcessLogPanel({
     XLSXStyle.writeFile(wb, `DKBike_Nhat_Ky_PQC_${getLocalYmd(new Date())}.xlsx`);
   };
 
-  // Print PQC log sheet with Firebase Storage images
-  const handlePrintPqc = (targetLsx?: string) => {
-    const rows = targetLsx
-      ? pqcRecords.filter(r => String(r.lsx || '').trim().toUpperCase() === targetLsx.toUpperCase())
-      : filteredRecords;
-    const htmlRows = rows
-      .map((r, idx) => {
-        const imgs = r.imageUrls && r.imageUrls.length > 0 ? r.imageUrls : r.imageUrl ? [r.imageUrl] : [];
-        const imgHtml = imgs.length
-          ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;">${imgs
-              .map(u => `<img src="${u}" style="width:86px;height:64px;object-fit:cover;border:1px solid #cbd5e1;border-radius:4px;" />`)
-              .join('')}</div>`
-          : '';
-        return `<tr>
-          <td style="text-align:center;">${idx + 1}</td>
-          <td><strong>${r.date}</strong><br/>${r.checkTime || '--'}</td>
-          <td><strong>${r.lsx}</strong><br/>${r.model}</td>
-          <td>${r.stage || '--'}${r.checkType === 'Kiểm 1,5 giờ đầu lệnh' ? '<br/><b>[1,5h đầu]</b>' : ''}</td>
-          <td>KT: ${getShortName(r.checkedBy)}${r.auditedPerson ? `<br/>ĐKT: ${getShortName(r.auditedPerson)}` : ''}</td>
-          <td style="text-align:center;font-weight:700;color:${isPqcRecordNg(r) ? '#dc2626' : '#059669'};">${isPqcRecordNg(r) ? 'KHÔNG ĐẠT' : 'ĐẠT'}${r.stationStopped ? '<br/><span style="font-size:10px;">DỪNG TRẠM</span>' : ''}</td>
-          <td>${r.findings || ''}${r.rootCause ? `<br/><b>NN gốc:</b> ${r.rootCause}` : ''}${r.treatment ? `<br/><b>Xử lý:</b> ${r.treatment}` : ''}${imgHtml}</td>
-        </tr>`;
-      })
-      .join('');
+  // Print 1 single PQC slip (with Firebase Storage images & DKBike standard branding)
+  const handlePrintSinglePqc = (r: PQCRecord) => {
+    const isNg = isPqcRecordNg(r);
+    const imgs = r.imageUrls && r.imageUrls.length > 0 ? r.imageUrls : r.imageUrl ? [r.imageUrl] : [];
+    const imgHtml = imgs.length
+      ? `<div class="section">
+          <div class="sec-title">Ảnh minh chứng hiện trường</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+            ${imgs
+              .map(
+                (u, i) =>
+                  `<div style="text-align:center;"><img src="${u}" style="width:210px;height:155px;object-fit:cover;border:1px solid #94a3b8;border-radius:6px;" /><div style="font-size:11px;color:#475569;margin-top:3px;">Ảnh ${i + 1}</div></div>`
+              )
+              .join('')}
+          </div>
+        </div>`
+      : '';
 
-    const w = window.open('', '_blank', 'width=1050,height=780');
+    const w = window.open('', '_blank', 'width=900,height=780');
     if (!w) return;
-    w.document.write(`<!doctype html><html><head><meta charset="utf-8" /><title>Nhật ký PQC — DKBike</title>
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8" /><title>Phiếu PQC ${r.id} — DKBike</title>
       <style>
-        body{font-family:Arial,sans-serif;font-size:12px;color:#0f172a;margin:18px;}
-        .hdr{border-bottom:2px solid #1d4ed8;padding-bottom:8px;margin-bottom:12px;}
-        h1{font-size:16px;text-align:center;margin:8px 0 12px;text-transform:uppercase;}
-        table{width:100%;border-collapse:collapse;}
-        th,td{border:1px solid #94a3b8;padding:6px;vertical-align:top;}
-        th{background:#eff6ff;font-size:11px;text-transform:uppercase;}
-        .sign{display:flex;justify-content:space-around;margin-top:26px;text-align:center;}
+        body{font-family:Arial,sans-serif;font-size:13px;color:#0f172a;margin:24px;line-height:1.5;}
+        .hdr{border-bottom:2px solid #1d4ed8;padding-bottom:10px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;}
+        .brand{font-size:14px;font-weight:800;color:#1d4ed8;}
+        .sub{font-size:11px;color:#475569;margin-top:2px;}
+        h1{font-size:18px;text-align:center;margin:10px 0 4px;text-transform:uppercase;}
+        .code{text-align:center;font-size:12px;color:#334155;margin-bottom:16px;}
+        table{width:100%;border-collapse:collapse;margin-bottom:14px;}
+        th,td{border:1px solid #94a3b8;padding:8px 10px;vertical-align:top;}
+        th{background:#f1f5f9;text-align:left;width:170px;font-weight:700;color:#334155;}
+        .badge-ok{display:inline-block;padding:3px 10px;border-radius:999px;background:#dcfce7;color:#166534;font-weight:800;border:1px solid #86efac;}
+        .badge-ng{display:inline-block;padding:3px 10px;border-radius:999px;background:#fee2e2;color:#991b1b;font-weight:800;border:1px solid #fca5a5;}
+        .badge-stop{display:inline-block;padding:3px 10px;border-radius:999px;background:#dc2626;color:#fff;font-weight:800;margin-left:8px;}
+        .section{margin-top:14px;}
+        .sec-title{font-weight:800;text-transform:uppercase;font-size:12px;color:#1e293b;border-bottom:1px solid #cbd5e1;padding-bottom:4px;}
+        .sign{display:flex;justify-content:space-around;margin-top:36px;text-align:center;}
       </style></head><body>
       <div class="hdr">
-        <div style="font-weight:800;color:#1d4ed8;">CÔNG TY TNHH XE ĐIỆN DK VIỆT NHẬT — DKBike ("Xe cho cả gia đình")</div>
-        <div style="font-size:11px;color:#475569;">Phòng Quản lý chất lượng (QLCL / DK QMS) • Ngày in: ${new Date().toLocaleString('vi-VN')}</div>
+        <div>
+          <div class="brand">CÔNG TY TNHH XE ĐIỆN DK VIỆT NHẬT — DKBike ("Xe cho cả gia đình")</div>
+          <div class="sub">Phòng Quản lý chất lượng (QLCL / DK QMS) — Biểu mẫu Kiểm tra Công đoạn PQC (QC05)</div>
+        </div>
+        <div style="font-size:11px;text-align:right;">Ngày in: ${new Date().toLocaleString('vi-VN')}</div>
       </div>
-      <h1>NHẬT KÝ KIỂM TRA CÔNG ĐOẠN PQC${targetLsx ? ` — LSX ${targetLsx}` : ''}</h1>
-      <table><thead><tr>
-        <th style="width:32px;">STT</th><th style="width:76px;">Ngày/Giờ</th><th style="width:105px;">LSX / Model</th>
-        <th style="width:165px;">Trạm công đoạn</th><th style="width:95px;">KT / ĐKT</th><th style="width:76px;">Kết quả</th><th>Nội dung & Ảnh minh chứng</th>
-      </tr></thead><tbody>${htmlRows || '<tr><td colspan="7" style="text-align:center;padding:16px;">Chưa có dữ liệu.</td></tr>'}</tbody></table>
+      <h1>PHIẾU KIỂM TRA CÔNG ĐOẠN LẮP RÁP (PQC)</h1>
+      <div class="code">Mã phiếu: <strong>${r.id}</strong> • Ngày kiểm: <strong>${r.date}</strong>${r.checkTime ? ` lúc <strong>${r.checkTime}</strong>` : ''}</div>
+      <table>
+        <tr><th>Mã lệnh SX (LSX)</th><td><strong>${r.lsx}</strong></td><th>Dòng xe (Model)</th><td><strong>${r.model}</strong></td></tr>
+        <tr><th>Loại kiểm tra</th><td>${r.checkType || 'Tuần tra công đoạn'}</td><th>Số lượng kiểm mẫu</th><td>${r.sampleQty ?? '--'} xe</td></tr>
+        <tr><th>Trạm công đoạn</th><td colspan="3"><strong>${r.stage || '--'}</strong>${r.zone ? ` <span style="color:#475569;">(${r.zone})</span>` : ' <span style="color:#475569;">(Ngoài lưu đồ)</span>'}</td></tr>
+        <tr><th>Người kiểm tra</th><td><strong>${r.checkedBy}</strong></td><th>Trạng thái xử lý</th><td>${r.status}</td></tr>
+        <tr><th>Kết luận kiểm tra</th><td colspan="3">
+          <span class="${isNg ? 'badge-ng' : 'badge-ok'}">${isNg ? 'KHÔNG ĐẠT (NG)' : 'ĐẠT CHUẨN (OK)'}</span>
+          ${r.stationStopped ? `<span class="badge-stop">DỪNG TRẠM${r.resumeTime ? ` — Mở lại ${r.resumeTime} (${r.resumedBy || ''})` : ''}</span>` : ''}
+        </td></tr>
+        <tr><th>Nội dung ghi nhận</th><td colspan="3">${r.findings || '--'}</td></tr>
+        ${r.rootCause ? `<tr><th>Nguyên nhân gốc</th><td colspan="3">${r.rootCause}</td></tr>` : ''}
+        ${r.treatment ? `<tr><th>Hướng xử lý</th><td colspan="3">${r.treatment}</td></tr>` : ''}
+      </table>
+      ${imgHtml}
       <div class="sign">
-        <div><strong>Người kiểm tra PQC</strong></div>
-        <div><strong>Quản lý dây chuyền</strong></div>
-        <div><strong>Trưởng phòng QLCL</strong><br/>Nguyễn Xuân Thao</div>
+        <div><strong>Người kiểm tra PQC</strong><br/><span style="font-size:11px;color:#64748b;">${r.checkedBy}</span></div>
+        <div><strong>Quản lý dây chuyền</strong><br/><span style="font-size:11px;color:#64748b;">(Ký, ghi rõ họ tên)</span></div>
+        <div><strong>Trưởng phòng QLCL</strong><br/><span style="font-size:11px;color:#64748b;">Nguyễn Xuân Thao</span></div>
       </div>
       <script>window.onload=function(){setTimeout(function(){window.print();},300);};</script>
       </body></html>`);
@@ -668,14 +758,6 @@ export default function PqcProcessLogPanel({
             <Download className="w-3.5 h-3.5" />
             Excel
           </button>
-          <button
-            type="button"
-            onClick={() => handlePrintPqc()}
-            className="px-3 py-2 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-300 text-xs font-bold flex items-center gap-1 cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            In
-          </button>
         </div>
       </div>
 
@@ -722,9 +804,9 @@ export default function PqcProcessLogPanel({
                 <th className="py-3 px-3 w-28">Ngày / Giờ</th>
                 <th className="py-3 px-3 w-36">LSX & Model</th>
                 <th className="py-3 px-3 w-64">Trạm công đoạn</th>
-                <th className="py-3 px-3 w-36">Người KT / ĐKT</th>
+                <th className="py-3 px-3 w-36">Người kiểm tra</th>
                 <th className="py-3 px-3">Kết quả & Nội dung</th>
-                <th className="py-3 px-3 text-right w-32">Thao tác</th>
+                <th className="py-3 px-3 text-right w-36">Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 text-slate-800">
@@ -757,19 +839,10 @@ export default function PqcProcessLogPanel({
                         <div className="font-semibold text-slate-900 text-xs leading-snug">
                           {r.stage || 'Chưa phân trạm (Phiếu cũ)'}
                         </div>
-                        {r.zone && <div className="text-[11px] text-slate-500 mt-0.5">{r.zone}</div>}
+                        <div className="text-[11px] text-slate-500 mt-0.5">{r.zone || (r.stage ? 'Ngoài lưu đồ' : '')}</div>
                       </td>
                       <td className="py-3 px-3 align-top text-xs">
-                        <div>
-                          <span className="text-slate-500">KT:</span>{' '}
-                          <strong className="text-slate-900">{getShortName(r.checkedBy)}</strong>
-                        </div>
-                        {r.auditedPerson && (
-                          <div className="mt-0.5">
-                            <span className="text-slate-500">ĐKT:</span>{' '}
-                            <strong className="text-slate-800">{getShortName(r.auditedPerson)}</strong>
-                          </div>
-                        )}
+                        <div className="font-bold text-slate-900">{getShortName(r.checkedBy)}</div>
                         {r.sampleQty ? (
                           <div className="text-[11px] text-slate-500 mt-0.5">Mẫu: {r.sampleQty} xe</div>
                         ) : null}
@@ -816,6 +889,14 @@ export default function PqcProcessLogPanel({
                         <div className="flex items-center justify-end gap-1">
                           <button
                             type="button"
+                            onClick={() => handlePrintSinglePqc(r)}
+                            className="p-1.5 rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer"
+                            title="In 1 phiếu PQC này"
+                          >
+                            <Printer className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => openEditModal(r)}
                             className="p-1.5 rounded-lg text-blue-700 hover:bg-blue-50 cursor-pointer"
                             title="Sửa"
@@ -851,72 +932,102 @@ export default function PqcProcessLogPanel({
         </div>
       )}
 
-      {/* VIEW 2: COMPACT LSX QC05 COVERAGE TABLE */}
+      {/* VIEW 2: COMPACT LSX QC05 COVERAGE TABLE (20 LSX/TRANG, MỚI NHẤT -> CŨ NHẤT) */}
       {subView === 'lsx' && (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm min-w-[760px]">
-            <thead>
-              <tr className="bg-slate-100 border-b-2 border-slate-300 text-slate-700 font-black text-xs uppercase">
-                <th className="py-3 px-3 w-28">Mã LSX</th>
-                <th className="py-3 px-3">Model</th>
-                <th className="py-3 px-3 text-center w-24">Lượt PQC</th>
-                <th className="py-3 px-3 text-center w-32">1,5h đầu lệnh</th>
-                <th className="py-3 px-3 text-center w-28">Đạt / Lỗi</th>
-                <th className="py-3 px-3 text-center w-32">Đánh giá QC05</th>
-                <th className="py-3 px-3 text-right w-36">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200 text-slate-800">
-              {lsxSummaries.map(row => (
-                <tr key={row.lsx} className="hover:bg-slate-50 transition">
-                  <td className="py-3 px-3 font-mono font-black text-blue-700">{row.lsx}</td>
-                  <td className="py-3 px-3 font-bold text-slate-900">
-                    {row.model}
-                    {row.oqcCount > 0 && <span className="text-xs font-normal text-slate-500 ml-2">({row.oqcCount} xe OQC)</span>}
-                  </td>
-                  <td className="py-3 px-3 text-center font-mono font-bold">{row.totalLogs}</td>
-                  <td className="py-3 px-3 text-center">
-                    {row.hasFirst15h ? (
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Đã kiểm</span>
-                    ) : (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Chưa có</span>
-                    )}
-                  </td>
-                  <td className="py-3 px-3 text-center font-mono text-xs font-bold">
-                    <span className="text-emerald-700">{row.passLogs}</span> / <span className={row.ngLogs > 0 ? 'text-rose-600' : 'text-slate-400'}>{row.ngLogs}</span>
-                  </td>
-                  <td className="py-3 px-3 text-center">
-                    {row.isComplete ? (
-                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-xs font-black">Đủ nhật ký</span>
-                    ) : (
-                      <span className="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900 text-xs font-black">Thiếu PQC</span>
-                    )}
-                  </td>
-                  <td className="py-3 px-3 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => openCreateModal(row.lsx, row.model !== '--' ? row.model : '')}
-                        className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer"
-                      >
-                        + Kiểm
-                      </button>
-                      {row.totalLogs > 0 && (
+        <div className="space-y-3">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm min-w-[760px]">
+              <thead>
+                <tr className="bg-slate-100 border-b-2 border-slate-300 text-slate-700 font-black text-xs uppercase">
+                  <th className="py-3 px-3 w-32">Mã LSX</th>
+                  <th className="py-3 px-3">Model</th>
+                  <th className="py-3 px-3 text-center w-24">Lượt PQC</th>
+                  <th className="py-3 px-3 text-center w-32">1,5h đầu lệnh</th>
+                  <th className="py-3 px-3 text-center w-28">Đạt / Lỗi</th>
+                  <th className="py-3 px-3 text-center w-32">Đánh giá QC05</th>
+                  <th className="py-3 px-3 text-right w-28">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 text-slate-800">
+                {paginatedLsxSummaries.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="p-8 text-center text-slate-500">
+                      Không tìm thấy LSX nào phù hợp.
+                    </td>
+                  </tr>
+                ) : (
+                  paginatedLsxSummaries.map(row => (
+                    <tr key={row.lsx} className="hover:bg-slate-50 transition">
+                      <td className="py-3 px-3">
+                        <div className="font-mono font-black text-blue-700">{row.lsx}</div>
+                        {row.latestDate && <div className="text-[11px] font-mono text-slate-500">{row.latestDate}</div>}
+                      </td>
+                      <td className="py-3 px-3 font-bold text-slate-900">
+                        {row.model}
+                        {row.oqcCount > 0 && <span className="text-xs font-normal text-slate-500 ml-2">({row.oqcCount} xe OQC)</span>}
+                      </td>
+                      <td className="py-3 px-3 text-center font-mono font-bold">{row.totalLogs}</td>
+                      <td className="py-3 px-3 text-center">
+                        {row.hasFirst15h ? (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Đã kiểm</span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Chưa có</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-3 text-center font-mono text-xs font-bold">
+                        <span className="text-emerald-700">{row.passLogs}</span> / <span className={row.ngLogs > 0 ? 'text-rose-600' : 'text-slate-400'}>{row.ngLogs}</span>
+                      </td>
+                      <td className="py-3 px-3 text-center">
+                        {row.isComplete ? (
+                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-xs font-black">Đủ nhật ký</span>
+                        ) : (
+                          <span className="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900 text-xs font-black">Thiếu PQC</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-3 text-right">
                         <button
                           type="button"
-                          onClick={() => handlePrintPqc(row.lsx)}
-                          className="p-1.5 rounded-lg bg-slate-100 hover:bg-blue-100 text-slate-700 border border-slate-300 cursor-pointer"
-                          title={`In phiếu LSX ${row.lsx}`}
+                          onClick={() => openCreateModal(row.lsx, row.model !== '--' ? row.model : '')}
+                          className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer"
                         >
-                          <Printer className="w-3.5 h-3.5" />
+                          + Kiểm
                         </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {lsxSummaries.length > LSX_PAGE_SIZE && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs">
+              <span className="font-semibold text-slate-600">
+                Hiển thị {(safeLsxPage - 1) * LSX_PAGE_SIZE + 1}–{Math.min(safeLsxPage * LSX_PAGE_SIZE, lsxSummaries.length)} / {lsxSummaries.length} LSX (Mới nhất → Cũ nhất)
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={safeLsxPage <= 1}
+                  onClick={() => setLsxPage(p => Math.max(1, p - 1))}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700 disabled:opacity-40 cursor-pointer"
+                >
+                  ← Trang trước
+                </button>
+                <span className="px-3 py-1.5 font-mono font-black text-slate-800">
+                  Trang {safeLsxPage} / {totalLsxPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={safeLsxPage >= totalLsxPages}
+                  onClick={() => setLsxPage(p => Math.min(totalLsxPages, p + 1))}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700 disabled:opacity-40 cursor-pointer"
+                >
+                  Trang sau →
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -1002,10 +1113,10 @@ export default function PqcProcessLogPanel({
                 </div>
               </div>
 
-              {/* Row 2: Single grouped Station select + 1.5h checkbox */}
+              {/* Row 2: Single grouped Station select + Custom stage input + 1.5h checkbox */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="font-bold text-slate-700">Trạm công đoạn (Lưu đồ DKBike) *</label>
+                  <label className="font-bold text-slate-700">Trạm công đoạn *</label>
                   <label className="inline-flex items-center gap-1.5 font-extrabold text-blue-700 cursor-pointer">
                     <input
                       type="checkbox"
@@ -1021,6 +1132,7 @@ export default function PqcProcessLogPanel({
                   onChange={e => setFStage(e.target.value)}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold text-slate-900"
                 >
+                  <option value={CUSTOM_STAGE_VALUE}>-- Khác (Tự ghi công đoạn ngoài lưu đồ) --</option>
                   {ZONES.map(zone => (
                     <optgroup key={zone} label={zone}>
                       {allStations
@@ -1030,14 +1142,21 @@ export default function PqcProcessLogPanel({
                         ))}
                     </optgroup>
                   ))}
-                  {fStage && !allStations.some(s => s.fullLabel === fStage) && (
-                    <option value={fStage}>{fStage}</option>
-                  )}
                 </select>
+                {fStage === CUSTOM_STAGE_VALUE && (
+                  <input
+                    type="text"
+                    value={fCustomStage}
+                    onChange={e => setFCustomStage(e.target.value)}
+                    placeholder="Nhập tên công đoạn ngoài lưu đồ (VD: Đóng thùng, Lắp phụ kiện, Sạc ắc quy...)"
+                    className="w-full px-3 py-2 border-2 border-blue-400 bg-blue-50/40 rounded-lg font-semibold text-slate-900"
+                    required
+                  />
+                )}
               </div>
 
-              {/* Row 3: Checker + Audited Person (shared list) + Sample Qty */}
-              <div className="grid grid-cols-3 gap-2.5">
+              {/* Row 3: Checker + Sample Qty */}
+              <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Người kiểm tra</label>
                   <select
@@ -1048,23 +1167,13 @@ export default function PqcProcessLogPanel({
                     {sharedPersonnel.map(p => (
                       <option key={p} value={p}>{getShortName(p)} — {p}</option>
                     ))}
+                    {fCheckedBy && !sharedPersonnel.includes(fCheckedBy) && (
+                      <option value={fCheckedBy}>{fCheckedBy}</option>
+                    )}
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Người được kiểm</label>
-                  <select
-                    value={fAuditedPerson}
-                    onChange={e => setFAuditedPerson(e.target.value)}
-                    className="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-bold"
-                  >
-                    <option value="">-- Chọn --</option>
-                    {sharedPersonnel.map(p => (
-                      <option key={p} value={p}>{getShortName(p)} — {p}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">SL kiểm mẫu</label>
+                  <label className="block font-bold text-slate-700 mb-1">SL kiểm mẫu (xe)</label>
                   <input
                     type="number"
                     min={1}
@@ -1303,7 +1412,7 @@ export default function PqcProcessLogPanel({
             </div>
 
             <div className="space-y-2">
-              <div className="text-xs font-extrabold text-slate-700">Nhân sự dùng chung (Người kiểm & Người được kiểm):</div>
+              <div className="text-xs font-extrabold text-slate-700">Danh sách nhân sự kiểm tra PQC cố định:</div>
               <div className="flex flex-wrap gap-1.5">
                 {sharedPersonnel.map(p => (
                   <span key={p} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-900 text-xs font-bold">
