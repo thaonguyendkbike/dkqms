@@ -8311,243 +8311,228 @@ const colorChangeDashboardStats = useMemo(() => {
 }, [filteredColorChanges, getChangeClassification]);
 
 return (
-  <div className="space-y-6 overflow-y-auto max-h-[calc(100vh-10rem)] pr-2 animate-in fade-in duration-300" id="view_quality_inspection_content">
+  <div className="space-y-3 overflow-y-auto max-h-[calc(100vh-8.5rem)] pr-1 sm:pr-2 animate-in fade-in duration-300" id="view_quality_inspection_content">
 
-    {/* Header Action panel — Đồng bộ phong cách Báo cáo & Phản ánh KH */}
-    <div className="bg-white p-4 sm:p-5 rounded-2xl border-2 border-slate-300 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-      <div>
-        <div className="flex items-center gap-2">
-          <span className="p-1.5 bg-blue-50 text-blue-700 rounded-lg border border-blue-200">
-            <Wrench className="w-4 h-4 text-blue-600" />
-          </span>
-          <h2 className="text-xl font-extrabold text-slate-900">
-            Hồ Sơ Nghiệp Vụ & Nhập Liệu Chất Lượng IQC - PQC - OQC
-          </h2>
-        </div>
-        <p className="text-xs text-slate-500 mt-1">
-          Cơ sở dữ liệu kiểm nhập linh kiện đầu vào, giám sát lắp ráp công đoạn và nghiệm thu xe thành phẩm KCS liên kết báo cáo chu kỳ thông minh.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap gap-1.5">
-        {qcMainSubTab === 'iqc' && (
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => setShowAddIqcModal(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
-              title="Thêm phiếu kiểm nghiệm IQC mới"
-            >
-              <Plus className="w-3.5 h-3.5" /> Thêm phiếu
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowAqlCalculator(!showAqlCalculator)}
-              className={`font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95 ${showAqlCalculator
-                  ? 'bg-blue-800 text-white ring-2 ring-blue-300'
-                  : 'bg-blue-600 hover:bg-blue-700 text-white'
-                }`}
-              title="Tra cứu lấy mẫu kiểm tra AQL ISO 2859-1"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" /> Tra cứu AQL
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowEcountSyncModal(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
-              title="Đồng bộ nạp dữ liệu kiểm nhập từ Ecount"
-            >
-              <RefreshCw className="w-3.5 h-3.5" /> Nhập Ecount
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowBulkExcelDetailModal(true)}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
-              title="Tải 1 file Excel Chi tiết mua hàng Ecount để tự động nạp chi tiết linh kiện cho hàng loạt phiếu IQC"
-            >
-              <FileSpreadsheet className="w-3.5 h-3.5" /> Nạp chi tiết Excel
-            </button>
-          </div>
-        )}
-        {qcMainSubTab === 'pqc' && (
-          <button
-            type="button"
-            onClick={() => setPqcExternalAddTrigger(v => v + 1)}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer border border-blue-700"
-          >
-            <Plus className="w-3.5 h-3.5" /> Ghi Nhật Ký PQC
-          </button>
-        )}
-        {qcMainSubTab === 'oqc' && (
-          <button
-            type="button"
-            onClick={() => setShowAddOqcModal(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer shadow-xs active:scale-95 shrink-0"
-            title="Thêm phiếu kiểm tra nghiệm thu KCS OQC mới"
-          >
-            <Plus className="w-3.5 h-3.5" /> Thêm KCS
-          </button>
-        )}
-        {qcMainSubTab === 'color_change' && (
-          <div className="flex items-center gap-2">
-            <button
-              id="btn-scan-color-change"
-              onClick={() => {
-                setScanError('');
-                setScanLastSuccess(null);
-                setShowScanColorChangeModal(true);
-                setTimeout(() => scannerInputRef.current?.focus(), 150);
-              }}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs"
-              title="Bật chế độ quét mã sêri bằng máy quét hoặc camera"
-            >
-              <QrCode className="w-3.5 h-3.5 text-white" /> Quét mã Sêri
-            </button>
-            <button
-              id="btn-import-color-change-excel"
-              onClick={() => {
-                setColorChangeError('');
-                setShowColorChangeModal(true);
-              }}
-              className="bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-lg border border-slate-300 transition flex items-center gap-1.5 cursor-pointer shadow-xs"
-              title="Dán danh sách xe đổi màu hàng loạt từ file Excel"
-            >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-blue-600" /> Nhập từ Excel
-            </button>
-          </div>
-        )}
-        {qcMainSubTab === 'supplier_monitoring' && (
-          <button
-            onClick={() => {
-              if (suppliers && suppliers.length > 0) {
-                setNewAuditSupplierName(suppliers[0].name || suppliers[0].SupplierName || 'Công ty Việt Nhật Precision');
-              }
-              setShowAddSupplierAuditModal(true);
-            }}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer border border-blue-700"
-          >
-            <Plus className="w-3.5 h-3.5" /> Kích hoạt Giám sát NCC
-          </button>
-        )}
-        {qcMainSubTab === 'oqc' && oqcSubView === 'dashboard' && (
-          <>
-            <button
-              type="button"
-              onClick={handleCaptureOqcDashboard}
-              disabled={isCapturingOqc}
-              className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer shadow-xs active:scale-95 border border-emerald-600 disabled:opacity-50 shrink-0"
-              title="Chụp toàn bộ trang Báo cáo & Đồ thị và sao chép trực tiếp vào Clipboard (Ctrl + V)"
-            >
-              <Camera className="w-3.5 h-3.5" />
-              {isCapturingOqc ? 'Đang chụp...' : 'Chụp ảnh'}
-            </button>
-            <button
-              type="button"
-              onClick={handleExportOqcDashboardExcel}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer shadow-xs active:scale-95 border border-indigo-500 shrink-0"
-              title="Xuất file Excel Báo Cáo Tổng Hợp Dashboard OQC theo đúng bộ lọc hiện tại"
-            >
-              <FileSpreadsheet className="w-3.5 h-3.5" /> BC Dashboard
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowTvModeModal(true)}
-              className="bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer shadow-xs active:scale-95 border border-purple-600 shrink-0"
-              title="Mở hướng dẫn kết nối Tivi & sao chép đường dẫn Deep Link cho Tivi"
-            >
-              <Tv className="w-3.5 h-3.5" /> TV
-            </button>
-          </>
-        )}
+    {/* Slim Unified Top Bar: Sub-Tabs + Non-Duplicate Tab Actions */}
+    <div className="bg-white p-2 sm:p-2.5 rounded-2xl border-2 border-slate-300 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+      {/* 5 Sub-Tabs */}
+      <div className="flex items-center gap-1 overflow-x-auto no-scrollbar bg-slate-100 p-1 rounded-xl border border-slate-200">
         <button
+          id="subtab-btn-iqc"
           type="button"
-          onClick={() => {
-            if (qcMainSubTab === 'reports') {
-              setShowExportKcsReportModal(true);
-            } else if (qcMainSubTab === 'iqc') {
-              handleExportIqcCSV();
-            } else if (qcMainSubTab === 'pqc') {
-              setPqcExternalExportTrigger(v => v + 1);
-            } else if (qcMainSubTab === 'oqc') {
-              if (oqcSubView === 'handover' && handoverExportHandlerRef.current) {
-                handoverExportHandlerRef.current();
-              } else {
-                handleExportOqcCSV();
-              }
-            } else if (qcMainSubTab === 'color_change') {
-              handleExportColorChangeCSV();
-            } else {
-              alert('Hồ sơ xuất Excel giám sát nhà cung cấp đang đồng bộ trực tiếp lên server.');
-            }
-          }}
-          className={`font-bold text-xs px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer shadow-xs active:scale-95 shrink-0 ${qcMainSubTab === 'iqc'
-              ? 'bg-blue-600 hover:bg-blue-700 text-white'
-              : 'bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-500'
+          onClick={() => setQcMainSubTab('iqc')}
+          className={`px-3 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${qcMainSubTab === 'iqc'
+              ? 'bg-blue-600 text-white shadow-xs'
+              : 'text-slate-700 hover:bg-white'
             }`}
-          title="Xuất dữ liệu theo đúng bộ lọc hiện tại"
         >
-          <Download className="w-3.5 h-3.5" /> {qcMainSubTab === 'reports' ? 'Xuất & In BC' : 'Xuất Excel'}
+          <span>IQC</span>
+          <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${qcMainSubTab === 'iqc' ? 'bg-blue-800 text-white' : 'bg-slate-200 text-slate-700'}`}>
+            {iqcRecords.length}
+          </span>
+        </button>
+        <button
+          id="subtab-btn-pqc"
+          type="button"
+          onClick={() => setQcMainSubTab('pqc')}
+          className={`px-3 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${qcMainSubTab === 'pqc'
+              ? 'bg-blue-600 text-white shadow-xs'
+              : 'text-slate-700 hover:bg-white'
+            }`}
+        >
+          <span>PQC</span>
+          <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${qcMainSubTab === 'pqc' ? 'bg-blue-800 text-white' : 'bg-slate-200 text-slate-700'}`}>
+            {pqcRecords.length}
+          </span>
+        </button>
+        <button
+          id="subtab-btn-oqc"
+          type="button"
+          onClick={() => setQcMainSubTab('oqc')}
+          className={`px-3 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${qcMainSubTab === 'oqc'
+              ? 'bg-blue-600 text-white shadow-xs'
+              : 'text-slate-700 hover:bg-white'
+            }`}
+        >
+          <span>OQC</span>
+          <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${qcMainSubTab === 'oqc' ? 'bg-blue-800 text-white' : 'bg-slate-200 text-slate-700'}`}>
+            {oqcRecords.length}
+          </span>
+        </button>
+        <button
+          id="subtab-btn-color-change"
+          type="button"
+          onClick={() => setQcMainSubTab('color_change')}
+          className={`px-3 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${qcMainSubTab === 'color_change'
+              ? 'bg-blue-600 text-white shadow-xs'
+              : 'text-slate-700 hover:bg-white'
+            }`}
+        >
+          <span>Đổi màu</span>
+          <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${qcMainSubTab === 'color_change' ? 'bg-blue-800 text-white' : 'bg-slate-200 text-slate-700'}`}>
+            {activeColorChanges.length}
+          </span>
+        </button>
+        <button
+          id="subtab-btn-sqc"
+          type="button"
+          onClick={() => setQcMainSubTab('supplier_monitoring')}
+          className={`px-3 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${qcMainSubTab === 'supplier_monitoring'
+              ? 'bg-blue-600 text-white shadow-xs'
+              : 'text-slate-700 hover:bg-white'
+            }`}
+        >
+          <span>SQC</span>
+          <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${qcMainSubTab === 'supplier_monitoring' ? 'bg-blue-800 text-white' : 'bg-slate-200 text-slate-700'}`}>
+            {supplierProductionAudits.length}
+          </span>
         </button>
       </div>
-    </div>
 
-    {/* Navigation Sub-Tabs Switch — Đồng bộ phong cách Báo cáo & Phản ánh KH */}
-    <div className="flex flex-wrap sm:flex-nowrap border-2 border-slate-300 gap-1 sm:gap-1.5 bg-slate-100 p-1.5 rounded-xl shadow-xs">
-      <button
-        id="subtab-btn-iqc"
-        onClick={() => setQcMainSubTab('iqc')}
-        className={`flex-1 py-2.5 px-2.5 sm:px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${qcMainSubTab === 'iqc'
-            ? 'bg-blue-600 text-white shadow-sm border border-blue-700'
-            : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
-          }`}
-      >
-        <Building2 className={`w-4 h-4 ${qcMainSubTab === 'iqc' ? 'text-white' : 'text-blue-600'}`} />
-        <span>IQC ({iqcRecords.length})</span>
-      </button>
-      <button
-        id="subtab-btn-pqc"
-        onClick={() => setQcMainSubTab('pqc')}
-        className={`flex-1 py-2.5 px-2.5 sm:px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${qcMainSubTab === 'pqc'
-            ? 'bg-blue-600 text-white shadow-sm border border-blue-700'
-            : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
-          }`}
-      >
-        <Clock className={`w-4 h-4 ${qcMainSubTab === 'pqc' ? 'text-white' : 'text-blue-600'}`} />
-        <span>PQC ({pqcRecords.length})</span>
-      </button>
-      <button
-        id="subtab-btn-oqc"
-        onClick={() => setQcMainSubTab('oqc')}
-        className={`flex-1 py-2.5 px-2.5 sm:px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${qcMainSubTab === 'oqc'
-            ? 'bg-blue-600 text-white shadow-sm border border-blue-700'
-            : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
-          }`}
-      >
-        <ShieldCheck className={`w-4 h-4 ${qcMainSubTab === 'oqc' ? 'text-white' : 'text-blue-600'}`} />
-        <span>OQC ({oqcRecords.length})</span>
-      </button>
-      <button
-        id="subtab-btn-color-change"
-        onClick={() => setQcMainSubTab('color_change')}
-        className={`flex-1 py-2.5 px-2.5 sm:px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${qcMainSubTab === 'color_change'
-            ? 'bg-blue-600 text-white shadow-sm border border-blue-700'
-            : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
-          }`}
-      >
-        <RefreshCw className={`w-4 h-4 ${qcMainSubTab === 'color_change' ? 'text-white' : 'text-blue-600'}`} />
-        <span>Đổi màu xe ({activeColorChanges.length})</span>
-      </button>
-      <button
-        id="subtab-btn-sqc"
-        onClick={() => setQcMainSubTab('supplier_monitoring')}
-        className={`flex-1 py-2.5 px-2.5 sm:px-3 text-center text-xs sm:text-sm font-extrabold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${qcMainSubTab === 'supplier_monitoring'
-            ? 'bg-blue-600 text-white shadow-sm border border-blue-700'
-            : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
-          }`}
-      >
-        <Users className={`w-4 h-4 ${qcMainSubTab === 'supplier_monitoring' ? 'text-white' : 'text-blue-600'}`} />
-        <span>SQC ({supplierProductionAudits.length})</span>
-      </button>
+      {/* Tab-specific Actions (Zero duplicates — PQC has its own compact bar inside) */}
+      {qcMainSubTab !== 'pqc' && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {qcMainSubTab === 'iqc' && (
+            <>
+              <button
+                type="button"
+                onClick={() => setShowAddIqcModal(true)}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" /> Thêm
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAqlCalculator(!showAqlCalculator)}
+                className={`font-bold text-xs px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer border ${showAqlCalculator
+                    ? 'bg-blue-800 text-white border-blue-900'
+                    : 'bg-slate-100 hover:bg-blue-50 text-slate-800 border-slate-300'
+                  }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5" /> AQL
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowEcountSyncModal(true)}
+                className="bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-300 font-bold text-xs px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" /> Ecount
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowBulkExcelDetailModal(true)}
+                className="bg-slate-100 hover:bg-emerald-50 text-slate-800 border border-slate-300 font-bold text-xs px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer"
+                title="Nạp chi tiết linh kiện từ Excel Ecount"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" /> Nạp Excel
+              </button>
+            </>
+          )}
+          {qcMainSubTab === 'oqc' && (
+            <>
+              <button
+                type="button"
+                onClick={() => setShowAddOqcModal(true)}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" /> Thêm KCS
+              </button>
+              {oqcSubView === 'dashboard' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleCaptureOqcDashboard}
+                    disabled={isCapturingOqc}
+                    className="bg-slate-100 hover:bg-emerald-50 text-slate-800 border border-slate-300 font-bold text-xs px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                  >
+                    <Camera className="w-3.5 h-3.5" /> {isCapturingOqc ? '...' : 'Chụp'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleExportOqcDashboardExcel}
+                    className="bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-300 font-bold text-xs px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer"
+                  >
+                    <FileSpreadsheet className="w-3.5 h-3.5" /> BC
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowTvModeModal(true)}
+                    className="bg-slate-100 hover:bg-purple-50 text-slate-800 border border-slate-300 font-bold text-xs px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer"
+                  >
+                    <Tv className="w-3.5 h-3.5" /> TV
+                  </button>
+                </>
+              )}
+            </>
+          )}
+          {qcMainSubTab === 'color_change' && (
+            <>
+              <button
+                id="btn-scan-color-change"
+                type="button"
+                onClick={() => {
+                  setScanError('');
+                  setScanLastSuccess(null);
+                  setShowScanColorChangeModal(true);
+                  setTimeout(() => scannerInputRef.current?.focus(), 150);
+                }}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer"
+              >
+                <QrCode className="w-3.5 h-3.5" /> Quét Sêri
+              </button>
+              <button
+                id="btn-import-color-change-excel"
+                type="button"
+                onClick={() => {
+                  setColorChangeError('');
+                  setShowColorChangeModal(true);
+                }}
+                className="bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-300 font-bold text-xs px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5 text-blue-600" /> Nhập Excel
+              </button>
+            </>
+          )}
+          {qcMainSubTab === 'supplier_monitoring' && (
+            <button
+              type="button"
+              onClick={() => {
+                if (suppliers && suppliers.length > 0) {
+                  setNewAuditSupplierName(suppliers[0].name || suppliers[0].SupplierName || 'Công ty Việt Nhật Precision');
+                }
+                setShowAddSupplierAuditModal(true);
+              }}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" /> Thêm giám sát
+            </button>
+          )}
+          {qcMainSubTab !== 'supplier_monitoring' && (
+            <button
+              type="button"
+              onClick={() => {
+                if (qcMainSubTab === 'reports') {
+                  setShowExportKcsReportModal(true);
+                } else if (qcMainSubTab === 'iqc') {
+                  handleExportIqcCSV();
+                } else if (qcMainSubTab === 'oqc') {
+                  if (oqcSubView === 'handover' && handoverExportHandlerRef.current) {
+                    handoverExportHandlerRef.current();
+                  } else {
+                    handleExportOqcCSV();
+                  }
+                } else if (qcMainSubTab === 'color_change') {
+                  handleExportColorChangeCSV();
+                }
+              }}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer"
+              title="Xuất dữ liệu theo bộ lọc hiện tại"
+            >
+              <Download className="w-3.5 h-3.5" /> Excel
+            </button>
+          )}
+        </div>
+      )}
     </div>
 
     {/* ==================== SUBTAB: IQC ==================== */}
@@ -8699,92 +8684,20 @@ return (
           const passRateQty = totalQtySum > 0 ? (Math.round((passedQtySum / totalQtySum) * 1000) / 10) : 100;
 
           return (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {/* Card 1: Total Lots */}
-              <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-sm transition-all">
-                <div className="flex justify-between items-start gap-2">
-                  <div className="text-xs font-bold uppercase text-slate-500">
-                    Tổng số lô hàng nhập kiểm
-                  </div>
-                  {isIqcFiltered && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
-                      Đã lọc
-                    </span>
-                  )}
-                </div>
-                <div className="mt-1 text-3xl font-extrabold text-slate-900">
-                  {totalFilteredLots.toLocaleString('vi-VN')}
-                </div>
-                <div className="text-xs text-slate-600 mt-1 flex justify-between items-center gap-1">
-                  <span>Quy mô: <strong className="text-slate-800">{totalQtySum.toLocaleString('vi-VN')}</strong> sp</span>
-                  {isIqcFiltered && (
-                    <span className="text-emerald-600 font-bold">({totalFilteredLots}/{totalLotsAll} lô)</span>
-                  )}
-                </div>
-              </div>
-
-              {/* Card 2: Defective Lots / Defective Components */}
-              <div className="bg-white rounded-2xl border-2 border-slate-300 hover:border-red-300 p-4 shadow-sm transition-all">
-                <div className="flex justify-between items-start gap-2">
-                  <div className="text-xs font-bold uppercase text-slate-500">
-                    Linh kiện có lỗi
-                  </div>
-                  {failedLineUnits > 0 && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200 shrink-0">
-                      Phát hiện lỗi
-                    </span>
-                  )}
-                </div>
-                <div className="mt-1 text-3xl font-extrabold text-red-500">
-                  {failedLineUnits.toLocaleString('vi-VN')}
-                </div>
-                <div className="text-xs text-slate-600 mt-1 flex justify-between items-center gap-1">
-                  <span>Hỏng: <strong className="text-red-600">{failedQtySum.toLocaleString('vi-VN')}</strong> sp</span>
-                  {failedLineUnits === 0 ? (
-                    <span className="text-emerald-600 font-bold">✓ 0 dòng lỗi</span>
-                  ) : (
-                    <span className="text-red-500 font-bold">{failedFilteredLots} phiếu</span>
-                  )}
-                </div>
-              </div>
-
-              {/* Card 3: Pass rate by Lot / Ticket */}
-              <div className="bg-white rounded-2xl border-2 border-slate-300 hover:border-emerald-300 p-4 shadow-sm transition-all">
-                <div className="flex justify-between items-start gap-2">
-                  <div className="text-xs font-bold uppercase text-slate-500">
-                    Tỉ lệ Đạt IQC (Dòng LK)
-                  </div>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${passRateLot >= 95 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
-                    {passRateLot >= 95 ? 'Đạt chỉ tiêu' : 'Cần cải thiện'}
-                  </span>
-                </div>
-                <div className={`mt-1 text-3xl font-extrabold ${passRateLot >= 95 ? 'text-emerald-600' : passRateLot >= 85 ? 'text-amber-600' : 'text-red-500'}`}>
-                  {passRateLot}%
-                </div>
-                <div className="text-xs text-slate-600 mt-1 flex justify-between items-center gap-1">
-                  <span>Đạt <strong className="text-emerald-600">{passedLineUnits.toLocaleString('vi-VN')}</strong>/{totalLineUnits.toLocaleString('vi-VN')} dòng</span>
-                  <span className="font-semibold text-slate-500">≥95%</span>
-                </div>
-              </div>
-
-              {/* Card 4: Pass rate by Piece Quantity (Số lượng chi tiết) */}
-              <div className="bg-white rounded-2xl border-2 border-slate-300 hover:border-indigo-300 p-4 shadow-sm transition-all">
-                <div className="flex justify-between items-start gap-2">
-                  <div className="text-xs font-bold uppercase text-slate-500">
-                    Tỉ lệ Đạt IQC (Chi tiết)
-                  </div>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${passRateQty >= 98 ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
-                    {passRateQty >= 98 ? 'Đạt chuẩn' : 'Cần kiểm soát'}
-                  </span>
-                </div>
-                <div className={`mt-1 text-3xl font-extrabold ${passRateQty >= 98 ? 'text-indigo-600' : passRateQty >= 95 ? 'text-amber-600' : 'text-red-500'}`}>
-                  {passRateQty}%
-                </div>
-                <div className="text-xs text-slate-600 mt-1 flex justify-between items-center gap-1">
-                  <span>Đạt <strong className="text-indigo-600">{passedQtySum.toLocaleString('vi-VN')}</strong>/{totalQtySum.toLocaleString('vi-VN')} sp</span>
-                  <span className="font-semibold text-slate-500">≥98%</span>
-                </div>
-              </div>
+            <div className="bg-white rounded-xl border border-slate-300 px-3 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-slate-600">
+              <span>
+                Lô kiểm: <strong className="text-slate-900 font-mono">{totalFilteredLots.toLocaleString('vi-VN')}</strong>
+                {isIqcFiltered && <span className="text-slate-500">/{totalLotsAll}</span>} ({totalQtySum.toLocaleString('vi-VN')} sp)
+              </span>
+              <span>
+                Lỗi: <strong className={failedLineUnits > 0 ? 'text-rose-600 font-mono' : 'text-emerald-700 font-mono'}>{failedLineUnits.toLocaleString('vi-VN')}</strong> dòng ({failedQtySum.toLocaleString('vi-VN')} sp)
+              </span>
+              <span>
+                Đạt dòng: <strong className={passRateLot >= 95 ? 'text-emerald-700 font-mono' : 'text-amber-600 font-mono'}>{passRateLot}%</strong> ({passedLineUnits}/{totalLineUnits})
+              </span>
+              <span>
+                Đạt chi tiết: <strong className={passRateQty >= 98 ? 'text-blue-700 font-mono' : 'text-amber-600 font-mono'}>{passRateQty}%</strong>
+              </span>
             </div>
           );
         })()}
@@ -9370,66 +9283,52 @@ return (
       <div className="space-y-4">
         {renderActivePlanTargetsBanner('OQC')}
 
-        {/* Sub-view switcher bar inside OQC */}
-        <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-          <div className="flex items-center gap-1 sm:gap-1.5 bg-slate-100 p-1 sm:p-1.5 rounded-xl shadow-xs">
-            <button
-              id="oqc-subview-station"
-              type="button"
-              onClick={() => setOqcSubView('station')}
-              className={`px-3.5 py-2 rounded-lg text-xs sm:text-[13px] font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${oqcSubView === 'station'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800'
-                }`}
-            >
-              <Zap className="w-4 h-4 text-blue-600" />
-              Trạm KCS (LSX)
-            </button>
-            <button
-              id="oqc-subview-handover"
-              type="button"
-              onClick={() => setOqcSubView('handover')}
-              className={`px-3.5 py-2 rounded-lg text-xs sm:text-[13px] font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${oqcSubView === 'handover'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800'
-                }`}
-            >
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              Báo phẩm bàn giao
-              {handoverScannedList.length > 0 && (
-                <span className="ml-1 bg-slate-200 text-slate-700 px-1.5 py-0.2 rounded-full text-[10px] font-mono">
-                  {handoverScannedList.length}
-                </span>
-              )}
-            </button>
-            <button
-              id="oqc-subview-partcodes"
-              type="button"
-              onClick={() => setOqcSubView('part_codes')}
-              className={`px-3.5 py-2 rounded-lg text-xs sm:text-[13px] font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${oqcSubView === 'part_codes'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800'
-                }`}
-            >
-              <Tag className="w-4 h-4 text-amber-600" />
-              Bảng mã xe
-              <span className="ml-1 bg-slate-200 text-slate-700 px-1.5 py-0.2 rounded-full text-[10px] font-mono">
-                {oqcPartCodes.length}
-              </span>
-            </button>
-            <button
-              id="oqc-subview-dashboard"
-              type="button"
-              onClick={() => setOqcSubView('dashboard')}
-              className={`px-3.5 py-2 rounded-lg text-xs sm:text-[13px] font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${oqcSubView === 'dashboard'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800'
-                }`}
-            >
-              <FileSpreadsheet className="w-4 h-4 text-slate-500" />
-              Báo cáo &amp; Đồ thị
-            </button>
-          </div>
+        {/* Compact OQC Sub-view Switcher */}
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar bg-slate-100 p-1 rounded-xl border border-slate-200 w-fit max-w-full">
+          <button
+            id="oqc-subview-station"
+            type="button"
+            onClick={() => setOqcSubView('station')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer whitespace-nowrap shrink-0 ${oqcSubView === 'station'
+                ? 'bg-white text-blue-700 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+              }`}
+          >
+            Trạm KCS
+          </button>
+          <button
+            id="oqc-subview-handover"
+            type="button"
+            onClick={() => setOqcSubView('handover')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer whitespace-nowrap shrink-0 ${oqcSubView === 'handover'
+                ? 'bg-white text-blue-700 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+              }`}
+          >
+            Bàn giao {handoverScannedList.length > 0 ? `(${handoverScannedList.length})` : ''}
+          </button>
+          <button
+            id="oqc-subview-partcodes"
+            type="button"
+            onClick={() => setOqcSubView('part_codes')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer whitespace-nowrap shrink-0 ${oqcSubView === 'part_codes'
+                ? 'bg-white text-blue-700 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+              }`}
+          >
+            Mã xe ({oqcPartCodes.length})
+          </button>
+          <button
+            id="oqc-subview-dashboard"
+            type="button"
+            onClick={() => setOqcSubView('dashboard')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer whitespace-nowrap shrink-0 ${oqcSubView === 'dashboard'
+                ? 'bg-white text-blue-700 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+              }`}
+          >
+            Báo cáo
+          </button>
         </div>
 
         {/* ================================== 1. TRẠM KIỂM ĐỊNH KCS REALTIME THEO LSX ================================== */}
@@ -12260,144 +12159,21 @@ return (
 
     {/* ==================== SUBTAB: COLOR CHANGE (ĐỔI MÀU XE) ==================== */}
     {qcMainSubTab === 'color_change' && (
-      <div className="space-y-5 animate-in fade-in duration-300">
-
-        {/* Header Banner */}
-        <div className="bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white p-4 sm:p-5 rounded-2xl shadow-lg border border-purple-500/30 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-purple-600/30 rounded-xl border border-purple-400/40 text-purple-300">
-              <RefreshCw className="w-6 h-6 animate-spin" style={{ animationDuration: '8s' }} />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base sm:text-lg font-black text-white uppercase tracking-wide">
-                  Phân Hệ Đổi Màu &amp; Đổi Trạng Thái Xe (Color &amp; Status Shift)
-                </h3>
-                <span className="bg-purple-500/40 text-purple-200 text-[10px] px-2 py-0.5 rounded-full font-bold border border-purple-400/30 font-mono">
-                  {activeColorChanges.length} xe
-                </span>
-              </div>
-              <p className="text-xs text-purple-200/90 mt-0.5">
-                Quản lý thay đổi Màu sắc và Trạng thái/Phiên bản xe (trước dấu '-' là trạng thái, sau dấu '-' là màu sắc) — Tự động đồng bộ vào CSDL KCS &amp; Báo cáo ngày.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-            <button
-              type="button"
-              onClick={() => {
-                setScanError('');
-                setScanLastSuccess(null);
-                setShowScanColorChangeModal(true);
-                setTimeout(() => scannerInputRef.current?.focus(), 150);
-              }}
-              className="flex-1 md:flex-initial bg-purple-500 hover:bg-purple-600 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition shadow-md shadow-purple-900/40 flex items-center justify-center gap-1.5 cursor-pointer border border-purple-400/50"
-            >
-              <QrCode className="w-4 h-4 text-purple-100" /> 🔫 Quét mã Sêri
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setColorChangeError('');
-                setShowColorChangeModal(true);
-              }}
-              className="flex-1 md:flex-initial bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer border border-white/20"
-            >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-400" /> 📋 Nhập Excel
-            </button>
-            <button
-              type="button"
-              onClick={handleExportColorChangeCSV}
-              className="bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-3 py-2 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer border border-white/20"
-              title="Xuất file CSV danh sách xe đổi màu"
-            >
-              <Download className="w-4 h-4 text-slate-300" />
-            </button>
-          </div>
-        </div>
-
-        {/* Dashboard Summary Cards - Realtime Dynamic Sync with Filters */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {/* Card 1: Total */}
-          <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
-            <div className="flex justify-between items-start">
-              <div>
-                <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wide">
-                  Tổng xe chuyển đổi
-                </span>
-                <span className="text-xl sm:text-2xl font-black text-purple-700 font-mono mt-1 block">
-                  {colorChangeDashboardStats.total} <span className="text-xs font-bold text-slate-500">xe</span>
-                </span>
-              </div>
-              <div className="p-2 bg-purple-50 text-purple-600 rounded-lg">
-                <RefreshCw className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="mt-2 text-[10.5px] text-slate-500 font-medium">
-              Tỷ lệ: <strong className="text-slate-800 font-mono">{oqcRecords.length > 0 ? ((colorChangeDashboardStats.total / oqcRecords.length) * 100).toFixed(1) : 0}%</strong> tổng số xe KCS
-            </div>
-          </div>
-
-          {/* Card 2: Color Shift */}
-          <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
-            <div className="flex justify-between items-start">
-              <div>
-                <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wide">
-                  Số xe đổi màu sơn
-                </span>
-                <span className="text-xl sm:text-2xl font-black text-pink-600 font-mono mt-1 block">
-                  {colorChangeDashboardStats.colorShiftCount} <span className="text-xs font-bold text-slate-500">xe</span>
-                </span>
-              </div>
-              <div className="p-2 bg-pink-50 text-pink-600 rounded-lg">
-                <Palette className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="mt-2 text-[10.5px] text-slate-500 font-medium">
-              Chiếm: <strong className="text-pink-700 font-mono">{colorChangeDashboardStats.total > 0 ? Math.round((colorChangeDashboardStats.colorShiftCount / colorChangeDashboardStats.total) * 100) : 0}%</strong> xe theo bộ lọc
-            </div>
-          </div>
-
-          {/* Card 3: Status / Model Shift */}
-          <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
-            <div className="flex justify-between items-start">
-              <div>
-                <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wide">
-                  Số xe đổi trạng thái / Model
-                </span>
-                <span className="text-xl sm:text-2xl font-black text-indigo-700 font-mono mt-1 block">
-                  {colorChangeDashboardStats.statusShiftCount} <span className="text-xs font-bold text-slate-500">xe</span>
-                </span>
-              </div>
-              <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
-                <Layers className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="mt-2 text-[10.5px] text-slate-500 font-medium">
-              Chiếm: <strong className="text-indigo-700 font-mono">{colorChangeDashboardStats.total > 0 ? Math.round((colorChangeDashboardStats.statusShiftCount / colorChangeDashboardStats.total) * 100) : 0}%</strong> xe theo bộ lọc
-            </div>
-          </div>
-
-          {/* Card 4: Model & Month Stats */}
-          <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
-            <div className="flex justify-between items-start">
-              <div>
-                <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wide">
-                  Số Model xe liên quan
-                </span>
-                <span className="text-xl sm:text-2xl font-black text-emerald-700 font-mono mt-1 block">
-                  {colorChangeDashboardStats.uniqueModels} <span className="text-xs font-bold text-slate-500">model</span>
-                </span>
-              </div>
-              <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
-                <Calendar className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="mt-2 text-[10.5px] text-emerald-700 font-bold">
-              Tháng này: {colorChangeDashboardStats.thisMonthCount} xe ({colorChangeDashboardStats.bothShiftCount > 0 ? `${colorChangeDashboardStats.bothShiftCount} xe đổi cả 2` : 'Đã đồng bộ CSDL'})
-            </div>
-          </div>
+      <div className="space-y-3 animate-in fade-in duration-300">
+        {/* Compact 1-Line Summary Strip (Removed duplicate purple banner & 4 big cards) */}
+        <div className="bg-white rounded-xl border border-slate-300 px-3 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-slate-600">
+          <span>
+            Chuyển đổi: <strong className="text-slate-900 font-mono">{colorChangeDashboardStats.total}</strong> xe ({oqcRecords.length > 0 ? ((colorChangeDashboardStats.total / oqcRecords.length) * 100).toFixed(1) : 0}%)
+          </span>
+          <span>
+            Đổi màu: <strong className="text-blue-700 font-mono">{colorChangeDashboardStats.colorShiftCount}</strong>
+          </span>
+          <span>
+            Đổi trạng thái: <strong className="text-indigo-700 font-mono">{colorChangeDashboardStats.statusShiftCount}</strong>
+          </span>
+          <span>
+            Model: <strong className="text-emerald-700 font-mono">{colorChangeDashboardStats.uniqueModels}</strong> (Tháng này: {colorChangeDashboardStats.thisMonthCount})
+          </span>
         </div>
 
         {/* Filter Toolbar */}
@@ -12850,34 +12626,20 @@ return (
       return (
       <div className="space-y-4">
         {renderActivePlanTargetsBanner('SQC')}
-        {/* Summary counters (4 compact cards — đồng bộ font & style thẻ Báo cáo, giữ nguyên màu) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-sm">
-            <div className="text-xs font-bold uppercase text-slate-500">Tổng đợt giám sát</div>
-            <div className="mt-1 text-3xl font-extrabold text-slate-900">{supplierProductionAudits.length}</div>
-            <div className="text-xs text-slate-600 mt-1">Chỉ thị giám sát NCC</div>
-          </div>
-          <div className="bg-white rounded-2xl border-2 border-slate-300 border-l-4 border-l-amber-500 p-4 shadow-sm">
-            <div className="text-xs font-bold uppercase text-amber-600">Chờ NCC / Chờ duyệt</div>
-            <div className="mt-1 text-3xl font-extrabold text-amber-700">
-              {supplierProductionAudits.filter(a => a.status === 'pending' || a.status === 'updated').length}
-            </div>
-            <div className="text-xs text-slate-600 mt-1">Đợt đang chờ phản hồi</div>
-          </div>
-          <div className="bg-white rounded-2xl border-2 border-slate-300 border-l-4 border-l-emerald-500 p-4 shadow-sm">
-            <div className="text-xs font-bold uppercase text-emerald-600">Đạt chuẩn</div>
-            <div className="mt-1 text-3xl font-extrabold text-emerald-700">
-              {supplierProductionAudits.filter(a => a.status === 'approved').length}
-            </div>
-            <div className="text-xs text-slate-600 mt-1">Đợt đã ký duyệt đạt</div>
-          </div>
-          <div className="bg-white rounded-2xl border-2 border-slate-300 border-l-4 border-l-red-500 p-4 shadow-sm">
-            <div className="text-xs font-bold uppercase text-red-600">Không đạt / Sai lệch</div>
-            <div className="mt-1 text-3xl font-extrabold text-red-700">
-              {supplierProductionAudits.filter(a => a.status === 'rejected').length}
-            </div>
-            <div className="text-xs text-slate-600 mt-1">Đợt cần khắc phục lại</div>
-          </div>
+        {/* Compact 1-Line SQC Summary Strip */}
+        <div className="bg-white rounded-xl border border-slate-300 px-3 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-slate-600">
+          <span>
+            Tổng: <strong className="text-slate-900 font-mono">{supplierProductionAudits.length}</strong> đợt
+          </span>
+          <span>
+            Chờ duyệt: <strong className="text-amber-700 font-mono">{supplierProductionAudits.filter(a => a.status === 'pending' || a.status === 'updated').length}</strong>
+          </span>
+          <span>
+            Đạt: <strong className="text-emerald-700 font-mono">{supplierProductionAudits.filter(a => a.status === 'approved').length}</strong>
+          </span>
+          <span>
+            Sai lệch: <strong className="text-rose-600 font-mono">{supplierProductionAudits.filter(a => a.status === 'rejected').length}</strong>
+          </span>
         </div>
 
         {/* IQC Error Panel: Chỉ xuất hiện khi phát hiện phiếu IQC bị lỗi */}
