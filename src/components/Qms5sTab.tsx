@@ -9,7 +9,8 @@ import {
   FileText,
   MapPin,
   Printer,
-  Save
+  Save,
+  X
 } from 'lucide-react';
 import { safeStorage } from '../safeStorage';
 
@@ -238,6 +239,49 @@ export default function Qms5sTab() {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   });
+  const [show5sScoreModal, setShow5sScoreModal] = useState(false);
+  const [score5sInput, setScore5sInput] = useState('95');
+  const [score5sNote, setScore5sNote] = useState('Đạt chuẩn 5S Phòng QLCL');
+
+  const todayDow = new Date().getDay();
+  const todayDutyStaff = SCHEDULE_STAFF.find((p) => p.weekday === todayDow);
+
+  const handleSave5sScoreSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const score = Math.max(0, Math.min(100, Number(score5sInput) || 0));
+    const note = score5sNote.trim();
+    try {
+      const raw = safeStorage.getItem('dk_qms_bm_records');
+      const list = raw ? JSON.parse(raw) : [];
+      const safeList = Array.isArray(list) ? list : [];
+      const recId = `5S-${selectedMonth}`;
+      const nowIso = new Date().toISOString();
+      const newRec = {
+        id: recId,
+        kind: '5s',
+        code: `BM-5S-${selectedMonth}`,
+        title: `Phiếu kiểm tra 5S tháng ${selectedMonth} (Điểm: ${score}/100)`,
+        department: 'Quản lý chất lượng',
+        score,
+        month: selectedMonth,
+        status: score >= 85 ? 'Đạt' : 'Cần cải thiện',
+        note,
+        updatedAt: nowIso,
+        createdAt: nowIso,
+      };
+      const idx = safeList.findIndex((r: any) => r?.id === recId);
+      const updated = idx >= 0
+        ? safeList.map((r: any, i: number) => (i === idx ? { ...r, ...newRec } : r))
+        : [newRec, ...safeList];
+      safeStorage.setItem('dk_qms_bm_records', JSON.stringify(updated));
+      safeStorage.setItem('dk_qms_bm_records_is_dirty', 'true');
+      (window as any).syncToServer?.('dk_qms_bm_records', updated);
+      setShow5sScoreModal(false);
+      alert(`Đã lưu kết quả 5S tháng ${selectedMonth} (${score}/100 điểm) lên Cloud Firestore và liên kết KPI-COM-07!`);
+    } catch (err: any) {
+      alert('Lỗi lưu kết quả 5S: ' + (err?.message || String(err)));
+    }
+  };
 
   const { year, month, daysInMonth, dayMeta } = useMemo(() => {
     const [yStr, mStr] = selectedMonth.split('-');
@@ -402,14 +446,14 @@ export default function Qms5sTab() {
 
           <div className="flex flex-wrap items-center gap-2">
             {(activeDoc === 'schedule' || activeDoc === 'checksheet') && (
-              <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
-                <Calendar className="w-4 h-4 text-slate-600" />
-                <span className="text-xs font-bold text-slate-700">Tháng in:</span>
+              <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 min-h-[40px] sm:min-h-0">
+                <Calendar className="w-4 h-4 text-slate-600 shrink-0" />
+                <span className="text-xs font-bold text-slate-700 whitespace-nowrap">Tháng in:</span>
                 <input
                   type="month"
                   value={selectedMonth}
                   onChange={(e) => setSelectedMonth(e.target.value)}
-                  className="text-xs font-bold text-slate-900 bg-transparent outline-none cursor-pointer"
+                  className="text-base sm:text-sm font-bold text-slate-900 bg-transparent outline-none cursor-pointer"
                 />
               </div>
             )}
@@ -418,45 +462,11 @@ export default function Qms5sTab() {
               <button
                 type="button"
                 onClick={() => {
-                  const scoreStr = window.prompt(
-                    `Nhập điểm đánh giá 5S trung bình tháng ${selectedMonth} (0 - 100 điểm) để lưu lên Cloud & cập nhật KPI-COM-07:`,
-                    '95'
-                  );
-                  if (scoreStr === null) return;
-                  const score = Math.max(0, Math.min(100, Number(scoreStr) || 0));
-                  const note = window.prompt('Ghi chú kết quả chấm điểm 5S (tùy chọn):', 'Đạt chuẩn 5S Phòng QLCL') || '';
-                  try {
-                    const raw = safeStorage.getItem('dk_qms_bm_records');
-                    const list = raw ? JSON.parse(raw) : [];
-                    const safeList = Array.isArray(list) ? list : [];
-                    const recId = `5S-${selectedMonth}`;
-                    const nowIso = new Date().toISOString();
-                    const newRec = {
-                      id: recId,
-                      kind: '5s',
-                      code: `BM-5S-${selectedMonth}`,
-                      title: `Phiếu kiểm tra 5S tháng ${selectedMonth} (Điểm: ${score}/100)`,
-                      department: 'Quản lý chất lượng',
-                      score,
-                      month: selectedMonth,
-                      status: score >= 85 ? 'Đạt' : 'Cần cải thiện',
-                      note,
-                      updatedAt: nowIso,
-                      createdAt: nowIso,
-                    };
-                    const idx = safeList.findIndex((r: any) => r?.id === recId);
-                    const updated = idx >= 0
-                      ? safeList.map((r: any, i: number) => (i === idx ? { ...r, ...newRec } : r))
-                      : [newRec, ...safeList];
-                    safeStorage.setItem('dk_qms_bm_records', JSON.stringify(updated));
-                    safeStorage.setItem('dk_qms_bm_records_is_dirty', 'true');
-                    (window as any).syncToServer?.('dk_qms_bm_records', updated);
-                    alert(`Đã lưu kết quả 5S tháng ${selectedMonth} (${score}/100 điểm) lên Cloud Firestore và liên kết KPI-COM-07!`);
-                  } catch (err: any) {
-                    alert('Lỗi lưu kết quả 5S: ' + (err?.message || String(err)));
-                  }
+                  setScore5sInput('95');
+                  setScore5sNote('Đạt chuẩn 5S Phòng QLCL');
+                  setShow5sScoreModal(true);
                 }}
-                className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer"
                 title="Lưu điểm đánh giá 5S tháng này vào dk_qms_bm_records để tự động cấp số liệu cho KPI-COM-07"
               >
                 <Save className="w-3.5 h-3.5" />
@@ -491,57 +501,57 @@ export default function Qms5sTab() {
         </div>
 
         {/* 4 Tab tài liệu */}
-        <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 border-t border-slate-200 pt-3">
           <button
             type="button"
             onClick={() => setActiveDoc('standards')}
-            className={`px-3 py-2 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer ${
+            className={`min-h-[42px] sm:min-h-0 px-3 py-2 rounded-lg text-xs font-extrabold flex items-center justify-center sm:justify-start gap-1.5 transition cursor-pointer text-left ${
               activeDoc === 'standards'
                 ? 'bg-indigo-600 text-white shadow-2xs'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
-            <FileText className="w-3.5 h-3.5" />
-            <span>1. Tiêu chuẩn 5S khu vực QLCL</span>
+            <FileText className="w-3.5 h-3.5 shrink-0" />
+            <span>1. Tiêu chuẩn 5S</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveDoc('schedule')}
-            className={`px-3 py-2 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer ${
+            className={`min-h-[42px] sm:min-h-0 px-3 py-2 rounded-lg text-xs font-extrabold flex items-center justify-center sm:justify-start gap-1.5 transition cursor-pointer text-left ${
               activeDoc === 'schedule'
                 ? 'bg-indigo-600 text-white shadow-2xs'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
-            <Calendar className="w-3.5 h-3.5" />
-            <span>2. Lịch kiểm tra 5S & Biểu ghi vấn đề</span>
+            <Calendar className="w-3.5 h-3.5 shrink-0" />
+            <span>2. Lịch trực 5S</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveDoc('checksheet')}
-            className={`px-3 py-2 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer ${
+            className={`min-h-[42px] sm:min-h-0 px-3 py-2 rounded-lg text-xs font-extrabold flex items-center justify-center sm:justify-start gap-1.5 transition cursor-pointer text-left ${
               activeDoc === 'checksheet'
                 ? 'bg-indigo-600 text-white shadow-2xs'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
-            <ClipboardList className="w-3.5 h-3.5" />
-            <span>3. Checksheet 10 phút 5S cuối giờ</span>
+            <ClipboardList className="w-3.5 h-3.5 shrink-0" />
+            <span>3. Checksheet 10p</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveDoc('floorplan')}
-            className={`px-3 py-2 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer ${
+            className={`min-h-[42px] sm:min-h-0 px-3 py-2 rounded-lg text-xs font-extrabold flex items-center justify-center sm:justify-start gap-1.5 transition cursor-pointer text-left ${
               activeDoc === 'floorplan'
                 ? 'bg-indigo-600 text-white shadow-2xs'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
-            <MapPin className="w-3.5 h-3.5" />
-            <span>4. Mặt bằng các xưởng (PDF)</span>
+            <MapPin className="w-3.5 h-3.5 shrink-0" />
+            <span>4. Mặt bằng PDF</span>
           </button>
         </div>
       </div>
@@ -565,7 +575,36 @@ export default function Qms5sTab() {
             Yêu cầu về 5S khu vực QLCL
           </h3>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Stacked Cards (<768px) */}
+          <div className="md:hidden space-y-2.5">
+            {STANDARD_ROWS.map((row) =>
+              row.isGroupHeader ? (
+                <div
+                  key={row.stt}
+                  className="rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-2 text-sm font-extrabold text-indigo-950"
+                >
+                  {row.stt}. {row.location}
+                </div>
+              ) : (
+                <div key={row.stt} className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded bg-slate-100 font-mono text-xs font-black text-slate-700">
+                      {row.stt}
+                    </span>
+                    <span className="text-sm font-extrabold text-slate-900">{row.location}</span>
+                  </div>
+                  <div className="text-sm text-slate-700 leading-relaxed space-y-1 pl-1">
+                    {row.requirements.map((req, idx) => (
+                      <div key={idx}>{req}</div>
+                    ))}
+                  </div>
+                </div>
+              )
+            )}
+          </div>
+
+          {/* Desktop A4 Preview Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full border-collapse border border-slate-800 text-xs sm:text-sm">
               <thead>
                 <tr className="bg-slate-100">
@@ -597,7 +636,35 @@ export default function Qms5sTab() {
       )}
 
       {activeDoc === 'schedule' && (
-        <div className="bg-white border border-slate-300 rounded-xl shadow-sm p-4 sm:p-6 overflow-x-auto">
+        <div className="space-y-3">
+          {/* Mobile Quick Today 5S Duty Summary */}
+          <div className="md:hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-extrabold uppercase text-indigo-900">Lịch trực 5S hôm nay</span>
+              <span className="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-black">
+                {todayDutyStaff ? `Trực chính: ${todayDutyStaff.name}` : 'Chủ nhật (Nghỉ)'}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5 text-xs">
+              {SCHEDULE_STAFF.map((p) => (
+                <div
+                  key={p.stt}
+                  className={`px-2.5 py-1.5 rounded-lg border font-bold text-center ${
+                    p.weekday === todayDow
+                      ? 'bg-indigo-600 text-white border-indigo-700'
+                      : 'bg-white text-slate-700 border-slate-200'
+                  }`}
+                >
+                  T{p.weekday + 1}: {p.name}
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-slate-600">
+              Bảng bên dưới là bản xem trước khổ A4 Ngang (vuốt ngang để xem hoặc bấm <strong>In A4</strong>).
+            </p>
+          </div>
+
+          <div className="bg-white border border-slate-300 rounded-xl shadow-sm p-4 sm:p-6 overflow-x-auto">
           <div className="min-w-[980px]">
             <div className="flex justify-between items-end border-b-2 border-slate-900 pb-1.5 mb-3">
               <div>
@@ -725,10 +792,34 @@ export default function Qms5sTab() {
             </table>
           </div>
         </div>
+        </div>
       )}
 
       {activeDoc === 'checksheet' && (
-        <div className="bg-white border border-slate-300 rounded-xl shadow-sm p-4 sm:p-6 overflow-x-auto">
+        <div className="space-y-3">
+          {/* Mobile Quick 10-Min 5S Checklist Summary */}
+          <div className="md:hidden bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-extrabold uppercase text-emerald-900">
+                Checksheet 10 phút 5S ({CHECKSHEET_ROWS.length} hạng mục)
+              </span>
+              <span className="text-xs font-bold text-emerald-800">
+                {todayDutyStaff ? `Trực: ${todayDutyStaff.name}` : 'Chủ nhật'}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {CHECKSHEET_ROWS.filter((r) => !r.no.includes('.')).map((r) => (
+                <span key={`${r.no}-${r.item}`} className="px-2 py-1 rounded-lg bg-white border border-emerald-200 text-xs font-semibold text-slate-800">
+                  {r.no}. {r.item}
+                </span>
+              ))}
+            </div>
+            <p className="text-xs text-slate-600">
+              Bảng bên dưới là bản xem trước A4 Ngang (Tháng {String(month).padStart(2, '0')}/{year}).
+            </p>
+          </div>
+
+          <div className="bg-white border border-slate-300 rounded-xl shadow-sm p-4 sm:p-6 overflow-x-auto">
           <div className="min-w-[1020px]">
             <div className="flex justify-between items-end border-b-2 border-slate-900 pb-1.5 mb-2">
               <div>
@@ -845,18 +936,19 @@ export default function Qms5sTab() {
             </table>
           </div>
         </div>
+        </div>
       )}
 
       {activeDoc === 'floorplan' && (
         <div className="bg-white border border-slate-300 rounded-xl shadow-sm overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-50 border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <FileSpreadsheet className="w-4 h-4 text-indigo-600" />
+              <FileSpreadsheet className="w-4 h-4 text-indigo-600 shrink-0" />
               <span className="text-xs sm:text-sm font-extrabold text-slate-900">
                 MẶT BẰNG CÁC XƯỞNG ABC MODEL (Bản vẽ PDF gốc)
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="hidden md:flex items-center gap-2">
               <a
                 href="/docs/5S/Mat_bang_cac_xuong_ABC_Model.pdf"
                 download="Mat_bang_cac_xuong_ABC_Model.pdf"
@@ -877,11 +969,124 @@ export default function Qms5sTab() {
             </div>
           </div>
 
+          {/* Mobile PDF Action Card (Replaces inline iframe which fails on iOS/Android) */}
+          <div className="md:hidden p-5 text-center space-y-3 bg-slate-50/50">
+            <div className="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mx-auto">
+              <MapPin className="w-6 h-6" />
+            </div>
+            <div>
+              <h4 className="text-sm font-extrabold text-slate-900">Bản vẽ Mặt bằng các xưởng ABC Model</h4>
+              <p className="text-xs text-slate-600 mt-1">
+                Mở trực tiếp bằng trình xem PDF của điện thoại để phóng to/thu nhỏ rõ nét.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 pt-1">
+              <a
+                href="/docs/5S/Mat_bang_cac_xuong_ABC_Model.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full min-h-[44px] px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition"
+              >
+                <ExternalLink className="w-4 h-4" />
+                <span>Mở bản vẽ PDF toàn màn hình</span>
+              </a>
+              <a
+                href="/docs/5S/Mat_bang_cac_xuong_ABC_Model.pdf"
+                download="Mat_bang_cac_xuong_ABC_Model.pdf"
+                className="w-full min-h-[44px] px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-sm font-bold flex items-center justify-center gap-2 transition"
+              >
+                <Download className="w-4 h-4" />
+                <span>Tải file PDF về máy</span>
+              </a>
+            </div>
+          </div>
+
           <iframe
             src="/docs/5S/Mat_bang_cac_xuong_ABC_Model.pdf"
             title="Mặt bằng các xưởng ABC Model"
-            className="w-full h-[76vh] border-0 bg-slate-100"
+            className="hidden md:block w-full h-[76vh] border-0 bg-slate-100"
           />
+        </div>
+      )}
+
+      {/* Bottom-Sheet Modal: Lưu điểm 5S (Replaces window.prompt) */}
+      {show5sScoreModal && (
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShow5sScoreModal(false);
+          }}
+        >
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full max-h-[92dvh] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50 shrink-0">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                <h3 className="text-sm font-black text-slate-900 uppercase">
+                  Lưu Điểm 5S Tháng {selectedMonth}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShow5sScoreModal(false)}
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:bg-slate-200 rounded-lg cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSave5sScoreSubmit} className="flex flex-col flex-1 min-h-0">
+              <div className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Điểm đánh giá 5S trung bình (0 - 100 điểm) *
+                  </label>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={100}
+                    value={score5sInput}
+                    onChange={(e) => setScore5sInput(e.target.value)}
+                    className="w-full px-3 py-2.5 border border-slate-300 rounded-xl font-mono font-black text-base sm:text-sm text-slate-900 focus:outline-none focus:border-emerald-600"
+                    required
+                  />
+                  <p className="text-xs text-slate-500 mt-1">
+                    Tự động lưu lên Cloud Firestore và cập nhật chỉ tiêu KPI-COM-07 (≥ 85 điểm = Đạt).
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Ghi chú kết quả chấm điểm 5S (tùy chọn)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={score5sNote}
+                    onChange={(e) => setScore5sNote(e.target.value)}
+                    placeholder="VD: Đạt chuẩn 5S Phòng QLCL..."
+                    className="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-base sm:text-sm text-slate-800 focus:outline-none focus:border-emerald-600"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 bg-white shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShow5sScoreModal(false)}
+                  className="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm sm:text-xs font-bold cursor-pointer"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  className="min-h-[44px] sm:min-h-0 px-5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                >
+                  <Save className="w-4 h-4" />
+                  Lưu điểm 5S
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

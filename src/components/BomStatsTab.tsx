@@ -157,7 +157,7 @@ export const BomStatsTab: React.FC<BomStatsTabProps> = ({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-extrabold text-slate-500 uppercase">Kho linh kiện</span>
+            <span className="text-xs font-extrabold text-slate-500 uppercase">Kho linh kiện</span>
             <Package className="w-4 h-4 text-indigo-600 shrink-0" />
           </div>
           <div className="flex items-baseline gap-2">
@@ -166,7 +166,7 @@ export const BomStatsTab: React.FC<BomStatsTabProps> = ({
             </span>
             <span className="text-xs font-semibold text-slate-500">mã</span>
           </div>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-xs text-slate-500">
             Dùng chung ≥ 2 xe:{' '}
             <strong className="text-indigo-700">{stats.sharedPartsCount} mã</strong>
           </p>
@@ -174,7 +174,7 @@ export const BomStatsTab: React.FC<BomStatsTabProps> = ({
 
         <div className="bg-white rounded-2xl border border-emerald-200 p-3.5 sm:p-4 shadow-xs space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-extrabold text-emerald-700 uppercase">Độ phủ ảnh LK</span>
+            <span className="text-xs font-extrabold text-emerald-700 uppercase">Độ phủ ảnh LK</span>
             <Camera className="w-4 h-4 text-emerald-600 shrink-0" />
           </div>
           <div className="flex items-baseline gap-2">
@@ -191,13 +191,13 @@ export const BomStatsTab: React.FC<BomStatsTabProps> = ({
               style={{ width: `${stats.imageCoveragePct}%` }}
             />
           </div>
-          <div className="flex items-center justify-between text-[11px] text-slate-500">
+          <div className="flex items-center justify-between text-xs text-slate-500">
             <span>Tổng: {stats.totalImagesCount.toLocaleString('vi-VN')} ảnh</span>
             {stats.partsWithoutImages > 0 && (
               <button
                 type="button"
                 onClick={() => onFilterPartsTab({ missingImgOnly: true })}
-                className="text-rose-600 font-bold hover:underline cursor-pointer"
+                className="text-rose-600 font-bold hover:underline cursor-pointer min-h-[32px] px-1"
               >
                 Thiếu {stats.partsWithoutImages}
               </button>
@@ -207,7 +207,7 @@ export const BomStatsTab: React.FC<BomStatsTabProps> = ({
 
         <div className="bg-white rounded-2xl border border-indigo-200 p-3.5 sm:p-4 shadow-xs space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-extrabold text-indigo-700 uppercase">Model đang SX</span>
+            <span className="text-xs font-extrabold text-indigo-700 uppercase">Model đang SX</span>
             <Bike className="w-4 h-4 text-indigo-600 shrink-0" />
           </div>
           <div className="flex items-baseline gap-2">
@@ -217,7 +217,7 @@ export const BomStatsTab: React.FC<BomStatsTabProps> = ({
             </span>
             <span className="text-xs font-semibold text-slate-500">có BOM</span>
           </div>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-xs text-slate-500">
             Có ảnh xe: <strong className="text-slate-700">{stats.activeModelsWithPhoto}</strong> • Ngừng SX:{' '}
             <strong className="text-slate-700">{stats.discontinuedModelsTotal}</strong>
           </p>
@@ -225,7 +225,7 @@ export const BomStatsTab: React.FC<BomStatsTabProps> = ({
 
         <div className="bg-white rounded-2xl border border-amber-200 p-3.5 sm:p-4 shadow-xs space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-extrabold text-amber-800 uppercase">Lưu ý chất lượng</span>
+            <span className="text-xs font-extrabold text-amber-800 uppercase">Lưu ý chất lượng</span>
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
           </div>
           <div className="flex items-baseline gap-2">
@@ -234,7 +234,7 @@ export const BomStatsTab: React.FC<BomStatsTabProps> = ({
             </span>
             <span className="text-xs font-semibold text-slate-500">mã</span>
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
             <button
               type="button"
               onClick={() => onFilterPartsTab({ status: 'Cảnh báo lỗi' })}
@@ -265,7 +265,7 @@ export const BomStatsTab: React.FC<BomStatsTabProps> = ({
               <BarChart3 className="w-4 h-4 text-indigo-600" />
               Phân bố linh kiện &amp; Độ phủ ảnh theo Nhóm
             </h3>
-            <span className="text-[11px] text-slate-500 font-semibold">
+            <span className="text-xs text-slate-500 font-semibold">
               Bấm tên nhóm để lọc
             </span>
           </div>
@@ -290,7 +290,7 @@ export const BomStatsTab: React.FC<BomStatsTabProps> = ({
                     >
                       {item.group}
                     </button>
-                    <div className="flex items-center gap-2 shrink-0 text-[11px]">
+                    <div className="flex items-center gap-2 shrink-0 text-xs">
                       {item.alerts > 0 && (
                         <span className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 font-bold">
                           {item.alerts} lưu ý
@@ -345,12 +345,12 @@ export const BomStatsTab: React.FC<BomStatsTabProps> = ({
                     key={row.label}
                     className="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5"
                   >
-                    <span className="text-[11px] text-slate-500 font-semibold block">
+                    <span className="text-xs text-slate-500 font-semibold block">
                       {row.label}
                     </span>
                     <span className={`text-sm font-black ${row.color}`}>
                       {row.val.toLocaleString('vi-VN')}{' '}
-                      <span className="text-[11px] font-bold text-slate-400">({pct}%)</span>
+                      <span className="text-xs font-bold text-slate-400">({pct}%)</span>
                     </span>
                   </div>
                 );
@@ -425,7 +425,7 @@ export const BomStatsTab: React.FC<BomStatsTabProps> = ({
                   </div>
                   <div className="text-right shrink-0">
                     <span className="font-black text-slate-800 block">{m.pct}%</span>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-xs text-slate-500">
                       {m.hasImgCount}/{m.totalItems} LK
                     </span>
                   </div>
@@ -470,7 +470,7 @@ export const BomStatsTab: React.FC<BomStatsTabProps> = ({
                       </div>
                       <p className="text-slate-700 font-semibold truncate">{part.partName}</p>
                     </div>
-                    <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-black text-[11px] shrink-0">
+                    <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-black text-xs shrink-0">
                       {usedCount} xe
                     </span>
                   </button>

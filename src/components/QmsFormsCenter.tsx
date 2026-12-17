@@ -1468,9 +1468,9 @@ export default function QmsFormsCenter({
       )}
 
       {/* ==================== HEADER THANH ĐIỀU HÀNH ==================== */}
-      <header className="bg-white border-b border-slate-300 sticky top-0 z-30 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+      <header className="bg-white border-b border-slate-300 sm:sticky sm:top-0 z-30 shadow-xs">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => {
@@ -1480,24 +1480,24 @@ export default function QmsFormsCenter({
                   window.location.href = '/';
                 }
               }}
-              className="p-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+              className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-200 text-slate-700 transition cursor-pointer shrink-0"
               title="Quay lại ứng dụng chính"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
-            <div>
-              <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                Hệ Thống Biểu Mẫu & Tài Liệu Quản Lý Chất Lượng
+            <div className="min-w-0">
+              <h1 className="text-sm sm:text-lg font-black text-slate-900 tracking-tight truncate">
+                Hệ Thống Biểu Mẫu &amp; Tài Liệu Quản Lý Chất Lượng
               </h1>
-              <p className="text-xs font-medium text-slate-500">
+              <p className="text-xs font-medium text-slate-500 truncate">
                 Công ty TNHH Xe điện DK Việt Nhật • Phòng Quản lý chất lượng (QLCL)
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {readOnly && (
-              <span className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
+              <span className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
                 Chỉ xem • Đăng nhập Google để sửa
               </span>
             )}
@@ -1505,40 +1505,28 @@ export default function QmsFormsCenter({
             <button
               type="button"
               onClick={handleCopyLink}
-              className="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              className="min-h-[36px] sm:min-h-0 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
               title="Sao chép đường dẫn trực tiếp: dkqms.cloud/bm"
             >
               {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
               <span>{copiedLink ? 'Đã sao chép' : 'dkqms.cloud/bm'}</span>
             </button>
-
-            {mainTab === 'documents' && (
-              <a
-                href="/docs/P_QLCL/P_QLCL.zip"
-                download="P_QLCL_DKBike_Full.zip"
-                className="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-2xs"
-                title="Tải toàn bộ 30 tệp tài liệu trong thư mục P_QLCL (file ZIP 1.5MB)"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Tải toàn bộ (P_QLCL.zip)</span>
-              </a>
-            )}
           </div>
         </div>
 
-        {/* ==================== 2 TAB CHÍNH CỦA TRANG /BM ==================== */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-1">
+        {/* ==================== 6 TAB CHÍNH CỦA TRANG /BM ==================== */}
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 flex flex-nowrap overflow-x-auto no-scrollbar whitespace-nowrap items-center gap-1.5 border-t border-slate-200 pt-1">
           <button
             type="button"
             onClick={() => setMainTab('forms')}
-            className={`px-3.5 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-2 border-b-2 transition cursor-pointer ${mainTab === 'forms'
+            className={`shrink-0 px-3.5 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-2 border-b-2 transition cursor-pointer ${mainTab === 'forms'
                 ? 'border-indigo-600 text-indigo-700 bg-indigo-50/50'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
           >
-            <FileSpreadsheet className="w-4 h-4" />
+            <FileSpreadsheet className="w-4 h-4 shrink-0" />
             <span>Biểu mẫu</span>
-            <span className={`text-[10px] px-1.5 py-0.5 rounded font-black ${mainTab === 'forms' ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'}`}>
+            <span className={`text-xs px-1.5 py-0.5 rounded font-black ${mainTab === 'forms' ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'}`}>
               {allFormTemplates.length}
             </span>
           </button>
@@ -1546,14 +1534,14 @@ export default function QmsFormsCenter({
           <button
             type="button"
             onClick={() => setMainTab('documents')}
-            className={`px-3.5 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-2 border-b-2 transition cursor-pointer ${mainTab === 'documents'
+            className={`shrink-0 px-3.5 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-2 border-b-2 transition cursor-pointer ${mainTab === 'documents'
                 ? 'border-indigo-600 text-indigo-700 bg-indigo-50/50'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
           >
-            <FolderArchive className="w-4 h-4" />
-            <span>Hồ sơ & Quy trình</span>
-            <span className={`text-[10px] px-1.5 py-0.5 rounded font-black ${mainTab === 'documents' ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'}`}>
+            <FolderArchive className="w-4 h-4 shrink-0" />
+            <span>Hồ sơ &amp; Quy trình</span>
+            <span className={`text-xs px-1.5 py-0.5 rounded font-black ${mainTab === 'documents' ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'}`}>
               {allDocuments.length}
             </span>
           </button>
@@ -1561,14 +1549,14 @@ export default function QmsFormsCenter({
           <button
             type="button"
             onClick={() => setMainTab('5s')}
-            className={`px-3.5 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-2 border-b-2 transition cursor-pointer ${mainTab === '5s'
+            className={`shrink-0 px-3.5 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-2 border-b-2 transition cursor-pointer ${mainTab === '5s'
                 ? 'border-indigo-600 text-indigo-700 bg-indigo-50/50'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
           >
-            <CheckSquare className="w-4 h-4" />
+            <CheckSquare className="w-4 h-4 shrink-0" />
             <span>5S QLCL</span>
-            <span className={`text-[10px] px-1.5 py-0.5 rounded font-black ${mainTab === '5s' ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'}`}>
+            <span className={`text-xs px-1.5 py-0.5 rounded font-black ${mainTab === '5s' ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'}`}>
               14
             </span>
           </button>
@@ -1576,36 +1564,36 @@ export default function QmsFormsCenter({
           <button
             type="button"
             onClick={() => setMainTab('standards')}
-            className={`px-3.5 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-2 border-b-2 transition cursor-pointer ${mainTab === 'standards'
+            className={`shrink-0 px-3.5 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-2 border-b-2 transition cursor-pointer ${mainTab === 'standards'
                 ? 'border-indigo-600 text-indigo-700 bg-indigo-50/50'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
           >
-            <FileText className="w-4 h-4" />
+            <FileText className="w-4 h-4 shrink-0" />
             <span>Tiêu chuẩn</span>
           </button>
 
           <button
             type="button"
             onClick={() => setMainTab('products')}
-            className={`px-3.5 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-2 border-b-2 transition cursor-pointer ${mainTab === 'products'
+            className={`shrink-0 px-3.5 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-2 border-b-2 transition cursor-pointer ${mainTab === 'products'
                 ? 'border-indigo-600 text-indigo-700 bg-indigo-50/50'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
           >
-            <Bike className="w-4 h-4" />
+            <Bike className="w-4 h-4 shrink-0" />
             <span>Sản phẩm</span>
           </button>
 
           <button
             type="button"
             onClick={() => setMainTab('app_qms')}
-            className={`px-3.5 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-2 border-b-2 transition cursor-pointer ${mainTab === 'app_qms'
+            className={`shrink-0 px-3.5 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-2 border-b-2 transition cursor-pointer ${mainTab === 'app_qms'
                 ? 'border-indigo-600 text-indigo-700 bg-indigo-50/50'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
           >
-            <LayoutGrid className="w-4 h-4" />
+            <LayoutGrid className="w-4 h-4 shrink-0" />
             <span>APP QMS</span>
           </button>
         </div>
@@ -1691,11 +1679,11 @@ export default function QmsFormsCenter({
                     value={searchKeyword}
                     onChange={(e) => setSearchKeyword(e.target.value)}
                     placeholder="Tìm mã BM, tên biểu mẫu..."
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-600 focus:bg-white transition"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-lg pl-8 pr-3 py-2 sm:py-1.5 text-base sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-600 focus:bg-white transition"
                   />
                 </div>
 
-                <div className="flex items-center border border-slate-300 rounded-lg p-0.5 bg-slate-100 shrink-0">
+                <div className="hidden md:flex items-center border border-slate-300 rounded-lg p-0.5 bg-slate-100 shrink-0">
                   <button
                     type="button"
                     onClick={() => setViewMode('list')}
@@ -1724,11 +1712,77 @@ export default function QmsFormsCenter({
               </div>
             </div>
 
-            {/* HIỂN THỊ BIỂU MẪU: DANH SÁCH HOẶC THẺ */}
+            {/* HIỂN THỊ BIỂU MẪU: DANH SÁCH HOẶC THẺ (MOBILE LUÔN DẠNG THẺ) */}
             {viewMode === 'list' ? (
-              <div className="bg-white rounded-xl border border-slate-300 overflow-hidden shadow-xs">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse">
+              <>
+                <div className="md:hidden grid grid-cols-1 gap-3">
+                  {filteredForms.map((form) => (
+                    <div
+                      key={`m-form-${form.id}`}
+                      className="bg-white rounded-xl border border-slate-300 p-3.5 shadow-xs space-y-2.5"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-mono text-xs font-black px-2 py-0.5 rounded bg-slate-900 text-white">
+                            {form.code}
+                          </span>
+                          <span className="font-mono text-xs font-bold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
+                            {form.procedureCode}
+                          </span>
+                        </div>
+                        <span className="text-xs font-bold text-slate-600 shrink-0">Lần {form.revision}</span>
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-black text-slate-900 leading-snug">{form.title}</h3>
+                        <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{form.subtitle || form.purpose}</p>
+                        <p className="text-xs text-slate-600 mt-1 font-semibold">{form.department} • {form.effectiveDate}</p>
+                      </div>
+                      <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPreviewForm(form);
+                            setModalMode('interactive');
+                          }}
+                          className="flex-1 min-h-[40px] px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Edit3 className="w-3.5 h-3.5 text-amber-300" />
+                          <span>Điền / Xem</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handlePrintForm(form)}
+                          className="min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          <span>In</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleExportWord(form)}
+                          className="min-h-[40px] px-3 py-2 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>Word</span>
+                        </button>
+                        {!readOnly && (
+                          <button
+                            type="button"
+                            onClick={() => setEditingTemplate(JSON.parse(JSON.stringify(form)))}
+                            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-amber-300 bg-amber-50 text-amber-800 cursor-pointer"
+                            title="Sửa cấu trúc mẫu này"
+                          >
+                            <Sliders className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="hidden md:block bg-white rounded-xl border border-slate-300 overflow-hidden shadow-xs">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs border-collapse">
                     <thead>
                       <tr className="bg-slate-100 border-b border-slate-300 text-slate-700 font-bold uppercase tracking-wider text-[11px]">
                         <th className="py-3 px-3 text-center w-12 border-r border-slate-200">STT</th>
@@ -1818,6 +1872,7 @@ export default function QmsFormsCenter({
                   </table>
                 </div>
               </div>
+              </>
             ) : (
               /* DẠNG THẺ GRID */
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2002,11 +2057,11 @@ export default function QmsFormsCenter({
                     value={docSearchKeyword}
                     onChange={(e) => setDocSearchKeyword(e.target.value)}
                     placeholder="Tìm tên tài liệu, mã quy trình..."
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-600 focus:bg-white transition"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-lg pl-8 pr-3 py-2 sm:py-1.5 text-base sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-600 focus:bg-white transition"
                   />
                 </div>
 
-                <div className="flex items-center border border-slate-300 rounded-lg p-0.5 bg-slate-100 shrink-0">
+                <div className="hidden md:flex items-center border border-slate-300 rounded-lg p-0.5 bg-slate-100 shrink-0">
                   <button
                     type="button"
                     onClick={() => setDocViewMode('list')}
@@ -2035,11 +2090,76 @@ export default function QmsFormsCenter({
               </div>
             </div>
 
-            {/* DANH SÁCH HOẶC THẺ TÀI LIỆU */}
+            {/* DANH SÁCH HOẶC THẺ TÀI LIỆU (MOBILE LUÔN DẠNG THẺ) */}
             {docViewMode === 'list' ? (
-              <div className="bg-white rounded-xl border border-slate-300 overflow-hidden shadow-xs">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse">
+              <>
+                <div className="md:hidden grid grid-cols-1 gap-3">
+                  {filteredDocs.map((doc) => (
+                    <div
+                      key={`m-doc-${doc.id}`}
+                      className="bg-white rounded-xl border border-slate-300 p-3.5 shadow-xs space-y-2.5"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-mono text-xs font-black px-2 py-0.5 rounded bg-slate-900 text-white">
+                            {doc.code || 'DOCX'}
+                          </span>
+                          {customDocumentsMap[doc.id] && (
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
+                              Đã sửa
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-xs font-mono font-bold text-slate-600 shrink-0">{doc.fileSizeKB} KB</span>
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-black text-slate-900 leading-snug">{doc.title}</h3>
+                        <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{doc.summary}</p>
+                        <p className="text-xs text-slate-600 mt-1 font-semibold">{doc.categoryName}</p>
+                      </div>
+                      <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openDocPreview(doc, 'file')}
+                          className="flex-1 min-h-[40px] px-3 py-2 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-800 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>Xem trực tiếp</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openDocPreview(doc, 'summary')}
+                          className="min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>Tóm tắt</span>
+                        </button>
+                        {!readOnly && (
+                          <button
+                            type="button"
+                            onClick={() => setEditingDoc(JSON.parse(JSON.stringify(doc)))}
+                            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-amber-300 bg-amber-50 text-amber-800 cursor-pointer"
+                            title="Sửa"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                        )}
+                        <a
+                          href={encodeURI(`/docs/P_QLCL/${doc.relPath}`)}
+                          download={doc.fileName}
+                          className="min-h-[40px] px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Tải</span>
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="hidden md:block bg-white rounded-xl border border-slate-300 overflow-hidden shadow-xs">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs border-collapse">
                     <thead>
                       <tr className="bg-slate-100 border-b border-slate-300 text-slate-700 font-bold uppercase tracking-wider text-[11px]">
                         <th className="py-3 px-3 text-center w-12 border-r border-slate-200">STT</th>
@@ -2128,6 +2248,7 @@ export default function QmsFormsCenter({
                   </table>
                 </div>
               </div>
+              </>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {filteredDocs.map((doc) => (
@@ -2220,15 +2341,15 @@ export default function QmsFormsCenter({
           MODAL XEM & ĐIỀN TRỰC TIẾP BIỂU MẪU CHUẨN A4 (TAB 1)
           ========================================================================= */}
       {previewForm && (
-        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className={`bg-slate-200 border border-slate-400 rounded-xl ${previewForm.orientation === 'landscape' ? 'max-w-6xl' : 'max-w-4xl'} w-full max-h-[96vh] flex flex-col shadow-2xl overflow-hidden`}>
+        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+          <div className={`bg-slate-200 border border-slate-400 rounded-t-2xl sm:rounded-2xl ${previewForm.orientation === 'landscape' ? 'max-w-6xl' : 'max-w-4xl'} w-full max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden`}>
             {/* Modal Header & Thanh công cụ thao tác */}
-            <div className="bg-white px-4 py-2.5 border-b border-slate-300 flex flex-wrap justify-between items-center gap-2 shrink-0">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-black px-2 py-0.5 rounded bg-indigo-600 text-white">
+            <div className="bg-white px-3 sm:px-4 py-2.5 border-b border-slate-300 flex flex-wrap justify-between items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
+                <span className="font-mono text-xs font-black px-2 py-0.5 rounded bg-indigo-600 text-white shrink-0">
                   {previewForm.code}
                 </span>
-                <h3 className="font-black text-xs sm:text-sm text-slate-900 truncate max-w-xs sm:max-w-md">
+                <h3 className="font-black text-xs sm:text-sm text-slate-900 truncate max-w-[200px] sm:max-w-md">
                   {previewForm.title}
                 </h3>
               </div>
@@ -2239,7 +2360,7 @@ export default function QmsFormsCenter({
                   <button
                     type="button"
                     onClick={() => setModalMode('interactive')}
-                    className={`px-2 py-1 rounded text-xs font-bold transition cursor-pointer flex items-center gap-1 ${modalMode === 'interactive' ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-700 hover:text-black'
+                    className={`min-h-[36px] sm:min-h-0 px-2 py-1 rounded text-xs font-bold transition cursor-pointer flex items-center gap-1 ${modalMode === 'interactive' ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-700 hover:text-black'
                       }`}
                   >
                     <Edit3 className="w-3 h-3" />
@@ -2248,7 +2369,7 @@ export default function QmsFormsCenter({
                   <button
                     type="button"
                     onClick={() => setModalMode('clean')}
-                    className={`px-2 py-1 rounded text-xs font-bold transition cursor-pointer flex items-center gap-1 ${modalMode === 'clean' ? 'bg-slate-900 text-white shadow-2xs' : 'text-slate-700 hover:text-black'
+                    className={`min-h-[36px] sm:min-h-0 px-2 py-1 rounded text-xs font-bold transition cursor-pointer flex items-center gap-1 ${modalMode === 'clean' ? 'bg-slate-900 text-white shadow-2xs' : 'text-slate-700 hover:text-black'
                       }`}
                   >
                     <Eye className="w-3 h-3" />
@@ -2261,7 +2382,7 @@ export default function QmsFormsCenter({
                   <button
                     type="button"
                     onClick={handleSaveFilledData}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer shadow-2xs"
+                    className="min-h-[36px] sm:min-h-0 bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer shadow-2xs"
                     title="Lưu dữ liệu anh vừa nhập vào bộ nhớ hệ thống"
                   >
                     <Save className="w-3.5 h-3.5" />
@@ -2274,7 +2395,7 @@ export default function QmsFormsCenter({
                   <button
                     type="button"
                     onClick={handleResetFilledData}
-                    className="bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 px-2 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                    className="min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 justify-center bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 px-2 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer"
                     title="Xóa trắng để điền lại"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -2285,7 +2406,7 @@ export default function QmsFormsCenter({
                 <button
                   type="button"
                   onClick={() => handlePrintForm(previewForm)}
-                  className="bg-slate-900 hover:bg-slate-800 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer shadow-2xs"
+                  className="min-h-[36px] sm:min-h-0 bg-slate-900 hover:bg-slate-800 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer shadow-2xs"
                   title="In trực tiếp A4 hoặc Lưu file PDF"
                 >
                   <Printer className="w-3.5 h-3.5" />
@@ -2296,7 +2417,7 @@ export default function QmsFormsCenter({
                 <button
                   type="button"
                   onClick={() => handleExportWord(previewForm)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer shadow-2xs"
+                  className="min-h-[36px] sm:min-h-0 bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer shadow-2xs"
                   title="Tải file Word (.doc) chứa nội dung đã điền"
                 >
                   <FileText className="w-3.5 h-3.5" />
@@ -2308,7 +2429,7 @@ export default function QmsFormsCenter({
                   <button
                     type="button"
                     onClick={() => setEditingTemplate(JSON.parse(JSON.stringify(previewForm)))}
-                    className="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-2 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                    className="min-h-[36px] sm:min-h-0 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-2 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer"
                     title="Sửa cấu trúc mẫu: thêm bớt dòng, cột, quy trình"
                   >
                     <Sliders className="w-3.5 h-3.5" />
@@ -2320,7 +2441,7 @@ export default function QmsFormsCenter({
                 <button
                   type="button"
                   onClick={() => setPreviewForm(null)}
-                  className="text-slate-400 hover:text-slate-800 p-1 hover:bg-slate-100 rounded transition font-bold cursor-pointer ml-1"
+                  className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 flex items-center justify-center text-slate-400 hover:text-slate-800 p-1 hover:bg-slate-100 rounded transition font-bold cursor-pointer ml-1"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -2328,10 +2449,10 @@ export default function QmsFormsCenter({
             </div>
 
             {/* Modal Body - Tờ Giấy In A4 Nổi Bật (Có thể gõ trực tiếp) */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-200 select-text">
+            <div className="flex-1 overflow-y-auto p-2.5 sm:p-8 bg-slate-200 select-text">
               <div
                 id="qms-form-printable-document"
-                className={`bg-white text-slate-900 border border-slate-300 shadow-xl p-5 sm:p-8 mx-auto ${previewForm.orientation === 'landscape' ? 'max-w-[1060px]' : 'max-w-3xl'} font-serif text-[12px] leading-relaxed`}
+                className={`bg-white text-slate-900 border border-slate-300 shadow-xl p-3.5 sm:p-8 mx-auto ${previewForm.orientation === 'landscape' ? 'max-w-[1060px]' : 'max-w-3xl'} font-serif text-[12px] leading-relaxed`}
                 style={{ width: '100%', minHeight: previewForm.orientation === 'landscape' ? '185mm' : '270mm' }}
               >
                 {/* Header Tiêu Chuẩn Doanh Nghiệp 2 Bên Đều Nhau (50% - 50%) */}
@@ -2382,7 +2503,7 @@ export default function QmsFormsCenter({
                 </div>
 
                 {/* Danh mục các trường thông tin chung */}
-                <div className={`info-grid grid ${previewForm.fieldsColumns === 3 ? 'grid-cols-1 sm:grid-cols-3 gap-x-4 text-[11px]' : 'grid-cols-2 gap-x-6 text-[11.5px]'} gap-y-1.5 mb-3 font-sans`}>
+                <div className={`info-grid grid ${previewForm.fieldsColumns === 3 ? 'grid-cols-1 sm:grid-cols-3 gap-x-4 text-[11px]' : 'grid-cols-1 sm:grid-cols-2 gap-x-6 text-[11.5px]'} gap-y-1.5 mb-3 font-sans`}>
                   {previewForm.fields.map((f, fIdx) => {
                     const val = currentFilledData.fields[f.label] || '';
                     return (
@@ -2399,7 +2520,7 @@ export default function QmsFormsCenter({
                               }));
                             }}
                             placeholder="Nhập thông tin..."
-                            className="flex-1 min-w-0 text-right text-slate-900 font-bold bg-indigo-50/20 hover:bg-indigo-50/40 focus:bg-white focus:outline-none px-1 rounded transition text-xs border border-transparent focus:border-indigo-400"
+                            className="flex-1 min-w-0 text-right text-slate-900 font-bold bg-indigo-50/20 hover:bg-indigo-50/40 focus:bg-white focus:outline-none px-1 rounded transition text-base sm:text-xs border border-transparent focus:border-indigo-400"
                           />
                         ) : (
                           <span className="text-slate-900 font-bold text-right break-words whitespace-pre-wrap">
@@ -2453,7 +2574,8 @@ export default function QmsFormsCenter({
                       <h4 className="section-title text-[11.5px] font-bold text-black uppercase mb-1.5">
                         {tbl.title}
                       </h4>
-                      <table className={`qms-table w-full border-collapse border border-black ${hasColWidths ? 'table-fixed' : ''} ${previewForm.orientation === 'landscape' ? 'text-[10px]' : tbl.headers.length >= 9 ? 'text-[9.5px]' : 'text-[11px]'}`}>
+                      <div className="overflow-x-auto">
+                      <table className={`qms-table w-full min-w-[540px] sm:min-w-0 border-collapse border border-black ${hasColWidths ? 'table-fixed' : ''} ${previewForm.orientation === 'landscape' ? 'text-[10px]' : tbl.headers.length >= 9 ? 'text-[9.5px]' : 'text-[11px]'}`}>
                         {hasColWidths && (
                           <colgroup>
                             {tbl.colWidths!.map((w, wIdx) => (
@@ -2557,7 +2679,7 @@ export default function QmsFormsCenter({
                                           }));
                                         }}
                                         placeholder={tbl.headers.length >= 9 ? '' : 'Gõ nội dung...'}
-                                        className="w-full text-slate-900 font-bold bg-indigo-50/20 hover:bg-indigo-50/40 focus:bg-white focus:outline-none p-1 rounded transition text-xs border border-transparent focus:border-indigo-400 resize-none leading-snug"
+                                        className="w-full text-slate-900 font-bold bg-indigo-50/20 hover:bg-indigo-50/40 focus:bg-white focus:outline-none p-1 rounded transition text-base sm:text-xs border border-transparent focus:border-indigo-400 resize-none leading-snug"
                                       />
                                     ) : (
                                       /* Chế độ xem in A4 hoặc nội dung chữ cố định */
@@ -2574,6 +2696,7 @@ export default function QmsFormsCenter({
                           ))}
                         </tbody>
                       </table>
+                      </div>
                     </div>
                   );
                 })}
@@ -2702,14 +2825,14 @@ export default function QmsFormsCenter({
             </div>
 
             {/* Modal Footer */}
-            <div className="bg-white px-4 py-2.5 border-t border-slate-300 flex justify-between items-center text-xs">
-              <span className="text-slate-500 text-[11px] font-medium">
+            <div className="bg-white px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] border-t border-slate-300 flex justify-between items-center gap-2 text-xs shrink-0">
+              <span className="hidden sm:inline text-slate-500 text-xs font-medium">
                 Biểu mẫu quản lý chất lượng ISO 9001:2015 • Công ty TNHH Xe điện DK Việt Nhật
               </span>
               <button
                 type="button"
                 onClick={() => setPreviewForm(null)}
-                className="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg transition cursor-pointer shadow-2xs"
+                className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg transition cursor-pointer shadow-2xs"
               >
                 Đóng
               </button>
@@ -2722,31 +2845,31 @@ export default function QmsFormsCenter({
           MODAL SỬA CẤU TRÚC MẪU (TEMPLATE EDITOR)
           ========================================================================= */}
       {editingTemplate && (
-        <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-          <div className="bg-white border border-slate-300 rounded-xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 overflow-y-auto">
+          <div className="bg-white border border-slate-300 rounded-t-2xl sm:rounded-2xl max-w-3xl w-full max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
             {/* Modal Header */}
-            <div className="bg-slate-900 text-white px-5 py-3 border-b border-slate-800 flex justify-between items-center shrink-0">
-              <div className="flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-amber-300" />
-                <h3 className="font-black text-sm">
+            <div className="bg-slate-900 text-white px-4 sm:px-5 py-3 border-b border-slate-800 flex justify-between items-center shrink-0">
+              <div className="flex items-center gap-2 min-w-0 pr-2">
+                <Sliders className="w-4 h-4 text-amber-300 shrink-0" />
+                <h3 className="font-black text-sm truncate">
                   Chỉnh Sửa Cấu Trúc Biểu Mẫu: <span className="text-amber-300 font-mono">{editingTemplate.code}</span>
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingTemplate(null)}
-                className="text-slate-400 hover:text-white p-1 hover:bg-slate-800 rounded transition font-bold cursor-pointer"
+                className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 flex items-center justify-center text-slate-400 hover:text-white p-1 hover:bg-slate-800 rounded transition font-bold cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Thanh Tab các nhóm thông tin cần sửa */}
-            <div className="bg-slate-100 px-5 pt-2 flex items-center gap-2 border-b border-slate-300 overflow-x-auto text-xs">
+            <div className="bg-slate-100 px-3 sm:px-5 pt-2 flex flex-nowrap items-center gap-2 border-b border-slate-300 overflow-x-auto no-scrollbar whitespace-nowrap text-xs shrink-0">
               <button
                 type="button"
                 onClick={() => setEditorActiveTab('general')}
-                className={`px-3 py-2 font-bold border-b-2 transition cursor-pointer ${editorActiveTab === 'general' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-black'
+                className={`shrink-0 px-3 py-2 font-bold border-b-2 transition cursor-pointer ${editorActiveTab === 'general' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-black'
                   }`}
               >
                 1. Thông tin chung
@@ -2754,7 +2877,7 @@ export default function QmsFormsCenter({
               <button
                 type="button"
                 onClick={() => setEditorActiveTab('fields')}
-                className={`px-3 py-2 font-bold border-b-2 transition cursor-pointer ${editorActiveTab === 'fields' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-black'
+                className={`shrink-0 px-3 py-2 font-bold border-b-2 transition cursor-pointer ${editorActiveTab === 'fields' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-black'
                   }`}
               >
                 2. Các trường thông tin ({editingTemplate.fields.length})
@@ -2762,7 +2885,7 @@ export default function QmsFormsCenter({
               <button
                 type="button"
                 onClick={() => setEditorActiveTab('tables')}
-                className={`px-3 py-2 font-bold border-b-2 transition cursor-pointer ${editorActiveTab === 'tables' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-black'
+                className={`shrink-0 px-3 py-2 font-bold border-b-2 transition cursor-pointer ${editorActiveTab === 'tables' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-black'
                   }`}
               >
                 3. Bảng biểu kiểm tra
@@ -2770,15 +2893,15 @@ export default function QmsFormsCenter({
               <button
                 type="button"
                 onClick={() => setEditorActiveTab('conclusions')}
-                className={`px-3 py-2 font-bold border-b-2 transition cursor-pointer ${editorActiveTab === 'conclusions' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-black'
+                className={`shrink-0 px-3 py-2 font-bold border-b-2 transition cursor-pointer ${editorActiveTab === 'conclusions' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-black'
                   }`}
               >
-                4. Kết luận & Phán quyết
+                4. Kết luận &amp; Phán quyết
               </button>
             </div>
 
             {/* Form Body */}
-            <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1">
+            <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs flex-1 [&_input]:text-base sm:[&_input]:text-sm [&_select]:text-base sm:[&_select]:text-sm [&_textarea]:text-base sm:[&_textarea]:text-sm">
               {/* TAB 1: THÔNG TIN CHUNG */}
               {editorActiveTab === 'general' && (
                 <div className="space-y-3">
@@ -2792,7 +2915,7 @@ export default function QmsFormsCenter({
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="font-bold text-slate-700 block mb-1">Mã biểu mẫu:</label>
                       <input
@@ -2813,7 +2936,7 @@ export default function QmsFormsCenter({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="font-bold text-slate-700 block mb-1">Lần ban hành:</label>
                       <input
@@ -3053,32 +3176,32 @@ export default function QmsFormsCenter({
             </div>
 
             {/* Modal Footer */}
-            <div className="bg-slate-100 px-5 py-3 border-t border-slate-300 flex justify-between items-center text-xs">
+            <div className="bg-white sm:bg-slate-100 px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-300 flex flex-wrap justify-between items-center gap-2 text-xs shrink-0">
               <button
                 type="button"
                 onClick={() => handleResetToFactoryTemplate(editingTemplate.id)}
-                className="text-rose-700 hover:text-rose-900 font-bold flex items-center gap-1 cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 text-rose-700 hover:text-rose-900 font-bold flex items-center gap-1 cursor-pointer"
                 title="Khôi phục mẫu về chuẩn gốc DKBike ban đầu"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Khôi phục mẫu gốc DKBike</span>
+                <span>Khôi phục mẫu gốc</span>
               </button>
 
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setEditingTemplate(null)}
-                  className="px-3.5 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold rounded-lg transition cursor-pointer"
+                  className="min-h-[40px] sm:min-h-0 px-3.5 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold rounded-lg transition cursor-pointer"
                 >
                   Hủy
                 </button>
                 <button
                   type="button"
                   onClick={() => handleSaveCustomTemplate(editingTemplate)}
-                  className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition cursor-pointer shadow-2xs flex items-center gap-1.5"
+                  className="min-h-[40px] sm:min-h-0 px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition cursor-pointer shadow-2xs flex items-center gap-1.5"
                 >
                   <Save className="w-3.5 h-3.5" />
-                  <span>Lưu cấu trúc mẫu mới</span>
+                  <span>Lưu cấu trúc mẫu</span>
                 </button>
               </div>
             </div>
@@ -3090,14 +3213,14 @@ export default function QmsFormsCenter({
           MODAL XEM CHI TIẾT & XEM TRỰC TIẾP TÀI LIỆU P-QLCL (TAB 2)
           ========================================================================= */}
       {previewDoc && (
-        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className={`bg-white border border-slate-300 rounded-xl w-full flex flex-col shadow-xl overflow-hidden transition-all ${docPreviewMode === 'file' ? 'max-w-5xl h-[92vh]' : 'max-w-2xl max-h-[90vh]'}`}>
-            <div className="bg-slate-100 px-4 py-3 border-b border-slate-300 flex flex-wrap justify-between items-center gap-2 shrink-0">
-              <div className="flex items-center gap-2 min-w-0">
+        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+          <div className={`bg-white border border-slate-300 rounded-t-2xl sm:rounded-2xl w-full flex flex-col shadow-xl overflow-hidden transition-all ${docPreviewMode === 'file' ? 'max-w-5xl h-[92dvh]' : 'max-w-2xl max-h-[92dvh]'}`}>
+            <div className="bg-slate-100 px-3.5 sm:px-4 py-3 border-b border-slate-300 flex flex-wrap justify-between items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
                 <span className="font-mono text-xs font-black px-2 py-0.5 rounded bg-slate-900 text-white shrink-0">
                   {previewDoc.code || 'DOCX'}
                 </span>
-                <h3 className="font-black text-sm text-slate-900 truncate max-w-md">
+                <h3 className="font-black text-sm text-slate-900 truncate max-w-[200px] sm:max-w-md">
                   {previewDoc.title}
                 </h3>
               </div>
@@ -3108,7 +3231,7 @@ export default function QmsFormsCenter({
                   <button
                     type="button"
                     onClick={() => setDocPreviewMode('summary')}
-                    className={`px-2.5 py-1 rounded-md text-xs font-bold transition flex items-center gap-1 cursor-pointer ${docPreviewMode === 'summary'
+                    className={`min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded-md text-xs font-bold transition flex items-center gap-1 cursor-pointer ${docPreviewMode === 'summary'
                         ? 'bg-white text-slate-900 shadow-2xs'
                         : 'text-slate-600 hover:text-slate-900'
                       }`}
@@ -3119,7 +3242,7 @@ export default function QmsFormsCenter({
                   <button
                     type="button"
                     onClick={() => setDocPreviewMode('file')}
-                    className={`px-2.5 py-1 rounded-md text-xs font-bold transition flex items-center gap-1 cursor-pointer ${docPreviewMode === 'file'
+                    className={`min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded-md text-xs font-bold transition flex items-center gap-1 cursor-pointer ${docPreviewMode === 'file'
                         ? 'bg-indigo-600 text-white shadow-2xs'
                         : 'text-slate-600 hover:text-slate-900'
                       }`}
@@ -3133,7 +3256,7 @@ export default function QmsFormsCenter({
                   <button
                     type="button"
                     onClick={() => setEditingDoc(JSON.parse(JSON.stringify(previewDoc)))}
-                    className="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                    className="min-h-[36px] sm:min-h-0 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer"
                     title="Chỉnh sửa tiêu đề & nội dung tóm tắt tài liệu này ngay tại web"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
@@ -3143,7 +3266,7 @@ export default function QmsFormsCenter({
                 <a
                   href={encodeURI(`/docs/P_QLCL/${previewDoc.relPath}`)}
                   download={previewDoc.fileName}
-                  className="bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-2xs"
+                  className="min-h-[36px] sm:min-h-0 bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-2xs"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Tải file gốc</span>
@@ -3151,7 +3274,7 @@ export default function QmsFormsCenter({
                 <button
                   type="button"
                   onClick={() => setPreviewDoc(null)}
-                  className="text-slate-400 hover:text-slate-700 p-1 hover:bg-slate-200 rounded transition font-bold cursor-pointer"
+                  className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 flex items-center justify-center text-slate-400 hover:text-slate-700 p-1 hover:bg-slate-200 rounded transition font-bold cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -3159,8 +3282,8 @@ export default function QmsFormsCenter({
             </div>
 
             {docPreviewMode === 'summary' ? (
-              <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1">
-                <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
+              <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs flex-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
                   <div>
                     <span className="text-slate-500 block">Chuyên mục:</span>
                     <span className="font-bold text-slate-800">{previewDoc.categoryName}</span>
@@ -3243,8 +3366,8 @@ export default function QmsFormsCenter({
               </div>
             )}
 
-            <div className="bg-slate-100 px-4 py-2.5 border-t border-slate-300 flex justify-between items-center text-xs shrink-0">
-              <span className="text-slate-500 text-[11px] font-medium truncate pr-3">
+            <div className="bg-white sm:bg-slate-100 px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] border-t border-slate-300 flex justify-between items-center text-xs shrink-0">
+              <span className="text-slate-500 text-xs font-medium truncate pr-3">
                 {docPreviewMode === 'file'
                   ? `Đang xem trực tiếp tệp gốc: ${previewDoc.fileName} (${previewDoc.fileSizeKB} KB)`
                   : 'Tài liệu lưu trữ chính thức • Thư mục P_QLCL DKBike'}
@@ -3252,7 +3375,7 @@ export default function QmsFormsCenter({
               <button
                 type="button"
                 onClick={() => setPreviewDoc(null)}
-                className="px-3.5 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-lg transition cursor-pointer shrink-0"
+                className="min-h-[40px] sm:min-h-0 px-3.5 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-lg transition cursor-pointer shrink-0"
               >
                 Đóng
               </button>
@@ -3265,27 +3388,27 @@ export default function QmsFormsCenter({
           MODAL CHỈNH SỬA TIÊU ĐỀ & NỘI DUNG HỒ SƠ QUY TRÌNH (TAB 2)
           ========================================================================= */}
       {editingDoc && (
-        <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-          <div className="bg-white border border-slate-300 rounded-xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 overflow-y-auto">
+          <div className="bg-white border border-slate-300 rounded-t-2xl sm:rounded-2xl max-w-3xl w-full max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
             {/* Modal Header */}
-            <div className="bg-slate-900 text-white px-5 py-3 border-b border-slate-800 flex justify-between items-center shrink-0">
-              <div className="flex items-center gap-2">
-                <Edit3 className="w-4 h-4 text-amber-300" />
-                <h3 className="font-black text-sm">
+            <div className="bg-slate-900 text-white px-4 sm:px-5 py-3 border-b border-slate-800 flex justify-between items-center shrink-0">
+              <div className="flex items-center gap-2 min-w-0 pr-2">
+                <Edit3 className="w-4 h-4 text-amber-300 shrink-0" />
+                <h3 className="font-black text-sm truncate">
                   Chỉnh Sửa Hồ Sơ / Quy Trình: <span className="text-amber-300 font-mono">{editingDoc.code || 'DOCX'}</span>
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingDoc(null)}
-                className="text-slate-400 hover:text-white p-1 hover:bg-slate-800 rounded transition font-bold cursor-pointer"
+                className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 flex items-center justify-center text-slate-400 hover:text-white p-1 hover:bg-slate-800 rounded transition font-bold cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Body */}
-            <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1">
+            <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs flex-1 [&_input]:text-base sm:[&_input]:text-sm [&_select]:text-base sm:[&_select]:text-sm [&_textarea]:text-base sm:[&_textarea]:text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-bold text-slate-700 block mb-1">Mã Tài Liệu / Quy Trình:</label>
@@ -3418,11 +3541,11 @@ export default function QmsFormsCenter({
             </div>
 
             {/* Footer */}
-            <div className="bg-slate-100 px-5 py-3 border-t border-slate-300 flex justify-between items-center text-xs">
+            <div className="bg-white sm:bg-slate-100 px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-300 flex flex-wrap justify-between items-center gap-2 text-xs shrink-0">
               <button
                 type="button"
                 onClick={() => handleResetDocToDefault(editingDoc.id)}
-                className="text-rose-700 hover:text-rose-900 font-bold flex items-center gap-1 cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 text-rose-700 hover:text-rose-900 font-bold flex items-center gap-1 cursor-pointer"
                 title="Khôi phục tiêu đề & nội dung gốc ban đầu"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -3433,14 +3556,14 @@ export default function QmsFormsCenter({
                 <button
                   type="button"
                   onClick={() => setEditingDoc(null)}
-                  className="px-3.5 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold rounded-lg transition cursor-pointer"
+                  className="min-h-[40px] sm:min-h-0 px-3.5 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold rounded-lg transition cursor-pointer"
                 >
                   Hủy
                 </button>
                 <button
                   type="button"
                   onClick={() => handleSaveCustomDoc(editingDoc)}
-                  className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition cursor-pointer shadow-2xs flex items-center gap-1.5"
+                  className="min-h-[40px] sm:min-h-0 px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition cursor-pointer shadow-2xs flex items-center gap-1.5"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>Lưu thay đổi</span>

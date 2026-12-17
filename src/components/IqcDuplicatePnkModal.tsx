@@ -113,32 +113,32 @@ export default function IqcDuplicatePnkModal({
 
   return (
     <div
-      className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5"
+      className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-white rounded-2xl shadow-2xl max-w-6xl w-full flex flex-col max-h-[88vh] border border-slate-200 overflow-hidden">
-        <div className="bg-[#0f172a] px-5 py-3.5 text-white flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className={`p-2 rounded-lg text-white ${entries.length > 0 ? 'bg-amber-600' : 'bg-emerald-600'}`}>
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-w-6xl w-full flex flex-col max-h-[92dvh] border border-slate-200 overflow-hidden">
+        <div className="bg-[#0f172a] px-4 sm:px-5 py-3.5 text-white flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className={`p-2 rounded-lg text-white shrink-0 ${entries.length > 0 ? 'bg-amber-600' : 'bg-emerald-600'}`}>
               {entries.length > 0 ? <AlertTriangle className="w-5 h-5" /> : <CheckCircle2 className="w-5 h-5" />}
             </div>
-            <div>
-              <div className="text-[10px] font-bold text-amber-300 uppercase tracking-widest font-mono">
-                DKBike QLCL • Rà Soát Trùng Mã PNK Trên Phiếu IQC
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold text-amber-300 uppercase tracking-wider font-mono truncate">
+                DKBike QLCL • Rà Soát Trùng Mã PNK IQC
               </div>
-              <h3 className="text-sm font-extrabold text-white">
-                Đối chiếu phiếu chưa có chi tiết (0 dòng) với phiếu đã nhập chi tiết theo Mã PNK
+              <h3 className="text-sm font-extrabold text-white leading-snug">
+                Đối chiếu phiếu chưa có chi tiết (0 dòng) với phiếu đã nhập chi tiết
               </h3>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-white bg-slate-800 p-1.5 rounded-full cursor-pointer transition"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-300 hover:text-white bg-slate-800 p-1.5 rounded-full cursor-pointer transition shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
@@ -193,14 +193,14 @@ export default function IqcDuplicatePnkModal({
                   Bỏ chọn hết
                 </button>
               </div>
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <div className="relative w-full sm:w-56">
+                <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Tìm mã PNK, NCC, nội dung..."
-                  className="pl-7 pr-2.5 py-1 text-xs bg-white border border-slate-200 rounded-lg w-56 focus:outline-none focus:border-indigo-500"
+                  className="pl-8 pr-2.5 py-2 sm:py-1.5 text-base sm:text-sm bg-white border border-slate-200 rounded-lg w-full focus:outline-none focus:border-indigo-500"
                 />
               </div>
             </div>
@@ -219,8 +219,72 @@ export default function IqcDuplicatePnkModal({
               </p>
             </div>
           ) : (
-            <div className="border border-slate-200 rounded-xl overflow-hidden">
-              <table className="w-full text-left border-collapse text-[11px]">
+            <>
+              {/* Mobile Touch Cards (<768px) */}
+              <div className="md:hidden space-y-2.5">
+                {filtered.map((entry) => {
+                  const m = entry.missingRecord;
+                  const checked = selectedSet.has(m.id);
+                  return (
+                    <div
+                      key={`m-${m.id}`}
+                      onClick={() => toggleId(m.id)}
+                      className={`rounded-xl border-2 p-3 space-y-2 cursor-pointer transition ${
+                        checked ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-white'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+                        <label className="flex items-center gap-2.5 cursor-pointer" onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleId(m.id)}
+                            className="w-5 h-5 rounded border-slate-300 accent-rose-600 cursor-pointer"
+                          />
+                          <span className="font-mono font-black text-indigo-800 text-sm">{entry.pnk}</span>
+                        </label>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-xs font-bold border ${
+                            entry.sameSupplier
+                              ? 'bg-rose-50 text-rose-700 border-rose-200'
+                              : 'bg-amber-50 text-amber-800 border-amber-200'
+                          }`}
+                        >
+                          {entry.sameSupplier ? 'Trùng PNK + NCC' : 'Khác NCC'}
+                        </span>
+                      </div>
+
+                      <div className="bg-rose-50/50 border border-rose-200 rounded-lg p-2.5 space-y-0.5">
+                        <div className="text-xs font-extrabold text-rose-800">Phiếu 0 dòng (đề xuất xóa):</div>
+                        <div className="font-mono text-xs text-slate-600">
+                          {m.id} • {m.date || '(trống)'} • SL: {m.totalQty}
+                        </div>
+                        <div className="text-sm font-bold text-slate-900">{m.supplierName || '—'}</div>
+                        <div className="text-xs text-slate-600 line-clamp-2">{m.content || '—'}</div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        {entry.matchedDetailedRecords.map((det) => (
+                          <div key={det.id} className="bg-emerald-50/60 border border-emerald-200 rounded-lg p-2.5 space-y-0.5">
+                            <div className="text-xs font-extrabold text-emerald-800">
+                              Phiếu giữ lại ({det.items?.length || 0} dòng LK):
+                            </div>
+                            <div className="font-mono text-xs text-emerald-900">
+                              {det.id} • {det.date || '(trống)'} • SL: {det.totalQty}
+                            </div>
+                            <div className="text-sm font-bold text-slate-900">{det.supplierName || '—'}</div>
+                            <div className="text-xs text-slate-600 line-clamp-1">{det.content || '—'}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table (md and up) */}
+              <div className="hidden md:block border border-slate-200 rounded-xl overflow-x-auto">
+                <table className="w-full text-left border-collapse text-[11px]">
                 <thead className="bg-slate-100 text-slate-600 text-[10px] uppercase sticky top-0 z-10">
                   <tr>
                     <th className="p-2 w-8 text-center">Chọn</th>
@@ -278,19 +342,20 @@ export default function IqcDuplicatePnkModal({
                   })}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           )}
         </div>
 
-        <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
-          <div className="text-[11px] text-slate-500">
+        <div className="px-4 sm:px-5 py-3 bg-white sm:bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
+          <div className="text-xs text-slate-500">
             Chỉ xóa các phiếu <b>0 dòng</b> anh đánh dấu chọn; toàn bộ phiếu đã có chi tiết được giữ nguyên 100%.
           </div>
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
+              className="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm sm:text-xs font-bold cursor-pointer"
             >
               Đóng
             </button>
@@ -308,10 +373,10 @@ export default function IqcDuplicatePnkModal({
                     onClose();
                   }
                 }}
-                className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-extrabold cursor-pointer flex items-center gap-1.5 shadow-sm"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-sm sm:text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5 shadow-sm"
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                Xóa {selectedIds.length} phiếu 0 dòng bị trùng
+                <Trash2 className="w-4 h-4 shrink-0" />
+                <span>Xóa {selectedIds.length} phiếu trùng</span>
               </button>
             )}
           </div>

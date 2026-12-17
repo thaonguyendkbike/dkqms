@@ -2731,6 +2731,7 @@ export default function QualityInspectionRecords({
   const [editAuditDragOver, setEditAuditDragOver] = useState(false);
 
   const [supplierAuditViewMode, setSupplierAuditViewMode] = useState<'grid' | 'list'>('grid');
+  const [sqcCurrentPage, setSqcCurrentPage] = useState<number>(1);
   const [selectedSupplierAuditForDetail, setSelectedSupplierAuditForDetail] = useState<SupplierProductionAudit | null>(null);
 
   const handleOpenEditSupplierAuditModal = (aud: SupplierProductionAudit) => {
@@ -4524,6 +4525,7 @@ export default function QualityInspectionRecords({
   const [handoverFilterDate, setHandoverFilterDate] = useState('All');
   const [handoverFilterModel, setHandoverFilterModel] = useState('All');
   const [handoverSearch, setHandoverSearch] = useState('');
+  const [handoverCurrentPage, setHandoverCurrentPage] = useState(1);
   const [handoverScannedList, setHandoverScannedList] = useState<Array<{
     id: string;
     serialNo: string;
@@ -5080,6 +5082,8 @@ export default function QualityInspectionRecords({
   });
   const [newIqcImageUrl, setNewIqcImageUrl] = useState('');
   const [newIqcImageUrls, setNewIqcImageUrls] = useState<string[]>([]);
+  const [editIqcAqlLevel, setEditIqcAqlLevel] = useState<AQLLevel>(1.5);
+  const [editIqcInspectionLevel, setEditIqcInspectionLevel] = useState<InspectionLevel>('II');
 
   // AQL Interactive Quick Calculator Tool State
   const [showAqlCalculator, setShowAqlCalculator] = useState(false);
@@ -5181,7 +5185,7 @@ export default function QualityInspectionRecords({
         {imageUrl ? (
           <div className="relative border border-slate-200 rounded p-2 bg-slate-50 flex items-center justify-between gap-3 animate-in fade-in duration-200">
             <div className="flex items-center gap-2">
-              <img src={imageUrl} alt="Preview" className="w-10 h-10 object-cover rounded border border-slate-350 shadow-sm" />
+              <img src={imageUrl} alt="Preview" className="w-10 h-10 object-cover rounded border border-slate-300 shadow-sm" />
               <span className="text-[10px] text-slate-500 font-bold max-w-[200px] truncate">✓ Đã đính kèm ảnh minh họa</span>
             </div>
             <button
@@ -5596,7 +5600,14 @@ export default function QualityInspectionRecords({
   };
 
   const handleEditIqcClick = (record: IQCRecord) => {
-    setEditingIqcRecord({ ...record });
+    const normalizedUrls = Array.isArray(record.imageUrls) && record.imageUrls.length > 0
+      ? record.imageUrls
+      : record.imageUrl
+        ? [record.imageUrl]
+        : [];
+    setEditingIqcRecord({ ...record, imageUrls: normalizedUrls, imageUrl: normalizedUrls[0] || record.imageUrl || '' });
+    setEditIqcAqlLevel(1.5);
+    setEditIqcInspectionLevel('II');
     setShowEditIqcModal(true);
   };
 
@@ -5612,6 +5623,11 @@ export default function QualityInspectionRecords({
     const defectRate = defectDenom > 0 ? Number(((failedQty / defectDenom) * 100).toFixed(2)) : 0;
     const result = failedQty > 0 ? 'Lỗi' : 'Đạt';
 
+    const normalizedEditUrls = Array.isArray(editingIqcRecord.imageUrls) && editingIqcRecord.imageUrls.length > 0
+      ? editingIqcRecord.imageUrls
+      : editingIqcRecord.imageUrl
+        ? [editingIqcRecord.imageUrl]
+        : [];
     const baseUpdated: IQCRecord = {
       ...editingIqcRecord,
         totalQty,
@@ -5619,6 +5635,8 @@ export default function QualityInspectionRecords({
         failedQty,
         defectRate,
         result,
+        imageUrls: normalizedEditUrls,
+        imageUrl: normalizedEditUrls[0] || '',
         updatedAt: new Date().toISOString()
       };
       if(!baseUpdated.ecountVoucherNo) {
@@ -8311,7 +8329,7 @@ const colorChangeDashboardStats = useMemo(() => {
 }, [filteredColorChanges, getChangeClassification]);
 
 return (
-  <div className="space-y-3 overflow-y-auto max-h-[calc(100vh-8.5rem)] pr-1 sm:pr-2 animate-in fade-in duration-300" id="view_quality_inspection_content">
+  <div className="space-y-3 md:overflow-y-auto md:max-h-[calc(100dvh-8.5rem)] md:pr-2 animate-in fade-in duration-300" id="view_quality_inspection_content">
 
     {/* Slim Unified Top Bar: Sub-Tabs + Non-Duplicate Tab Actions */}
     <div className="bg-white p-2 sm:p-2.5 rounded-2xl border-2 border-slate-300 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-2">
@@ -8781,27 +8799,27 @@ return (
 
           {isIqcFilterExpanded && (
             <div className="grid grid-cols-2 md:grid-cols-6 gap-2 sm:gap-4 bg-slate-50 p-2.5 sm:p-4 rounded-xl border border-slate-100 transition-all">
-              <div className="col-span-2 md:col-span-1 space-y-0.5 sm:space-y-1">
-                <label className="text-[8.5px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                  <Search className="w-3 h-3 text-emerald-500" /> Từ khóa tìm kiếm
+              <div className="col-span-2 md:col-span-1 space-y-1">
+                <label className="text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1">
+                  <Search className="w-3.5 h-3.5 text-emerald-500" /> Từ khóa tìm kiếm
                 </label>
                 <input
                   type="text"
                   value={iqcSearch}
                   onChange={(e) => setIqcSearch(e.target.value)}
                   placeholder="Tra cứu nhà cung cấp, nội dung, mã..."
-                  className="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 sm:py-2 text-xs focus:outline-none focus:border-emerald-600 font-bold"
+                  className="w-full bg-white border border-slate-200 rounded-lg py-2 px-2.5 text-base sm:text-sm focus:outline-none focus:border-emerald-600 font-bold"
                 />
               </div>
 
-              <div className="col-span-1 space-y-0.5 sm:space-y-1">
-                <label className="text-[8.5px] sm:text-[10px] font-bold text-slate-550 uppercase tracking-wider flex items-center gap-1">
-                  <Calendar className="w-3 h-3 text-emerald-500" /> Tháng kiểm tra
+              <div className="col-span-1 space-y-1">
+                <label className="text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 text-emerald-500" /> Tháng kiểm tra
                 </label>
                 <select
                   value={iqcFilterMonth}
                   onChange={(e) => setIqcFilterMonth(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 sm:py-2 text-xs focus:outline-none focus:border-emerald-600 font-bold text-slate-700 pointer-events-auto cursor-pointer"
+                  className="w-full bg-white border border-slate-200 rounded-lg py-2 px-2.5 text-base sm:text-sm focus:outline-none focus:border-emerald-600 font-bold text-slate-700 pointer-events-auto cursor-pointer"
                 >
                   <option value="All">Tất cả các tháng</option>
                   {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
@@ -8810,14 +8828,14 @@ return (
                 </select>
               </div>
 
-              <div className="col-span-1 space-y-0.5 sm:space-y-1">
-                <label className="text-[8.5px] sm:text-[10px] font-bold text-slate-550 uppercase tracking-wider flex items-center gap-1">
-                  <Building2 className="w-3 h-3 text-emerald-500" /> Nhà cung cấp ({uniqueIqcSuppliers.length})
+              <div className="col-span-1 space-y-1">
+                <label className="text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1">
+                  <Building2 className="w-3.5 h-3.5 text-emerald-500" /> Nhà cung cấp ({uniqueIqcSuppliers.length})
                 </label>
                 <select
                   value={iqcFilterSupplier}
                   onChange={(e) => setIqcFilterSupplier(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 sm:py-2 text-xs focus:outline-none focus:border-emerald-600 font-bold text-slate-700 pointer-events-auto cursor-pointer"
+                  className="w-full bg-white border border-slate-200 rounded-lg py-2 px-2.5 text-base sm:text-sm focus:outline-none focus:border-emerald-600 font-bold text-slate-700 pointer-events-auto cursor-pointer"
                 >
                   <option value="All">Tất cả nhà cung cấp</option>
                   {uniqueIqcSuppliers.map((sup, idx) => (
@@ -8826,14 +8844,14 @@ return (
                 </select>
               </div>
 
-              <div className="col-span-1 space-y-0.5 sm:space-y-1">
-                <label className="text-[8.5px] sm:text-[10px] font-bold text-slate-550 uppercase tracking-wider flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-emerald-500" /> Kết quả kiểm tra
+              <div className="col-span-1 space-y-1">
+                <label className="text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" /> Kết quả kiểm tra
                 </label>
                 <select
                   value={iqcFilterResult}
                   onChange={(e) => setIqcFilterResult(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 sm:py-2 text-xs focus:outline-none focus:border-emerald-600 font-bold text-slate-700 pointer-events-auto cursor-pointer"
+                  className="w-full bg-white border border-slate-200 rounded-lg py-2 px-2.5 text-base sm:text-sm focus:outline-none focus:border-emerald-600 font-bold text-slate-700 pointer-events-auto cursor-pointer"
                 >
                   <option value="All">Tất cả kết quả</option>
                   <option value="Đạt">Lô hàng Đạt</option>
@@ -8841,14 +8859,14 @@ return (
                 </select>
               </div>
 
-              <div className="col-span-1 space-y-0.5 sm:space-y-1">
-                <label className="text-[8.5px] sm:text-[10px] font-bold text-slate-550 uppercase tracking-wider flex items-center gap-1">
-                  <Calendar className="w-3 h-3 text-emerald-500" /> Tuần làm việc
+              <div className="col-span-1 space-y-1">
+                <label className="text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 text-emerald-500" /> Tuần làm việc
                 </label>
                 <select
                   value={iqcFilterWeek}
                   onChange={(e) => setIqcFilterWeek(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 sm:py-2 text-xs focus:outline-none focus:border-emerald-600 font-bold text-slate-700 pointer-events-auto cursor-pointer"
+                  className="w-full bg-white border border-slate-200 rounded-lg py-2 px-2.5 text-base sm:text-sm focus:outline-none focus:border-emerald-600 font-bold text-slate-700 pointer-events-auto cursor-pointer"
                 >
                   <option value="All">Tất cả các tuần (T1-T5)</option>
                   <option value="T1">Tuần 1 (T1)</option>
@@ -8859,14 +8877,14 @@ return (
                 </select>
               </div>
 
-              <div className="col-span-1 space-y-0.5 sm:space-y-1">
-                <label className="text-[8.5px] sm:text-[10px] font-bold text-slate-550 uppercase tracking-wider flex items-center gap-1">
-                  <List className="w-3 h-3 text-amber-500" /> Chi tiết linh kiện
+              <div className="col-span-1 space-y-1">
+                <label className="text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1">
+                  <List className="w-3.5 h-3.5 text-amber-500" /> Chi tiết linh kiện
                 </label>
                 <select
                   value={iqcFilterDetailStatus}
                   onChange={(e) => setIqcFilterDetailStatus(e.target.value as 'All' | 'missing' | 'has_detail' | 'invalid_date')}
-                  className="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 sm:py-2 text-xs focus:outline-none focus:border-emerald-600 font-bold text-slate-700 pointer-events-auto cursor-pointer"
+                  className="w-full bg-white border border-slate-200 rounded-lg py-2 px-2.5 text-base sm:text-sm focus:outline-none focus:border-emerald-600 font-bold text-slate-700 pointer-events-auto cursor-pointer"
                 >
                   <option value="All">Tất cả phiếu</option>
                   <option value="missing">Chưa có chi tiết (0 dòng)</option>
@@ -8910,7 +8928,7 @@ return (
                   type="date"
                   value={iqcBulkDateInput}
                   onChange={(e) => setIqcBulkDateInput(e.target.value)}
-                  className="text-[11px] font-bold text-slate-700 focus:outline-none cursor-pointer"
+                  className="text-base sm:text-xs font-bold text-slate-700 focus:outline-none cursor-pointer"
                   title="Chọn ngày muốn gán hàng loạt cho các phiếu đang tích"
                 />
                 <button
@@ -8940,8 +8958,238 @@ return (
           </div>
         )}
 
-        <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-sm">
-          <div className="overflow-x-auto">
+        <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          {/* MOBILE IQC LOT CARDS (<768px — Zero horizontal scroll) */}
+          <div className="md:hidden space-y-2.5">
+            {filteredIqc.length === 0 ? (
+              <div className="py-8 text-center text-sm text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                Không tìm thấy bản ghi kiểm nhập IQC nào tương ứng với bộ lọc đã chọn.
+              </div>
+            ) : (
+              paginatedIqc.map((r, i) => {
+                const isFailLot = r.result === 'Lỗi' || (r.failedQty || 0) > 0;
+                const isExpanded = expandedIqcIds.has(r.id);
+                const failedLines = (r.items || []).filter(it => (Number(it.failedQty) || 0) > 0).length;
+                return (
+                  <div
+                    key={`iqc-m-${r.id || i}`}
+                    className={`rounded-2xl border-2 p-3.5 space-y-2.5 shadow-2xs ${
+                      selectedIqcSet.has(r.id)
+                        ? 'border-indigo-400 bg-indigo-50/30'
+                        : isFailLot
+                          ? 'border-rose-300 bg-rose-50/20'
+                          : 'border-slate-200 bg-white'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={selectedIqcSet.has(r.id)}
+                          onChange={(e) => {
+                            if (e.target.checked) setSelectedIqcIds(prev => [...prev, r.id]);
+                            else setSelectedIqcIds(prev => prev.filter(id => id !== r.id));
+                          }}
+                          className="w-5 h-5 mt-0.5 rounded border-slate-300 accent-indigo-600 cursor-pointer shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setViewDetailModal?.({ type: 'iqc_record', data: r })}
+                              className="font-mono font-black text-indigo-700 text-sm hover:underline cursor-pointer"
+                            >
+                              {r.id}
+                            </button>
+                            <span className="font-mono text-xs text-slate-500">
+                              {parseFlexibleDate(r.date) ? r.date : (r.date || '(Trống ngày)')}
+                            </span>
+                          </div>
+                          <div className="text-sm font-extrabold text-slate-900 leading-snug mt-0.5">{r.supplierName}</div>
+                        </div>
+                      </div>
+                      <span className={`px-2.5 py-1 rounded-full text-xs font-extrabold uppercase shrink-0 ${r.result === 'Đạt' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}`}>
+                        {r.result}
+                      </span>
+                    </div>
+
+                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+                      <div className="text-sm font-semibold text-slate-800 leading-snug">{r.content}</div>
+                      {r.itemSummary && r.itemSummary !== r.content && (
+                        <div className="text-xs text-slate-600 line-clamp-2">{r.itemSummary}</div>
+                      )}
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-slate-700 pt-1 border-t border-slate-200">
+                        <span>SL: <strong className="text-slate-900">{r.totalQty.toLocaleString('vi-VN')}</strong></span>
+                        <span>Mẫu: <strong className="text-indigo-700">{r.checkedQty.toLocaleString('vi-VN')}</strong></span>
+                        <span>Lỗi: <strong className={r.failedQty > 0 ? 'text-rose-600' : 'text-slate-500'}>{r.failedQty > 0 ? r.failedQty.toLocaleString('vi-VN') : '0'}</strong> ({r.defectRate}%)</span>
+                        <span>KCS: <strong className="font-sans">{r.checkedBy}</strong></span>
+                      </div>
+                      {r.defectDetail && (
+                        <div className="text-xs text-rose-700 bg-rose-50 p-2 rounded-lg border border-rose-200">
+                          <strong>Phát hiện:</strong> {r.defectDetail}
+                        </div>
+                      )}
+                    </div>
+
+                    {r.items && r.items.length > 0 && (
+                      <div className="space-y-2">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedIqcIds(prev => {
+                            const next = new Set(prev);
+                            if (next.has(r.id)) next.delete(r.id); else next.add(r.id);
+                            return next;
+                          })}
+                          className={`w-full min-h-[40px] px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-between cursor-pointer ${
+                            failedLines > 0
+                              ? 'bg-rose-50 text-rose-700 border-rose-200'
+                              : 'bg-indigo-50 text-indigo-800 border-indigo-200'
+                          }`}
+                        >
+                          <span className="flex items-center gap-1.5">
+                            {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                            Chi tiết {r.items.length} dòng linh kiện ({failedLines} dòng lỗi)
+                          </span>
+                          <span className="text-xs">{isExpanded ? 'Thu gọn' : 'Mở xem'}</span>
+                        </button>
+
+                        {isExpanded && (
+                          <div className="space-y-2 pl-2 border-l-2 border-indigo-200">
+                            {r.items.map((it, k) => {
+                              const isFail = (Number(it.failedQty) || 0) > 0;
+                              return (
+                                <div key={k} className={`rounded-xl border p-2.5 space-y-1 text-xs ${isFail ? 'bg-rose-50/60 border-rose-200' : 'bg-white border-slate-200'}`}>
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0">
+                                      <span className="font-mono font-bold text-indigo-700">{it.partCode || `#${k + 1}`}</span>
+                                      <div className="font-bold text-slate-900 text-sm leading-snug">{it.partName}</div>
+                                    </div>
+                                    <span className={`px-2 py-0.5 rounded-full text-xs font-extrabold uppercase shrink-0 ${isFail ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-800'}`}>
+                                      {isFail ? 'Lỗi' : 'Đạt'}
+                                    </span>
+                                  </div>
+                                  <div className="flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-xs text-slate-700">
+                                    <span>SL: <strong>{(Number(it.qty) || 0).toLocaleString('vi-VN')}</strong> {it.unit || ''}</span>
+                                    <span>Mẫu: <strong className="text-indigo-700">{it.sampleQty}</strong></span>
+                                    {isFail && <span className="text-rose-600 font-bold">Lỗi: {it.failedQty}</span>}
+                                  </div>
+                                  {isFail && (it.defectType || it.defectDetail) && (
+                                    <div className="text-xs text-rose-700 font-semibold">
+                                      {[it.defectType, it.defectDetail].filter(Boolean).join(' - ')}
+                                    </div>
+                                  )}
+                                  {(it.imageUrls || []).length > 0 && (
+                                    <div className="flex gap-1.5 pt-1">
+                                      {(it.imageUrls || []).map((url, m) => (
+                                        <img key={m} src={url} alt="" className="w-12 h-12 rounded-lg object-cover border border-slate-300 cursor-zoom-in" onClick={() => setLocalZoomImage(url)} />
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setViewDetailModal?.({ type: 'iqc_record', data: r })}
+                          className="min-h-[40px] px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Eye className="w-4 h-4" /> Xem
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleEditIqcClick(r)}
+                          className="min-h-[40px] px-3 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Pencil className="w-4 h-4" /> Sửa
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            try {
+                              exportIqcRecordToExcel(r);
+                            } catch (err) {
+                              console.error('Lỗi xuất Excel phiếu IQC:', err);
+                              alert('Không xuất được file Excel cho phiếu này.');
+                            }
+                          }}
+                          className="min-h-[40px] px-2.5 py-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        >
+                          <FileSpreadsheet className="w-4 h-4" /> Excel
+                        </button>
+                        {r.result === 'Lỗi' && setCapas && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const current = Array.isArray(capas) ? capas : [];
+                              const nextNum = current.reduce((mx, c) => {
+                                const m = String(c?.id || c?.CAPAID || '').match(/CAPA-2026-(\d+)/);
+                                return m ? Math.max(mx, parseInt(m[1], 10)) : mx;
+                              }, 0) + 1;
+                              const nextId = `CAPA-2026-${String(nextNum).padStart(3, '0')}`;
+                              const title = `[IQC] Lỗi lô nhập ${r.supplierName || 'NCC'}: ${r.itemSummary || r.content || r.defectDetail || ''}`;
+                              const due = getLocalYmd(new Date(Date.now() + 7 * 86400000));
+                              const newCapa: CAPA = {
+                                id: nextId,
+                                CAPAID: nextId,
+                                title,
+                                Issue: title,
+                                issue: title,
+                                source: 'Nhà cung cấp (IQC)',
+                                assignee: r.checkedBy || 'Đoàn Anh Hùng',
+                                Owner: r.checkedBy || 'Đoàn Anh Hùng',
+                                owner: r.checkedBy || 'Đoàn Anh Hùng',
+                                targetDate: due,
+                                DueDate: due,
+                                dueDate: due,
+                                status: 'Mở',
+                                Status: 'Mở',
+                                rootCause: r.defectDetail || 'Phát hiện lỗi kiểm nhập đầu vào IQC',
+                                RootCause: r.defectDetail || 'Phát hiện lỗi kiểm nhập đầu vào IQC',
+                                supplierName: r.supplierName || '',
+                                locationOfOrigin: 'Kho LK/Xưởng lắp ráp',
+                                priority: 'Cao',
+                                Effectiveness: 'Chưa đánh giá',
+                                effectiveness: 'Chưa đánh giá',
+                                images: r.imageUrls && r.imageUrls.length > 0 ? r.imageUrls.slice(0, 3) : (r.imageUrl ? [r.imageUrl] : []),
+                                imageUrl: r.imageUrl || (r.imageUrls?.[0] || '')
+                              };
+                              const updated = [newCapa, ...current];
+                              setCapas(updated);
+                              safeStorage.setItem('dk_capas', JSON.stringify(updated));
+                              safeStorage.setItem('dk_capas_is_dirty', 'true');
+                              (window as any).syncToServer?.('dk_capas', updated);
+                              alert(`Đã tạo nhanh hồ sơ ${nextId} từ phiếu IQC ${r.id} và đồng bộ lên Cloud!`);
+                            }}
+                            className="min-h-[40px] px-2.5 py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold cursor-pointer"
+                          >
+                            +CAPA
+                          </button>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteIqcClick(r.id)}
+                        className="min-w-[40px] min-h-[40px] p-2 rounded-lg text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
+                        title="Xóa phiếu"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* DESKTOP IQC TABLE (Preserved on md and up) */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-[10.5px] sm:text-[11px] md:text-xs">
               <thead>
                 <tr className="bg-slate-100 border-b text-slate-500 font-extrabold text-[9px] sm:text-[9.5px] md:text-[10px] uppercase">
@@ -8958,7 +9206,7 @@ return (
                           setSelectedIqcIds(prev => prev.filter(id => !allFilteredIds.includes(id)));
                         }
                       }}
-                      className="rounded border-slate-300 text-indigo-650 focus:ring-indigo-500 cursor-pointer accent-indigo-650"
+                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer accent-indigo-600"
                     />
                   </th>
                   <th className="py-2 px-1.5 md:p-2.5 w-10 md:w-12 text-center">Mã</th>
@@ -8997,14 +9245,14 @@ return (
                                   setSelectedIqcIds(prev => prev.filter(id => id !== r.id));
                                 }
                               }}
-                              className="rounded border-slate-300 text-indigo-650 focus:ring-indigo-500 cursor-pointer accent-indigo-650"
+                              className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer accent-indigo-600"
                             />
                           </td>
                           <td className="py-2 px-1.5 md:p-2.5 text-center font-bold text-slate-500 font-mono text-[10px] md:text-xs">
                             <button
                               type="button"
                               onClick={() => setViewDetailModal?.({ type: 'iqc_record', data: r })}
-                              className="text-indigo-650 hover:underline hover:text-indigo-800 font-bold font-mono cursor-pointer text-[10px] md:text-xs"
+                              className="text-indigo-600 hover:underline hover:text-indigo-800 font-bold font-mono cursor-pointer text-[10px] md:text-xs"
                               title="Click xem chi tiết"
                             >
                               {r.id}
@@ -9023,7 +9271,7 @@ return (
                             )}
                           </td>
                           <td className="py-2 px-1.5 md:p-2.5">
-                            <span className="font-extrabold text-slate-850 block leading-tight text-[10.5px] sm:text-[11px] md:text-xs">{r.supplierName}</span>
+                            <span className="font-extrabold text-slate-800 block leading-tight text-[10.5px] sm:text-[11px] md:text-xs">{r.supplierName}</span>
                             <span className="text-[9px] sm:text-[10px] text-slate-400 font-bold tracking-wider">{r.supplierId}</span>
                           </td>
                           <td className="py-2 px-1.5 md:p-2.5 space-y-0.5">
@@ -9056,7 +9304,7 @@ return (
                           <td className="py-2 px-1.5 md:p-2.5 text-right font-bold text-slate-700 font-mono whitespace-nowrap text-[10px] md:text-xs">{r.totalQty.toLocaleString('vi-VN')}</td>
                           <td className="py-2 px-1.5 md:p-2.5 text-right font-semibold text-slate-600 font-mono whitespace-nowrap text-[10px] md:text-xs">{r.checkedQty.toLocaleString('vi-VN')}</td>
                           <td className="py-2 px-1.5 md:p-2.5 text-center font-semibold text-slate-600 whitespace-nowrap text-[10px] md:text-xs">{r.checkedBy}</td>
-                          <td className="py-2 px-1.5 md:p-2.5 text-right font-bold text-red-650 font-mono whitespace-nowrap text-[10px] md:text-xs">{r.failedQty > 0 ? r.failedQty.toLocaleString('vi-VN') : '-'}</td>
+                          <td className="py-2 px-1.5 md:p-2.5 text-right font-bold text-red-600 font-mono whitespace-nowrap text-[10px] md:text-xs">{r.failedQty > 0 ? r.failedQty.toLocaleString('vi-VN') : '-'}</td>
                           <td className={`py-2 px-1.5 md:p-2.5 text-right font-bold font-mono whitespace-nowrap text-[10px] md:text-xs ${r.failedQty > 0 ? 'text-red-500' : 'text-slate-400'}`}>{r.defectRate}%</td>
                           <td className="py-2 px-1.5 md:p-2.5 text-left max-w-[200px] md:max-w-[280px]">
                             <div
@@ -9067,7 +9315,7 @@ return (
                             </div>
                           </td>
                           <td className="py-2 px-1.5 md:p-2.5 text-center">
-                            <span className={`px-1.5 py-0.5 rounded text-[9px] md:text-[10px] font-extrabold uppercase whitespace-nowrap ${r.result === 'Đạt' ? 'bg-emerald-50 text-emerald-750' : 'bg-red-50 text-red-600 animate-pulse'}`}>
+                            <span className={`px-1.5 py-0.5 rounded text-[9px] md:text-[10px] font-extrabold uppercase whitespace-nowrap ${r.result === 'Đạt' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600 animate-pulse'}`}>
                               {r.result}
                             </span>
                           </td>
@@ -9227,29 +9475,29 @@ return (
 
           {/* IQC Pagination Toolbar */}
           {filteredIqc.length > iqcPageSize && (
-            <div className="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100 font-sans">
-              <span>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500 pt-2 border-t border-slate-100 font-sans">
+              <span className="text-center sm:text-left">
                 Hiển thị {(safeIqcPage - 1) * iqcPageSize + 1} - {Math.min(safeIqcPage * iqcPageSize, filteredIqc.length)} / {filteredIqc.length} phiếu IQC
               </span>
-              <div className="flex items-center gap-1">
+              <div className="grid grid-cols-3 sm:flex items-center gap-1.5">
                 <button
                   type="button"
                   disabled={safeIqcPage === 1}
                   onClick={() => setIqcCurrentPage(p => Math.max(1, p - 1))}
-                  className="px-2.5 py-1 bg-white border border-slate-200 rounded text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 font-bold cursor-pointer"
+                  className="min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1 bg-white border border-slate-200 rounded-xl sm:rounded text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 font-bold cursor-pointer"
                 >
-                  Trước
+                  ← Trước
                 </button>
-                <span className="px-2 font-mono font-bold text-slate-800">
+                <span className="px-2 py-2 sm:py-1 font-mono font-bold text-slate-800 text-center">
                   {safeIqcPage} / {iqcTotalPages}
                 </span>
                 <button
                   type="button"
                   disabled={safeIqcPage === iqcTotalPages}
                   onClick={() => setIqcCurrentPage(p => Math.min(iqcTotalPages, p + 1))}
-                  className="px-2.5 py-1 bg-white border border-slate-200 rounded text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 font-bold cursor-pointer"
+                  className="min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1 bg-white border border-slate-200 rounded-xl sm:rounded text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 font-bold cursor-pointer"
                 >
-                  Sau
+                  Sau →
                 </button>
               </div>
             </div>
@@ -9666,7 +9914,7 @@ return (
                       setKcsSelectedLsx(e.target.value);
                       setKcsCurrentPage(1);
                     }}
-                    className="bg-slate-50 border border-slate-300 text-slate-900 font-bold text-xs rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-slate-400 outline-hidden cursor-pointer"
+                    className="bg-slate-50 border border-slate-300 text-slate-900 font-bold text-base sm:text-sm rounded-lg px-2.5 py-2 sm:py-1.5 focus:ring-2 focus:ring-slate-400 outline-hidden cursor-pointer max-w-full"
                   >
                     <option value="All">Tất cả Lệnh SX ({oqcRecords.length} xe)</option>
                     {uniqueOqcLsxs.map(lsx => {
@@ -9679,8 +9927,8 @@ return (
                     })}
                   </select>
 
-                  <div className="relative w-44 sm:w-56">
-                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <div className="relative w-full sm:w-56">
+                    <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
                       value={kcsSearchLocal}
@@ -9694,11 +9942,11 @@ return (
                         }, 180);
                       }}
                       placeholder="Tìm sêri, số khung, model..."
-                      className="w-full pl-8 pr-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-slate-400 outline-hidden"
+                      className="w-full pl-8 pr-2.5 py-2 sm:py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-base sm:text-sm focus:ring-1 focus:ring-slate-400 outline-hidden"
                     />
                   </div>
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-1">
                     {(['All', 'Chưa kiểm tra', 'Đạt', 'Lỗi'] as const).map(st => (
                       <button
                         key={st}
@@ -9707,7 +9955,7 @@ return (
                           setKcsStatusFilter(st);
                           setKcsCurrentPage(1);
                         }}
-                        className={`px-2.5 py-1 text-xs font-semibold rounded-md transition cursor-pointer ${kcsStatusFilter === st
+                        className={`min-h-[38px] sm:min-h-0 px-2.5 py-1.5 sm:py-1 text-xs font-semibold rounded-md transition cursor-pointer ${kcsStatusFilter === st
                             ? 'bg-slate-900 text-white shadow-2xs'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                           }`}
@@ -9759,14 +10007,14 @@ return (
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => {
                       flushOqcSaveToCloud();
                       alert("✓ Đã kích hoạt đẩy toàn bộ dữ liệu KCS mới nhất lên Cloud Firestore thành công!");
                     }}
-                    className={`font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95 ${localStorage.getItem('dk_oqc_records_is_dirty') === 'true'
+                    className={`min-h-[38px] sm:min-h-0 font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95 ${localStorage.getItem('dk_oqc_records_is_dirty') === 'true'
                         ? 'bg-amber-600 hover:bg-amber-500 text-white animate-pulse'
                         : 'bg-blue-600 hover:bg-blue-700 text-white'
                       }`}
@@ -9784,7 +10032,7 @@ return (
                       setLsxImportError('');
                       setShowImportLsxModal(true);
                     }}
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+                    className="min-h-[38px] sm:min-h-0 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
                     title="Nạp danh sách xe từ file Lệnh Sản Xuất vào QMS để KCS kiểm tra"
                   >
                     <Upload className="w-3.5 h-3.5" /> Nạp LSX
@@ -9797,7 +10045,7 @@ return (
                       setNewCarPartCode('');
                       setShowAddCarToLsxModal(true);
                     }}
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+                    className="min-h-[38px] sm:min-h-0 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
                     title="Thêm 1 xe lẻ vào Lệnh Sản Xuất"
                   >
                     <Plus className="w-3.5 h-3.5" /> Thêm xe
@@ -9808,7 +10056,7 @@ return (
                       setOqcImportError('');
                       setShowImportOqcModal(true);
                     }}
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+                    className="min-h-[38px] sm:min-h-0 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
                     title="Nhập dữ liệu KCS hàng loạt từ bảng tính Excel"
                   >
                     <FileSpreadsheet className="w-3.5 h-3.5" /> Nhập Excel
@@ -9816,7 +10064,7 @@ return (
                   <button
                     type="button"
                     onClick={handleBatchPassAllPending}
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+                    className="min-h-[38px] sm:min-h-0 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
                     title="Đánh dấu tất cả xe chưa kiểm tra thành ĐẠT"
                   >
                     <CheckSquare className="w-3.5 h-3.5" /> Đạt toàn bộ
@@ -9828,8 +10076,8 @@ return (
               {isKcsFilterExpanded && (
                 <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/90 shadow-2xs grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3 animate-in fade-in duration-150">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                      <Calendar className="w-3 h-3 text-blue-600" /> Ngày kiểm tra
+                    <label className="text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-blue-600" /> Ngày kiểm tra
                     </label>
                     <select
                       value={kcsFilterDate}
@@ -9837,7 +10085,7 @@ return (
                         setKcsFilterDate(e.target.value);
                         setKcsCurrentPage(1);
                       }}
-                      className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer"
+                      className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 text-base sm:text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer"
                     >
                       <option value="All">Tất cả các ngày ({uniqueKcsDates.length})</option>
                       {uniqueKcsDates.map(d => (
@@ -9847,8 +10095,8 @@ return (
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                      <Calendar className="w-3 h-3 text-blue-600" /> Tháng kiểm tra
+                    <label className="text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-blue-600" /> Tháng kiểm tra
                     </label>
                     <select
                       value={kcsFilterMonth}
@@ -9856,7 +10104,7 @@ return (
                         setKcsFilterMonth(e.target.value);
                         setKcsCurrentPage(1);
                       }}
-                      className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer"
+                      className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 text-base sm:text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer"
                     >
                       <option value="All">Tất cả các tháng</option>
                       {uniqueKcsMonths.map(m => (
@@ -9866,8 +10114,8 @@ return (
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                      <Calendar className="w-3 h-3 text-blue-600" /> Năm kiểm tra
+                    <label className="text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-blue-600" /> Năm kiểm tra
                     </label>
                     <select
                       value={kcsFilterYear}
@@ -9875,7 +10123,7 @@ return (
                         setKcsFilterYear(e.target.value);
                         setKcsCurrentPage(1);
                       }}
-                      className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer"
+                      className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 text-base sm:text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer"
                     >
                       <option value="All">Tất cả các năm</option>
                       {uniqueKcsYears.map(y => (
@@ -9885,8 +10133,8 @@ return (
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                      <Zap className="w-3 h-3 text-amber-500" /> Lệnh Sản Xuất (LSX)
+                    <label className="text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1">
+                      <Zap className="w-3.5 h-3.5 text-amber-500" /> Lệnh Sản Xuất (LSX)
                     </label>
                     <select
                       value={kcsSelectedLsx}
@@ -9894,7 +10142,7 @@ return (
                         setKcsSelectedLsx(e.target.value);
                         setKcsCurrentPage(1);
                       }}
-                      className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer"
+                      className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 text-base sm:text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer"
                     >
                       <option value="All">Tất cả Lệnh SX ({oqcRecords.length} xe)</option>
                       {uniqueOqcLsxs.map(lsx => {
@@ -9920,7 +10168,7 @@ return (
 
               {/* Batch Action Bar for Selected OQC Station Items */}
               {selectedOqcIds.length > 0 && (
-                <div className="bg-rose-50 border border-rose-200 rounded-xl p-2.5 px-4 flex items-center justify-between shadow-xs mb-3 animate-fade-in font-sans select-none">
+                <div className="bg-rose-50 border border-rose-200 rounded-xl p-2.5 px-4 flex flex-wrap items-center justify-between gap-2 shadow-xs mb-3 animate-fade-in font-sans select-none">
                   <div className="flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
                     <span className="text-xs font-bold text-rose-950">
@@ -9969,15 +10217,221 @@ return (
                 </div>
               )}
 
-              {/* Table */}
+              {/* Table & Mobile Touch Cards */}
               <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
                 {paginatedRecords.length === 0 ? (
-                  <div className="py-12 text-center text-slate-400 text-xs">
+                  <div className="py-12 text-center text-slate-400 text-sm">
                     Không có xe nào khớp bộ lọc.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto" style={{ contain: 'content' }}>
-                    <table className="min-w-full divide-y divide-slate-200 text-xs">
+                  <>
+                    {/* MOBILE SHOP-FLOOR KCS TOUCH CARDS (<768px — One-handed rapid entry) */}
+                    <div className="md:hidden p-2.5 space-y-2.5 bg-slate-50/40">
+                      {paginatedRecords.map((r, rowIdx) => {
+                        const globalIdx = (safeCurrentPage - 1) * pageSize + rowIdx + 1;
+                        const isPassed = r.status === 'Đạt';
+                        const isFailed = r.status === 'Lỗi';
+                        const carDefects = parseDefects(r.defectDetail);
+                        const colorLabel = getStandardColorWithPrefix(r.color, r.model, r.partCode, lookupPartCode);
+
+                        return (
+                          <div
+                            key={`kcs-m-${r.id || r.serialNo || rowIdx}`}
+                            className={`rounded-2xl border-2 p-3.5 space-y-3 shadow-2xs transition ${
+                              selectedOqcSet.has(r.id)
+                                ? 'border-indigo-400 bg-indigo-50/30'
+                                : isFailed
+                                  ? 'border-rose-300 bg-rose-50/25'
+                                  : isPassed
+                                    ? 'border-emerald-300 bg-emerald-50/20'
+                                    : 'border-slate-200 bg-white'
+                            }`}
+                          >
+                            {/* Card Header: Checkbox + Serial + Model/Color + CheckTime */}
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-start gap-2.5 min-w-0">
+                                <input
+                                  type="checkbox"
+                                  checked={selectedOqcSet.has(r.id)}
+                                  onChange={e => {
+                                    if (e.target.checked) setSelectedOqcIds(prev => [...prev, r.id]);
+                                    else setSelectedOqcIds(prev => prev.filter(id => id !== r.id));
+                                  }}
+                                  className="w-5 h-5 mt-0.5 rounded border-slate-300 text-indigo-600 cursor-pointer shrink-0"
+                                />
+                                <div className="min-w-0">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span className="font-mono text-xs text-slate-400 font-bold">#{globalIdx}</span>
+                                    <span className="font-mono font-black text-base text-slate-900 bg-slate-100 px-2 py-0.5 rounded-lg border border-slate-200 select-all">
+                                      {r.serialNo}
+                                    </span>
+                                    {r.lsx && (
+                                      <span className="text-xs bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded font-mono font-bold">
+                                        LSX {r.lsx}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-sm font-extrabold text-slate-800 mt-1">
+                                    {r.model} <span className="font-semibold text-slate-600">• {colorLabel}</span>
+                                  </div>
+                                  {(r.chassisNo || (r.partCode && r.partCode !== 'TEM-GEN')) && (
+                                    <div className="text-xs font-mono text-slate-500 mt-0.5 truncate">
+                                      {r.chassisNo ? `Khung: ${r.chassisNo}` : ''}
+                                      {r.chassisNo && r.partCode && r.partCode !== 'TEM-GEN' ? ' · ' : ''}
+                                      {r.partCode && r.partCode !== 'TEM-GEN' ? r.partCode : ''}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="text-right shrink-0">
+                                {(r.status === 'Đạt' || r.status === 'Lỗi') && (r.checkTime || r.date) ? (
+                                  <div className="text-xs font-mono leading-tight">
+                                    <strong className="text-blue-900 block font-black">
+                                      {r.checkTime || '--:--'}
+                                      {isKcsDateTimeLocked(r) && <span className="ml-0.5 text-amber-600">🔒</span>}
+                                    </strong>
+                                    <span className="text-slate-500">{r.date}</span>
+                                  </div>
+                                ) : (
+                                  <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-xs font-bold">Chưa kiểm</span>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Big 2-Col Thumb Pass / Fail Toggle (min-h-44px) */}
+                            <div className="grid grid-cols-2 gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleQuickPass(r)}
+                                className={`min-h-[44px] py-2.5 px-3 rounded-xl font-extrabold text-sm transition cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98] border-2 ${
+                                  isPassed
+                                    ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
+                                    : 'bg-white hover:bg-emerald-50 text-slate-700 border-slate-300'
+                                }`}
+                              >
+                                <CheckCircle2 className="w-4 h-4 shrink-0" /> Đạt (OK)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleToggleFail(r)}
+                                className={`min-h-[44px] py-2.5 px-3 rounded-xl font-extrabold text-sm transition cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98] border-2 ${
+                                  isFailed
+                                    ? 'bg-rose-600 text-white border-rose-700 shadow-sm'
+                                    : 'bg-white hover:bg-rose-50 text-slate-700 border-slate-300'
+                                }`}
+                              >
+                                <AlertTriangle className="w-4 h-4 shrink-0" /> Lỗi (NG)
+                              </button>
+                            </div>
+
+                            {/* Selected Defect Chips */}
+                            {carDefects.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {carDefects.map((dItem, dIdx) => (
+                                  <span
+                                    key={dIdx}
+                                    className="inline-flex items-center gap-1.5 bg-rose-100 text-rose-900 border border-rose-300 text-xs font-bold px-2.5 py-1 rounded-full"
+                                  >
+                                    <span>{dItem}</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRemoveDefectFromCar(r, dIdx)}
+                                      className="text-rose-700 hover:text-rose-950 font-black px-0.5 cursor-pointer"
+                                      title="Xóa lỗi này"
+                                    >
+                                      ×
+                                    </button>
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+
+                            {/* Root Cause Quick Input (when failed or already has rootCause) */}
+                            {(isFailed || r.rootCause) && (
+                              <input
+                                type="text"
+                                defaultValue={r.rootCause || ''}
+                                key={`rc-${r.id}-${r.rootCause || ''}`}
+                                placeholder="Ghi nhanh nguyên nhân lỗi..."
+                                onBlur={e => {
+                                  const val = e.target.value.trim();
+                                  if (val !== (r.rootCause || '').trim()) {
+                                    if (r.status === 'Đạt') handleUpdateDefectNote(r, r.defectDetail || '', val);
+                                    else handleUpdateRootCause(r, val);
+                                  }
+                                }}
+                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-medium text-slate-800 focus:outline-none focus:border-blue-500"
+                              />
+                            )}
+
+                            {/* Bottom Quick Actions: 1-Tap Defect Picker + Camera + Photo Preview + Delete */}
+                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/80">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setActiveMultiDefectModalRecord(r);
+                                    setSelectedModalDefects(parseDefects(r.defectDetail));
+                                  }}
+                                  className="min-h-[40px] px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer active:scale-95"
+                                >
+                                  <Zap className="w-4 h-4 shrink-0" /> Chọn lỗi ({carDefects.length})
+                                </button>
+
+                                <label className="min-h-[40px] px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer active:scale-95">
+                                  <Camera className="w-4 h-4 shrink-0" />
+                                  <span>{r.imageUrl ? 'Đổi ảnh' : 'Chụp ảnh'}</span>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={async e => {
+                                      const file = e.target.files?.[0];
+                                      if (!file) return;
+                                      const uploadedUrl = await uploadQmsImage(file, 'oqc', 'oqc');
+                                      commitPendingOqcOverrides(false);
+                                      if (r.id) {
+                                        setLocalOqcOverrides(prev => ({ ...prev, [r.id]: { ...r, imageUrl: uploadedUrl } }));
+                                      }
+                                      const updated = latestOqcRecordsRef.current.map(item => {
+                                        if (item.id === r.id || item.serialNo.toUpperCase() === r.serialNo.toUpperCase()) {
+                                          return { ...item, imageUrl: uploadedUrl };
+                                        }
+                                        return item;
+                                      });
+                                      saveOqcRecordsOptimized(updated);
+                                      e.target.value = '';
+                                    }}
+                                  />
+                                </label>
+
+                                {r.imageUrl && (
+                                  <img
+                                    src={r.imageUrl}
+                                    alt="Ảnh KCS"
+                                    onClick={() => setLocalZoomImage(r.imageUrl || null)}
+                                    className="w-10 h-10 rounded-lg object-cover border border-slate-300 cursor-zoom-in shrink-0"
+                                  />
+                                )}
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteCar(r)}
+                                className="min-w-[40px] min-h-[40px] p-2 rounded-xl text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer shrink-0"
+                                title="Xóa xe khỏi danh sách"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* DESKTOP KCS TABLE (Preserved on md and up; removed contain:content so AutocompleteInput isn't clipped) */}
+                    <div className="hidden md:block overflow-x-auto">
+                      <table className="min-w-full divide-y divide-slate-200 text-xs">
                       <thead className="bg-slate-800 text-white font-bold text-[10.5px] uppercase tracking-wider select-none">
                         <tr>
                           <th scope="col" className="px-2 py-2.5 text-center w-8 select-none">
@@ -10045,7 +10499,7 @@ return (
                                 </span>
                               </td>
                               <td className="px-3 py-2 font-mono text-[11px] text-slate-500">{r.chassisNo || '--'}</td>
-                              <td className="px-3 py-2 font-bold text-slate-850">
+                              <td className="px-3 py-2 font-bold text-slate-800">
                                 <span>{r.model}</span>
                                 {isAllLsx && (
                                   <span className="ml-1.5 text-[9.5px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-mono font-bold">
@@ -10228,31 +10682,32 @@ return (
                         })}
                       </tbody>
                     </table>
-                  </div>
+                    </div>
+                  </>
                 )}
 
                 {/* Pagination Controls */}
                 {totalPages > 1 && (
-                  <div className="p-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-xs">
-                    <span className="font-medium text-slate-500">
+                  <div className="p-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs">
+                    <span className="font-medium text-slate-600">
                       Trang <strong>{safeCurrentPage}</strong> / <strong>{totalPages}</strong> ({displayLsxRecords.length} xe)
                     </span>
-                    <div className="flex items-center gap-1">
+                    <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
                       <button
                         type="button"
                         disabled={safeCurrentPage <= 1}
                         onClick={() => setKcsCurrentPage(prev => Math.max(1, prev - 1))}
-                        className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        className="min-h-[40px] sm:min-h-0 px-3 py-2 sm:p-1.5 rounded-xl sm:rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-1 font-bold text-slate-700"
                       >
-                        <ChevronLeft className="w-4 h-4" />
+                        <ChevronLeft className="w-4 h-4" /> <span className="sm:hidden">Trang trước</span>
                       </button>
                       <button
                         type="button"
                         disabled={safeCurrentPage >= totalPages}
                         onClick={() => setKcsCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                        className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        className="min-h-[40px] sm:min-h-0 px-3 py-2 sm:p-1.5 rounded-xl sm:rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-1 font-bold text-slate-700"
                       >
-                        <ChevronRight className="w-4 h-4" />
+                        <span className="sm:hidden">Trang sau</span> <ChevronRight className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
@@ -10262,18 +10717,18 @@ return (
                 <div className="p-3 bg-slate-900 text-white rounded-xl flex flex-wrap items-center justify-between gap-3 shadow-lg border border-slate-800 mt-2">
                   <div className="flex items-center gap-3">
                     <span className="p-1.5 px-2.5 bg-slate-800 text-slate-300 rounded-lg text-xs font-mono font-bold flex items-center gap-1.5 border border-slate-700">
-                      📊 Tổng cơ sở dữ liệu KCS: <strong className="text-white text-sm">{oqcRecords.length.toLocaleString('vi-VN')}</strong> xe
+                      Tổng cơ sở dữ liệu KCS: <strong className="text-white text-sm">{oqcRecords.length.toLocaleString('vi-VN')}</strong> xe
                     </span>
                     <span className="text-[11px] text-slate-400 hidden md:inline">
                       (Đạt: <strong className="text-emerald-400 font-mono">{oqcGlobalCounts.passed}</strong> | Lỗi: <strong className="text-rose-400 font-mono">{oqcGlobalCounts.failed}</strong>)
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={handleClearAllOqcData}
-                      className="px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-lg text-xs transition flex items-center gap-1.5 shadow-md shadow-rose-950/50 cursor-pointer active:scale-95 border border-rose-400/40"
+                      className="hidden md:inline-flex px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-lg text-xs transition items-center gap-1.5 shadow-md shadow-rose-950/50 cursor-pointer active:scale-95 border border-rose-400/40"
                       title="Xóa sạch toàn bộ dữ liệu KCS cũ trên máy và Cloud để nạp dữ liệu mới tinh"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -10286,7 +10741,7 @@ return (
                         setOqcImportReplaceAll(false);
                         setShowImportOqcModal(true);
                       }}
-                      className="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-black rounded-lg text-xs transition flex items-center gap-1.5 shadow-md shadow-blue-950/50 cursor-pointer active:scale-95 border border-blue-400/40"
+                      className="min-h-[40px] sm:min-h-0 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-black rounded-lg text-xs transition flex items-center gap-1.5 shadow-md shadow-blue-950/50 cursor-pointer active:scale-95 border border-blue-400/40"
                     >
                       <Upload className="w-4 h-4" />
                       Dán Excel KCS Mới
@@ -10637,6 +11092,14 @@ return (
             });
           };
 
+          const handoverPageSize = 20;
+          const handoverTotalPages = Math.max(1, Math.ceil(filteredHandoverList.length / handoverPageSize));
+          const safeHandoverPage = Math.min(handoverCurrentPage, handoverTotalPages);
+          const paginatedHandoverList = filteredHandoverList.slice(
+            (safeHandoverPage - 1) * handoverPageSize,
+            safeHandoverPage * handoverPageSize
+          );
+
           return (
             <div className="space-y-3 animate-in fade-in duration-150">
               {/* Clean Scanner Toolbar */}
@@ -10696,29 +11159,29 @@ return (
                       if (el) el.focus();
                     }, 10);
                   }}
-                  className="flex items-center gap-2 flex-1 min-w-[280px] max-w-lg"
+                  className="flex items-center gap-2 flex-1 w-full sm:min-w-[280px] max-w-lg"
                 >
                   <div className="relative flex-1">
-                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       id="handover-barcode-scanner-input"
                       type="text"
                       value={handoverScanInput}
                       onChange={e => setHandoverScanInput(e.target.value)}
                       placeholder="Quét mã hoặc nhập sêri / số khung rồi Enter..."
-                      className="w-full pl-8 pr-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono focus:ring-1 focus:ring-slate-400 outline-hidden"
-                      autoFocus
+                      className="w-full pl-8 pr-2.5 py-2 sm:py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-base sm:text-sm font-mono focus:ring-1 focus:ring-slate-400 outline-hidden"
+                      autoFocus={typeof window !== 'undefined' && window.innerWidth >= 768}
                     />
                   </div>
                   <button
                     type="submit"
-                    className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition shrink-0 cursor-pointer"
+                    className="min-h-[42px] sm:min-h-0 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-3.5 py-2 sm:py-1.5 rounded-lg transition shrink-0 cursor-pointer"
                   >
                     Thêm
                   </button>
                 </form>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => {
@@ -10765,21 +11228,21 @@ return (
               <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="flex flex-wrap items-center gap-2.5 flex-1">
                   {/* Bộ lọc ngày quét */}
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                    <span className="font-bold text-slate-700 text-[11px] uppercase tracking-wider">Ngày quét:</span>
+                    <span className="font-bold text-slate-700 text-xs uppercase tracking-wider">Ngày quét:</span>
                     <select
                       value={handoverFilterDate}
-                      onChange={e => setHandoverFilterDate(e.target.value)}
-                      className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-400 outline-hidden cursor-pointer"
+                      onChange={e => { setHandoverFilterDate(e.target.value); setHandoverCurrentPage(1); }}
+                      className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-base sm:text-sm font-semibold text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-400 outline-hidden cursor-pointer max-w-full"
                     >
-                      <option value="All">📅 Tất cả các ngày ({handoverScannedList.length} xe)</option>
+                      <option value="All">Tất cả các ngày ({handoverScannedList.length} xe)</option>
                       {handoverAvailableDates.map(d => {
                         const count = handoverScannedList.filter(x => (x.date ? standardizeDate(x.date) : '') === d).length;
                         const isToday = d === todayFormatted;
                         return (
                           <option key={d} value={d}>
-                            {isToday ? `⭐ Hôm nay - ${d}` : `Ngày ${d}`} ({count} xe)
+                            {isToday ? `Hôm nay - ${d}` : `Ngày ${d}`} ({count} xe)
                           </option>
                         );
                       })}
@@ -10792,17 +11255,18 @@ return (
                         if (e.target.value) {
                           const [y, m, d] = e.target.value.split('-');
                           setHandoverFilterDate(`${d}/${m}/${y}`);
+                          setHandoverCurrentPage(1);
                         }
                       }}
-                      className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-0.5 text-xs text-slate-700 focus:bg-white outline-hidden cursor-pointer w-32"
+                      className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-base sm:text-sm text-slate-700 focus:bg-white outline-hidden cursor-pointer w-36 sm:w-32"
                       title="Chọn ngày cụ thể từ lịch"
                     />
 
                     {/* Quick preset buttons */}
                     <button
                       type="button"
-                      onClick={() => setHandoverFilterDate(todayFormatted)}
-                      className={`px-2 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${handoverFilterDate === todayFormatted
+                      onClick={() => { setHandoverFilterDate(todayFormatted); setHandoverCurrentPage(1); }}
+                      className={`min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer ${handoverFilterDate === todayFormatted
                           ? 'bg-indigo-600 text-white shadow-xs'
                           : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
                         }`}
@@ -10811,8 +11275,8 @@ return (
                     </button>
                     <button
                       type="button"
-                      onClick={() => setHandoverFilterDate('All')}
-                      className={`px-2 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${handoverFilterDate === 'All'
+                      onClick={() => { setHandoverFilterDate('All'); setHandoverCurrentPage(1); }}
+                      className={`min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer ${handoverFilterDate === 'All'
                           ? 'bg-slate-800 text-white shadow-xs'
                           : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
                         }`}
@@ -10822,13 +11286,13 @@ return (
                   </div>
 
                   {/* Bộ lọc dòng xe */}
-                  <div className="flex items-center gap-1.5 pl-2 border-l border-slate-200">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:pl-2 sm:border-l border-slate-200">
                     <Tag className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    <span className="font-bold text-slate-700 text-[11px] uppercase tracking-wider">Dòng xe:</span>
+                    <span className="font-bold text-slate-700 text-xs uppercase tracking-wider">Dòng xe:</span>
                     <select
                       value={handoverFilterModel}
-                      onChange={e => setHandoverFilterModel(e.target.value)}
-                      className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-400 outline-hidden cursor-pointer max-w-[160px]"
+                      onChange={e => { setHandoverFilterModel(e.target.value); setHandoverCurrentPage(1); }}
+                      className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-base sm:text-sm font-semibold text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-400 outline-hidden cursor-pointer max-w-full sm:max-w-[160px]"
                     >
                       <option value="All">Tất cả ({handoverDistinctModels.length} dòng xe)</option>
                       {handoverDistinctModels.map(m => (
@@ -10838,14 +11302,14 @@ return (
                   </div>
 
                   {/* Ô tìm kiếm */}
-                  <div className="relative min-w-[160px] max-w-xs flex-1">
-                    <Search className="w-3 h-3 absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <div className="relative w-full sm:min-w-[160px] sm:max-w-xs flex-1">
+                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
                       value={handoverSearch}
-                      onChange={e => setHandoverSearch(e.target.value)}
+                      onChange={e => { setHandoverSearch(e.target.value); setHandoverCurrentPage(1); }}
                       placeholder="Tìm sêri, khung, động cơ, LSX..."
-                      className="w-full pl-7 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:bg-white focus:ring-1 focus:ring-indigo-400 outline-hidden"
+                      className="w-full pl-8 pr-7 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-base sm:text-sm focus:bg-white focus:ring-1 focus:ring-indigo-400 outline-hidden"
                     />
                     {handoverSearch && (
                       <button
@@ -10895,10 +11359,10 @@ return (
                 </div>
               </div>
 
-              {/* Table */}
+              {/* Table & Mobile Cards */}
               <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
                 {filteredHandoverList.length === 0 ? (
-                  <div className="py-12 text-center text-slate-400 text-xs">
+                  <div className="py-12 text-center text-slate-400 text-sm px-4">
                     {handoverScannedList.length === 0 ? (
                       'Chưa có số Sêri / Số khung nào được quét. Bắn mã vạch vào ô trên để bắt đầu.'
                     ) : (
@@ -10906,65 +11370,151 @@ return (
                     )}
                   </div>
                 ) : (
-                  <div className="overflow-x-auto max-h-[520px]">
-                    <table className="min-w-full divide-y divide-slate-200 text-xs">
-                      <thead className="bg-slate-800 text-white font-bold uppercase text-[10px] tracking-wider sticky top-0 z-10 select-none">
-                        <tr>
-                          <th scope="col" className="px-3 py-2.5 text-center w-10">STT</th>
-                          <th scope="col" className="px-3 py-2.5 text-left">Số Sêri</th>
-                          <th scope="col" className="px-3 py-2.5 text-left">Số Khung</th>
-                          <th scope="col" className="px-3 py-2.5 text-left">Số Động Cơ</th>
-                          <th scope="col" className="px-3 py-2.5 text-left">Mã Quy Cách</th>
-                          <th scope="col" className="px-3 py-2.5 text-left">Model</th>
-                          <th scope="col" className="px-3 py-2.5 text-left">Màu Sắc</th>
-                          <th scope="col" className="px-3 py-2.5 text-left">LSX</th>
-                          <th scope="col" className="px-3 py-2.5 text-center">Ngày Quét</th>
-                          <th scope="col" className="px-3 py-2.5 text-center">Giờ Bàn Giao</th>
-                          <th scope="col" className="px-3 py-2.5 text-center w-20">Thao tác</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 bg-white font-medium text-slate-700">
-                        {filteredHandoverList.map((item, idx) => (
-                          <tr key={item.id || idx} className="hover:bg-slate-50 transition-colors">
-                            <td className="px-3 py-2 text-center font-mono text-slate-400">{idx + 1}</td>
-                            <td className="px-3 py-2 font-mono font-bold text-slate-900">{item.serialNo}</td>
-                            <td className="px-3 py-2 font-mono text-[11px] text-slate-500">{item.chassisNo || '--'}</td>
-                            <td className="px-3 py-2 font-mono text-[11px] text-slate-500">{item.engineNo || '--'}</td>
-                            <td className="px-3 py-2 font-mono text-[11px] text-slate-500">{item.partCode}</td>
-                            <td className="px-3 py-2 font-bold text-slate-850">{item.model}</td>
-                            <td className="px-3 py-2 text-slate-600">{getStandardColorWithPrefix(item.color, item.model, item.partCode, lookupPartCode)}</td>
-                            <td className="px-3 py-2 font-mono text-slate-600">{item.lsx}</td>
-                            <td className="px-3 py-2 text-center font-mono text-slate-500">{item.date || '--'}</td>
-                            <td className="px-3 py-2 text-center font-mono text-slate-500">{item.scannedAt}</td>
-                            <td className="px-3 py-2 text-center">
-                              <div className="flex items-center justify-center gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() => setEditingHandoverItem({ ...item })}
-                                  className="p-1 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer"
-                                  title="Chỉnh sửa thông tin xe này"
-                                >
-                                  <Pencil className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (window.confirm(`Xóa xe Sêri "${item.serialNo}" khỏi danh sách bàn giao?`)) {
-                                      saveHandoverList(handoverScannedList.filter(x => x.id !== item.id));
-                                    }
-                                  }}
-                                  className="p-1 rounded-md text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                                  title="Xóa xe này khỏi danh sách bàn giao"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
+                  <>
+                    {/* Mobile Handover Cards (<768px) */}
+                    <div className="md:hidden p-2.5 space-y-2.5 bg-slate-50/40">
+                      {paginatedHandoverList.map((item, idx) => {
+                        const globalIdx = (safeHandoverPage - 1) * handoverPageSize + idx + 1;
+                        return (
+                          <div key={`ho-m-${item.id || idx}`} className="rounded-xl border border-slate-200 bg-white p-3 space-y-2 shadow-2xs">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="font-mono text-xs text-slate-400 font-bold">#{globalIdx}</span>
+                                  <span className="font-mono font-black text-sm text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">{item.serialNo}</span>
+                                  <span className="text-xs font-mono font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">LSX {item.lsx}</span>
+                                </div>
+                                <div className="text-sm font-extrabold text-slate-800 mt-1">
+                                  {item.model} <span className="font-semibold text-slate-600">• {getStandardColorWithPrefix(item.color, item.model, item.partCode, lookupPartCode)}</span>
+                                </div>
                               </div>
-                            </td>
+                              <div className="text-right font-mono text-xs text-slate-500 shrink-0">
+                                <div className="font-bold text-slate-800">{item.scannedAt}</div>
+                                <div>{item.date || '--'}</div>
+                              </div>
+                            </div>
+                            <div className="text-xs font-mono text-slate-600 bg-slate-50 rounded-lg px-2.5 py-1.5 flex flex-wrap gap-x-3 gap-y-0.5">
+                              <span>Khung: <strong>{item.chassisNo || '--'}</strong></span>
+                              <span>ĐC: <strong>{item.engineNo || '--'}</strong></span>
+                              {item.partCode && <span>Mã: <strong>{item.partCode}</strong></span>}
+                            </div>
+                            <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
+                              <button
+                                type="button"
+                                onClick={() => setEditingHandoverItem({ ...item })}
+                                className="min-h-[40px] px-3 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                              >
+                                <Pencil className="w-4 h-4" /> Sửa
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (window.confirm(`Xóa xe Sêri "${item.serialNo}" khỏi danh sách bàn giao?`)) {
+                                    saveHandoverList(handoverScannedList.filter(x => x.id !== item.id));
+                                  }
+                                }}
+                                className="min-w-[40px] min-h-[40px] p-2 rounded-lg text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
+                                title="Xóa xe này khỏi danh sách bàn giao"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Desktop Table */}
+                    <div className="hidden md:block overflow-x-auto max-h-[520px]">
+                      <table className="min-w-full divide-y divide-slate-200 text-xs">
+                        <thead className="bg-slate-800 text-white font-bold uppercase text-[10px] tracking-wider sticky top-0 z-10 select-none">
+                          <tr>
+                            <th scope="col" className="px-3 py-2.5 text-center w-10">STT</th>
+                            <th scope="col" className="px-3 py-2.5 text-left">Số Sêri</th>
+                            <th scope="col" className="px-3 py-2.5 text-left">Số Khung</th>
+                            <th scope="col" className="px-3 py-2.5 text-left">Số Động Cơ</th>
+                            <th scope="col" className="px-3 py-2.5 text-left">Mã Quy Cách</th>
+                            <th scope="col" className="px-3 py-2.5 text-left">Model</th>
+                            <th scope="col" className="px-3 py-2.5 text-left">Màu Sắc</th>
+                            <th scope="col" className="px-3 py-2.5 text-left">LSX</th>
+                            <th scope="col" className="px-3 py-2.5 text-center">Ngày Quét</th>
+                            <th scope="col" className="px-3 py-2.5 text-center">Giờ Bàn Giao</th>
+                            <th scope="col" className="px-3 py-2.5 text-center w-20">Thao tác</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 bg-white font-medium text-slate-700">
+                          {paginatedHandoverList.map((item, idx) => (
+                            <tr key={item.id || idx} className="hover:bg-slate-50 transition-colors">
+                              <td className="px-3 py-2 text-center font-mono text-slate-400">{(safeHandoverPage - 1) * handoverPageSize + idx + 1}</td>
+                              <td className="px-3 py-2 font-mono font-bold text-slate-900">{item.serialNo}</td>
+                              <td className="px-3 py-2 font-mono text-[11px] text-slate-500">{item.chassisNo || '--'}</td>
+                              <td className="px-3 py-2 font-mono text-[11px] text-slate-500">{item.engineNo || '--'}</td>
+                              <td className="px-3 py-2 font-mono text-[11px] text-slate-500">{item.partCode}</td>
+                              <td className="px-3 py-2 font-bold text-slate-800">{item.model}</td>
+                              <td className="px-3 py-2 text-slate-600">{getStandardColorWithPrefix(item.color, item.model, item.partCode, lookupPartCode)}</td>
+                              <td className="px-3 py-2 font-mono text-slate-600">{item.lsx}</td>
+                              <td className="px-3 py-2 text-center font-mono text-slate-500">{item.date || '--'}</td>
+                              <td className="px-3 py-2 text-center font-mono text-slate-500">{item.scannedAt}</td>
+                              <td className="px-3 py-2 text-center">
+                                <div className="flex items-center justify-center gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingHandoverItem({ ...item })}
+                                    className="p-1 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer"
+                                    title="Chỉnh sửa thông tin xe này"
+                                  >
+                                    <Pencil className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (window.confirm(`Xóa xe Sêri "${item.serialNo}" khỏi danh sách bàn giao?`)) {
+                                        saveHandoverList(handoverScannedList.filter(x => x.id !== item.id));
+                                      }
+                                    }}
+                                    className="p-1 rounded-md text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                                    title="Xóa xe này khỏi danh sách bàn giao"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Handover Pagination (20/page) */}
+                    {filteredHandoverList.length > handoverPageSize && (
+                      <div className="p-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs">
+                        <span className="font-medium text-slate-600">
+                          Hiển thị {(safeHandoverPage - 1) * handoverPageSize + 1}–{Math.min(safeHandoverPage * handoverPageSize, filteredHandoverList.length)} / {filteredHandoverList.length} xe bàn giao
+                        </span>
+                        <div className="grid grid-cols-3 sm:flex items-center gap-1.5 w-full sm:w-auto">
+                          <button
+                            type="button"
+                            disabled={safeHandoverPage <= 1}
+                            onClick={() => setHandoverCurrentPage(p => Math.max(1, p - 1))}
+                            className="min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1 rounded-xl sm:rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-bold text-slate-700 disabled:opacity-40 cursor-pointer"
+                          >
+                            ← Trước
+                          </button>
+                          <span className="px-2 py-2 sm:py-1 font-mono font-bold text-slate-800 text-center">
+                            {safeHandoverPage} / {handoverTotalPages}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={safeHandoverPage >= handoverTotalPages}
+                            onClick={() => setHandoverCurrentPage(p => Math.min(handoverTotalPages, p + 1))}
+                            className="min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1 rounded-xl sm:rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-bold text-slate-700 disabled:opacity-40 cursor-pointer"
+                          >
+                            Sau →
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -11156,8 +11706,8 @@ return (
               {/* Minimalist Toolbar */}
               <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative w-56 sm:w-72">
-                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <div className="relative w-full sm:w-72">
+                    <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
                       value={partCodeSearch}
@@ -11166,7 +11716,7 @@ return (
                         setPartCodeCurrentPage(1);
                       }}
                       placeholder="Tìm theo mã, tên model, màu xe..."
-                      className="w-full pl-8 pr-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-slate-400 outline-hidden"
+                      className="w-full pl-8 pr-2.5 py-2 sm:py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-base sm:text-sm focus:ring-1 focus:ring-slate-400 outline-hidden"
                     />
                   </div>
 
@@ -11176,7 +11726,7 @@ return (
                       setPartCodeModelFilter(e.target.value);
                       setPartCodeCurrentPage(1);
                     }}
-                    className="bg-slate-50 border border-slate-300 text-slate-900 font-bold text-xs rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-slate-400 outline-hidden cursor-pointer"
+                    className="bg-slate-50 border border-slate-300 text-slate-900 font-bold text-base sm:text-sm rounded-lg px-2.5 py-2 sm:py-1.5 focus:ring-2 focus:ring-slate-400 outline-hidden cursor-pointer max-w-full"
                   >
                     <option value="All">Tất cả model ({uniquePartCodeModels.length})</option>
                     {uniquePartCodeModels.map(m => {
@@ -11190,7 +11740,7 @@ return (
                   </select>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => {
@@ -11237,15 +11787,58 @@ return (
                 </div>
               </div>
 
-              {/* Table */}
+              {/* Table & Mobile Cards */}
               <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
                 {filteredPartCodes.length === 0 ? (
-                  <div className="py-12 text-center text-slate-400 text-xs">
+                  <div className="py-12 text-center text-slate-400 text-sm">
                     Không tìm thấy mã quy cách phù hợp.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto max-h-[550px]">
-                    <table className="min-w-full divide-y divide-slate-200 text-xs">
+                  <>
+                    {/* Mobile Part Code Cards (<768px) */}
+                    <div className="md:hidden p-2.5 space-y-2.5 bg-slate-50/40">
+                      {paginatedList.map((item, idx) => {
+                        const globalIdx = partCodePageSize === 0 ? idx : (safeCurrentPage - 1) * partCodePageSize + idx;
+                        return (
+                          <div key={`pc-m-${item.id || item.partCode}`} className="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5 shadow-2xs">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-mono text-xs text-slate-400 font-bold">#{globalIdx + 1}</span>
+                                  <span className="font-mono font-black text-sm text-blue-700">{item.partCode}</span>
+                                </div>
+                                <div className="text-sm font-extrabold text-slate-900 mt-0.5">{item.nameWithColor}</div>
+                                <div className="text-xs text-slate-600 mt-0.5">
+                                  Model: <strong>{item.model}</strong> • Màu: <strong>{item.color}</strong>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => handleStartEditPartCode(item)}
+                                  className="min-w-[40px] min-h-[40px] p-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 flex items-center justify-center cursor-pointer"
+                                  title="Chỉnh sửa"
+                                >
+                                  <Pencil className="w-4 h-4" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeletePartCode(item)}
+                                  className="min-w-[40px] min-h-[40px] p-2 rounded-lg text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
+                                  title="Xóa"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Desktop Table */}
+                    <div className="hidden md:block overflow-x-auto max-h-[550px]">
+                      <table className="min-w-full divide-y divide-slate-200 text-xs">
                       <thead className="bg-slate-800 text-white font-bold uppercase text-[10px] tracking-wider sticky top-0 z-10 select-none">
                         <tr>
                           <th scope="col" className="px-3 py-2.5 text-center w-10">STT</th>
@@ -11293,7 +11886,8 @@ return (
                         })}
                       </tbody>
                     </table>
-                  </div>
+                    </div>
+                  </>
                 )}
               </div>
 
@@ -11516,12 +12110,12 @@ return (
 
               {/* INTERACTIVE DASHBOARD FILTER BAR */}
               <div className="bg-slate-50 p-2.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-2.5 sm:space-y-3">
-                <div className="flex justify-between items-center pb-2 border-b border-slate-200/40">
+                <div className="flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-200/40">
                   <div className="flex items-center gap-1.5">
-                    <Filter className="w-3.5 h-3.5 text-blue-600 animate-pulse" />
-                    <h4 className="text-[10px] sm:text-[10.5px] font-black uppercase text-slate-700 tracking-wider">Bộ lọc dữ liệu chất lượng KCS (OQC Dashboard)</h4>
+                    <Filter className="w-3.5 h-3.5 text-blue-600 animate-pulse shrink-0" />
+                    <h4 className="text-xs sm:text-[11px] font-black uppercase text-slate-700 tracking-wider">Bộ lọc dữ liệu chất lượng KCS (OQC Dashboard)</h4>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => {
@@ -11532,7 +12126,7 @@ return (
                         setOqcFilterYear(String(now.getFullYear()));
                         setOqcFilterWeek('All');
                       }}
-                      className={`text-[9.5px] sm:text-[10px] px-2.5 py-1 rounded-xl font-bold transition flex items-center gap-1 cursor-pointer active:scale-95 border ${
+                      className={`min-h-[36px] sm:min-h-0 text-xs sm:text-[11px] px-2.5 py-1 rounded-xl font-bold transition flex items-center gap-1 cursor-pointer active:scale-95 border ${
                         (() => {
                           const now = new Date();
                           const todayFormatted = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
@@ -11543,27 +12137,8 @@ return (
                       }`}
                       title="Lọc nhanh toàn bộ dữ liệu ngày hôm nay"
                     >
-                      <Calendar className="w-3 h-3" />
+                      <Calendar className="w-3.5 h-3.5" />
                       Hôm nay
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleCaptureOqcDashboard}
-                      disabled={isCapturingOqc}
-                      className="text-[9.5px] sm:text-[10px] px-2.5 py-1 rounded-xl font-bold transition flex items-center gap-1 cursor-pointer active:scale-95 border bg-white text-emerald-700 hover:bg-emerald-50 border-emerald-300 disabled:opacity-50"
-                      title="Chụp toàn bộ ảnh báo cáo và lưu vào Clipboard (Ctrl + V để dán)"
-                    >
-                      <Camera className="w-3 h-3 text-emerald-600" />
-                      {isCapturingOqc ? 'Đang chụp...' : 'Chụp ảnh'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowTvModeModal(true)}
-                      className="text-[9.5px] sm:text-[10px] px-2.5 py-1 rounded-xl font-bold transition flex items-center gap-1 cursor-pointer active:scale-95 border bg-white text-purple-700 hover:bg-purple-50 border-purple-300"
-                      title="Mở hướng dẫn kết nối Tivi & sao chép link Tivi"
-                    >
-                      <Tv className="w-3 h-3 text-purple-600" />
-                      Chế độ TV
                     </button>
                     {(oqcFilterMonth !== 'All' || oqcFilterYear !== 'All' || oqcFilterDate !== 'All' || oqcFilterModel !== 'All' || oqcFilterWeek !== 'All' || oqcSearch !== '') && (
                       <button
@@ -11576,20 +12151,20 @@ return (
                           setOqcFilterWeek('All');
                           setOqcSearch('');
                         }}
-                        className="text-[9px] sm:text-[10px] bg-red-50 text-red-650 hover:bg-red-100 border border-red-200 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-bold transition flex items-center gap-1 cursor-pointer active:scale-95"
+                        className="min-h-[36px] sm:min-h-0 text-xs sm:text-[11px] bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 px-2.5 py-1 rounded-xl font-bold transition flex items-center gap-1 cursor-pointer active:scale-95"
                       >
-                        ✕ Nhập lại bộ lọc (Reset)
+                        ✕ Đặt lại lọc
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={() => setIsOqcFilterExpanded(!isOqcFilterExpanded)}
-                      className="flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-blue-700 bg-white hover:bg-slate-100 border border-slate-200 px-2 py-1 rounded-lg transition-all cursor-pointer"
+                      className="min-h-[36px] sm:min-h-0 flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-blue-700 bg-white hover:bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg transition-all cursor-pointer"
                     >
                       {isOqcFilterExpanded ? (
-                        <>Thu gọn <ChevronUp className="w-3 h-3" /></>
+                        <>Thu gọn <ChevronUp className="w-3.5 h-3.5" /></>
                       ) : (
-                        <>Mở rộng <ChevronDown className="w-3 h-3" /></>
+                        <>Mở rộng <ChevronDown className="w-3.5 h-3.5" /></>
                       )}
                     </button>
                   </div>
@@ -11598,28 +12173,28 @@ return (
                 {isOqcFilterExpanded && (
                   <div className="grid grid-cols-2 lg:grid-cols-6 gap-2 sm:gap-3">
                     {/* Search */}
-                    <div className="col-span-2 lg:col-span-1 space-y-0.5 sm:space-y-1">
-                      <label className="text-[8.5px] sm:text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1 font-sans">
-                        <Search className="w-2.5 h-2.5 text-indigo-500" /> Tìm nhanh
+                    <div className="col-span-2 lg:col-span-1 space-y-1">
+                      <label className="text-xs sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1 font-sans">
+                        <Search className="w-3 h-3 text-indigo-500" /> Tìm nhanh
                       </label>
                       <input
                         type="text"
                         value={oqcSearch}
                         onChange={(e) => setOqcSearch(e.target.value)}
                         placeholder="Số khung, mã phụ tùng, màu..."
-                        className="w-full bg-white border border-slate-200 rounded-xl py-1.5 px-2 sm:p-2 text-xs focus:outline-none focus:border-blue-500 font-bold text-slate-700"
+                        className="w-full bg-white border border-slate-200 rounded-xl py-2 px-2.5 text-base sm:text-sm focus:outline-none focus:border-blue-500 font-bold text-slate-700"
                       />
                     </div>
 
                     {/* Month */}
-                    <div className="col-span-1 space-y-0.5 sm:space-y-1">
-                      <label className="text-[8.5px] sm:text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1 font-sans">
-                        <Calendar className="w-2.5 h-2.5 text-blue-500" /> Lọc theo Tháng
+                    <div className="col-span-1 space-y-1">
+                      <label className="text-xs sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1 font-sans">
+                        <Calendar className="w-3 h-3 text-blue-500" /> Lọc theo Tháng
                       </label>
                       <select
                         value={oqcFilterMonth}
                         onChange={(e) => setOqcFilterMonth(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded-xl py-1.5 px-2 sm:p-2 text-xs focus:outline-none focus:border-blue-500 font-bold text-slate-700 cursor-pointer"
+                        className="w-full bg-white border border-slate-200 rounded-xl py-2 px-2.5 text-base sm:text-sm focus:outline-none focus:border-blue-500 font-bold text-slate-700 cursor-pointer"
                       >
                         <option value="All">Tất cả tháng</option>
                         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(month => (
@@ -11629,14 +12204,14 @@ return (
                     </div>
 
                     {/* Year */}
-                    <div className="col-span-1 space-y-0.5 sm:space-y-1">
-                      <label className="text-[8.5px] sm:text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1 font-sans">
-                        <Calendar className="w-2.5 h-2.5 text-blue-500" /> Lọc theo Năm
+                    <div className="col-span-1 space-y-1">
+                      <label className="text-xs sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1 font-sans">
+                        <Calendar className="w-3 h-3 text-blue-500" /> Lọc theo Năm
                       </label>
                       <select
                         value={oqcFilterYear}
                         onChange={(e) => setOqcFilterYear(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded-xl py-1.5 px-2 sm:p-2 text-xs focus:outline-none focus:border-blue-500 font-bold text-slate-700 cursor-pointer"
+                        className="w-full bg-white border border-slate-200 rounded-xl py-2 px-2.5 text-base sm:text-sm focus:outline-none focus:border-blue-500 font-bold text-slate-700 cursor-pointer"
                       >
                         <option value="All">Tất cả năm</option>
                         {uniqueOqcYears.map(year => (
@@ -11646,14 +12221,14 @@ return (
                     </div>
 
                     {/* Week */}
-                    <div className="col-span-1 space-y-0.5 sm:space-y-1">
-                      <label className="text-[8.5px] sm:text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1 font-sans">
-                        <Calendar className="w-2.5 h-2.5 text-blue-500" /> Lọc theo Tuần
+                    <div className="col-span-1 space-y-1">
+                      <label className="text-xs sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1 font-sans">
+                        <Calendar className="w-3 h-3 text-blue-500" /> Lọc theo Tuần
                       </label>
                       <select
                         value={oqcFilterWeek}
                         onChange={(e) => setOqcFilterWeek(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded-xl py-1.5 px-2 sm:p-2 text-xs focus:outline-none focus:border-blue-500 font-bold text-slate-700 cursor-pointer animate-none"
+                        className="w-full bg-white border border-slate-200 rounded-xl py-2 px-2.5 text-base sm:text-sm focus:outline-none focus:border-blue-500 font-bold text-slate-700 cursor-pointer animate-none"
                       >
                         <option value="All">Tất cả tuần</option>
                         <option value="T1">Tuần 1</option>
@@ -11665,14 +12240,14 @@ return (
                     </div>
 
                     {/* Date */}
-                    <div className="col-span-1 space-y-0.5 sm:space-y-1">
-                      <label className="text-[8.5px] sm:text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1 font-sans">
-                        <Clock className="w-2.5 h-2.5 text-blue-500" /> Lọc theo Ngày
+                    <div className="col-span-1 space-y-1">
+                      <label className="text-xs sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1 font-sans">
+                        <Clock className="w-3 h-3 text-blue-500" /> Lọc theo Ngày
                       </label>
                       <select
                         value={oqcFilterDate}
                         onChange={(e) => setOqcFilterDate(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded-xl py-1.5 px-2 sm:p-2 text-xs focus:outline-none focus:border-blue-500 font-bold text-slate-700 cursor-pointer"
+                        className="w-full bg-white border border-slate-200 rounded-xl py-2 px-2.5 text-base sm:text-sm focus:outline-none focus:border-blue-500 font-bold text-slate-700 cursor-pointer"
                       >
                         <option value="All">Tất cả ngày</option>
                         {uniqueOqcDates.map(date => (
@@ -11682,14 +12257,14 @@ return (
                     </div>
 
                     {/* Model */}
-                    <div className="col-span-2 lg:col-span-1 space-y-0.5 sm:space-y-1">
-                      <label className="text-[8.5px] sm:text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1 font-sans">
-                        <Truck className="w-2.5 h-2.5 text-blue-500" /> Dòng xe (Model)
+                    <div className="col-span-2 lg:col-span-1 space-y-1">
+                      <label className="text-xs sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1 font-sans">
+                        <Truck className="w-3 h-3 text-blue-500" /> Dòng xe (Model)
                       </label>
                       <select
                         value={oqcFilterModel}
                         onChange={(e) => setOqcFilterModel(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded-xl py-1.5 px-2 sm:p-2 text-xs focus:outline-none focus:border-blue-500 font-bold text-slate-700 cursor-pointer"
+                        className="w-full bg-white border border-slate-200 rounded-xl py-2 px-2.5 text-base sm:text-sm focus:outline-none focus:border-blue-500 font-bold text-slate-700 cursor-pointer"
                       >
                         <option value="All">Tất cả Dòng xe</option>
                         {uniqueOqcModels.map((mdl, idx) => (
@@ -12044,7 +12619,7 @@ return (
                                       <span>✗ Có sai lỗi:</span>
                                       <span>{item.failed} xe ({item.failRate}%)</span>
                                     </div>
-                                    <div className="flex justify-between gap-5 text-slate-350 border-t border-slate-800 pt-1 mt-1 font-sans">
+                                    <div className="flex justify-between gap-5 text-slate-300 border-t border-slate-800 pt-1 mt-1 font-sans">
                                       <span>🛞 Tổng xe:</span>
                                       <span className="tabular-nums font-black">{item.total} xe</span>
                                     </div>
@@ -12128,7 +12703,7 @@ return (
                 </div>
 
                 {assembledModels.length === 0 ? (
-                  <div className="bg-white rounded-2xl border border-slate-205 p-12 text-center text-xs text-slate-400 italic">
+                  <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-xs text-slate-400 italic">
                     Không ghi nhận dòng xe lắp ráp (KCS) nào khớp với bộ lọc dữ liệu hiện tại.
                   </div>
                 ) : (
@@ -12190,7 +12765,7 @@ return (
                   setColorChangeCurrentPage(1);
                 }}
                 placeholder="Tìm theo Số Sêri / Số khung / Model / Màu sắc..."
-                className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:border-purple-600 focus:ring-1 focus:ring-purple-500"
+                className="w-full pl-9 pr-3 py-2 sm:py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-base sm:text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:border-purple-600 focus:ring-1 focus:ring-purple-500"
               />
               {colorChangeSearchText && (
                 <button
@@ -12247,14 +12822,14 @@ return (
           {isColorChangeFilterExpanded && (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-2 border-t border-slate-100 text-xs animate-in fade-in duration-200">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-0.5 uppercase">Model xe:</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-0.5 uppercase">Model xe:</label>
                 <select
                   value={colorChangeFilterModel}
                   onChange={(e) => {
                     setColorChangeFilterModel(e.target.value);
                     setColorChangeCurrentPage(1);
                   }}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-xs font-bold text-slate-700 focus:bg-white focus:outline-none focus:border-purple-600"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 sm:p-1.5 text-base sm:text-sm font-bold text-slate-700 focus:bg-white focus:outline-none focus:border-purple-600"
                 >
                   <option value="Tất cả">Tất cả ({uniqueColorChangeModels.length} model)</option>
                   {uniqueColorChangeModels.map(m => (
@@ -12264,14 +12839,14 @@ return (
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-0.5 uppercase">Màu gốc (Cũ):</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-0.5 uppercase">Màu gốc (Cũ):</label>
                 <select
                   value={colorChangeFilterOldColor}
                   onChange={(e) => {
                     setColorChangeFilterOldColor(e.target.value);
                     setColorChangeCurrentPage(1);
                   }}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-xs font-bold text-slate-700 focus:bg-white focus:outline-none focus:border-purple-600"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 sm:p-1.5 text-base sm:text-sm font-bold text-slate-700 focus:bg-white focus:outline-none focus:border-purple-600"
                 >
                   <option value="Tất cả">Tất cả màu gốc</option>
                   {uniqueColorChangeOldColors.map(c => (
@@ -12281,14 +12856,14 @@ return (
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-0.5 uppercase">Màu mới (Sau đổi):</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-0.5 uppercase">Màu mới (Sau đổi):</label>
                 <select
                   value={colorChangeFilterNewColor}
                   onChange={(e) => {
                     setColorChangeFilterNewColor(e.target.value);
                     setColorChangeCurrentPage(1);
                   }}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-xs font-bold text-slate-700 focus:bg-white focus:outline-none focus:border-purple-600"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 sm:p-1.5 text-base sm:text-sm font-bold text-slate-700 focus:bg-white focus:outline-none focus:border-purple-600"
                 >
                   <option value="Tất cả">Tất cả màu mới</option>
                   {uniqueColorChangeNewColors.map(c => (
@@ -12298,14 +12873,14 @@ return (
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-0.5 uppercase">Ngày đổi:</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-0.5 uppercase">Ngày đổi:</label>
                 <select
                   value={colorChangeFilterDate}
                   onChange={(e) => {
                     setColorChangeFilterDate(e.target.value);
                     setColorChangeCurrentPage(1);
                   }}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-xs font-bold text-slate-700 focus:bg-white focus:outline-none focus:border-purple-600 font-mono"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 sm:p-1.5 text-base sm:text-sm font-bold text-slate-700 focus:bg-white focus:outline-none focus:border-purple-600 font-mono"
                 >
                   <option value="Tất cả">Tất cả các ngày</option>
                   {uniqueColorChangeDates.map(d => (
@@ -12315,14 +12890,14 @@ return (
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-0.5 uppercase">Tháng đổi:</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-0.5 uppercase">Tháng đổi:</label>
                 <select
                   value={colorChangeFilterMonth}
                   onChange={(e) => {
                     setColorChangeFilterMonth(e.target.value);
                     setColorChangeCurrentPage(1);
                   }}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-xs font-bold text-slate-700 focus:bg-white focus:outline-none focus:border-purple-600"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 sm:p-1.5 text-base sm:text-sm font-bold text-slate-700 focus:bg-white focus:outline-none focus:border-purple-600"
                 >
                   <option value="Tất cả">Tất cả các tháng</option>
                   {uniqueColorChangeMonths.map(m => (
@@ -12332,14 +12907,14 @@ return (
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-0.5 uppercase">Năm:</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-0.5 uppercase">Năm:</label>
                 <select
                   value={colorChangeFilterYear}
                   onChange={(e) => {
                     setColorChangeFilterYear(e.target.value);
                     setColorChangeCurrentPage(1);
                   }}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-xs font-bold text-slate-700 focus:bg-white focus:outline-none focus:border-purple-600"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 sm:p-1.5 text-base sm:text-sm font-bold text-slate-700 focus:bg-white focus:outline-none focus:border-purple-600"
                 >
                   <option value="Tất cả">Tất cả các năm</option>
                   {uniqueColorChangeYears.map(y => (
@@ -12419,7 +12994,92 @@ return (
                 </div>
               ) : (
                 <>
-                  <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
+                  {/* Mobile Color Change Cards (<768px) */}
+                  <div className="md:hidden p-2.5 space-y-2.5 bg-slate-50/40">
+                    {paginatedColorChanges.map((item, idx) => {
+                      const matchedOqc = oqcRecords.find(r => r.serialNo && r.serialNo.trim().toUpperCase() === item.serialNo.trim().toUpperCase());
+                      const rowStt = (safeColorChangePage - 1) * colorChangePageSize + idx + 1;
+                      const cls = getChangeClassification(item);
+                      return (
+                        <div key={`cc-m-${item.id || idx}`} className="rounded-xl border border-slate-200 bg-white p-3 space-y-2 shadow-2xs">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="font-mono text-xs text-slate-400 font-bold">#{rowStt}</span>
+                              <span className="font-mono font-black text-sm text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-300">
+                                {item.serialNo}
+                              </span>
+                            </div>
+                            <span className="font-mono text-xs font-bold text-slate-600 shrink-0">{item.date}</span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {cls.isStatusShift && cls.isColorShift ? (
+                              <span className="px-2 py-0.5 rounded text-xs font-extrabold bg-purple-100 text-purple-800 border border-purple-300">Đổi cả 2</span>
+                            ) : cls.isStatusShift ? (
+                              <span className="px-2 py-0.5 rounded text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-300">Đổi trạng thái</span>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded text-xs font-extrabold bg-pink-50 text-pink-700 border border-pink-300">Đổi màu xe</span>
+                            )}
+                            {matchedOqc ? (
+                              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Đã cập nhật OQC
+                              </span>
+                            ) : (
+                              <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">Đã lưu hồ sơ</span>
+                            )}
+                          </div>
+
+                          <div className="bg-slate-50 rounded-lg p-2.5 space-y-1.5 text-xs">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-slate-500 font-bold">Model:</span>
+                              {cls.isStatusShift ? (
+                                <>
+                                  <span className="line-through text-slate-400">{cls.displayOldModel}</span>
+                                  <ArrowRight className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                                  <span className="font-black text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-200">{cls.displayNewModel}</span>
+                                </>
+                              ) : (
+                                <span className="font-extrabold text-slate-800">{cls.displayNewModel || cls.displayOldModel}</span>
+                              )}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-slate-500 font-bold">Màu:</span>
+                              {cls.isColorShift ? (
+                                <>
+                                  <span className="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold border border-rose-200">{cls.displayOldColor}</span>
+                                  <ArrowRight className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                                  <span className="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-black border border-purple-300">{cls.displayNewColor}</span>
+                                </>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded bg-white text-slate-700 font-bold border border-slate-200">{cls.displayNewColor || cls.displayOldColor}</span>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditColorChange(item)}
+                              className="min-h-[40px] px-3 py-2 rounded-lg bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                            >
+                              <Pencil className="w-4 h-4" /> Sửa
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteColorChange(item)}
+                              className="min-w-[40px] min-h-[40px] p-2 rounded-lg text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
+                              title="Xóa bản ghi & hoàn tác về trạng thái/màu gốc"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Desktop Table */}
+                  <div className="hidden md:block overflow-x-auto max-h-[560px] overflow-y-auto">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead className="bg-slate-100/80 text-slate-700 sticky top-0 font-extrabold text-[11px] uppercase tracking-wide border-b border-slate-200 z-10">
                         <tr>
@@ -12623,6 +13283,14 @@ return (
         };
       };
 
+      const sqcPageSize = 20;
+      const sqcTotalPages = Math.max(1, Math.ceil(filteredSupplierAudits.length / sqcPageSize));
+      const safeSqcPage = Math.min(sqcCurrentPage, sqcTotalPages);
+      const paginatedSupplierAudits = filteredSupplierAudits.slice(
+        (safeSqcPage - 1) * sqcPageSize,
+        safeSqcPage * sqcPageSize
+      );
+
       return (
       <div className="space-y-4">
         {renderActivePlanTargetsBanner('SQC')}
@@ -12727,8 +13395,8 @@ return (
               type="text"
               placeholder="Tìm mã chỉ thị, tên linh kiện, nhà cung cấp..."
               value={supplierAuditSearch}
-              onChange={e => setSupplierAuditSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 sm:py-2 text-xs border border-slate-200 rounded-lg bg-slate-50/50 outline-hidden font-medium"
+              onChange={e => { setSupplierAuditSearch(e.target.value); setSqcCurrentPage(1); }}
+              className="w-full pl-9 pr-3 py-2 text-base sm:text-sm border border-slate-200 rounded-lg bg-slate-50/50 outline-hidden font-medium"
             />
           </div>
 
@@ -12737,25 +13405,25 @@ return (
               <button
                 type="button"
                 onClick={() => setSupplierAuditViewMode('grid')}
-                className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 px-2.5 py-1 sm:py-1.5 rounded-md text-[9px] sm:text-[10px] font-extrabold transition-all uppercase tracking-wider cursor-pointer ${supplierAuditViewMode === 'grid' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+                className={`min-h-[38px] sm:min-h-0 flex-1 sm:flex-initial flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-md text-xs sm:text-[11px] font-extrabold transition-all uppercase tracking-wider cursor-pointer ${supplierAuditViewMode === 'grid' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
               >
-                <LayoutGrid className="w-3 h-3 text-current" />
+                <LayoutGrid className="w-3.5 h-3.5 text-current" />
                 Dạng thẻ
               </button>
               <button
                 type="button"
                 onClick={() => setSupplierAuditViewMode('list')}
-                className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 px-2.5 py-1 sm:py-1.5 rounded-md text-[9px] sm:text-[10px] font-extrabold transition-all uppercase tracking-wider cursor-pointer ${supplierAuditViewMode === 'list' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+                className={`min-h-[38px] sm:min-h-0 flex-1 sm:flex-initial flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-md text-xs sm:text-[11px] font-extrabold transition-all uppercase tracking-wider cursor-pointer ${supplierAuditViewMode === 'list' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
               >
-                <List className="w-3 h-3 text-current" />
+                <List className="w-3.5 h-3.5 text-current" />
                 Danh sách
               </button>
             </div>
 
             <select
               value={supplierAuditFilterSupplier}
-              onChange={e => setSupplierAuditFilterSupplier(e.target.value)}
-              className="col-span-1 text-xs border border-slate-200 rounded-lg bg-white px-2 py-1.5 sm:px-3 sm:py-2 focus:ring-1 focus:ring-orange-500 outline-hidden font-bold text-slate-700 h-8 sm:h-[34px] cursor-pointer"
+              onChange={e => { setSupplierAuditFilterSupplier(e.target.value); setSqcCurrentPage(1); }}
+              className="col-span-1 text-base sm:text-sm border border-slate-200 rounded-lg bg-white px-2.5 py-2 sm:py-1.5 focus:ring-1 focus:ring-orange-500 outline-hidden font-bold text-slate-700 cursor-pointer"
             >
               <option value="All">Tất cả NCC</option>
               {uniqueAuditSuppliers.map((s, i) => (
@@ -12765,8 +13433,8 @@ return (
 
             <select
               value={supplierAuditFilterStatus}
-              onChange={e => setSupplierAuditFilterStatus(e.target.value)}
-              className="col-span-1 text-xs border border-slate-200 rounded-lg bg-white px-2 py-1.5 sm:px-3 sm:py-2 focus:ring-1 focus:ring-orange-500 outline-hidden font-bold text-slate-700 h-8 sm:h-[34px] cursor-pointer"
+              onChange={e => { setSupplierAuditFilterStatus(e.target.value); setSqcCurrentPage(1); }}
+              className="col-span-1 text-base sm:text-sm border border-slate-200 rounded-lg bg-white px-2.5 py-2 sm:py-1.5 focus:ring-1 focus:ring-orange-500 outline-hidden font-bold text-slate-700 cursor-pointer"
             >
               <option value="All">Mọi Trạng Thái</option>
               <option value="pending">Chờ NCC gửi</option>
@@ -12780,37 +13448,37 @@ return (
         {/* Core Display with View Mode Selection */}
         {filteredSupplierAudits.length === 0 ? (
           <div className="bg-white p-12 text-center rounded-xl border border-slate-200 shadow-xs">
-            <p className="text-slate-400 text-xs font-bold font-mono">Không tìm thấy đợt giám sát sản xuất NCC phù hợp bộ lọc.</p>
+            <p className="text-slate-500 text-sm font-bold font-mono">Không tìm thấy đợt giám sát sản xuất NCC phù hợp bộ lọc.</p>
           </div>
         ) : supplierAuditViewMode === 'grid' ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredSupplierAudits.map((aud, i) => {
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {paginatedSupplierAudits.map((aud, i) => {
               const { badgeClass, badgeLabel, ringClass } = getAuditStatusMeta(aud.status);
               return (
-                <div key={i} className={`bg-white rounded-xl border ${ringClass} p-4.5 shadow-xs space-y-3.5 tracking-normal transition-all duration-200 flex flex-col justify-between`}>
+                <div key={aud.id || i} className={`bg-white rounded-xl border ${ringClass} p-4 shadow-xs space-y-3 tracking-normal transition-all duration-200 flex flex-col justify-between`}>
                   <div className="space-y-2.5">
-                    <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-                      <span className="text-[9px] font-bold text-slate-400 font-mono uppercase tracking-wider">
-                        🆔 CHỈ THỊ: <span className="text-indigo-650 font-black">{aud.id}</span>
+                    <div className="flex justify-between items-center border-b border-slate-100 pb-2 gap-2">
+                      <span className="text-xs font-bold text-slate-500 font-mono uppercase tracking-wider">
+                        CHỈ THỊ: <span className="text-indigo-600 font-black">{aud.id}</span>
                       </span>
-                      <span className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-md shrink-0 ${badgeClass}`}>
+                      <span className={`text-xs font-extrabold px-2 py-0.5 rounded-md shrink-0 ${badgeClass}`}>
                         {badgeLabel}
                       </span>
                     </div>
 
                     <div>
-                      <h4 className="text-xs font-black text-slate-850 leading-snug line-clamp-1">{aud.componentName}</h4>
-                      <p className="text-[10px] font-extrabold text-slate-500 mt-1 uppercase flex items-center gap-1.5">
-                        <span>🏢 Nhà cung cấp:</span>
-                        <span className="text-slate-800 underline decoration-indigo-400 font-extrabold">{aud.supplierName}</span>
+                      <h4 className="text-sm font-black text-slate-900 leading-snug line-clamp-2">{aud.componentName}</h4>
+                      <p className="text-xs font-bold text-slate-600 mt-1 flex flex-wrap items-center gap-1.5">
+                        <span>Nhà cung cấp:</span>
+                        <span className="text-slate-900 underline decoration-indigo-400 font-extrabold">{aud.supplierName}</span>
                       </p>
                     </div>
 
-                    <div className="flex justify-between items-center text-[10px] text-slate-450 border-t border-slate-100 pt-2 font-medium">
+                    <div className="flex justify-between items-center text-xs text-slate-500 border-t border-slate-100 pt-2 font-medium">
                       <span>Ngày tạo: <strong className="text-slate-700 font-mono">{aud.requestDate}</strong></span>
                       {aud.dailyLogStt && (
-                        <span className="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded text-[9px] font-bold">
-                          🔗 Nhật trình #{aud.dailyLogStt}
+                        <span className="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded text-xs font-bold">
+                          Nhật trình #{aud.dailyLogStt}
                         </span>
                       )}
                     </div>
@@ -12819,9 +13487,9 @@ return (
                   <button
                     type="button"
                     onClick={() => setSelectedSupplierAuditForDetail(aud)}
-                    className="w-full bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-indigo-700 border border-slate-200 py-2 rounded-lg text-[10px] font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer mt-2"
+                    className="w-full min-h-[42px] bg-slate-50 hover:bg-slate-100 text-slate-800 hover:text-indigo-700 border border-slate-200 py-2 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer mt-2"
                   >
-                    👁 Xem Chi Tiết &amp; Thao Tác
+                    <Eye className="w-4 h-4" /> Xem Chi Tiết &amp; Thao Tác
                   </button>
                 </div>
               );
@@ -12829,7 +13497,35 @@ return (
           </div>
         ) : (
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile Cards for SQC List Mode (<768px) */}
+            <div className="md:hidden p-2.5 space-y-2.5 bg-slate-50/40">
+              {paginatedSupplierAudits.map((aud, i) => {
+                const { badgeClass, badgeLabel } = getAuditStatusMeta(aud.status);
+                return (
+                  <div key={`sqc-m-${aud.id || i}`} className="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-black text-indigo-700">{aud.id}</span>
+                      <span className={`text-xs font-extrabold px-2 py-0.5 rounded-md ${badgeClass}`}>{badgeLabel}</span>
+                    </div>
+                    <div className="text-sm font-extrabold text-slate-900">{aud.componentName}</div>
+                    <div className="text-xs text-slate-600 flex flex-wrap justify-between gap-1">
+                      <span className="font-semibold text-slate-800">{aud.supplierName}</span>
+                      <span className="font-mono">{aud.requestDate}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSupplierAuditForDetail(aud)}
+                      className="w-full min-h-[40px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs px-3 py-2 rounded-lg border border-indigo-200 flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Eye className="w-4 h-4" /> Chi tiết &amp; Xử lý
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-200 text-xs">
                 <thead className="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
                   <tr>
@@ -12842,13 +13538,13 @@ return (
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 bg-white font-medium text-slate-700">
-                  {filteredSupplierAudits.map((aud, i) => {
+                  {paginatedSupplierAudits.map((aud, i) => {
                     const { badgeClass, badgeLabel } = getAuditStatusMeta(aud.status);
                     return (
-                      <tr key={i} className="hover:bg-slate-50/55 transition-colors">
+                      <tr key={aud.id || i} className="hover:bg-slate-50/55 transition-colors">
                         <td className="px-4 py-3 font-mono font-bold text-indigo-600">{aud.id}</td>
-                        <td className="px-4 py-3 font-bold text-slate-850">{aud.componentName}</td>
-                        <td className="px-4 py-3 text-slate-650">{aud.supplierName}</td>
+                        <td className="px-4 py-3 font-bold text-slate-800">{aud.componentName}</td>
+                        <td className="px-4 py-3 text-slate-600">{aud.supplierName}</td>
                         <td className="px-4 py-3 text-slate-500 font-mono">{aud.requestDate}</td>
                         <td className="px-4 py-3">
                           <span className={`text-[9px] font-extrabold px-2 py-0.5 rounded-md inline-block ${badgeClass}`}>
@@ -12861,7 +13557,7 @@ return (
                             onClick={() => setSelectedSupplierAuditForDetail(aud)}
                             className="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-[10px] px-3 py-1.5 rounded-lg border border-indigo-100 transition-colors inline-flex items-center gap-1 cursor-pointer"
                           >
-                            👁 Chi tiết &amp; Xử lý
+                            Chi tiết &amp; Xử lý
                           </button>
                         </td>
                       </tr>
@@ -12869,6 +13565,36 @@ return (
                   })}
                 </tbody>
               </table>
+            </div>
+          </div>
+        )}
+
+        {/* SQC Pagination (20/page) */}
+        {filteredSupplierAudits.length > sqcPageSize && (
+          <div className="bg-white rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-slate-600">
+              Hiển thị {(safeSqcPage - 1) * sqcPageSize + 1}–{Math.min(safeSqcPage * sqcPageSize, filteredSupplierAudits.length)} / {filteredSupplierAudits.length} đợt giám sát NCC
+            </span>
+            <div className="grid grid-cols-3 sm:flex items-center gap-1.5 w-full sm:w-auto">
+              <button
+                type="button"
+                disabled={safeSqcPage <= 1}
+                onClick={() => setSqcCurrentPage(p => Math.max(1, p - 1))}
+                className="min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1 rounded-xl sm:rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-bold text-slate-700 disabled:opacity-40 cursor-pointer"
+              >
+                ← Trước
+              </button>
+              <span className="px-2 py-2 sm:py-1 font-mono font-bold text-slate-800 text-center">
+                {safeSqcPage} / {sqcTotalPages}
+              </span>
+              <button
+                type="button"
+                disabled={safeSqcPage >= sqcTotalPages}
+                onClick={() => setSqcCurrentPage(p => Math.min(sqcTotalPages, p + 1))}
+                className="min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1 rounded-xl sm:rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-bold text-slate-700 disabled:opacity-40 cursor-pointer"
+              >
+                Sau →
+              </button>
             </div>
           </div>
         )}
@@ -13097,7 +13823,7 @@ return (
 
               {/* Visual Status Indicator & Dashboard Header */}
               <div className="bg-gradient-to-r from-slate-900 to-indigo-950 text-white p-6 rounded-2xl border border-slate-800 shadow-lg space-y-3 relative overflow-hidden">
-                <div className="absolute right-0 top-0 translate-x-12 -translate-y-12 w-64 h-64 bg-indigo-505/10 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute right-0 top-0 translate-x-12 -translate-y-12 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
                 <div className="flex flex-wrap justify-between items-center gap-2">
                   <span className="text-[10px] bg-indigo-500/20 text-indigo-300 px-3 py-1 rounded-full font-black uppercase tracking-widest border border-indigo-500/30">
                     Báo Cáo Tổng Hợp Chất Lượng & Công Việc
@@ -13130,7 +13856,7 @@ return (
                     <span className="text-slate-400 text-[10px] block uppercase font-bold">Tài liệu việc ngày đạt</span>
                     <strong className="text-indigo-400 text-sm font-black">{progressAvg}% hoàn thành</strong>
                   </div>
-                  <div className="bg-slate-800/60 p-2.5 rounded-lg border border-slate-705/50">
+                  <div className="bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/50">
                     <span className="text-slate-400 text-[10px] block uppercase font-bold">Thử nghiệm PTSP kỳ</span>
                     <strong className="text-amber-400 text-sm font-black">{passedPtsp}/{totalPtsp || 3} đạt chuẩn</strong>
                   </div>
@@ -13284,7 +14010,7 @@ return (
                                   log.category === 'Họp giao ca' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'
                                 }`}>{log.category}</span>
                             </td>
-                            <td className="p-2.5 font-bold text-slate-850 text-xs max-w-sm truncate" title={log.content}>
+                            <td className="p-2.5 font-bold text-slate-800 text-xs max-w-sm truncate" title={log.content}>
                               {log.content}
                             </td>
                             <td className="p-2.5 text-center font-mono">
@@ -13329,7 +14055,7 @@ return (
                         return (
                           <div key={idx} className="space-y-1">
                             <div className="flex justify-between">
-                              <span className="text-slate-850 font-bold">{idx + 1}. {item.name}</span>
+                              <span className="text-slate-800 font-bold">{idx + 1}. {item.name}</span>
                               <span className="text-red-500 font-extrabold font-mono">{item.count} vụ ({prevPerc}%)</span>
                             </div>
                             <div className="relative w-full h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -13364,7 +14090,7 @@ return (
                       {modelQualityArray.sort((a, b) => b.yieldRate - a.yieldRate).map((item, idx) => (
                         <div key={idx} className="space-y-1">
                           <div className="flex justify-between">
-                            <span className="text-slate-850 font-bold">{item.name}</span>
+                            <span className="text-slate-800 font-bold">{item.name}</span>
                             <span className="font-mono text-slate-500">
                               Đạt: <b className={item.yieldRate >= 95 ? 'text-emerald-600' : 'text-amber-500'}>{item.yieldRate}%</b> ({item.passed}/{item.total} xe)
                             </span>
@@ -13415,7 +14141,7 @@ return (
                               <span className="font-black text-[9px] text-blue-800 font-mono">{capa.id || capa.CAPAID}</span>
                               <span className="text-rose-600 font-bold text-[10px] uppercase">Chưa khắc phục</span>
                             </div>
-                            <p className="font-semibold text-slate-850 text-xs line-clamp-2">{capa.title || capa.Issue}</p>
+                            <p className="font-semibold text-slate-800 text-xs line-clamp-2">{capa.title || capa.Issue}</p>
                             <div className="flex justify-between text-[10px] text-slate-400 font-semibold font-medium">
                               <span>Phụ trách: <strong>{capa.assignee || capa.Owner}</strong></span>
                               <span>Hạn: <strong>{capa.targetDate || capa.DueDate}</strong></span>
@@ -13460,7 +14186,7 @@ return (
                 <h4 className="font-extrabold text-xs uppercase tracking-wider text-indigo-400 flex items-center gap-2">
                   <AlertOctagon className="w-4.5 h-4.5 text-amber-400 animate-pulse" /> Nhận định kết luận Báo cáo thời kỳ của Trưởng phòng Nguyễn Xuân Thao
                 </h4>
-                <p className="text-xs text-slate-355 leading-relaxed font-semibold">
+                <p className="text-xs text-slate-400 leading-relaxed font-semibold">
                   Khảo sát kết hợp IQC & PQC: Số liệu cho thấy <b>tỷ lệ lỗi tại kho sườn kim loại ({iqcPpmRate}%)</b> có liên kết chặt chẽ đến tỉ lệ sườn rỉ sét bavia bám cứng đầu ra của các dòng model Nova S và EZ3. QLCL đã ban hành <b>sắc lệnh CAPA số #928</b> yêu cầu các đơn vị liên quan che bọc màng khí bọt khí khít chống nứt lúc vận chuyển về xưởng. Lực lượng kiểm soát PQC & OQC cần tiếp tục bám chặt dải rải mẫu KCS, bảo trì khuôn móng mạ bưởng và lập tức triệu hồi các lô linh kiện lỗi của nhà cung cấp không đạt hạng A hoặc B PPM tiêu chuẩn tự động để phòng ngừa rủi ro bảo hành tối đa.
                 </p>
               </div>
@@ -13472,29 +14198,31 @@ return (
       </div>
     )}
 
-    {/* MODAL: ADD IQC RECORD */}
+    {/* MODAL: ADD IQC RECORD (BOTTOM-SHEET ON MOBILE) */}
     {showAddIqcModal && (
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-        <div className="bg-white rounded-xl border shadow-lg max-w-5xl w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
-          <div className="flex justify-between items-center border-b pb-2">
-            <h3 className="font-bold text-slate-800 text-sm uppercase text-emerald-700 flex items-center gap-1.5">
-              <Plus className="w-4 h-4 shadow-sm" /> THÊM PHIẾU KIỂM NHẬP HÀNG ĐẦU VÀO (IQC)
+      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-150">
+        <div className="bg-white rounded-t-2xl sm:rounded-2xl border shadow-2xl max-w-5xl w-full max-h-[92dvh] flex flex-col overflow-hidden">
+          <div className="flex justify-between items-center border-b px-4 sm:px-6 py-3.5 bg-slate-50 shrink-0 gap-2">
+            <h3 className="font-extrabold text-sm uppercase text-emerald-700 flex items-center gap-1.5">
+              <Plus className="w-4 h-4 shrink-0" /> THÊM PHIẾU KIỂM NHẬP HÀNG ĐẦU VÀO (IQC)
             </h3>
             <button
+              type="button"
               onClick={() => setShowAddIqcModal(false)}
-              className="text-slate-400 hover:text-slate-600 font-extrabold text-sm"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:bg-slate-200 rounded-lg font-extrabold text-base cursor-pointer shrink-0"
             >
               ✕
             </button>
           </div>
 
-          <form onSubmit={handleAddIqcRecord} className="space-y-4 text-xs">
+          <form onSubmit={handleAddIqcRecord} className="flex flex-col flex-1 min-h-0">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-sm sm:text-xs">
             <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Nhà Cung Cấp</label>
+              <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Nhà Cung Cấp</label>
               <select
                 value={newIqcSupplierId}
                 onChange={(e) => setNewIqcSupplierId(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-bold"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm text-slate-800 font-bold"
               >
                 <option value="">-- Chọn Nhà Cung Cấp --</option>
                 {suppliers.map(s => (
@@ -13506,13 +14234,13 @@ return (
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Nội Dung Phiếu Kiểm (PNK / Tên Lô hàng)</label>
+              <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Nội Dung Phiếu Kiểm (PNK / Tên Lô hàng)</label>
               <input
                 type="text"
                 value={newIqcContent}
                 onChange={(e) => setNewIqcContent(e.target.value)}
                 placeholder="Nội dung cụ thể (Ví dụ: PNK 0192 Lốp Kenda mới...)"
-                className="w-full bg-slate-50 border border-slate-200 rounded p-2 focus:bg-white focus:outline-none focus:border-emerald-600 font-bold"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm focus:bg-white focus:outline-none focus:border-emerald-600 font-bold"
                 required
               />
             </div>
@@ -13520,7 +14248,7 @@ return (
             {/* Chi tiết dòng linh kiện của phiếu (dùng chung với Modal Sửa) */}
             <IqcLineItemsEditor items={newIqcItems} onChange={setNewIqcItems} onZoomImage={setLocalZoomImage} />
             {newIqcItems.length > 0 && (
-              <p className="text-[10px] text-indigo-700 font-semibold italic -mt-2">
+              <p className="text-xs sm:text-[11px] text-indigo-700 font-semibold italic -mt-2">
                 * Phiếu đã có chi tiết linh kiện: Tổng SL / Mẫu / Lỗi / Kết quả được tự động tổng hợp từ các dòng (cỡ mẫu AQL gộp theo nhóm cùng tên khác màu).
               </p>
             )}
@@ -13531,11 +14259,11 @@ return (
               return (
                 <div className="bg-indigo-50/90 border border-indigo-200 rounded-xl p-3 text-xs space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-indigo-900">
-                    <span className="flex items-center gap-1.5 text-[11px] sm:text-xs">
-                      <ShieldCheck className="w-4 h-4 text-indigo-650" />
+                    <span className="flex items-center gap-1.5 text-xs">
+                      <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0" />
                       Tiêu chuẩn trích mẫu AQL (ISO 2859-1 / ANSI Z1.4)
                     </span>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
                       <select
                         value={newIqcAqlLevel}
                         onChange={(e) => {
@@ -13543,7 +14271,7 @@ return (
                           setNewIqcAqlLevel(lvl);
                           setNewIqcCheckedQty(calculateAQLSample(newIqcTotalQty, newIqcFailedQty, lvl, newIqcInspectionLevel).sampleSize);
                         }}
-                        className="text-[10px] bg-white border border-indigo-200 rounded px-1.5 py-0.5 font-bold text-indigo-800 cursor-pointer"
+                        className="flex-1 sm:flex-initial text-base sm:text-xs bg-white border border-indigo-200 rounded-lg px-2 py-1.5 sm:py-1 font-bold text-indigo-800 cursor-pointer"
                       >
                         <option value={0.65}>AQL 0.65 (Rất nghiêm)</option>
                         <option value={1.0}>AQL 1.0 (Nghiêm ngặt)</option>
@@ -13558,7 +14286,7 @@ return (
                           setNewIqcInspectionLevel(lvl);
                           setNewIqcCheckedQty(calculateAQLSample(newIqcTotalQty, newIqcFailedQty, newIqcAqlLevel, lvl).sampleSize);
                         }}
-                        className="text-[10px] bg-white border border-indigo-200 rounded px-1.5 py-0.5 font-bold text-indigo-800 cursor-pointer"
+                        className="flex-1 sm:flex-initial text-base sm:text-xs bg-white border border-indigo-200 rounded-lg px-2 py-1.5 sm:py-1 font-bold text-indigo-800 cursor-pointer"
                       >
                         <option value="I">Cấp I (Giảm)</option>
                         <option value="II">Cấp II (Thường)</option>
@@ -13566,33 +14294,34 @@ return (
                       </select>
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 pt-0.5 font-mono text-[11px] text-slate-700">
-                    <div className="bg-white p-1.5 rounded-lg border border-indigo-100 text-center shadow-2xs">
-                      <span className="text-[9px] text-slate-500 block font-sans">Mã chữ cái:</span>
-                      <b className="text-indigo-700 text-xs">Mã {currentAql.codeLetter}</b>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 pt-0.5 font-mono text-xs text-slate-700">
+                    <div className="bg-white p-2 rounded-lg border border-indigo-100 text-center shadow-2xs">
+                      <span className="text-[11px] text-slate-500 block font-sans">Mã chữ cái:</span>
+                      <b className="text-indigo-700 text-sm">Mã {currentAql.codeLetter}</b>
                     </div>
-                    <div className="bg-white p-1.5 rounded-lg border border-indigo-100 text-center shadow-2xs">
-                      <span className="text-[9px] text-slate-500 block font-sans">Mẫu kiểm AQL:</span>
-                      <b className="text-emerald-700 text-xs">{currentAql.sampleSize} sp</b>
+                    <div className="bg-white p-2 rounded-lg border border-indigo-100 text-center shadow-2xs">
+                      <span className="text-[11px] text-slate-500 block font-sans">Mẫu kiểm AQL:</span>
+                      <b className="text-emerald-700 text-sm">{currentAql.sampleSize} sp</b>
                     </div>
-                    <div className="bg-white p-1.5 rounded-lg border border-indigo-100 text-center shadow-2xs">
-                      <span className="text-[9px] text-slate-500 block font-sans">Chấp nhận (Ac):</span>
-                      <b className="text-emerald-600 text-xs font-bold">Ac ≤ {currentAql.ac}</b>
+                    <div className="bg-white p-2 rounded-lg border border-indigo-100 text-center shadow-2xs">
+                      <span className="text-[11px] text-slate-500 block font-sans">Chấp nhận (Ac):</span>
+                      <b className="text-emerald-600 text-sm font-bold">Ac ≤ {currentAql.ac}</b>
                     </div>
-                    <div className="bg-white p-1.5 rounded-lg border border-indigo-100 text-center shadow-2xs">
-                      <span className="text-[9px] text-slate-500 block font-sans">Bác bỏ (Re):</span>
-                      <b className="text-red-600 text-xs font-bold">Re ≥ {currentAql.re}</b>
+                    <div className="bg-white p-2 rounded-lg border border-indigo-100 text-center shadow-2xs">
+                      <span className="text-[11px] text-slate-500 block font-sans">Bác bỏ (Re):</span>
+                      <b className="text-red-600 text-sm font-bold">Re ≥ {currentAql.re}</b>
                     </div>
                   </div>
                 </div>
               );
             })()}
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Tổng Số Lượng Lô hàng</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Tổng Số Lượng Lô hàng</label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   value={newIqcItems.length > 0 ? summarizeIqcItems(newIqcItems).totalQty : newIqcTotalQty}
                   readOnly={newIqcItems.length > 0}
                   onChange={(e) => {
@@ -13600,64 +14329,66 @@ return (
                     setNewIqcTotalQty(val);
                     setNewIqcCheckedQty(calculateAQLSample(val, newIqcFailedQty, newIqcAqlLevel, newIqcInspectionLevel).sampleSize);
                   }}
-                  className={`w-full border border-slate-200 rounded p-2 font-mono font-bold ${newIqcItems.length > 0 ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : 'bg-slate-50'}`}
+                  className={`w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-mono font-bold ${newIqcItems.length > 0 ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : 'bg-slate-50'}`}
                   required
                 />
               </div>
               <div>
-                <div className="flex justify-between items-center mb-1">
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wide">Số Mẫu Kiểm Tra AQL</label>
+                <div className="flex justify-between items-center mb-1 gap-1">
+                  <label className="block text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wide">Mẫu Kiểm AQL</label>
                   <button
                     type="button"
                     onClick={() => setNewIqcCheckedQty(calculateAQLSample(newIqcTotalQty, newIqcFailedQty, newIqcAqlLevel, newIqcInspectionLevel).sampleSize)}
-                    className="text-[9px] text-indigo-600 hover:underline font-bold"
+                    className="text-xs sm:text-[10px] text-indigo-600 hover:underline font-bold cursor-pointer"
                   >
-                    ⚡ Khôi phục AQL
+                    Khôi phục AQL
                   </button>
                 </div>
                 <input
                   type="number"
+                  inputMode="numeric"
                   value={newIqcItems.length > 0 ? summarizeIqcItems(newIqcItems).checkedQty : newIqcCheckedQty}
                   readOnly={newIqcItems.length > 0}
                   onChange={(e) => setNewIqcCheckedQty(Number(e.target.value))}
-                  className={`w-full border border-indigo-200 rounded p-2 font-mono font-bold text-indigo-900 ${newIqcItems.length > 0 ? 'bg-slate-100 cursor-not-allowed' : 'bg-indigo-50/50'}`}
+                  className={`w-full border border-indigo-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-mono font-bold text-indigo-900 ${newIqcItems.length > 0 ? 'bg-slate-100 cursor-not-allowed' : 'bg-indigo-50/50'}`}
                   required
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Số Lượng Linh Kiện Lỗi phát hiện</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Số Lượng Lỗi phát hiện</label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   value={newIqcItems.length > 0 ? summarizeIqcItems(newIqcItems).failedQty : newIqcFailedQty}
                   readOnly={newIqcItems.length > 0}
                   onChange={(e) => setNewIqcFailedQty(Number(e.target.value))}
-                  className={`w-full border border-slate-200 rounded p-2 font-mono font-bold text-red-650 ${newIqcItems.length > 0 ? 'bg-slate-100 cursor-not-allowed' : 'bg-slate-50'}`}
+                  className={`w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-mono font-bold text-red-600 ${newIqcItems.length > 0 ? 'bg-slate-100 cursor-not-allowed' : 'bg-slate-50'}`}
                   required
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Ngày nhập kiểm</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Ngày nhập kiểm</label>
                 <input
                   type="text"
                   value={newIqcDate}
                   onChange={(e) => setNewIqcDate(e.target.value)}
                   placeholder="DD/MM/YYYY"
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 font-bold"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-bold"
                   required
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Người Kiểm Phụ trách</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Người Kiểm Phụ trách</label>
                 <select
                   value={newIqcCheckedBy}
                   onChange={(e) => setNewIqcCheckedBy(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-700 font-semibold"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm text-slate-700 font-semibold"
                 >
                   <option value="Nguyễn Xuân Thao">Nguyễn Xuân Thao</option>
                   <option value="Hà Khắc Việt">Hà Khắc Việt</option>
@@ -13667,32 +14398,32 @@ return (
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Tóm Tắt Linh kiện (Dây, Lốp, Khung...)</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Tóm Tắt Linh kiện (Dây, Lốp, Khung...)</label>
                 <input
                   type="text"
                   value={newIqcItemSummary}
                   onChange={(e) => setNewIqcItemSummary(e.target.value)}
                   placeholder="PT sườn, lốp còi..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm"
                 />
               </div>
             </div>
 
             {newIqcItems.length === 0 && (
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Chi tiết khuyết điểm sai lỗi phát hiện (Nếu có)</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Chi tiết khuyết điểm sai lỗi phát hiện (Nếu có)</label>
                 <textarea
                   value={newIqcDefectDetail}
                   onChange={(e) => setNewIqcDefectDetail(e.target.value)}
                   placeholder="Mô tả khuyết điểm cấu trúc sản phẩm..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 h-16 focus:bg-white focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg p-2.5 h-20 text-base sm:text-sm focus:bg-white focus:outline-none"
                 />
               </div>
             )}
 
             <div className="space-y-1.5" id="iqc_multiple_image_uploader">
-              <div className="flex justify-between items-center text-[10px] font-bold text-slate-500 uppercase tracking-wide">
-                <span>Ảnh chụp minh chứng hiện trạng lỗi IQC (2 - 3 ảnh)</span>
+              <div className="flex justify-between items-center text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wide">
+                <span>Ảnh chụp minh chứng hiện trạng lỗi IQC (tối đa 3 ảnh)</span>
                 <span className={`${newIqcImageUrls.length >= 2 ? 'text-emerald-600 font-extrabold' : 'text-slate-400 font-bold'}`}>
                   {newIqcImageUrls.length}/3 ảnh
                 </span>
@@ -13709,7 +14440,7 @@ return (
                         updated.splice(index, 1);
                         setNewIqcImageUrls(updated);
                       }}
-                      className="absolute top-1 right-1 bg-red-600 text-white rounded-full w-4.5 h-4.5 flex items-center justify-center text-[10px] font-black hover:bg-red-700 shadow-md cursor-pointer"
+                      className="absolute top-1 right-1 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-black hover:bg-red-700 shadow-md cursor-pointer"
                       title="Xóa hình ảnh"
                     >
                       ✕
@@ -13718,9 +14449,9 @@ return (
                 ))}
 
                 {newIqcImageUrls.length < 3 && (
-                  <label className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/50 hover:bg-slate-50 cursor-pointer transition h-24 text-slate-400 hover:text-indigo-600">
+                  <label className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/50 hover:bg-slate-50 cursor-pointer transition h-24 text-slate-500 hover:text-indigo-600">
                     <Plus className="w-5 h-5 mb-1" />
-                    <span className="text-[10px] font-bold text-center leading-tight">Thêm ảnh</span>
+                    <span className="text-xs font-bold text-center leading-tight">Chụp / Chọn ảnh</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -13740,31 +14471,33 @@ return (
                             alert('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
                           }
                         }
+                        e.target.value = '';
                       }}
                     />
                   </label>
                 )}
               </div>
               {newIqcImageUrls.length < 2 && (
-                <p className="text-[10px] text-amber-600 font-bold italic mt-1">
+                <p className="text-xs sm:text-[11px] text-amber-600 font-bold italic mt-1">
                   * Khuyên dùng thêm ít nhất {2 - newIqcImageUrls.length} ảnh để minh họa hiện trường tốt nhất.
                 </p>
               )}
             </div>
+            </div>
 
-            <div className="flex justify-end gap-2 border-t pt-3.5">
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 border-t px-4 sm:px-6 py-3 bg-white shrink-0">
               <button
                 type="button"
                 onClick={() => setShowAddIqcModal(false)}
-                className="bg-slate-100 hover:bg-slate-200 text-slate-705 font-bold px-4 py-2 rounded text-xs transition"
+                className="min-h-[44px] sm:min-h-0 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-sm sm:text-xs transition cursor-pointer"
               >
                 Hủy bỏ
               </button>
               <button
                 type="submit"
-                className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2 rounded text-xs transition shadow"
+                className="min-h-[44px] sm:min-h-0 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-sm sm:text-xs transition shadow cursor-pointer"
               >
-                Lưu trữ kho IQC
+                Lưu phiếu IQC
               </button>
             </div>
           </form>
@@ -13777,7 +14510,7 @@ return (
       <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
         <div className="bg-white rounded-xl border shadow-lg max-w-lg w-full p-6 space-y-4">
           <div className="flex justify-between items-center border-b pb-2">
-            <h3 className="font-bold text-slate-800 text-sm uppercase text-indigo-705 flex items-center gap-1.5">
+            <h3 className="font-bold text-slate-800 text-sm uppercase text-indigo-700 flex items-center gap-1.5">
               <Plus className="w-4 h-4 shadow-sm" /> GHI NHẬN SỰ CỐ CÔNG ĐOẠN LẮP RÁP (PQC)
             </h3>
             <button
@@ -13849,7 +14582,7 @@ return (
                 <select
                   value={newPqcCheckedBy}
                   onChange={(e) => setNewPqcCheckedBy(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 font-bold text-slate-705"
+                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 font-bold text-slate-700"
                 >
                   <option value="Nguyễn Xuân Thao">Nguyễn Xuân Thao (Trưởng phòng)</option>
                   <option value="Hoàng Văn Phấn">Hoàng Văn Phấn</option>
@@ -13863,7 +14596,7 @@ return (
                 <select
                   value={newPqcStatus}
                   onChange={(e) => setNewPqcStatus(e.target.value as any)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-705 font-bold"
+                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-700 font-bold"
                 >
                   <option value="Đang cải tiến">Đang cải tiến (Theo dõi CAPA)</option>
                   <option value="Đã cải tiến">Đã cải tiến (Áp dụng thử)</option>
@@ -13948,7 +14681,7 @@ return (
               <button
                 type="button"
                 onClick={() => setShowAddPqcModal(false)}
-                className="bg-slate-100 hover:bg-slate-200 text-slate-705 font-bold px-4 py-2 rounded text-xs transition"
+                className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded text-xs transition"
               >
                 Hủy bỏ
               </button>
@@ -13969,7 +14702,7 @@ return (
       <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
         <div className="bg-white rounded-xl border shadow-lg max-w-lg w-full p-6 space-y-4">
           <div className="flex justify-between items-center border-b pb-2">
-            <h3 className="font-bold text-slate-800 text-sm uppercase text-indigo-705 flex items-center gap-1.5" id="pqc-edit-title">
+            <h3 className="font-bold text-slate-800 text-sm uppercase text-indigo-700 flex items-center gap-1.5" id="pqc-edit-title">
               <Pencil className="w-4 h-4 shadow-sm" /> CHỈNH SỬA SỰ CỐ CÔNG ĐOẠN LẮP RÁP (PQC)
             </h3>
             <button
@@ -14038,7 +14771,7 @@ return (
                 <select
                   value={editingPqcRecord.checkedBy}
                   onChange={(e) => setEditingPqcRecord({ ...editingPqcRecord, checkedBy: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 font-bold text-slate-705"
+                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 font-bold text-slate-700"
                 >
                   <option value="Nguyễn Xuân Thao">Nguyễn Xuân Thao (Trưởng phòng)</option>
                   <option value="Hoàng Văn Phấn">Hoàng Văn Phấn</option>
@@ -14052,7 +14785,7 @@ return (
                 <select
                   value={editingPqcRecord.status}
                   onChange={(e) => setEditingPqcRecord({ ...editingPqcRecord, status: e.target.value as any })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-705 font-bold"
+                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-700 font-bold"
                 >
                   <option value="Đang cải tiến">Đang cải tiến (Theo dõi CAPA)</option>
                   <option value="Đã cải tiến">Đã cải tiến (Áp dụng thử)</option>
@@ -14144,7 +14877,7 @@ return (
                   setShowEditPqcModal(false);
                   setEditingPqcRecord(null);
                 }}
-                className="bg-slate-100 hover:bg-slate-200 text-slate-705 font-bold px-4 py-2 rounded text-xs transition"
+                className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded text-xs transition"
               >
                 Hủy bỏ
               </button>
@@ -14166,7 +14899,7 @@ return (
       <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
         <div className="bg-white rounded-2xl border shadow-2xl max-w-2xl w-full p-6 space-y-4">
           <div className="flex justify-between items-center border-b pb-3">
-            <h3 className="font-extrabold text-slate-850 text-sm uppercase text-emerald-700 flex items-center gap-2">
+            <h3 className="font-extrabold text-slate-800 text-sm uppercase text-emerald-700 flex items-center gap-2">
               <Upload className="w-4 h-4" /> 📥 NẠP DANH SÁCH XE TỪ LỆNH SẢN XUẤT (LSX)
             </h3>
             <button
@@ -14734,18 +15467,18 @@ return (
       </div>
     )}
 
-    {/* MODAL: Thêm 1 xe lẻ vào LSX */}
+    {/* MODAL: Thêm 1 xe lẻ vào LSX (BOTTOM-SHEET ON MOBILE) */}
     {showAddCarToLsxModal && (
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-        <div className="bg-white rounded-2xl border shadow-2xl max-w-md w-full p-6 space-y-4">
-          <div className="flex justify-between items-center border-b pb-3">
-            <h3 className="font-extrabold text-slate-850 text-sm uppercase text-blue-700 flex items-center gap-2">
-              <Plus className="w-4 h-4" /> ➕ THÊM XE VÀO LSX {newCarLsx}
+      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-150">
+        <div className="bg-white rounded-t-2xl sm:rounded-2xl border shadow-2xl max-w-md w-full max-h-[92dvh] flex flex-col overflow-hidden">
+          <div className="flex justify-between items-center border-b px-4 sm:px-6 py-3.5 bg-slate-50 shrink-0">
+            <h3 className="font-extrabold text-sm uppercase text-blue-700 flex items-center gap-1.5">
+              <Plus className="w-4 h-4 shrink-0" /> THÊM XE VÀO LSX {newCarLsx}
             </h3>
             <button
               type="button"
               onClick={() => setShowAddCarToLsxModal(false)}
-              className="text-slate-400 hover:text-slate-600 font-extrabold text-sm cursor-pointer"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:bg-slate-200 rounded-lg font-extrabold text-base cursor-pointer"
             >
               ✕
             </button>
@@ -14823,11 +15556,12 @@ return (
               setShowAddCarToLsxModal(false);
               alert(`Đã thêm xe số khung ${serial} vào LSX ${newRec.lsx}!`);
             }}
-            className="space-y-3.5 text-xs"
+            className="flex flex-col flex-1 min-h-0"
           >
-            <div className="grid grid-cols-2 gap-3">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3.5 text-sm sm:text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                   Số Khung / Sêri:
                 </label>
                 <input
@@ -14835,13 +15569,13 @@ return (
                   value={newCarSerialNo}
                   onChange={e => setNewCarSerialNo(e.target.value)}
                   placeholder="Ví dụ: 26DK00123"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-black font-mono text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-black font-mono text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden"
                   required
-                  autoFocus
+                  autoFocus={typeof window !== 'undefined' && window.innerWidth >= 768}
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                   Mã TEM / Quy Cách:
                 </label>
                 <input
@@ -14857,20 +15591,20 @@ return (
                     }
                   }}
                   placeholder="TEMDV11202"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold font-mono text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold font-mono text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                   Dòng xe (Model):
                 </label>
                 <select
                   value={newCarModel}
                   onChange={e => setNewCarModel(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden"
                 >
                   {modelNames.map(m => (
                     <option key={m} value={m}>{m}</option>
@@ -14878,7 +15612,7 @@ return (
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                   Màu Sơn:
                 </label>
                 <input
@@ -14886,13 +15620,13 @@ return (
                   value={newCarColor}
                   onChange={e => setNewCarColor(e.target.value)}
                   placeholder="Đỏ, Đen, Trắng..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+              <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                 Lệnh Sản Xuất (LSX):
               </label>
               <input
@@ -14900,22 +15634,23 @@ return (
                 value={newCarLsx}
                 onChange={e => setNewCarLsx(e.target.value)}
                 placeholder="26-10"
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-black font-mono text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-black font-mono text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden"
                 required
               />
             </div>
+            </div>
 
-            <div className="flex justify-end gap-2 border-t pt-3 font-bold">
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 border-t px-4 sm:px-6 py-3 bg-white shrink-0 font-bold">
               <button
                 type="button"
                 onClick={() => setShowAddCarToLsxModal(false)}
-                className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs transition cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 sm:py-2 rounded-xl text-sm sm:text-xs transition cursor-pointer"
               >
                 Hủy Bỏ
               </button>
               <button
                 type="submit"
-                className="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded-xl text-xs transition shadow-md shadow-blue-200 cursor-pointer font-black"
+                className="min-h-[44px] sm:min-h-0 bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 sm:py-2 rounded-xl text-sm sm:text-xs transition shadow-md shadow-blue-200 cursor-pointer font-black"
               >
                 Thêm Vào LSX
               </button>
@@ -14930,7 +15665,7 @@ return (
       <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
         <div className="bg-white rounded-2xl border shadow-2xl max-w-xl w-full p-6 space-y-4">
           <div className="flex justify-between items-center border-b pb-3">
-            <h3 className="font-extrabold text-slate-850 text-sm uppercase text-amber-700 flex items-center gap-2">
+            <h3 className="font-extrabold text-slate-800 text-sm uppercase text-amber-700 flex items-center gap-2">
               <Upload className="w-4 h-4" /> 📋 DÁN DANH SÁCH SỐ SÊRI BÀN GIAO CHO KHO
             </h3>
             <button
@@ -15049,18 +15784,18 @@ return (
       </div>
     )}
 
-    {/* MODAL: Chỉnh sửa Bản Ghi Quét Báo Phẩm Bàn Giao */}
+    {/* MODAL: Chỉnh sửa Bản Ghi Quét Báo Phẩm Bàn Giao (BOTTOM-SHEET ON MOBILE) */}
     {editingHandoverItem && (
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 space-y-4">
-          <div className="flex justify-between items-center border-b pb-3">
-            <h3 className="font-extrabold text-slate-850 text-sm uppercase text-indigo-700 flex items-center gap-2">
-              <Pencil className="w-4 h-4 text-indigo-600" /> Chỉnh Sửa Bản Ghi Bàn Giao Xe
+      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-150">
+        <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden">
+          <div className="flex justify-between items-center border-b px-4 sm:px-6 py-3.5 bg-slate-50 shrink-0">
+            <h3 className="font-extrabold text-sm uppercase text-indigo-700 flex items-center gap-2">
+              <Pencil className="w-4 h-4 text-indigo-600 shrink-0" /> Chỉnh Sửa Bản Ghi Bàn Giao Xe
             </h3>
             <button
               type="button"
               onClick={() => setEditingHandoverItem(null)}
-              className="text-slate-400 hover:text-slate-600 p-1 rounded-lg text-lg font-bold cursor-pointer"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:bg-slate-200 rounded-lg text-base font-bold cursor-pointer"
             >
               ✕
             </button>
@@ -15080,11 +15815,12 @@ return (
               saveHandoverList(updated);
               setEditingHandoverItem(null);
             }}
-            className="space-y-3 text-xs"
+            className="flex flex-col flex-1 min-h-0"
           >
-            <div className="grid grid-cols-2 gap-3">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 text-sm sm:text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                   Số Sêri (Tem ĐT) <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -15092,11 +15828,11 @@ return (
                   required
                   value={editingHandoverItem.serialNo}
                   onChange={e => setEditingHandoverItem({ ...editingHandoverItem, serialNo: e.target.value.toUpperCase() })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono text-xs font-bold text-slate-900 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:py-2 font-mono text-base sm:text-sm font-bold text-slate-900 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                   Số Khung
                 </label>
                 <input
@@ -15104,14 +15840,14 @@ return (
                   value={editingHandoverItem.chassisNo || ''}
                   onChange={e => setEditingHandoverItem({ ...editingHandoverItem, chassisNo: e.target.value.toUpperCase() })}
                   placeholder="VD: RLKDK..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono text-xs text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:py-2 font-mono text-base sm:text-sm text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                   Số Động Cơ
                 </label>
                 <input
@@ -15119,11 +15855,11 @@ return (
                   value={editingHandoverItem.engineNo || ''}
                   onChange={e => setEditingHandoverItem({ ...editingHandoverItem, engineNo: e.target.value.toUpperCase() })}
                   placeholder="VD: 10DK..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono text-xs text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:py-2 font-mono text-base sm:text-sm text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                   Mã Quy Cách (Part Code)
                 </label>
                 <input
@@ -15140,14 +15876,14 @@ return (
                     });
                   }}
                   placeholder="VD: SP-01..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono text-xs text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:py-2 font-mono text-base sm:text-sm text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                   Dòng Xe (Model)
                 </label>
                 <input
@@ -15155,11 +15891,11 @@ return (
                   value={editingHandoverItem.model || ''}
                   onChange={e => setEditingHandoverItem({ ...editingHandoverItem, model: e.target.value })}
                   placeholder="VD: DK Roma SX"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold text-slate-850 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-sm font-bold text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                   Màu Sắc
                 </label>
                 <input
@@ -15167,14 +15903,14 @@ return (
                   value={editingHandoverItem.color || ''}
                   onChange={e => setEditingHandoverItem({ ...editingHandoverItem, color: e.target.value })}
                   placeholder="VD: Đỏ bóng / Đen mờ"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-750 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-700 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                   Lệnh Sản Xuất (LSX)
                 </label>
                 <input
@@ -15182,11 +15918,11 @@ return (
                   value={editingHandoverItem.lsx || ''}
                   onChange={e => setEditingHandoverItem({ ...editingHandoverItem, lsx: e.target.value.toUpperCase() })}
                   placeholder="VD: LSX-0826"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono text-xs text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:py-2 font-mono text-base sm:text-sm text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                   Ngày Quét Bàn Giao
                 </label>
                 <input
@@ -15194,11 +15930,11 @@ return (
                   value={editingHandoverItem.date || ''}
                   onChange={e => setEditingHandoverItem({ ...editingHandoverItem, date: e.target.value })}
                   placeholder="DD/MM/YYYY"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono text-xs text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:py-2 font-mono text-base sm:text-sm text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                   Giờ Bàn Giao
                 </label>
                 <input
@@ -15206,24 +15942,25 @@ return (
                   value={editingHandoverItem.scannedAt || ''}
                   onChange={e => setEditingHandoverItem({ ...editingHandoverItem, scannedAt: e.target.value })}
                   placeholder="HH:mm:ss"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono text-xs text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:py-2 font-mono text-base sm:text-sm text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-hidden"
                 />
               </div>
             </div>
+            </div>
 
-            <div className="flex justify-end gap-2 border-t pt-3 font-bold">
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 border-t px-4 sm:px-6 py-3 bg-white shrink-0 font-bold">
               <button
                 type="button"
                 onClick={() => setEditingHandoverItem(null)}
-                className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs transition cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 sm:py-2 rounded-xl text-sm sm:text-xs transition cursor-pointer"
               >
                 Hủy Bỏ
               </button>
               <button
                 type="submit"
-                className="bg-indigo-600 hover:bg-indigo-550 text-white px-5 py-2 rounded-xl text-xs transition shadow-md shadow-indigo-200 cursor-pointer font-black flex items-center gap-1.5"
+                className="min-h-[44px] sm:min-h-0 bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 sm:py-2 rounded-xl text-sm sm:text-xs transition shadow-md shadow-indigo-200 cursor-pointer font-black flex items-center justify-center gap-1.5"
               >
-                <Save className="w-3.5 h-3.5" /> Lưu Thay Đổi
+                <Save className="w-4 h-4" /> Lưu Thay Đổi
               </button>
             </div>
           </form>
@@ -15231,18 +15968,18 @@ return (
       </div>
     )}
 
-    {/* MODAL: Thêm / Chỉnh sửa Mã Quy Cách Xe */}
+    {/* MODAL: Thêm / Chỉnh sửa Mã Quy Cách Xe (BOTTOM-SHEET ON MOBILE) */}
     {showAddPartCodeModal && (
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
-          <div className="flex justify-between items-center border-b pb-3">
-            <h3 className="font-extrabold text-slate-850 text-sm uppercase text-blue-700 flex items-center gap-2">
-              <Tag className="w-4 h-4" /> {editingPartCode ? 'Chỉnh Sửa Mã Quy Cách' : 'Thêm Mã Quy Cách Mới'}
+      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-150">
+        <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full max-h-[92dvh] flex flex-col overflow-hidden">
+          <div className="flex justify-between items-center border-b px-4 sm:px-6 py-3.5 bg-slate-50 shrink-0">
+            <h3 className="font-extrabold text-sm uppercase text-blue-700 flex items-center gap-2">
+              <Tag className="w-4 h-4 shrink-0" /> {editingPartCode ? 'Chỉnh Sửa Mã Quy Cách' : 'Thêm Mã Quy Cách Mới'}
             </h3>
             <button
               type="button"
               onClick={() => setShowAddPartCodeModal(false)}
-              className="text-slate-400 hover:text-slate-600 font-extrabold text-sm cursor-pointer"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:bg-slate-200 rounded-lg font-extrabold text-base cursor-pointer"
             >
               ✕
             </button>
@@ -15301,10 +16038,11 @@ return (
               setShowAddPartCodeModal(false);
               setEditingPartCode(null);
             }}
-            className="space-y-3.5 text-xs"
+            className="flex flex-col flex-1 min-h-0"
           >
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3.5 text-sm sm:text-xs">
             <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+              <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                 Mã Quy Cách (Part Code):
               </label>
               <input
@@ -15312,14 +16050,14 @@ return (
                 value={partCodeFormCode}
                 onChange={e => setPartCodeFormCode(e.target.value.toUpperCase())}
                 placeholder="Ví dụ: TEBDS10101, TEMDV11202..."
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold font-mono text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden uppercase"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold font-mono text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden uppercase"
                 required
-                autoFocus
+                autoFocus={typeof window !== 'undefined' && window.innerWidth >= 768}
               />
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+              <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                 Tên Model Kèm Màu:
               </label>
               <input
@@ -15335,14 +16073,14 @@ return (
                   }
                 }}
                 placeholder="Ví dụ: DK S1 - Đen khói, DK Gogo S - Đỏ đun..."
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden"
                 required
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                   Dòng Xe (Model):
                 </label>
                 <input
@@ -15350,12 +16088,12 @@ return (
                   value={partCodeFormModel}
                   onChange={e => setPartCodeFormModel(e.target.value)}
                   placeholder="DK S1, DK Gogo..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden"
                   required
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
                   Màu Sắc:
                 </label>
                 <input
@@ -15363,28 +16101,29 @@ return (
                   value={partCodeFormColor}
                   onChange={e => setPartCodeFormColor(e.target.value)}
                   placeholder="Đen khói, Đỏ đun..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 outline-hidden"
                 />
               </div>
             </div>
 
             {partCodeFormError && (
-              <div className="p-2 bg-rose-50 text-rose-700 text-xs font-bold rounded-lg border border-rose-200">
-                ⚠️ {partCodeFormError}
+              <div className="p-2.5 bg-rose-50 text-rose-700 text-xs font-bold rounded-lg border border-rose-200">
+                {partCodeFormError}
               </div>
             )}
+            </div>
 
-            <div className="flex justify-end gap-2 border-t pt-3 font-bold">
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 border-t px-4 sm:px-6 py-3 bg-white shrink-0 font-bold">
               <button
                 type="button"
                 onClick={() => setShowAddPartCodeModal(false)}
-                className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs transition cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 sm:py-2 rounded-xl text-sm sm:text-xs transition cursor-pointer"
               >
                 Hủy Bỏ
               </button>
               <button
                 type="submit"
-                className="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2 rounded-xl text-xs transition cursor-pointer shadow-xs"
+                className="min-h-[44px] sm:min-h-0 bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 sm:py-2 rounded-xl text-sm sm:text-xs transition cursor-pointer shadow-xs"
               >
                 {editingPartCode ? 'Lưu Thay Đổi' : 'Thêm Vào Danh Mục'}
               </button>
@@ -15399,7 +16138,7 @@ return (
       <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
         <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full p-6 space-y-4 flex flex-col max-h-[90vh]">
           <div className="flex justify-between items-center border-b pb-3">
-            <h3 className="font-extrabold text-slate-850 text-sm uppercase text-blue-700 flex items-center gap-2">
+            <h3 className="font-extrabold text-slate-800 text-sm uppercase text-blue-700 flex items-center gap-2">
               <Copy className="w-4 h-4" /> DÁN DANH SÁCH MÃ QUY CÁCH HÀNG LOẠT (EXCEL / LARK)
             </h3>
             <button
@@ -15550,55 +16289,57 @@ return (
       </div>
     )}
 
-    {/* MODAL: ADD OQC RECORD */}
+    {/* MODAL: ADD OQC RECORD (BOTTOM-SHEET ON MOBILE) */}
     {showAddOqcModal && (
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-        <div className="bg-white rounded-xl border shadow-lg max-w-lg w-full p-6 space-y-4">
-          <div className="flex justify-between items-center border-b pb-2">
-            <h3 className="font-bold text-slate-800 text-sm uppercase text-blue-700 flex items-center gap-1.5">
-              <Plus className="w-4 h-4 shadow-sm" /> THÊM KẾT QUẢ NGHIỆM THU XE THÀNH PHẨM (KCS / OQC)
+      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-150">
+        <div className="bg-white rounded-t-2xl sm:rounded-2xl border shadow-2xl max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden">
+          <div className="flex justify-between items-center border-b px-4 sm:px-6 py-3.5 bg-slate-50 shrink-0 gap-2">
+            <h3 className="font-extrabold text-sm uppercase text-blue-700 flex items-center gap-1.5">
+              <Plus className="w-4 h-4 shrink-0" /> THÊM KẾT QUẢ NGHIỆM THU (KCS / OQC)
             </h3>
             <button
+              type="button"
               onClick={() => setShowAddOqcModal(false)}
-              className="text-slate-400 hover:text-slate-600 font-extrabold text-sm"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:bg-slate-200 rounded-lg font-extrabold text-base cursor-pointer shrink-0"
             >
               ✕
             </button>
           </div>
 
-          <form onSubmit={handleAddOqcRecord} className="space-y-4 text-xs">
-            <div className="grid grid-cols-2 gap-4">
+          <form onSubmit={handleAddOqcRecord} className="flex flex-col flex-1 min-h-0">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-sm sm:text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Mã Quy Cách TEM</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Mã Quy Cách TEM</label>
                 <input
                   type="text"
                   value={newOqcPartCode}
                   onChange={(e) => setNewOqcPartCode(e.target.value)}
                   placeholder="Ví dụ: TEMDV11202"
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 font-bold"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-bold"
                   required
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Số Sêri Định Định Xe</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Số Sêri Định Danh Xe</label>
                 <input
                   type="text"
                   value={newOqcSerialNo}
                   onChange={(e) => setNewOqcSerialNo(e.target.value)}
                   placeholder="Ví dụ: 26DK01234"
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 font-bold"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-bold"
                   required
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Nhân viên kiểm thử OQC</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Nhân viên OQC</label>
                 <select
                   value={newOqcCheckedBy}
                   onChange={(e) => setNewOqcCheckedBy(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-705 font-bold"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm text-slate-700 font-bold"
                 >
                   <option value="Liễu Tùng Lâm">Liễu Tùng Lâm</option>
                   <option value="Lành Xuân Hải">Lành Xuân Hải</option>
@@ -15606,11 +16347,11 @@ return (
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Model dòng xe điện</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Model dòng xe</label>
                 <select
                   value={newOqcModel}
                   onChange={(e) => setNewOqcModel(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-extrabold bg-slate-50 pointer-events-auto cursor-pointer"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm text-slate-800 font-extrabold cursor-pointer"
                 >
                   {modelNames.map(name => (
                     <option key={name} value={name}>{name}</option>
@@ -15618,24 +16359,24 @@ return (
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Màu Sắc Sơn</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Màu Sắc Sơn</label>
                 <input
                   type="text"
                   value={newOqcColor}
                   onChange={(e) => setNewOqcColor(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 font-bold"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-bold"
                   required
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Nghiệm nghiệm chất lượng</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Kết quả kiểm tra</label>
                 <select
                   value={newOqcStatus}
                   onChange={(e) => setNewOqcStatus(e.target.value as any)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 font-bold text-slate-705"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-bold text-slate-700"
                 >
                   <option value="Đạt">Đạt (Không phát hiện lỗi)</option>
                   <option value="Lỗi">Lỗi (Từ chối bàn giao)</option>
@@ -15643,60 +16384,61 @@ return (
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Lệnh sản xuất (LSX)</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Lệnh sản xuất (LSX)</label>
                 <input
                   type="text"
                   value={newOqcLsx}
                   onChange={(e) => setNewOqcLsx(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 font-bold"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-bold"
                   required
                 />
               </div>
             </div>
 
             {newOqcStatus === 'Lỗi' && (
-              <div className="space-y-4 animate-in fade-in slide-in-from-top-3 duration-150 bg-red-50/40 p-4 border border-red-100 rounded-xl">
-                <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-3.5 animate-in fade-in slide-in-from-top-3 duration-150 bg-red-50/40 p-3.5 border border-red-100 rounded-xl">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-505 mb-1 uppercase tracking-wide">Tổng số khuyết điểm phế phẩm</label>
+                    <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Số lượng lỗi</label>
                     <input
                       type="number"
+                      inputMode="numeric"
                       value={newOqcFailedCount}
                       onChange={(e) => setNewOqcFailedCount(Number(e.target.value))}
-                      className="w-full bg-white border border-slate-200 rounded p-2 font-bold font-mono"
+                      className="w-full bg-white border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-bold font-mono"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-505 mb-1 uppercase tracking-wide">Chi tiết khuyết điểm xe</label>
+                    <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Chi tiết khuyết điểm xe</label>
                     <input
                       type="text"
                       value={newOqcDefectDetail}
                       onChange={(e) => setNewOqcDefectDetail(e.target.value)}
                       placeholder="Ví dụ: Xước sườn tay xách..."
-                      className="w-full bg-white border border-slate-200 rounded p-2 font-bold"
+                      className="w-full bg-white border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-bold"
                       required
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-505 mb-1 uppercase tracking-wide">Nguyên Nhân / Hành động khắc phục tại chuyền</label>
+                  <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Nguyên Nhân / Hành động khắc phục tại chuyền</label>
                   <input
                     type="text"
                     value={newOqcRootCause}
                     onChange={(e) => setNewOqcRootCause(e.target.value)}
-                    placeholder="Mô tả bốc bốc xếp cẩu thả, hoặc không luồn bọt lót sườn..."
-                    className="w-full bg-white border border-slate-200 rounded p-2 font-semibold"
+                    placeholder="Mô tả nguyên nhân..."
+                    className="w-full bg-white border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-semibold"
                     required
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4 border-t pt-2.5 border-red-100/50">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t pt-2.5 border-red-100/50">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-505 mb-1 uppercase tracking-wide">Đánh giá mức độ khuyết điểm</label>
+                    <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Đánh giá mức độ lỗi</label>
                     <select
                       value={newOqcEvaluation}
                       onChange={(e) => setNewOqcEvaluation(e.target.value)}
-                      className="w-full bg-white border border-slate-200 rounded p-2 text-slate-705 font-bold"
+                      className="w-full bg-white border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm text-slate-700 font-bold"
                       required
                     >
                       <option value="">-- Chọn đánh giá --</option>
@@ -15706,13 +16448,13 @@ return (
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-505 mb-1 uppercase tracking-wide">Phương án xử lý kỹ thuật</label>
+                    <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Phương án xử lý kỹ thuật</label>
                     <input
                       type="text"
                       value={newOqcTreatment}
                       onChange={(e) => setNewOqcTreatment(e.target.value)}
-                      placeholder="Ví dụ: Hạ xe sửa sơn, thay linh kiện mới, sơn dặm..."
-                      className="w-full bg-white border border-slate-200 rounded p-2 font-semibold"
+                      placeholder="Ví dụ: Hạ xe sửa sơn, thay linh kiện mới..."
+                      className="w-full bg-white border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-semibold"
                       required
                     />
                   </div>
@@ -15720,44 +16462,45 @@ return (
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <div>
-                <label className="block text-[10px] font-bold text-slate-505 mb-1 uppercase tracking-wide">Ngày kiểm tra</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Ngày kiểm tra</label>
                 <input
                   type="text"
                   value={newOqcDate}
                   onChange={(e) => setNewOqcDate(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 font-bold"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-bold"
                   required
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-505 mb-1 uppercase tracking-wide">Giờ kiểm định (HH:MM)</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Giờ kiểm (HH:MM)</label>
                 <input
                   type="text"
                   value={newOqcCheckTime}
                   onChange={(e) => setNewOqcCheckTime(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 font-bold font-mono"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-bold font-mono"
                   required
                 />
               </div>
             </div>
 
             {renderImageUploadField(newOqcImageUrl, setNewOqcImageUrl, "Đính kèm ảnh minh họa lỗi OQC (Thành phẩm)")}
+            </div>
 
-            <div className="flex justify-end gap-2 border-t pt-3.5 font-bold">
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 border-t px-4 sm:px-6 py-3 bg-white shrink-0 font-bold">
               <button
                 type="button"
                 onClick={() => setShowAddOqcModal(false)}
-                className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded text-xs transition animate-slide-in-from-left"
+                className="min-h-[44px] sm:min-h-0 bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-sm sm:text-xs transition cursor-pointer"
               >
                 Hủy bỏ
               </button>
               <button
                 type="submit"
-                className="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded text-xs transition shadow shadow-blue-200"
+                className="min-h-[44px] sm:min-h-0 bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-sm sm:text-xs transition shadow shadow-blue-200 cursor-pointer font-extrabold"
               >
-                Lưu trữ KCS OQC
+                Lưu KCS OQC
               </button>
             </div>
           </form>
@@ -15851,7 +16594,7 @@ return (
             </div>
 
             {oqcImportError && (
-              <div className="p-2.5 bg-red-50 text-red-700 rounded border border-red-150 font-bold text-[11px]">
+              <div className="p-2.5 bg-red-50 text-red-700 rounded border border-red-200 font-bold text-[11px]">
                 ⚠️ {oqcImportError}
               </div>
             )}
@@ -16021,21 +16764,21 @@ return (
       </div>
     )}
 
-    {/* MODAL: HIGH-PERFORMANCE BARCODE SCANNER COLOR & STATUS CHANGE */}
+    {/* MODAL: HIGH-PERFORMANCE BARCODE SCANNER COLOR & STATUS CHANGE (BOTTOM-SHEET ON MOBILE) */}
     {showScanColorChangeModal && (
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 animate-in fade-in duration-200">
-        <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full p-4 sm:p-6 border border-purple-300 text-xs text-slate-800 space-y-4 max-h-[94vh] flex flex-col">
+      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-200">
+        <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-w-4xl w-full border border-purple-300 text-xs text-slate-800 max-h-[92dvh] flex flex-col overflow-hidden">
           {/* Modal Header */}
-          <div className="flex justify-between items-center border-b border-purple-100 pb-3">
-            <div className="flex items-center gap-2.5">
-              <span className="p-2 bg-purple-100 text-purple-700 rounded-xl border border-purple-300 shadow-xs">
+          <div className="flex justify-between items-center border-b border-purple-100 px-4 sm:px-6 py-3.5 bg-slate-50 shrink-0 gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="p-2 bg-purple-100 text-purple-700 rounded-xl border border-purple-300 shadow-xs shrink-0">
                 <QrCode className="w-5 h-5 text-purple-700 animate-pulse" />
               </span>
-              <div>
-                <h3 className="font-black text-slate-800 text-sm sm:text-base uppercase flex items-center gap-2">
-                  🔫 Quét Mã Sêri Đổi Màu &amp; Đổi Trạng Thái Xe (KCS)
+              <div className="min-w-0">
+                <h3 className="font-black text-slate-800 text-sm sm:text-base uppercase truncate">
+                  Quét Mã Sêri Đổi Màu &amp; Đổi Trạng Thái Xe (KCS)
                 </h3>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs sm:text-[11px] text-slate-500 hidden sm:block">
                   Sử dụng súng quét mã vạch / QR — Tự động tra Model &amp; Màu gốc từ KCS OQC và cho phép nhập/sửa trực tiếp
                 </p>
               </div>
@@ -16051,46 +16794,47 @@ return (
                 setScanError('');
                 setScanLastSuccess(null);
               }}
-              className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer font-black text-base"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-200 transition cursor-pointer font-black text-base shrink-0"
             >
               ✕
             </button>
           </div>
 
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
           {/* Date and Quick Info Setup Bar */}
-          <div className="bg-purple-50/70 p-3 rounded-xl border border-purple-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
+          <div className="bg-purple-50/70 p-3 rounded-xl border border-purple-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5 text-xs">
             <div className="flex items-center gap-2 text-purple-900">
-              <span className="p-1.5 bg-purple-200/70 text-purple-800 rounded-lg">
+              <span className="p-1.5 bg-purple-200/70 text-purple-800 rounded-lg shrink-0">
                 <Wrench className="w-4 h-4 text-purple-700" />
               </span>
               <div>
                 <span className="font-extrabold text-xs block">Quy trình quét đổi màu/trạng thái xe nhanh:</span>
-                <span className="text-[11px] text-purple-700 font-medium">
-                  1. Bắn súng quét Sêri liên tục (tự tra Model &amp; Màu gốc) ➔ 2. Nhập/chọn Model mới &amp; Màu mới ở bảng ➔ 3. Bấm Lưu.
+                <span className="text-xs sm:text-[11px] text-purple-700 font-medium">
+                  1. Quét Sêri liên tục (tự tra Model &amp; Màu gốc) ➔ 2. Chọn Model/Màu mới ➔ 3. Bấm Lưu.
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <label className="font-extrabold text-purple-900 text-[11px] uppercase tracking-wide">
-                📅 Ngày thực hiện:
+            <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+              <label className="font-extrabold text-purple-900 text-xs uppercase tracking-wide whitespace-nowrap">
+                Ngày thực hiện:
               </label>
               <input
                 type="text"
                 value={scanDate}
                 onChange={(e) => setScanDate(e.target.value)}
                 placeholder="dd/mm/yyyy"
-                className="w-32 bg-white border border-purple-300 rounded-lg p-1.5 text-xs font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="flex-1 sm:w-32 bg-white border border-purple-300 rounded-lg px-2.5 py-2 sm:py-1.5 text-base sm:text-sm font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
               />
             </div>
           </div>
 
           {/* Scanner Input Box */}
           <div className="space-y-2">
-            <label className="font-black text-slate-800 block text-xs flex items-center justify-between">
-              <span>🎯 Ô nhận tín hiệu máy quét mã vạch (Focus liên tục):</span>
-              <span className="text-[10px] text-purple-700 font-bold bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
-                ⚡ Súng quét bắn Enter để tự thêm
+            <label className="font-black text-slate-800 block text-xs flex flex-wrap items-center justify-between gap-1">
+              <span>Ô nhận tín hiệu máy quét mã vạch:</span>
+              <span className="text-xs sm:text-[10px] text-purple-700 font-bold bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
+                Súng quét bắn Enter để tự thêm
               </span>
             </label>
             <div className="flex gap-2">
@@ -16107,15 +16851,15 @@ return (
                       handleProcessScanSerial();
                     }
                   }}
-                  placeholder="Bắn súng quét mã vạch vào tem xe hoặc gõ số sêri..."
-                  autoFocus
-                  className="w-full pl-10 pr-3 py-2.5 bg-purple-50/40 border-2 border-purple-400 rounded-xl font-mono text-sm font-black text-purple-950 focus:bg-white focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-200 placeholder:text-slate-400 placeholder:font-sans placeholder:text-xs placeholder:font-normal"
+                  placeholder="Bắn súng quét mã vạch hoặc gõ số sêri..."
+                  autoFocus={typeof window !== 'undefined' && window.innerWidth >= 768}
+                  className="w-full pl-10 pr-3 py-2.5 bg-purple-50/40 border-2 border-purple-400 rounded-xl font-mono text-base sm:text-sm font-black text-purple-950 focus:bg-white focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-200 placeholder:text-slate-400 placeholder:font-sans placeholder:text-xs placeholder:font-normal"
                 />
               </div>
               <button
                 type="button"
                 onClick={handleProcessScanSerial}
-                className="bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-sm shadow-purple-200 cursor-pointer shrink-0"
+                className="min-h-[44px] bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-sm shadow-purple-200 cursor-pointer shrink-0"
               >
                 <Plus className="w-4 h-4" /> Thêm xe
               </button>
@@ -16211,15 +16955,95 @@ return (
               )}
             </div>
 
-            <div className="flex-1 max-h-[280px] overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/50 shadow-inner">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/50 shadow-inner">
               {stagedScans.length === 0 ? (
                 <div className="py-10 text-center text-slate-400 space-y-1.5">
                   <QrCode className="w-10 h-10 text-slate-300 mx-auto" />
                   <p className="text-xs font-black text-slate-600">Chưa có xe nào được quét trong phiên này</p>
-                  <p className="text-[11px] text-slate-400">Bắn súng quét mã vạch vào tem xe để nạp sêri &amp; hiển thị màu gốc ngay</p>
+                  <p className="text-xs text-slate-400">Bắn súng quét mã vạch vào tem xe để nạp sêri &amp; hiển thị màu gốc ngay</p>
                 </div>
               ) : (
-                <table className="w-full text-left text-xs border-collapse">
+                <>
+                  {/* Mobile Staging Cards (<768px) */}
+                  <div className="md:hidden p-2.5 space-y-2.5">
+                    {stagedScans.map((item, idx) => (
+                      <div key={`st-m-${idx}`} className="rounded-xl border border-purple-200 bg-white p-3 space-y-2">
+                        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-xs font-bold text-slate-400">#{idx + 1}</span>
+                            <span className="font-mono font-black text-sm text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">{item.serialNo}</span>
+                            {item.isNewInOqc && (
+                              <span className="text-xs font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">Chưa có KCS</span>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setStagedScans(prev => prev.filter((_, i) => i !== idx))}
+                            className="min-w-[36px] min-h-[36px] text-rose-600 hover:bg-rose-50 rounded-lg flex items-center justify-center cursor-pointer"
+                            title="Xóa xe này"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-xs font-bold text-slate-500 mb-0.5">Model GỐC</label>
+                            <input
+                              type="text"
+                              list="scan-model-presets-list"
+                              value={item.oldModel || item.model}
+                              onChange={(e) => handleUpdateStagedItem(idx, 'oldModel', e.target.value)}
+                              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-base sm:text-sm font-bold text-slate-700"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-slate-500 mb-0.5">Màu GỐC</label>
+                            <input
+                              type="text"
+                              list="scan-color-presets-list"
+                              value={item.oldColor}
+                              onChange={(e) => handleUpdateStagedItem(idx, 'oldColor', e.target.value)}
+                              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-base sm:text-sm font-bold text-slate-700"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-indigo-700 mb-0.5">Model MỚI</label>
+                            <input
+                              type="text"
+                              list="scan-model-presets-list"
+                              value={item.newModel || item.model}
+                              onChange={(e) => handleUpdateStagedItem(idx, 'newModel', e.target.value)}
+                              className="w-full bg-indigo-50/50 border border-indigo-200 rounded-lg px-2 py-1.5 text-base sm:text-sm font-bold text-indigo-900"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-pink-700 mb-0.5">Màu MỚI</label>
+                            <input
+                              type="text"
+                              list="scan-color-presets-list"
+                              value={item.newColor}
+                              onChange={(e) => handleUpdateStagedItem(idx, 'newColor', e.target.value)}
+                              placeholder="Chọn/gõ màu mới..."
+                              className={`w-full border rounded-lg px-2 py-1.5 text-base sm:text-sm font-black ${!item.newColor || !item.newColor.trim() ? 'border-amber-400 bg-amber-50/60 text-amber-900' : 'border-pink-300 bg-pink-50/40 text-pink-900'}`}
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-500 mb-0.5">Ngày đổi</label>
+                          <input
+                            type="text"
+                            value={item.date}
+                            onChange={(e) => handleUpdateStagedItem(idx, 'date', e.target.value)}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-mono text-base sm:text-sm font-bold text-slate-700"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop Staging Table */}
+                  <div className="hidden md:block max-h-[280px] overflow-y-auto overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
                   <thead className="bg-purple-100/90 text-purple-900 sticky top-0 font-extrabold text-[10.5px] uppercase border-b border-purple-200 z-10">
                     <tr>
                       <th className="p-2 w-8 text-center">STT</th>
@@ -16316,6 +17140,8 @@ return (
                     ))}
                   </tbody>
                 </table>
+                  </div>
+                </>
               )}
             </div>
 
@@ -16331,17 +17157,18 @@ return (
               ))}
             </datalist>
           </div>
+          </div>
 
-          {/* Action Buttons */}
-          <div className="flex justify-between items-center border-t border-slate-200 pt-3 text-xs">
-            <div className="text-slate-500 text-[11px]">
+          {/* Sticky Bottom Action Bar */}
+          <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2 border-t border-slate-200 px-4 sm:px-6 py-3 bg-white shrink-0 text-xs">
+            <div className="text-slate-500 text-xs">
               {stagedScans.length > 0 && (
                 <span>
-                  🚀 Sẵn sàng lưu <strong>{stagedScans.length} xe</strong> (Chỉ tốn 1 lần ghi Cloud)
+                  Sẵn sàng lưu <strong>{stagedScans.length} xe</strong> (Chỉ tốn 1 lần ghi Cloud)
                 </span>
               )}
             </div>
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 sm:flex gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -16353,7 +17180,7 @@ return (
                   setScanError('');
                   setScanLastSuccess(null);
                 }}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition cursor-pointer text-sm sm:text-xs"
               >
                 Hủy bỏ
               </button>
@@ -16361,10 +17188,10 @@ return (
                 type="button"
                 onClick={handleSaveStagedScans}
                 disabled={stagedScans.length === 0}
-                className="px-5 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white font-bold rounded-xl transition shadow-md shadow-purple-200 cursor-pointer flex items-center gap-1.5"
+                className="min-h-[44px] sm:min-h-0 px-5 py-2.5 sm:py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white font-bold rounded-xl transition shadow-md shadow-purple-200 cursor-pointer flex items-center justify-center gap-1.5 text-sm sm:text-xs"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
-                💾 Xác nhận &amp; Lưu Đổi Màu ({stagedScans.length} xe)
+                <RefreshCw className="w-4 h-4 shrink-0" />
+                <span>Lưu ({stagedScans.length} xe)</span>
               </button>
             </div>
           </div>
@@ -16743,118 +17570,132 @@ return (
 
     {/* MODAL: Edit Evaluation and Treatment for KCS OQC defect */}
     {showEditOqcModal && editingOqcRecord && (
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-        <div className="bg-white rounded-xl shadow-xl max-w-lg w-full p-6 border border-slate-200 text-xs text-slate-800 space-y-4">
-          <h3 className="font-extrabold text-slate-800 text-sm uppercase flex items-center gap-1.5 border-b pb-2">
-            <Pencil className="w-4 h-4 text-indigo-605" /> Đánh giá thông tin & Biện pháp khắc phục xe KCS
-          </h3>
-
-          <div className="bg-indigo-50/50 p-3.5 rounded-lg border border-indigo-100 grid grid-cols-2 gap-x-4 gap-y-2 leading-snug">
-            <div>
-              <span className="text-slate-400 block font-bold text-[10px] uppercase">Số Sêri xe</span>
-              <span className="font-mono font-black text-slate-800 text-xs">{editingOqcRecord.serialNo}</span>
-            </div>
-            <div>
-              <span className="text-slate-400 block font-bold text-[10px] uppercase">Dòng xe (Model)</span>
-              <span className="font-extrabold text-slate-800 text-xs">{editingOqcRecord.model}</span>
-            </div>
-            <div>
-              <span className="text-slate-400 block font-bold text-[10px] uppercase">Lệnh sản xuất (LSX)</span>
-              <span className="font-bold text-slate-700">{editingOqcRecord.lsx}</span>
-            </div>
-            <div>
-              <span className="text-slate-400 block font-bold text-[10px] uppercase">Giờ & Ngày kiểm</span>
-              <span className="font-semibold text-slate-600 font-mono">{editingOqcRecord.checkTime} - {editingOqcRecord.date}</span>
-            </div>
+      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-200">
+        <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 text-sm sm:text-xs text-slate-800 max-h-[92dvh] flex flex-col overflow-hidden">
+          <div className="flex items-center justify-between border-b px-4 sm:px-6 py-3.5 bg-slate-50 shrink-0 gap-2">
+            <h3 className="font-extrabold text-slate-800 text-sm uppercase flex items-center gap-1.5">
+              <Pencil className="w-4 h-4 text-indigo-600 shrink-0" /> Đánh giá &amp; Khắc phục xe KCS
+            </h3>
+            <button
+              type="button"
+              onClick={() => {
+                setShowEditOqcModal(false);
+                setEditingOqcRecord(null);
+              }}
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:bg-slate-200 rounded-lg font-extrabold text-base cursor-pointer shrink-0"
+            >
+              ✕
+            </button>
           </div>
 
-          <form onSubmit={handleSaveOqcEdit} className="space-y-4 font-sans text-xs">
-            <div className="space-y-3 p-4 bg-red-50/20 border border-red-100/50 rounded-xl">
-              <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Trạng thái KCS</label>
-                <select
-                  value={editOqcStatus}
-                  onChange={(e) => setEditOqcStatus(e.target.value as any)}
-                  className="w-full bg-white border border-slate-200 rounded p-2 text-slate-700 font-bold"
-                  required
-                >
-                  <option value="Lỗi">Lỗi (Defective)</option>
-                  <option value="Đạt">Đạt (Passed)</option>
-                </select>
+          <form onSubmit={handleSaveOqcEdit} className="flex flex-col flex-1 min-h-0 font-sans">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+              <div className="bg-indigo-50/50 p-3.5 rounded-xl border border-indigo-100 grid grid-cols-2 gap-x-4 gap-y-2 leading-snug">
+                <div>
+                  <span className="text-slate-500 block font-bold text-xs sm:text-[10px] uppercase">Số Sêri xe</span>
+                  <span className="font-mono font-black text-slate-900 text-sm sm:text-xs">{editingOqcRecord.serialNo}</span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block font-bold text-xs sm:text-[10px] uppercase">Dòng xe (Model)</span>
+                  <span className="font-extrabold text-slate-900 text-sm sm:text-xs">{editingOqcRecord.model}</span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block font-bold text-xs sm:text-[10px] uppercase">Lệnh sản xuất (LSX)</span>
+                  <span className="font-bold text-slate-700 text-xs">{editingOqcRecord.lsx}</span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block font-bold text-xs sm:text-[10px] uppercase">Giờ &amp; Ngày kiểm</span>
+                  <span className="font-semibold text-slate-600 font-mono text-xs">{editingOqcRecord.checkTime} - {editingOqcRecord.date}</span>
+                </div>
               </div>
 
-              {editOqcStatus === 'Lỗi' && (
-                <div className="space-y-3">
-                  <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-3 p-3.5 bg-red-50/20 border border-red-100/50 rounded-xl">
+                <div>
+                  <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Trạng thái KCS</label>
+                  <select
+                    value={editOqcStatus}
+                    onChange={(e) => setEditOqcStatus(e.target.value as any)}
+                    className="w-full bg-white border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm text-slate-700 font-bold"
+                    required
+                  >
+                    <option value="Lỗi">Lỗi (Defective)</option>
+                    <option value="Đạt">Đạt (Passed)</option>
+                  </select>
+                </div>
+
+                {editOqcStatus === 'Lỗi' && (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Chi tiết khuyết điểm xe</label>
+                        <input
+                          type="text"
+                          value={editOqcDefectDetail}
+                          onChange={(e) => setEditOqcDefectDetail(e.target.value)}
+                          placeholder="Ví dụ: Xước sườn..."
+                          className="w-full bg-white border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-bold"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Nguyên nhân khuyết điểm</label>
+                        <input
+                          type="text"
+                          value={editOqcRootCause}
+                          onChange={(e) => setEditOqcRootCause(e.target.value)}
+                          placeholder="Mô tả nguyên nhân..."
+                          className="w-full bg-white border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-semibold"
+                        />
+                      </div>
+                    </div>
+
                     <div>
-                      <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Chi tiết khuyết điểm xe</label>
+                      <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Đánh giá mức độ khuyết điểm</label>
+                      <select
+                        value={editOqcEvaluation}
+                        onChange={(e) => setEditOqcEvaluation(e.target.value)}
+                        className="w-full bg-white border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm text-slate-700 font-bold"
+                        required
+                      >
+                        <option value="">-- Chọn Đánh giá mức độ --</option>
+                        <option value="Lỗi nhẹ (Minor) - Khắc phục nhanh tại vị trí">Lỗi nhẹ (Minor) - Khắc phục nhanh</option>
+                        <option value="Lỗi vừa (Major) - Cần tháo ra lắp ráp lại">Lỗi vừa (Major) - Tháo lắp lại</option>
+                        <option value="Lỗi nặng (Critical) - Đình chỉ bàn giao, bắt làm lại cả cụm">Lỗi nặng (Critical) - Làm lại cả cụm</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Phương án xử lý kỹ thuật</label>
                       <input
                         type="text"
-                        value={editOqcDefectDetail}
-                        onChange={(e) => setEditOqcDefectDetail(e.target.value)}
-                        placeholder="Ví dụ: Xước sườn..."
-                        className="w-full bg-white border border-slate-200 rounded p-2 font-bold"
+                        value={editOqcTreatment}
+                        onChange={(e) => setEditOqcTreatment(e.target.value)}
+                        placeholder="Ví dụ: Thay linh kiện mới, sơn sấy dặm sườn..."
+                        className="w-full bg-white border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-semibold"
                         required
                       />
                     </div>
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Nguyên nhân khuyết điểm</label>
-                      <input
-                        type="text"
-                        value={editOqcRootCause}
-                        onChange={(e) => setEditOqcRootCause(e.target.value)}
-                        placeholder="Mô tả nguyên nhân..."
-                        className="w-full bg-white border border-slate-200 rounded p-2 font-semibold"
-                      />
-                    </div>
                   </div>
-
-                  <div>
-                    <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Đánh giá mức độ khuyết điểm</label>
-                    <select
-                      value={editOqcEvaluation}
-                      onChange={(e) => setEditOqcEvaluation(e.target.value)}
-                      className="w-full bg-white border border-slate-200 rounded p-2 text-slate-700 font-bold"
-                      required
-                    >
-                      <option value="">-- Chọn Đánh giá mức độ --</option>
-                      <option value="Lỗi nhẹ (Minor) - Khắc phục nhanh tại vị trí">Lỗi nhẹ (Minor) - Khắc phục nhanh</option>
-                      <option value="Lỗi vừa (Major) - Cần tháo ra lắp ráp lại">Lỗi vừa (Major) - Tháo lắp lại</option>
-                      <option value="Lỗi nặng (Critical) - Đình chỉ bàn giao, bắt làm lại cả cụm">Lỗi nặng (Critical) - Làm lại cả cụm</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Phương án xử lý kỹ thuật</label>
-                    <input
-                      type="text"
-                      value={editOqcTreatment}
-                      onChange={(e) => setEditOqcTreatment(e.target.value)}
-                      placeholder="Ví dụ: Thay linh kiện mới, sơn sấy dặm sườn..."
-                      className="w-full bg-white border border-slate-200 rounded p-2 font-semibold"
-                      required
-                    />
-                  </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
 
-            <div className="flex gap-2 justify-end pt-2 border-t">
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 px-4 sm:px-6 py-3 border-t bg-white shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   setShowEditOqcModal(false);
                   setEditingOqcRecord(null);
                 }}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-750 font-bold rounded-lg transition cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl sm:rounded-lg text-sm sm:text-xs transition cursor-pointer"
               >
                 Hủy bỏ
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-lg transition shadow shadow-indigo-200 cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-5 py-2.5 sm:py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold rounded-xl sm:rounded-lg text-sm sm:text-xs transition shadow shadow-indigo-200 cursor-pointer"
               >
-                Xác nhận lưu thay đổi
+                Lưu thay đổi
               </button>
             </div>
           </form>
@@ -16945,7 +17786,7 @@ return (
                   placeholder={"Dán các dòng từ bảng Ecount vào đây...\n\nĐịnh dạng cột hỗ trợ:\nNgày \t Mã NCC \t Tên NCC \t Nội dung / Tên linh kiện \t Số lượng nhập \t ...\n\nHệ thống sẽ tự động nhận diện và trích xuất sang bảng kiểm định bên phải."}
                   className="flex-1 w-full bg-slate-50 hover:bg-white focus:bg-white border focus:border-blue-500 rounded-lg focus:ring-2 focus:ring-blue-100 focus:outline-none p-3 font-mono text-[11px] border-slate-200 resize-none overflow-y-auto leading-relaxed transition"
                 />
-                <div className="text-[11px] text-slate-500 bg-blue-50/60 p-2.5 rounded-lg border border-blue-150/60 flex items-start gap-2">
+                <div className="text-[11px] text-slate-500 bg-blue-50/60 p-2.5 rounded-lg border border-blue-200/60 flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                   <span className="leading-snug">Mẹo: Trên trang Ecount, bạn bôi đen bảng mua hàng hoặc bấm Ctrl+A &rarr; Ctrl+C rồi bấm vào đây Ctrl+V.</span>
                 </div>
@@ -17132,13 +17973,13 @@ return (
           </h3>
 
           <div className="text-xs text-slate-500 mb-4 bg-slate-50 p-3 rounded-lg border leading-relaxed space-y-1">
-            <p className="font-bold text-slate-705">Hướng dẫn nhanh cách dán dữ liệu IQC:</p>
+            <p className="font-bold text-slate-700">Hướng dẫn nhanh cách dán dữ liệu IQC:</p>
             <p>1. Thiết lập các cột trên file Excel theo đúng thứ tự sau:</p>
-            <div className="bg-white p-1.5 px-2.5 rounded border font-mono text-[10px] text-emerald-850 font-bold overflow-x-auto">
+            <div className="bg-white p-1.5 px-2.5 rounded border font-mono text-[10px] text-emerald-800 font-bold overflow-x-auto">
               Ngày | Tên nhà cung cấp | Quy cách hàng hóa | Tổng SL nhập | Số lượng kiểm mẫu | Số lượng lỗi | Người kiểm | Chi tiết sự cố lỗi | Mô tả tóm tắt
             </div>
-            <p>2. Chọn các dòng dữ liệu trong Excel (không gồm tiêu đề hoặc gồm tiêu đề đều được) &rarr; Nhấn <kbd className="bg-slate-250 px-1 py-0.5 rounded text-slate-700 font-mono text-[11px]">Ctrl + C</kbd> để copy.</p>
-            <p>3. Click vào ô văn bản phía dưới &rarr; Nhấn <kbd className="bg-slate-250 px-1 py-0.5 rounded text-slate-700 font-mono text-[11px]">Ctrl + V</kbd> để dán &rarr; Click <span className="font-bold text-emerald-750">"Bắt đầu Import"</span>.</p>
+            <p>2. Chọn các dòng dữ liệu trong Excel (không gồm tiêu đề hoặc gồm tiêu đề đều được) &rarr; Nhấn <kbd className="bg-slate-200 px-1 py-0.5 rounded text-slate-700 font-mono text-[11px]">Ctrl + C</kbd> để copy.</p>
+            <p>3. Click vào ô văn bản phía dưới &rarr; Nhấn <kbd className="bg-slate-200 px-1 py-0.5 rounded text-slate-700 font-mono text-[11px]">Ctrl + V</kbd> để dán &rarr; Click <span className="font-bold text-emerald-700">"Bắt đầu Import"</span>.</p>
           </div>
 
           <form onSubmit={handleImportIqcSubmit} className="space-y-4 flex-1 flex flex-col min-h-0 text-xs text-slate-800">
@@ -17148,12 +17989,12 @@ return (
                 value={iqcImportText}
                 onChange={(e) => setIqcImportText(e.target.value)}
                 placeholder="24/04/2026&#9;Công ty Cao Su KENDA Việt Nam&#9;PNK 0173 KENDA_300.9090&#9;1000&#9;100&#9;2&#9;Đoàn Anh Hùng&#9;Nứt gờ lốp nhẹ&#9;Lốp sau xe máy điện"
-                className="w-full flex-1 bg-slate-50 border p-2.5 font-mono text-[11px] focus:bg-white rounded-lg focus:ring-1 focus:ring-emerald-505 focus:outline-none resize-none overflow-y-auto border-slate-300"
+                className="w-full flex-1 bg-slate-50 border p-2.5 font-mono text-[11px] focus:bg-white rounded-lg focus:ring-1 focus:ring-emerald-500 focus:outline-none resize-none overflow-y-auto border-slate-300"
               />
             </div>
 
             {iqcImportError && (
-              <div className="p-2.5 bg-red-50 text-red-700 rounded border border-red-150 font-bold text-[11px]">
+              <div className="p-2.5 bg-red-50 text-red-700 rounded border border-red-200 font-bold text-[11px]">
                 ⚠️ {iqcImportError}
               </div>
             )}
@@ -17182,27 +18023,40 @@ return (
       </div>
     )}
 
-    {/* MODAL: Edit IQC Record */}
+    {/* MODAL: Edit IQC Record (UNIFIED WITH ADD IQC + BOTTOM-SHEET ON MOBILE) */}
     {showEditIqcModal && editingIqcRecord && (
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-        <div className="bg-white rounded-xl shadow-xl max-w-5xl w-full p-6 border border-slate-200 flex flex-col max-h-[92vh]" id="iqc_edit_modal">
-          <div className="flex justify-between items-center border-b pb-2 mb-4">
+      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-200">
+        <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-w-5xl w-full border border-slate-200 flex flex-col max-h-[92dvh] overflow-hidden" id="iqc_edit_modal">
+          <div className="flex flex-wrap justify-between items-center gap-2 border-b px-4 sm:px-6 py-3.5 bg-slate-50 shrink-0">
             <h3 className="font-extrabold text-slate-800 text-sm uppercase flex items-center gap-1.5">
-              <Pencil className="w-4 h-4 text-emerald-600" /> Sửa phiếu kiểm nhập IQC ({editingIqcRecord.id})
+              <Pencil className="w-4 h-4 text-emerald-600 shrink-0" /> Sửa phiếu kiểm nhập IQC ({editingIqcRecord.id})
             </h3>
-            <button
-              type="button"
-              onClick={() => exportIqcRecordToExcel(applyIqcItemsToRecord(editingIqcRecord, editingIqcRecord.items || []))}
-              className="text-[11px] font-bold px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-700 text-white flex items-center gap-1 cursor-pointer"
-              title="Tải file Excel biên bản kiểm tra của phiếu này để in"
-            >
-              <FileSpreadsheet className="w-3.5 h-3.5" /> Tải Excel phiếu này
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => exportIqcRecordToExcel(applyIqcItemsToRecord(editingIqcRecord, editingIqcRecord.items || []))}
+                className="min-h-[38px] sm:min-h-0 text-xs sm:text-[11px] font-bold px-2.5 py-1.5 sm:py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white flex items-center gap-1 cursor-pointer"
+                title="Tải file Excel biên bản kiểm tra của phiếu này để in"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5" /> Tải Excel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowEditIqcModal(false);
+                  setEditingIqcRecord(null);
+                }}
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:bg-slate-200 rounded-lg font-extrabold text-base cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
           </div>
 
-          <form onSubmit={handleSaveEditIqc} className="space-y-4 overflow-y-auto pr-1 flex-1 text-xs text-slate-800">
+          <form onSubmit={handleSaveEditIqc} className="flex flex-col flex-1 min-h-0 text-sm sm:text-xs text-slate-800">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
             <div>
-              <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Chọn Nhà cung cấp liên kết</label>
+              <label className="block text-xs sm:text-[10px] text-slate-600 uppercase font-bold mb-1">Nhà Cung Cấp</label>
               <select
                 value={editingIqcRecord.supplierId || ''}
                 onChange={e => {
@@ -17213,9 +18067,14 @@ return (
                       supplierId: selectedSup.id,
                       supplierName: selectedSup.name
                     });
+                  } else {
+                    setEditingIqcRecord({
+                      ...editingIqcRecord,
+                      supplierId: e.target.value
+                    });
                   }
                 }}
-                className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm text-slate-800 font-bold"
                 required
               >
                 <option value="">-- Chọn Nhà Cung Cấp --</option>
@@ -17228,23 +18087,13 @@ return (
             </div>
 
             <div>
-              <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Quy cách linh kiện / hàng hóa</label>
+              <label className="block text-xs sm:text-[10px] text-slate-600 uppercase font-bold mb-1">Nội Dung Phiếu Kiểm (PNK / Tên Lô hàng)</label>
               <input
                 type="text"
                 value={editingIqcRecord.content || ''}
                 onChange={e => setEditingIqcRecord({ ...editingIqcRecord, content: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm text-slate-800 font-bold"
                 required
-              />
-            </div>
-
-            <div>
-              <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Mô tả tóm tắt</label>
-              <input
-                type="text"
-                value={editingIqcRecord.itemSummary || ''}
-                onChange={e => setEditingIqcRecord({ ...editingIqcRecord, itemSummary: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800"
               />
             </div>
 
@@ -17271,27 +18120,67 @@ return (
               onZoomImage={setLocalZoomImage}
             />
 
-            {/* AQL Info in Edit Modal (ẩn khi đã có chi tiết linh kiện vì AQL tính theo nhóm dòng) */}
+            {/* Standard AQL ISO 2859-1 Guidance Banner (Unified with Add IQC) */}
             {(!editingIqcRecord.items || editingIqcRecord.items.length === 0) && (() => {
-              const currentAql = calculateAQLSample(editingIqcRecord.totalQty || 0, editingIqcRecord.failedQty || 0, 1.5, 'II');
+              const currentAql = calculateAQLSample(editingIqcRecord.totalQty || 0, editingIqcRecord.failedQty || 0, editIqcAqlLevel, editIqcInspectionLevel);
               return (
-                <div className="bg-indigo-50/80 border border-indigo-200 rounded-lg p-2.5 text-xs">
-                  <div className="flex justify-between items-center font-bold text-indigo-900 mb-1">
-                    <span className="flex items-center gap-1 text-[11px]">
-                      <ShieldCheck className="w-3.5 h-3.5 text-indigo-650" />
-                      AQL ISO 2859-1 (Mã {currentAql.codeLetter})
+                <div className="bg-indigo-50/90 border border-indigo-200 rounded-xl p-3 text-xs space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-indigo-900">
+                    <span className="flex items-center gap-1.5 text-xs">
+                      <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0" />
+                      Tiêu chuẩn trích mẫu AQL (ISO 2859-1 / ANSI Z1.4)
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setEditingIqcRecord({ ...editingIqcRecord, checkedQty: currentAql.sampleSize })}
-                      className="text-[10px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-2 py-0.5 rounded cursor-pointer"
-                    >
-                      ⚡ Áp dụng mẫu AQL ({currentAql.sampleSize})
-                    </button>
+                    <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+                      <select
+                        value={editIqcAqlLevel}
+                        onChange={(e) => {
+                          const lvl = Number(e.target.value) as AQLLevel;
+                          setEditIqcAqlLevel(lvl);
+                          const sampleSize = calculateAQLSample(editingIqcRecord.totalQty || 0, editingIqcRecord.failedQty || 0, lvl, editIqcInspectionLevel).sampleSize;
+                          setEditingIqcRecord({ ...editingIqcRecord, checkedQty: sampleSize });
+                        }}
+                        className="flex-1 sm:flex-initial text-base sm:text-xs bg-white border border-indigo-200 rounded-lg px-2 py-1.5 sm:py-1 font-bold text-indigo-800 cursor-pointer"
+                      >
+                        <option value={0.65}>AQL 0.65 (Rất nghiêm)</option>
+                        <option value={1.0}>AQL 1.0 (Nghiêm ngặt)</option>
+                        <option value={1.5}>AQL 1.5 (Chuẩn DKBike)</option>
+                        <option value={2.5}>AQL 2.5 (Phổ thông)</option>
+                        <option value={4.0}>AQL 4.0 (Nhiều phế phẩm)</option>
+                      </select>
+                      <select
+                        value={editIqcInspectionLevel}
+                        onChange={(e) => {
+                          const lvl = e.target.value as InspectionLevel;
+                          setEditIqcInspectionLevel(lvl);
+                          const sampleSize = calculateAQLSample(editingIqcRecord.totalQty || 0, editingIqcRecord.failedQty || 0, editIqcAqlLevel, lvl).sampleSize;
+                          setEditingIqcRecord({ ...editingIqcRecord, checkedQty: sampleSize });
+                        }}
+                        className="flex-1 sm:flex-initial text-base sm:text-xs bg-white border border-indigo-200 rounded-lg px-2 py-1.5 sm:py-1 font-bold text-indigo-800 cursor-pointer"
+                      >
+                        <option value="I">Cấp I (Giảm)</option>
+                        <option value="II">Cấp II (Thường)</option>
+                        <option value="III">Cấp III (Nghiêm)</option>
+                      </select>
+                    </div>
                   </div>
-                  <p className="text-[10.5px] text-slate-600">
-                    Lô {(editingIqcRecord.totalQty || 0).toLocaleString('vi-VN')} sp ➔ Mẫu chuẩn: <b>{currentAql.sampleSize} sp</b>. Ngưỡng: <b>Ac ≤ {currentAql.ac}</b> (Chấp nhận), <b>Re ≥ {currentAql.re}</b> (Bác bỏ).
-                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 pt-0.5 font-mono text-xs text-slate-700">
+                    <div className="bg-white p-2 rounded-lg border border-indigo-100 text-center shadow-2xs">
+                      <span className="text-[11px] text-slate-500 block font-sans">Mã chữ cái:</span>
+                      <b className="text-indigo-700 text-sm">Mã {currentAql.codeLetter}</b>
+                    </div>
+                    <div className="bg-white p-2 rounded-lg border border-indigo-100 text-center shadow-2xs">
+                      <span className="text-[11px] text-slate-500 block font-sans">Mẫu kiểm AQL:</span>
+                      <b className="text-emerald-700 text-sm">{currentAql.sampleSize} sp</b>
+                    </div>
+                    <div className="bg-white p-2 rounded-lg border border-indigo-100 text-center shadow-2xs">
+                      <span className="text-[11px] text-slate-500 block font-sans">Chấp nhận (Ac):</span>
+                      <b className="text-emerald-600 text-sm font-bold">Ac ≤ {currentAql.ac}</b>
+                    </div>
+                    <div className="bg-white p-2 rounded-lg border border-indigo-100 text-center shadow-2xs">
+                      <span className="text-[11px] text-slate-500 block font-sans">Bác bỏ (Re):</span>
+                      <b className="text-red-600 text-sm font-bold">Re ≥ {currentAql.re}</b>
+                    </div>
+                  </div>
                 </div>
               );
             })()}
@@ -17299,102 +18188,218 @@ return (
             {(() => {
               const hasItems = !!(editingIqcRecord.items && editingIqcRecord.items.length > 0);
               return (
-                <div className="grid grid-cols-3 gap-2">
-                  <div>
-                    <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Tổng SL nhập</label>
-                    <input
-                      type="number"
-                      value={editingIqcRecord.totalQty ?? 0}
-                      readOnly={hasItems}
-                      onChange={e => {
-                        const totalVal = Number(e.target.value);
-                        const aqlVal = calculateAQLSample(totalVal, editingIqcRecord.failedQty || 0, 1.5, 'II').sampleSize;
-                        setEditingIqcRecord({
-                          ...editingIqcRecord,
-                          totalQty: totalVal,
-                          checkedQty: aqlVal
-                        });
-                      }}
-                      className={`w-full border border-slate-200 rounded p-2 text-slate-800 font-mono font-bold ${hasItems ? 'bg-slate-100 cursor-not-allowed' : 'bg-slate-50'}`}
-                      required
-                    />
+                <>
+                  <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                    <div>
+                      <label className="block text-xs sm:text-[10px] text-slate-600 uppercase font-bold mb-1">Tổng Số Lượng Lô hàng</label>
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        value={editingIqcRecord.totalQty ?? 0}
+                        readOnly={hasItems}
+                        onChange={e => {
+                          const totalVal = Number(e.target.value);
+                          const aqlVal = calculateAQLSample(totalVal, editingIqcRecord.failedQty || 0, editIqcAqlLevel, editIqcInspectionLevel).sampleSize;
+                          setEditingIqcRecord({
+                            ...editingIqcRecord,
+                            totalQty: totalVal,
+                            checkedQty: aqlVal
+                          });
+                        }}
+                        className={`w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm text-slate-800 font-mono font-bold ${hasItems ? 'bg-slate-100 cursor-not-allowed' : 'bg-slate-50'}`}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <div className="flex justify-between items-center mb-1 gap-1">
+                        <label className="block text-xs sm:text-[10px] text-slate-600 uppercase font-bold">Mẫu Kiểm AQL</label>
+                        {!hasItems && (
+                          <button
+                            type="button"
+                            onClick={() => setEditingIqcRecord({
+                              ...editingIqcRecord,
+                              checkedQty: calculateAQLSample(editingIqcRecord.totalQty || 0, editingIqcRecord.failedQty || 0, editIqcAqlLevel, editIqcInspectionLevel).sampleSize
+                            })}
+                            className="text-xs sm:text-[10px] text-indigo-600 hover:underline font-bold cursor-pointer"
+                          >
+                            Khôi phục AQL
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        value={editingIqcRecord.checkedQty ?? 0}
+                        readOnly={hasItems}
+                        onChange={e => setEditingIqcRecord({ ...editingIqcRecord, checkedQty: Number(e.target.value) })}
+                        className={`w-full border border-indigo-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm text-indigo-900 font-mono font-bold ${hasItems ? 'bg-slate-100 cursor-not-allowed' : 'bg-indigo-50/60'}`}
+                        required
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Mẫu kiểm (AQL)</label>
-                    <input
-                      type="number"
-                      value={editingIqcRecord.checkedQty ?? 0}
-                      readOnly={hasItems}
-                      onChange={e => setEditingIqcRecord({ ...editingIqcRecord, checkedQty: Number(e.target.value) })}
-                      className={`w-full border border-indigo-200 rounded p-2 text-indigo-900 font-mono font-bold ${hasItems ? 'bg-slate-100 cursor-not-allowed' : 'bg-indigo-50/60'}`}
-                      required
-                    />
+
+                  <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                    <div>
+                      <label className="block text-xs sm:text-[10px] text-slate-600 uppercase font-bold mb-1">Số Lượng Lỗi phát hiện</label>
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        value={editingIqcRecord.failedQty ?? 0}
+                        readOnly={hasItems}
+                        onChange={e => setEditingIqcRecord({ ...editingIqcRecord, failedQty: Number(e.target.value) })}
+                        className={`w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-mono font-bold text-red-600 ${hasItems ? 'bg-slate-100 cursor-not-allowed' : 'bg-slate-50'}`}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs sm:text-[10px] text-slate-600 uppercase font-bold mb-1">Ngày nhập kiểm</label>
+                      <input
+                        type="text"
+                        value={editingIqcRecord.date || ''}
+                        onChange={e => setEditingIqcRecord({ ...editingIqcRecord, date: e.target.value })}
+                        placeholder="DD/MM/YYYY"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-bold text-slate-800"
+                        required
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Số lỗi phát hiện</label>
-                    <input
-                      type="number"
-                      value={editingIqcRecord.failedQty ?? 0}
-                      readOnly={hasItems}
-                      onChange={e => setEditingIqcRecord({ ...editingIqcRecord, failedQty: Number(e.target.value) })}
-                      className={`w-full border border-slate-200 rounded p-2 text-slate-800 font-mono font-bold text-red-600 ${hasItems ? 'bg-slate-100 cursor-not-allowed' : 'bg-slate-50'}`}
-                      required
-                    />
+                </>
+              );
+            })()}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              <div>
+                <label className="block text-xs sm:text-[10px] text-slate-600 uppercase font-bold mb-1">Người Kiểm Phụ trách</label>
+                <select
+                  value={editingIqcRecord.checkedBy || ''}
+                  onChange={e => setEditingIqcRecord({ ...editingIqcRecord, checkedBy: e.target.value })}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm text-slate-700 font-semibold"
+                  required
+                >
+                  <option value="Nguyễn Xuân Thao">Nguyễn Xuân Thao</option>
+                  <option value="Hà Khắc Việt">Hà Khắc Việt</option>
+                  <option value="Hoàng Văn Phấn">Hoàng Văn Phấn</option>
+                  <option value="Đoàn Anh Hùng">Đoàn Anh Hùng</option>
+                  <option value="Trần Thế Quảng">Trần Thế Quảng</option>
+                  {editingIqcRecord.checkedBy &&
+                    !['Nguyễn Xuân Thao', 'Hà Khắc Việt', 'Hoàng Văn Phấn', 'Đoàn Anh Hùng', 'Trần Thế Quảng'].includes(editingIqcRecord.checkedBy) && (
+                      <option value={editingIqcRecord.checkedBy}>{editingIqcRecord.checkedBy}</option>
+                    )}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs sm:text-[10px] text-slate-600 uppercase font-bold mb-1">Tóm Tắt Linh kiện (Dây, Lốp, Khung...)</label>
+                <input
+                  type="text"
+                  value={editingIqcRecord.itemSummary || ''}
+                  onChange={e => setEditingIqcRecord({ ...editingIqcRecord, itemSummary: e.target.value })}
+                  placeholder="PT sườn, lốp còi..."
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm text-slate-800"
+                />
+              </div>
+            </div>
+
+            {(!editingIqcRecord.items || editingIqcRecord.items.length === 0) && (
+              <div>
+                <label className="block text-xs sm:text-[10px] text-slate-600 uppercase font-bold mb-1">Chi tiết khuyết điểm sai lỗi phát hiện (Nếu có)</label>
+                <textarea
+                  value={editingIqcRecord.defectDetail || ''}
+                  onChange={e => setEditingIqcRecord({ ...editingIqcRecord, defectDetail: e.target.value })}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl sm:rounded-lg p-2.5 h-20 text-base sm:text-sm text-slate-800 focus:bg-white focus:outline-none"
+                  placeholder="Mô tả khuyết điểm cấu trúc sản phẩm..."
+                />
+              </div>
+            )}
+
+            {/* Lot-level Multi-Image Uploader (Unified with Add IQC) */}
+            {(() => {
+              const editImgs = Array.isArray(editingIqcRecord.imageUrls) && editingIqcRecord.imageUrls.length > 0
+                ? editingIqcRecord.imageUrls
+                : editingIqcRecord.imageUrl
+                  ? [editingIqcRecord.imageUrl]
+                  : [];
+              return (
+                <div className="space-y-1.5" id="iqc_edit_multiple_image_uploader">
+                  <div className="flex justify-between items-center text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wide">
+                    <span>Ảnh chụp minh chứng hiện trạng lỗi IQC (tối đa 3 ảnh)</span>
+                    <span className={`${editImgs.length >= 2 ? 'text-emerald-600 font-extrabold' : 'text-slate-400 font-bold'}`}>
+                      {editImgs.length}/3 ảnh
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3">
+                    {editImgs.map((url, index) => (
+                      <div key={index} className="relative group rounded-lg border border-slate-200 overflow-hidden bg-slate-50 shadow-2xs h-24 cursor-zoom-in hover:brightness-95 transition">
+                        <img src={url} alt={`IQC-Edit-${index}`} className="w-full h-full object-cover" onClick={() => setLocalZoomImage(url)} />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextUrls = editImgs.filter((_, i) => i !== index);
+                            setEditingIqcRecord({
+                              ...editingIqcRecord,
+                              imageUrls: nextUrls,
+                              imageUrl: nextUrls[0] || ''
+                            });
+                          }}
+                          className="absolute top-1 right-1 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-black hover:bg-red-700 shadow-md cursor-pointer"
+                          title="Xóa hình ảnh"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                    {editImgs.length < 3 && (
+                      <label className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/50 hover:bg-slate-50 cursor-pointer transition h-24 text-slate-500 hover:text-indigo-600">
+                        <Plus className="w-5 h-5 mb-1" />
+                        <span className="text-xs font-bold text-center leading-tight">Chụp / Chọn ảnh</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              try {
+                                const uploadedUrl = await uploadQmsImage(file, 'iqc', 'iqc');
+                                if (uploadedUrl) {
+                                  const nextUrls = [...editImgs, uploadedUrl].slice(0, 3);
+                                  setEditingIqcRecord({
+                                    ...editingIqcRecord,
+                                    imageUrls: nextUrls,
+                                    imageUrl: nextUrls[0] || ''
+                                  });
+                                } else {
+                                  alert('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
+                                }
+                              } catch (err) {
+                                console.error('[IQC Edit Image Upload Error]:', err);
+                                alert('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
+                              }
+                            }
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                    )}
                   </div>
                 </div>
               );
             })()}
-
-            {(!editingIqcRecord.items || editingIqcRecord.items.length === 0) && (
-            <div>
-              <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Chi tiết sự cố lỗi (nếu có)</label>
-              <input
-                type="text"
-                value={editingIqcRecord.defectDetail || ''}
-                onChange={e => setEditingIqcRecord({ ...editingIqcRecord, defectDetail: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800"
-                placeholder="Ví dụ: Xước sơn bóng nhẹ, dính tạp chất..."
-              />
-            </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Người kiểm</label>
-                <input
-                  type="text"
-                  value={editingIqcRecord.checkedBy || ''}
-                  onChange={e => setEditingIqcRecord({ ...editingIqcRecord, checkedBy: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Ngày kiểm</label>
-                <input
-                  type="text"
-                  value={editingIqcRecord.date || ''}
-                  onChange={e => setEditingIqcRecord({ ...editingIqcRecord, date: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800"
-                  required
-                />
-              </div>
             </div>
 
-            <div className="flex gap-2 justify-end border-t pt-3 mt-4">
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 border-t px-4 sm:px-6 py-3 bg-white shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   setShowEditIqcModal(false);
                   setEditingIqcRecord(null);
                 }}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-250 text-slate-750 font-bold rounded"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl sm:rounded-lg text-sm sm:text-xs cursor-pointer"
               >
                 Đóng
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded transition shadow shadow-emerald-200"
+                className="min-h-[44px] sm:min-h-0 px-5 py-2.5 sm:py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl sm:rounded-lg text-sm sm:text-xs transition shadow shadow-emerald-200 cursor-pointer"
               >
                 Cập nhật phiếu IQC
               </button>
@@ -17404,26 +18409,28 @@ return (
       </div>
     )}
 
-    {/* MODAL: ADD SUPPLIER PRODUCTION AUDIT REQUEST */}
+    {/* MODAL: ADD SUPPLIER PRODUCTION AUDIT REQUEST (BOTTOM-SHEET ON MOBILE) */}
     {showAddSupplierAuditModal && (
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-        <div className="bg-white rounded-xl border border-slate-200 shadow-lg max-w-lg w-full p-6 space-y-4 text-xs">
-          <div className="flex justify-between items-center border-b pb-2">
-            <h3 className="font-extrabold text-slate-800 text-sm uppercase text-orange-700 flex items-center gap-1.5">
-              <Users className="w-4 h-4 text-orange-600 animate-pulse" /> KÍCH HOẠT CHỈ THỊ GIÁM SÁT SẢN XUẤT (ACTIVE AUDIT)
+      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-150">
+        <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden text-sm sm:text-xs">
+          <div className="flex justify-between items-center border-b px-4 sm:px-6 py-3.5 bg-slate-50 shrink-0 gap-2">
+            <h3 className="font-extrabold text-sm uppercase text-orange-700 flex items-center gap-1.5">
+              <Users className="w-4 h-4 text-orange-600 shrink-0" /> KÍCH HOẠT CHỈ THỊ GIÁM SÁT NCC
             </h3>
             <button
+              type="button"
               onClick={() => setShowAddSupplierAuditModal(false)}
-              className="text-slate-400 hover:text-slate-600 font-extrabold text-sm"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:bg-slate-200 rounded-lg font-extrabold text-base cursor-pointer shrink-0"
             >
               ✕
             </button>
           </div>
 
-          <form onSubmit={handleCreateSupplierAuditRequest} className="space-y-4">
+          <form onSubmit={handleCreateSupplierAuditRequest} className="flex flex-col flex-1 min-h-0">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
             <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
-                🔗 Tự động nạp từ Nhật trình Công việc ngày (Nếu có)
+              <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">
+                Tự động nạp từ Nhật trình Công việc ngày (Nếu có)
               </label>
               <select
                 value={newAuditLinkedDailyLogStt || ''}
@@ -17435,7 +18442,7 @@ return (
                     setNewAuditLinkedDailyLogStt(undefined);
                   }
                 }}
-                className="w-full border border-slate-200 rounded-lg p-2 bg-indigo-50/50 font-bold text-indigo-900 focus:ring-1 focus:ring-indigo-500 outline-hidden"
+                className="w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 bg-indigo-50/50 text-base sm:text-sm font-bold text-indigo-900 focus:ring-1 focus:ring-indigo-500 outline-hidden"
               >
                 <option value="">-- Chọn công việc nhật trình để tự động điền nhanh dữ liệu --</option>
                 {dailyLogs.map(log => (
@@ -17444,17 +18451,17 @@ return (
                   </option>
                 ))}
               </select>
-              <p className="text-[9px] text-indigo-600 font-bold italic mt-1">
+              <p className="text-xs sm:text-[10px] text-indigo-600 font-bold italic mt-1">
                 * Chọn công việc ngày giúp tự động liên kết trạng thái và điền nhanh thông số thiết kế.
               </p>
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Nhà Cung Cấp Phụ Trách</label>
+              <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Nhà Cung Cấp Phụ Trách</label>
               <select
                 value={newAuditSupplierName}
                 onChange={e => setNewAuditSupplierName(e.target.value)}
-                className="w-full border border-slate-200 rounded-lg p-2 bg-slate-50 font-bold text-slate-700"
+                className="w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 bg-slate-50 text-base sm:text-sm font-bold text-slate-700"
               >
                 {suppliers.map(s => {
                   const sName = s.name || s.SupplierName || '';
@@ -17476,36 +18483,36 @@ return (
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Tên linh kiện gia công / sản xuất</label>
+              <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Tên linh kiện gia công / sản xuất</label>
               <input
                 type="text"
-                placeholder="Ví dụ: Càng xe điện sau Xmen, Lốp 3.00-10 Gold, Trục càng đúc..."
+                placeholder="Ví dụ: Càng xe điện sau Xmen, Lốp 3.00-10 Gold..."
                 value={newAuditComponentName}
                 onChange={e => setNewAuditComponentName(e.target.value)}
-                className="w-full border border-slate-200 rounded-lg p-2"
+                className="w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Chỉ tiêu dung sai/thông số kỹ thuật tối thiểu cần xác nhận</label>
+              <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Chỉ tiêu dung sai/thông số kỹ thuật cần xác nhận</label>
               <input
                 type="text"
-                placeholder="Ví dụ: Đo độ dày lớp sơn ngoài (yêu cầu &gt;= 1.2mm), Góc vát phôi dập..."
+                placeholder="Ví dụ: Đo độ dày lớp sơn ngoài (>= 1.2mm)..."
                 value={newAuditSpec}
                 onChange={e => setNewAuditSpec(e.target.value)}
-                className="w-full border border-slate-200 rounded-lg p-2"
+                className="w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm"
                 required
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Yêu cầu đính kèm</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Yêu cầu đính kèm</label>
                 <select
                   value={newAuditReqType}
                   onChange={e => setNewAuditReqType(e.target.value as any)}
-                  className="w-full border border-slate-200 rounded-lg p-2 bg-slate-50 font-bold text-slate-700"
+                  className="w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 bg-slate-50 text-base sm:text-sm font-bold text-slate-700"
                 >
                   <option value="both">Ảnh gia công &amp; Chỉ số đo đạc</option>
                   <option value="image_only">Chỉ chụp ảnh cận cảnh</option>
@@ -17514,38 +18521,39 @@ return (
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Người đại diện kiểm tra</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Người đại diện kiểm tra</label>
                 <input
                   type="text"
                   value="Mr. Thao QMS"
-                  className="w-full border border-slate-200 rounded-lg p-2 bg-slate-100 font-semibold text-slate-500"
+                  className="w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 bg-slate-100 text-base sm:text-sm font-semibold text-slate-500"
                   disabled
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Hướng dẫn hoặc lưu ý quy trình của DKBike</label>
+              <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Hướng dẫn hoặc lưu ý quy trình của DKBike</label>
               <textarea
                 rows={2}
-                placeholder="Vui lòng kiểm tra dưỡng đo trước khi tiến hành dập khối lượng lớn tránh sai hỏng toàn lô hàng."
+                placeholder="Vui lòng kiểm tra dưỡng đo trước khi tiến hành dập khối lượng lớn..."
                 value={newAuditNote}
                 onChange={e => setNewAuditNote(e.target.value)}
-                className="w-full border border-slate-200 rounded-lg p-2 font-medium text-slate-600"
+                className="w-full border border-slate-200 rounded-xl sm:rounded-lg p-2.5 text-base sm:text-sm font-medium text-slate-700"
               />
             </div>
+            </div>
 
-            <div className="flex gap-2 justify-end border-t pt-3 mt-4">
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 border-t px-4 sm:px-6 py-3 bg-white shrink-0">
               <button
                 type="button"
                 onClick={() => setShowAddSupplierAuditModal(false)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl sm:rounded-lg text-sm sm:text-xs cursor-pointer"
               >
                 Đóng
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 bg-orange-600 hover:bg-orange-500 text-white font-bold rounded transition shadow shadow-orange-200"
+                className="min-h-[44px] sm:min-h-0 px-5 py-2.5 sm:py-2 bg-orange-600 hover:bg-orange-500 text-white font-extrabold rounded-xl sm:rounded-lg text-sm sm:text-xs transition shadow shadow-orange-200 cursor-pointer"
               >
                 Kích hoạt chỉ thị
               </button>
@@ -17555,75 +18563,77 @@ return (
       </div>
     )}
 
-    {/* MODAL: SUPPLIER RESPONSE DATA RECORD */}
+    {/* MODAL: SUPPLIER RESPONSE DATA RECORD (BOTTOM-SHEET ON MOBILE) */}
     {supplierResponseAudit && (
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-        <div className="bg-white rounded-xl border border-slate-200 shadow-lg max-w-lg w-full p-6 space-y-4 text-xs">
-          <div className="flex justify-between items-center border-b pb-2">
-            <h3 className="font-extrabold text-slate-800 text-sm uppercase text-teal-700 flex items-center gap-1.5">
-              <Camera className="w-4 h-4 text-teal-600" /> CẬP NHẬT KẾT QUẢ ĐO LƯỜNG TỪ NHÀ CUNG CẤP
+      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-150">
+        <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden text-sm sm:text-xs">
+          <div className="flex justify-between items-center border-b px-4 sm:px-6 py-3.5 bg-slate-50 shrink-0 gap-2">
+            <h3 className="font-extrabold text-sm uppercase text-teal-700 flex items-center gap-1.5">
+              <Camera className="w-4 h-4 text-teal-600 shrink-0" /> CẬP NHẬT KẾT QUẢ TỪ NHÀ CUNG CẤP
             </h3>
             <button
+              type="button"
               onClick={() => setSupplierResponseAudit(null)}
-              className="text-slate-400 hover:text-slate-600 font-extrabold text-sm"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:bg-slate-200 rounded-lg font-extrabold text-base cursor-pointer shrink-0"
             >
               ✕
             </button>
           </div>
 
-          <div className="p-3 bg-blue-50 rounded-lg text-[11px] leading-relaxed border border-blue-100">
-            <p>📍 <strong className="font-bold text-slate-800">Yêu cầu từ DKBike:</strong> Kiểm tra chỉ tiêu <span className="font-extrabold text-slate-900 underline">"{supplierResponseAudit.targetSpecification}"</span> của linh kiện <strong className="text-slate-900">{supplierResponseAudit.componentName}</strong> trước khi bắt đầu sản xuất loạt.</p>
-          </div>
+          <form onSubmit={handleSupplierSubmitResponseSubmit} className="flex flex-col flex-1 min-h-0">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+              <div className="p-3 bg-blue-50 rounded-xl text-xs leading-relaxed border border-blue-100">
+                <p><strong className="font-bold text-slate-800">Yêu cầu từ DKBike:</strong> Kiểm tra chỉ tiêu <span className="font-extrabold text-slate-900 underline">"{supplierResponseAudit.targetSpecification}"</span> của linh kiện <strong className="text-slate-900">{supplierResponseAudit.componentName}</strong> trước khi bắt đầu sản xuất loạt.</p>
+              </div>
 
-          <form onSubmit={handleSupplierSubmitResponseSubmit} className="space-y-4">
-            <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Kết quả đo lường thực tế (Dung sai/Kích thước)</label>
-              <input
-                type="text"
-                placeholder="Ví dụ: Đo thực tế đạt 1.25mm (+-0.02), Góc vát khuôn 45.2 độ đạt chuẩn..."
-                value={responseValueStr}
-                onChange={e => setResponseValueStr(e.target.value)}
-                className="w-full border border-slate-200 rounded-lg p-2 font-mono font-bold text-blue-700"
-                required
-              />
+              <div>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Kết quả đo lường thực tế (Dung sai/Kích thước)</label>
+                <input
+                  type="text"
+                  placeholder="Ví dụ: Đo thực tế đạt 1.25mm (+-0.02)..."
+                  value={responseValueStr}
+                  onChange={e => setResponseValueStr(e.target.value)}
+                  className="w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 font-mono text-base sm:text-sm font-bold text-blue-700"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Link ảnh chụp hiện trường sản xuất / dưỡng kiểm (nếu có)</label>
+                <input
+                  type="text"
+                  placeholder="Dán đường dẫn ảnh thực tế..."
+                  value={responseImageUrl}
+                  onChange={e => setResponseImageUrl(e.target.value)}
+                  className="w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 bg-slate-50 font-mono text-base sm:text-sm text-slate-700"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Phản hồi hoặc đề xuất từ kỹ sư Nhà cung cấp</label>
+                <textarea
+                  rows={2}
+                  placeholder="Khuôn ráp hoàn thiện, kết quả đo dưỡng đạt dung sai..."
+                  value={responseSupplierNote}
+                  onChange={e => setResponseSupplierNote(e.target.value)}
+                  className="w-full border border-slate-200 rounded-xl sm:rounded-lg p-2.5 text-base sm:text-sm"
+                />
+              </div>
             </div>
 
-            <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Link ảnh chụp hiện trường sản xuất / dưỡng kiểm (nếu có)</label>
-              <input
-                type="text"
-                placeholder="Dán đường dẫn ảnh thực tế hoặc quét QR chụp ảnh từ thiết bị..."
-                value={responseImageUrl}
-                onChange={e => setResponseImageUrl(e.target.value)}
-                className="w-full border border-slate-200 rounded-lg p-2 bg-slate-50 font-mono text-xs text-slate-700"
-              />
-              <p className="text-[9px] text-slate-400 mt-1">Trong thực tế ngoài hiện xưởng, NCC sẽ quét QR code chỉ thị và chụp ảnh trực tiếp từ camera điện thoại để đồng bộ.</p>
-            </div>
-
-            <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Phản hồi hoặc đề xuất từ kỹ sư Nhà cung cấp</label>
-              <textarea
-                rows={2}
-                placeholder="Khuôn ráp hoàn thiện, kết quả đo dưỡng đạt dung sai vàng. Đề xuất DKBike duyệt cho chạy sản xuất hàng loạt."
-                value={responseSupplierNote}
-                onChange={e => setResponseSupplierNote(e.target.value)}
-                className="w-full border border-slate-200 rounded-lg p-2"
-              />
-            </div>
-
-            <div className="flex gap-2 justify-end border-t pt-3 mt-4">
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 border-t px-4 sm:px-6 py-3 bg-white shrink-0">
               <button
                 type="button"
                 onClick={() => setSupplierResponseAudit(null)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-205 text-slate-700 font-bold rounded"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl sm:rounded-lg text-sm sm:text-xs cursor-pointer"
               >
                 Huỷ bỏ
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded transition shadow shadow-blue-200"
+                className="min-h-[44px] sm:min-h-0 px-5 py-2.5 sm:py-2 bg-blue-600 hover:bg-blue-500 text-white font-extrabold rounded-xl sm:rounded-lg text-sm sm:text-xs transition shadow shadow-blue-200 cursor-pointer"
               >
-                Gửi dữ liệu xác thực ảnh &amp; thông số
+                Gửi dữ liệu xác thực
               </button>
             </div>
           </form>
@@ -17631,80 +18641,83 @@ return (
       </div>
     )}
 
-    {/* MODAL: DKBIKE REVIEW & EVALUATION */}
+    {/* MODAL: DKBIKE REVIEW & EVALUATION (BOTTOM-SHEET ON MOBILE) */}
     {evaluateAudit && (
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-        <div className="bg-white rounded-xl border border-slate-200 shadow-lg max-w-lg w-full p-6 space-y-4 text-xs">
-          <div className="flex justify-between items-center border-b pb-2">
-            <h3 className="font-extrabold text-slate-800 text-sm uppercase text-indigo-700 flex items-center gap-1.5">
-              <Sliders className="w-4 h-4 text-indigo-600" /> ĐÁNH GIÁ &amp; PHÊ DUYỆT CHUYÊN MÔN BAN QMS DKBIKE
+      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-150">
+        <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden text-sm sm:text-xs">
+          <div className="flex justify-between items-center border-b px-4 sm:px-6 py-3.5 bg-slate-50 shrink-0 gap-2">
+            <h3 className="font-extrabold text-sm uppercase text-indigo-700 flex items-center gap-1.5">
+              <Sliders className="w-4 h-4 text-indigo-600 shrink-0" /> ĐÁNH GIÁ &amp; PHÊ DUYỆT QMS DKBIKE
             </h3>
             <button
+              type="button"
               onClick={() => setEvaluateAudit(null)}
-              className="text-slate-400 hover:text-slate-600 font-extrabold text-sm"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:bg-slate-200 rounded-lg font-extrabold text-base cursor-pointer shrink-0"
             >
               ✕
             </button>
           </div>
 
-          <div className="space-y-2 bg-slate-50 p-3 rounded-lg border text-[11px]">
-            <p>📁 <strong className="font-bold">Chỉ thị:</strong> {evaluateAudit.id} - {evaluateAudit.componentName}</p>
-            <p>🏢 <strong className="font-bold">Nhà cung cấp:</strong> {evaluateAudit.supplierName}</p>
-            <p>📊 <strong className="font-bold">Kết quả đo từ NCC:</strong> <strong className="text-rose-600 underline font-mono">{evaluateAudit.actualValueStr || 'N/A'}</strong></p>
-          </div>
+          <form onSubmit={handleDkAuditEvaluationSubmit} className="flex flex-col flex-1 min-h-0">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+              <div className="space-y-1.5 bg-slate-50 p-3 rounded-xl border text-xs">
+                <p><strong className="font-bold">Chỉ thị:</strong> {evaluateAudit.id} - {evaluateAudit.componentName}</p>
+                <p><strong className="font-bold">Nhà cung cấp:</strong> {evaluateAudit.supplierName}</p>
+                <p><strong className="font-bold">Kết quả đo từ NCC:</strong> <strong className="text-rose-600 underline font-mono">{evaluateAudit.actualValueStr || 'N/A'}</strong></p>
+              </div>
 
-          <form onSubmit={handleDkAuditEvaluationSubmit} className="space-y-4">
-            <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Quyết định phê duyệt chất lượng</label>
-              <div className="grid grid-cols-2 gap-3 mt-1">
-                <label className={`flex items-center justify-center gap-2 border p-3 rounded-xl cursor-pointer font-bold ${evalStatus === 'approved' ? 'border-emerald-500 bg-emerald-50/50 text-emerald-800' : 'border-slate-200 bg-slate-50/20'}`}>
-                  <input
-                    type="radio"
-                    name="eval_status"
-                    value="approved"
-                    checked={evalStatus === 'approved'}
-                    onChange={() => setEvalStatus('approved')}
-                    className="accent-emerald-600"
-                  />
-                  <span>Approved (Đạt chất lượng)</span>
-                </label>
-                <label className={`flex items-center justify-center gap-2 border p-3 rounded-xl cursor-pointer font-bold ${evalStatus === 'rejected' ? 'border-red-500 bg-red-50/50 text-red-800' : 'border-slate-200 bg-slate-50/20'}`}>
-                  <input
-                    type="radio"
-                    name="eval_status"
-                    value="rejected"
-                    checked={evalStatus === 'rejected'}
-                    onChange={() => setEvalStatus('rejected')}
-                    className="accent-red-600"
-                  />
-                  <span>Rejected (Sai lệch - Đình chỉ)</span>
-                </label>
+              <div>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Quyết định phê duyệt chất lượng</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-1">
+                  <label className={`min-h-[44px] flex items-center justify-center gap-2 border-2 p-3 rounded-xl cursor-pointer font-bold text-xs ${evalStatus === 'approved' ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-slate-50/40'}`}>
+                    <input
+                      type="radio"
+                      name="eval_status"
+                      value="approved"
+                      checked={evalStatus === 'approved'}
+                      onChange={() => setEvalStatus('approved')}
+                      className="accent-emerald-600 w-4 h-4"
+                    />
+                    <span>Approved (Đạt chất lượng)</span>
+                  </label>
+                  <label className={`min-h-[44px] flex items-center justify-center gap-2 border-2 p-3 rounded-xl cursor-pointer font-bold text-xs ${evalStatus === 'rejected' ? 'border-red-500 bg-red-50 text-red-800' : 'border-slate-200 bg-slate-50/40'}`}>
+                    <input
+                      type="radio"
+                      name="eval_status"
+                      value="rejected"
+                      checked={evalStatus === 'rejected'}
+                      onChange={() => setEvalStatus('rejected')}
+                      className="accent-red-600 w-4 h-4"
+                    />
+                    <span>Rejected (Sai lệch - Đình chỉ)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Nhận định &amp; Chỉ thị kỹ thuật của Mr. Thao (QMS)</label>
+                <textarea
+                  rows={3}
+                  value={evalDkNote}
+                  onChange={e => setEvalDkNote(e.target.value)}
+                  className="w-full border border-slate-200 rounded-xl sm:rounded-lg p-2.5 text-base sm:text-sm text-slate-700 font-semibold leading-relaxed"
+                  placeholder="Nhập nhận định kỹ thuật để gửi trả kết quả sang hệ thống nhà cung cấp..."
+                  required
+                />
               </div>
             </div>
 
-            <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Nhận định &amp; Chỉ thị kỹ thuật của Mr. Thao (QMS)</label>
-              <textarea
-                rows={3}
-                value={evalDkNote}
-                onChange={e => setEvalDkNote(e.target.value)}
-                className="w-full border border-slate-200 rounded-lg p-2 text-slate-700 font-semibold leading-relaxed"
-                placeholder="Nhập nhận định kỹ thuật để gửi trả kết quả sang hệ thống nhà cung cấp..."
-                required
-              />
-            </div>
-
-            <div className="flex gap-2 justify-end border-t pt-3 mt-4">
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 border-t px-4 sm:px-6 py-3 bg-white shrink-0">
               <button
                 type="button"
                 onClick={() => setEvaluateAudit(null)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-205 text-slate-755 font-bold rounded"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl sm:rounded-lg text-sm sm:text-xs cursor-pointer"
               >
                 Huỷ bỏ
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded shadow transition"
+                className="min-h-[44px] sm:min-h-0 px-5 py-2.5 sm:py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold rounded-xl sm:rounded-lg text-sm sm:text-xs shadow transition cursor-pointer"
               >
                 Ký số duyệt chất lượng
               </button>
@@ -17714,29 +18727,31 @@ return (
       </div>
     )}
 
-    {/* MODAL: EDIT SUPPLIER PRODUCTION AUDIT */}
+    {/* MODAL: EDIT SUPPLIER PRODUCTION AUDIT (BOTTOM-SHEET ON MOBILE) */}
     {editingSupplierAudit && (
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-        <div className="bg-white rounded-xl border border-slate-200 shadow-lg max-w-lg w-full p-6 space-y-4 text-xs font-sans">
-          <div className="flex justify-between items-center border-b pb-2">
-            <h3 className="font-extrabold text-slate-800 text-sm uppercase text-indigo-700 flex items-center gap-1.5">
-              <Sliders className="w-4 h-4 text-indigo-650 animate-pulse" /> CHỈNH SỬA CHỈ THỊ GIÁM SÁT NCC: {editingSupplierAudit.id}
+      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-150">
+        <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden text-sm sm:text-xs font-sans">
+          <div className="flex justify-between items-center border-b px-4 sm:px-6 py-3.5 bg-slate-50 shrink-0 gap-2">
+            <h3 className="font-extrabold text-sm uppercase text-indigo-700 flex items-center gap-1.5">
+              <Sliders className="w-4 h-4 text-indigo-600 shrink-0" /> SỬA CHỈ THỊ NCC: {editingSupplierAudit.id}
             </h3>
             <button
+              type="button"
               onClick={() => setEditingSupplierAudit(null)}
-              className="text-slate-450 hover:text-slate-650 font-extrabold text-sm"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:bg-slate-200 rounded-lg font-extrabold text-base cursor-pointer shrink-0"
             >
               ✕
             </button>
           </div>
 
-          <form onSubmit={handleUpdateSupplierAudit} className="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
+          <form onSubmit={handleUpdateSupplierAudit} className="flex flex-col flex-1 min-h-0">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3.5">
             <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Nhà Cung Cấp</label>
+              <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Nhà Cung Cấp</label>
               <select
                 value={editAuditSupplierName}
                 onChange={e => setEditAuditSupplierName(e.target.value)}
-                className="w-full border border-slate-250 rounded-lg p-2 bg-slate-50 font-bold text-slate-700"
+                className="w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 bg-slate-50 text-base sm:text-sm font-bold text-slate-700"
               >
                 {suppliers.map(s => {
                   const sName = s.name || s.SupplierName || '';
@@ -17758,34 +18773,34 @@ return (
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-slate-550 mb-1 uppercase tracking-wide">Tên linh kiện dập/sản xuất</label>
+              <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Tên linh kiện dập/sản xuất</label>
               <input
                 type="text"
                 value={editAuditComponentName}
                 onChange={e => setEditAuditComponentName(e.target.value)}
-                className="w-full border border-slate-250 rounded-lg p-2 font-medium"
+                className="w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-medium"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-slate-550 mb-1 uppercase tracking-wide">Chỉ tiêu bắt buộc giám sát</label>
+              <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Chỉ tiêu bắt buộc giám sát</label>
               <input
                 type="text"
                 value={editAuditSpec}
                 onChange={e => setEditAuditSpec(e.target.value)}
-                className="w-full border border-slate-250 rounded-lg p-2 font-medium"
+                className="w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-medium"
                 required
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Yêu cầu đính kèm</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Yêu cầu đính kèm</label>
                 <select
                   value={editAuditReqType}
                   onChange={e => setEditAuditReqType(e.target.value as any)}
-                  className="w-full border border-slate-250 rounded-lg p-2 bg-slate-50 font-bold text-slate-700"
+                  className="w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 bg-slate-50 text-base sm:text-sm font-bold text-slate-700"
                 >
                   <option value="both">Ảnh gia công &amp; Số đo</option>
                   <option value="image_only">Chỉ chụp ảnh</option>
@@ -17794,39 +18809,39 @@ return (
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Trạng thái chỉ thị</label>
+                <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Trạng thái chỉ thị</label>
                 <select
                   value={editAuditStatus}
                   onChange={e => setEditAuditStatus(e.target.value as any)}
-                  className="w-full border border-slate-250 rounded-lg p-2 bg-slate-50 font-bold text-slate-700"
+                  className="w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 bg-slate-50 text-base sm:text-sm font-bold text-slate-700"
                 >
-                  <option value="pending">⏳ Chờ NCC gửi ảnh</option>
-                  <option value="updated">⚡ NCC phản hồi (Chờ duyệt)</option>
-                  <option value="approved">✓ Đạt - Cho sản xuất hàng loạt</option>
-                  <option value="rejected">⚠ Sai lệch - Cảnh báo lỗi</option>
+                  <option value="pending">Chờ NCC gửi ảnh</option>
+                  <option value="updated">NCC phản hồi (Chờ duyệt)</option>
+                  <option value="approved">Đạt - Cho sản xuất hàng loạt</option>
+                  <option value="rejected">Sai lệch - Cảnh báo lỗi</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Kết quả đo lường thực tế từ NCC</label>
+              <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Kết quả đo lường thực tế từ NCC</label>
               <input
                 type="text"
                 value={editAuditActualValue}
                 onChange={e => setEditAuditActualValue(e.target.value)}
-                className="w-full border border-slate-250 rounded-lg p-2 font-mono font-bold text-indigo-750"
+                className="w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 font-mono text-base sm:text-sm font-bold text-indigo-700"
                 placeholder="Ví dụ: Đo thực tế đạt 1.25mm"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wide">
-                Ảnh minh chứng xác thực hiện trường (Chấp nhận drag-drop / click upload)
+              <label className="block text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wide">
+                Ảnh minh chứng xác thực hiện trường
               </label>
 
               {editAuditImageUrl ? (
                 <div className="relative rounded-xl border border-slate-200 overflow-hidden bg-slate-50 p-2 flex items-center justify-between gap-3 animate-in fade-in duration-200">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <img
                       src={editAuditImageUrl}
                       alt="Ảnh xác thực"
@@ -17834,8 +18849,8 @@ return (
                       referrerPolicy="no-referrer"
                     />
                     <div className="overflow-hidden">
-                      <span className="block text-[10px] font-bold text-emerald-700 uppercase">✓ Đã đính ảnh xác thực</span>
-                      <span className="block text-[8px] text-slate-400 font-mono truncate max-w-[200px]">
+                      <span className="block text-xs font-bold text-emerald-700 uppercase">Đã đính ảnh xác thực</span>
+                      <span className="block text-[10px] text-slate-400 font-mono truncate max-w-[180px]">
                         {editAuditImageUrl.startsWith("data:") ? "Bản vẽ/Ảnh từ máy tính" : editAuditImageUrl}
                       </span>
                     </div>
@@ -17843,7 +18858,7 @@ return (
                   <button
                     type="button"
                     onClick={() => setEditAuditImageUrl('')}
-                    className="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold rounded-lg transition-colors cursor-pointer text-[10px]"
+                    className="min-h-[38px] px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold rounded-lg transition-colors cursor-pointer text-xs shrink-0"
                   >
                     Xóa ảnh
                   </button>
@@ -17879,11 +18894,11 @@ return (
                         : 'border-slate-300 hover:border-slate-400 bg-slate-50/50'
                       }`}
                   >
-                    <Upload className="w-5 h-5 text-slate-400 mb-1.5 animate-bounce" />
-                    <span className="text-[10px] font-bold text-slate-600 block text-center">
-                      Kéo thả ảnh xác thực hoặc click để duyệt chọn
+                    <Upload className="w-5 h-5 text-slate-400 mb-1.5" />
+                    <span className="text-xs font-bold text-slate-600 block text-center">
+                      Chụp ảnh / Chọn ảnh xác thực
                     </span>
-                    <span className="text-[9px] text-slate-400 mt-1 block">
+                    <span className="text-[11px] text-slate-400 mt-1 block">
                       PNG, JPG, HEIC tối đa 3MB
                     </span>
                     <input
@@ -17911,19 +18926,18 @@ return (
                 </div>
               )}
 
-              {/* Collapsible/Toggle manual selection and URL input for advanced convenience */}
-              <details className="text-[10px] font-bold text-slate-500 bg-slate-50 border border-slate-150 rounded-lg p-2">
+              <details className="text-xs font-bold text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-2">
                 <summary className="cursor-pointer select-none text-slate-600 hover:text-slate-800 transition-colors uppercase font-black tracking-wide flex items-center gap-1.5">
-                  ⚙ Nhập URL ảnh thủ công
+                  Nhập URL ảnh thủ công
                 </summary>
                 <div className="mt-2 space-y-2 pt-2 border-t border-slate-200">
                   <div>
-                    <span className="block text-[9px] text-slate-400 mb-1">Dán link URL ảnh thực tế (nếu không tải trực tiếp từ máy):</span>
+                    <span className="block text-xs text-slate-400 mb-1">Dán link URL ảnh thực tế:</span>
                     <input
                       type="text"
                       value={editAuditImageUrl}
                       onChange={e => setEditAuditImageUrl(e.target.value)}
-                      className="w-full border border-slate-150 rounded-lg p-1.5 font-mono text-[9px] font-normal"
+                      className="w-full border border-slate-200 rounded-lg p-2 font-mono text-base sm:text-xs font-normal"
                       placeholder="http://..."
                     />
                   </div>
@@ -17932,40 +18946,41 @@ return (
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Lời nhắn / Ghi chú của NCC Phụ Trợ</label>
+              <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Lời nhắn / Ghi chú của NCC Phụ Trợ</label>
               <input
                 type="text"
                 value={editAuditNote}
                 onChange={e => setEditAuditNote(e.target.value)}
-                className="w-full border border-slate-250 rounded-lg p-2"
+                className="w-full border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm"
                 placeholder="NCC phản hồi..."
               />
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Nhận định &amp; Chỉ thị của Mr. Thao (QMS DKBike)</label>
+              <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Nhận định &amp; Chỉ thị của Mr. Thao (QMS DKBike)</label>
               <textarea
                 rows={2}
                 value={editAuditDkNote}
                 onChange={e => setEditAuditDkNote(e.target.value)}
-                className="w-full border border-slate-250 rounded-lg p-2 font-semibold"
+                className="w-full border border-slate-200 rounded-xl sm:rounded-lg p-2.5 text-base sm:text-sm font-semibold"
                 placeholder="Đặc tính kỹ thuật đạt chuẩn..."
               />
             </div>
+            </div>
 
-            <div className="flex gap-2 justify-end border-t pt-3 mt-4">
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 border-t px-4 sm:px-6 py-3 bg-white shrink-0">
               <button
                 type="button"
                 onClick={() => setEditingSupplierAudit(null)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-205 text-slate-700 font-bold rounded"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl sm:rounded-lg text-sm sm:text-xs cursor-pointer"
               >
                 Đóng
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded transition shadow"
+                className="min-h-[44px] sm:min-h-0 px-5 py-2.5 sm:py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold rounded-xl sm:rounded-lg text-sm sm:text-xs transition shadow cursor-pointer"
               >
-                Lưu thay đổi [Cập nhật]
+                Lưu thay đổi
               </button>
             </div>
           </form>
@@ -17994,31 +19009,32 @@ return (
       }
 
       return (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full p-6 space-y-5 text-xs font-sans relative">
-            <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-1.5">
-                <span className="p-1.5 bg-indigo-50 text-indigo-700 rounded-md">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-150">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full max-h-[92dvh] flex flex-col overflow-hidden text-sm sm:text-xs font-sans relative">
+            <div className="flex justify-between items-center border-b border-slate-200 px-4 sm:px-6 py-3.5 bg-slate-50 shrink-0 gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="p-1.5 bg-indigo-50 text-indigo-700 rounded-md shrink-0">
                   <CheckSquare className="w-4 h-4" />
                 </span>
-                <h3 className="font-extrabold text-slate-900 text-sm uppercase">
-                  Chi Tiết Chỉ Thị Giám Sát NCC: <span className="text-indigo-650 font-mono">{aud.id}</span>
+                <h3 className="font-extrabold text-slate-900 text-sm uppercase truncate">
+                  Chi Tiết Chỉ Thị NCC: <span className="text-indigo-600 font-mono">{aud.id}</span>
                 </h3>
               </div>
               <button
+                type="button"
                 onClick={() => setSelectedSupplierAuditForDetail(null)}
-                className="text-slate-400 hover:text-slate-600 font-extrabold text-base cursor-pointer"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:bg-slate-200 rounded-lg font-extrabold text-base cursor-pointer shrink-0"
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
               {/* General Info */}
               <div className="grid grid-cols-2 gap-4 bg-slate-50/60 p-3.5 rounded-xl border border-slate-100">
                 <div>
                   <span className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider">Linh kiện cần dập mẫu:</span>
-                  <span className="text-xs font-black text-slate-880 block mt-0.5">{aud.componentName}</span>
+                  <span className="text-xs font-black text-slate-800 block mt-0.5">{aud.componentName}</span>
                 </div>
                 <div>
                   <span className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider">Nhà cung cấp đối tác:</span>
@@ -18035,7 +19051,7 @@ return (
                 {aud.dailyLogStt && (
                   <div className="col-span-2 border-t border-slate-100 pt-2 mt-1">
                     <span className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider">Liên kết nhật trình chất lượng:</span>
-                    <span className="text-xs font-semibold text-slate-750 block mt-0.5 bg-indigo-50/50 px-2 py-1 rounded inline-block">
+                    <span className="text-xs font-semibold text-slate-700 block mt-0.5 bg-indigo-50/50 px-2 py-1 rounded inline-block">
                       🔗 Nhật trình #{aud.dailyLogStt} - {aud.dailyLogTitle}
                     </span>
                   </div>
@@ -18048,9 +19064,9 @@ return (
                   <span className="font-extrabold text-indigo-950 text-[10px] uppercase block tracking-wider">Yêu cầu kiểm soát &amp; kỹ thuật:</span>
                   <p className="font-extrabold text-slate-800 text-xs mt-1 leading-relaxed">{aud.targetSpecification}</p>
                 </div>
-                <div className="flex justify-between items-center text-[10px] border-t border-slate-150/70 pt-2">
+                <div className="flex justify-between items-center text-[10px] border-t border-slate-200/70 pt-2">
                   <span className="text-slate-500">Hình thức NCC phản hồi:</span>
-                  <span className="font-bold text-indigo-750">
+                  <span className="font-bold text-indigo-700">
                     {aud.requirementType === 'both' ? 'Ảnh gia công &amp; Số đo' : aud.requirementType === 'image_only' ? 'Chỉ chụp ảnh' : 'Chỉ ghi số đo'}
                   </span>
                 </div>
@@ -18067,15 +19083,15 @@ return (
 
                 {/* Show results if NCC responded */}
                 {(aud.status === 'updated' || aud.status === 'approved' || aud.status === 'rejected') && (
-                  <div className="space-y-3 bg-slate-50 p-3 rounded-xl border border-slate-150/50">
+                  <div className="space-y-3 bg-slate-50 p-3 rounded-xl border border-slate-200/50">
                     <div>
-                      <span className="font-bold text-slate-450 block uppercase text-[8px] tracking-wider">Kết quả NCC báo cáo đo lường:</span>
+                      <span className="font-bold text-slate-400 block uppercase text-[8px] tracking-wider">Kết quả NCC báo cáo đo lường:</span>
                       <p className="font-mono font-black text-rose-600 text-xs mt-0.5">{aud.actualValueStr || 'Chưa nhận số đo'}</p>
                     </div>
 
                     {aud.supplierNote && (
                       <div>
-                        <span className="font-bold text-slate-450 block uppercase text-[8px] tracking-wider">Ý kiến / Lời nhắn từ xưởng NCC:</span>
+                        <span className="font-bold text-slate-400 block uppercase text-[8px] tracking-wider">Ý kiến / Lời nhắn từ xưởng NCC:</span>
                         <p className="text-[10px] text-slate-600 italic mt-0.5 bg-white p-2 rounded border border-slate-100">
                           "{aud.supplierNote}"
                         </p>
@@ -18086,7 +19102,7 @@ return (
                     <div className="space-y-1.5">
                       {aud.imageUrl ? (
                         <>
-                          <span className="font-bold text-slate-450 block uppercase text-[8px] tracking-wider">Ảnh chụp cận cảnh hiện trường mẫu dập:</span>
+                          <span className="font-bold text-slate-400 block uppercase text-[8px] tracking-wider">Ảnh chụp cận cảnh hiện trường mẫu dập:</span>
                           <div
                             onClick={() => setLocalZoomImage(aud.imageUrl)}
                             className="relative group rounded-lg overflow-hidden border border-slate-200 aspect-video bg-white cursor-zoom-in hover:border-indigo-400 transition"
@@ -18108,7 +19124,7 @@ return (
                         /* COMPACT collapse if Approved & no image */
                         aud.status !== 'approved' && (
                           <>
-                            <span className="font-bold text-slate-450 block uppercase text-[8px] tracking-wider">Ảnh chụp hiện trường:</span>
+                            <span className="font-bold text-slate-400 block uppercase text-[8px] tracking-wider">Ảnh chụp hiện trường:</span>
                             <p className="text-[10px] text-slate-400 italic font-medium">Nhà cung cấp chưa đính kèm ảnh.</p>
                           </>
                         )
@@ -18127,10 +19143,10 @@ return (
               </div>
             </div>
 
-            {/* Action operations directly in detail view */}
-            <div className="border-t border-slate-150 pt-3 flex flex-col gap-2.5">
+            {/* Sticky Action Footer in SQC Detail */}
+            <div className="border-t border-slate-200 px-4 sm:px-6 py-3 bg-white shrink-0 flex flex-col gap-2">
               {aud.status === 'pending' && (
-                <div className="space-y-1.5 w-full">
+                <div className="space-y-2 w-full">
                   <button
                     type="button"
                     onClick={() => {
@@ -18138,7 +19154,7 @@ return (
                       setResponseValueStr('');
                       setResponseSupplierNote('');
                     }}
-                    className="w-full bg-teal-600 hover:bg-teal-500 text-white py-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm shadow-teal-100"
+                    className="w-full min-h-[42px] bg-teal-600 hover:bg-teal-500 text-white py-2 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
                   >
                     <Camera className="w-4 h-4 text-white" />
                     Nhập phản hồi &amp; thông số đo lường NCC
@@ -18148,25 +19164,25 @@ return (
                     <button
                       type="button"
                       onClick={() => handleQuickApproveAudit(aud.id)}
-                      className="bg-emerald-600 hover:bg-emerald-500 text-white py-2 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center shadow-sm shadow-emerald-100"
+                      className="min-h-[42px] bg-emerald-600 hover:bg-emerald-500 text-white py-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center shadow-sm"
                       title="Ký duyệt đạt kết quả này trực tiếp"
                     >
-                      ✓ Hoàn thành &amp; Đạt
+                      Hoàn thành &amp; Đạt
                     </button>
                     <button
                       type="button"
                       onClick={() => handleQuickRejectAudit(aud.id)}
-                      className="bg-rose-600 hover:bg-rose-550 text-white py-2 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center shadow-sm shadow-rose-100"
+                      className="min-h-[42px] bg-rose-600 hover:bg-rose-500 text-white py-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center shadow-sm"
                       title="Cảnh báo LỖI &amp; Dừng dập lập tức"
                     >
-                      ✗ Báo lỗi / Từ chối
+                      Báo lỗi / Từ chối
                     </button>
                   </div>
                 </div>
               )}
 
               {aud.status === 'updated' && (
-                <div className="flex gap-2 w-full">
+                <div className="flex flex-wrap gap-2 w-full">
                   <button
                     type="button"
                     onClick={() => {
@@ -18174,9 +19190,9 @@ return (
                       setResponseValueStr(aud.actualValueStr || '');
                       setResponseSupplierNote(aud.supplierNote || '');
                     }}
-                    className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 py-2 rounded-lg text-xs font-extrabold transition cursor-pointer"
+                    className="flex-1 min-h-[42px] bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 py-2 px-2 rounded-xl text-xs font-extrabold transition cursor-pointer"
                   >
-                    Sửa phản hồi NCC
+                    Sửa phản hồi
                   </button>
 
                   <button
@@ -18186,9 +19202,9 @@ return (
                       setEvalStatus('approved');
                       setEvalDkNote(`Ảnh gửi rõ nét, thông số kỹ thuật thực tế ${aud.actualValueStr || ''} đạt chuẩn dung sai vàng thiết kế. Đạt phê chuẩn cho sản xuất tiếp hàng loạt.`);
                     }}
-                    className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2 rounded-lg text-xs transition shadow-sm flex items-center justify-center gap-1 cursor-pointer"
+                    className="flex-1 min-h-[42px] bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2 px-2 rounded-xl text-xs transition shadow-sm flex items-center justify-center gap-1 cursor-pointer"
                   >
-                    <Check className="w-4 h-4" /> Phê duyệt Đạt
+                    <Check className="w-4 h-4" /> Duyệt Đạt
                   </button>
 
                   <button
@@ -18198,15 +19214,15 @@ return (
                       setEvalStatus('rejected');
                       setEvalDkNote('KCS phát hiện lỗi sai lệch kỹ thuật liên quan thông số dung sai. Từ chối phê duyệt sản xuất.');
                     }}
-                    className="flex-1 bg-rose-600 hover:bg-rose-550 text-white font-extrabold py-2 rounded-lg text-xs transition shadow-sm flex items-center justify-center gap-1 cursor-pointer"
+                    className="flex-1 min-h-[42px] bg-rose-600 hover:bg-rose-500 text-white font-extrabold py-2 px-2 rounded-xl text-xs transition shadow-sm flex items-center justify-center gap-1 cursor-pointer"
                   >
-                    ✗ Từ chối/Lỗi
+                    Từ chối/Lỗi
                   </button>
                 </div>
               )}
 
               {/* Edit & Delete always available */}
-              <div className="flex gap-2 justify-end items-center mt-1 border-t border-slate-100 pt-3">
+              <div className="flex flex-wrap gap-2 justify-end items-center border-t border-slate-100 pt-2">
                 {(aud.status === 'approved' || aud.status === 'rejected') && (
                   <button
                     type="button"
@@ -18215,30 +19231,30 @@ return (
                       setEvalStatus(aud.status);
                       setEvalDkNote(aud.dkNote || '');
                     }}
-                    className="bg-indigo-50 hover:bg-indigo-150 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer mr-auto"
+                    className="min-h-[40px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer mr-auto"
                   >
-                    <Sliders className="w-3.5 h-3.5 text-indigo-550" /> Sửa phê duyệt
+                    <Sliders className="w-3.5 h-3.5" /> Sửa duyệt
                   </button>
                 )}
 
                 <button
                   type="button"
                   onClick={() => handleOpenEditSupplierAuditModal(aud)}
-                  className="bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                  className="min-h-[40px] bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer"
                 >
-                  ✏ Sửa Chỉ thị
+                  <Pencil className="w-3.5 h-3.5" /> Sửa
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDeleteSupplierAudit(aud.id)}
-                  className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                  className="min-h-[40px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer"
                 >
-                  🗑 Xóa
+                  <Trash2 className="w-3.5 h-3.5" /> Xóa
                 </button>
                 <button
                   type="button"
                   onClick={() => setSelectedSupplierAuditForDetail(null)}
-                  className="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-lg text-xs transition-colors"
+                  className="min-h-[40px] px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
                 >
                   Đóng
                 </button>
@@ -18275,7 +19291,7 @@ return (
               </div>
               <button
                 onClick={() => setOqcDetailModalModel(null)}
-                className="text-slate-450 hover:text-white transition-all bg-white/10 hover:bg-white/20 p-1.5 rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm cursor-pointer"
+                className="text-slate-400 hover:text-white transition-all bg-white/10 hover:bg-white/20 p-1.5 rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm cursor-pointer"
                 title="Đóng cửa sổ"
               >
                 ✕
@@ -18316,7 +19332,7 @@ return (
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="overflow-x-auto rounded-xl border border-slate-205">
+                  <div className="overflow-x-auto rounded-xl border border-slate-200">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
                         <tr className="bg-slate-100 border-b border-slate-200 text-slate-600 font-extrabold text-[10px] uppercase">
@@ -18333,7 +19349,7 @@ return (
                                 }
                               }}
                               title="Chọn tất cả bản ghi trên trang này"
-                              className="rounded border-slate-300 text-indigo-650 focus:ring-indigo-500 cursor-pointer accent-indigo-650"
+                              className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer accent-indigo-600"
                             />
                           </th>
                           <th className="p-3 w-12 text-center">STT</th>
@@ -18365,7 +19381,7 @@ return (
                                       setSelectedOqcIds(prev => prev.filter(id => id !== row.id));
                                     }
                                   }}
-                                  className="rounded border-slate-300 text-indigo-650 focus:ring-indigo-500 cursor-pointer accent-indigo-650"
+                                  className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer accent-indigo-600"
                                 />
                               </td>
                               <td className="p-3 text-center text-slate-400 font-bold tabular-nums">{recordIndex}</td>
@@ -18374,20 +19390,20 @@ return (
                                 <span className="block font-bold text-[11px] text-slate-700">{row.partCode || 'N/A'}</span>
                                 <span className="text-[10px] text-slate-400">LSX: {row.lsx || 'N/A'}</span>
                               </td>
-                              <td className="p-3 font-bold text-slate-650">{row.color || 'N/A'}</td>
+                              <td className="p-3 font-bold text-slate-600">{row.color || 'N/A'}</td>
                               <td className="p-3">
                                 {isPassed ? (
-                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-black bg-emerald-50 text-emerald-750 border border-emerald-250">
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
                                     ✓ ĐẠT (Passed)
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-black bg-rose-50 text-rose-750 border border-rose-250">
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-black bg-rose-50 text-rose-700 border border-rose-200">
                                     ✗ LỖI
                                   </span>
                                 )}
                               </td>
                               <td className="p-3 text-slate-700" style={{ maxWidth: '220px' }}>
-                                <div className="font-bold text-[11px] text-slate-805 leading-snug">{row.defectDetail || 'Không có sai lỗi'}</div>
+                                <div className="font-bold text-[11px] text-slate-800 leading-snug">{row.defectDetail || 'Không có sai lỗi'}</div>
                                 {row.rootCause && (
                                   <div className="text-[10px] text-slate-400 mt-0.5">Nguyên nhân: {row.rootCause}</div>
                                 )}
@@ -18397,7 +19413,7 @@ return (
                                   <div className="bg-amber-50 text-amber-800 p-2 rounded border border-amber-200 text-[10px] leading-snug">
                                     <strong>Đánh giá:</strong> {row.evaluation}
                                     {row.treatment && (
-                                      <span className="block mt-1 text-indigo-755 font-bold">
+                                      <span className="block mt-1 text-indigo-700 font-bold">
                                         👉 {row.treatment}
                                       </span>
                                     )}
@@ -18415,7 +19431,7 @@ return (
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteOqcClick(row.id)}
-                                  className="text-rose-650 hover:text-rose-800 p-1 cursor-pointer transition"
+                                  className="text-rose-600 hover:text-rose-800 p-1 cursor-pointer transition"
                                   title="Xóa bản ghi"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -18521,7 +19537,7 @@ return (
             <div className="bg-slate-900 text-white p-5 select-none relative">
               <button
                 onClick={() => setSelectedDashboardDefect(null)}
-                className="absolute top-4 right-4 text-slate-450 hover:text-white transition-all bg-white/10 hover:bg-white/20 p-1.5 rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm"
+                className="absolute top-4 right-4 text-slate-400 hover:text-white transition-all bg-white/10 hover:bg-white/20 p-1.5 rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm"
                 title="Đóng cửa sổ"
               >
                 ✕
@@ -18559,11 +19575,11 @@ return (
               {/* Sub banner for Severity classification and group choice */}
               <div className="p-4 bg-slate-50/50 rounded-2xl border border-slate-200/50 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5 text-left">
-                  <span className="text-[10px] font-bold text-slate-550 uppercase tracking-widest block">Mức độ cảnh báo:</span>
+                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Mức độ cảnh báo:</span>
                   <select
                     value={draftSeverity}
                     onChange={(e) => setDraftSeverity(e.target.value)}
-                    className="bg-white border border-slate-200 rounded-lg p-2 text-xs font-bold text-slate-750 focus:outline-none focus:border-indigo-500 w-full"
+                    className="bg-white border border-slate-200 rounded-lg p-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-500 w-full"
                   >
                     <option value="Nhẹ (Minor - Thẩm mỹ phụ trợ)">Nhẹ (Minor - Thẩm mỹ phụ trợ)</option>
                     <option value="Trung bình (Major - Ngoại quan)">Trung bình (Major - Ngoại quan)</option>
@@ -18576,12 +19592,12 @@ return (
                   </select>
                 </div>
                 <div className="flex flex-col gap-1.5 text-left">
-                  <span className="text-[10px] font-bold text-slate-550 uppercase tracking-widest block">Phân nhóm lỗi:</span>
+                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Phân nhóm lỗi:</span>
                   <input
                     type="text"
                     value={draftCategory}
                     onChange={(e) => setDraftCategory(e.target.value)}
-                    className="bg-white border border-slate-200 rounded-lg p-2 text-xs font-bold text-slate-750 focus:outline-none focus:border-indigo-500 w-full"
+                    className="bg-white border border-slate-200 rounded-lg p-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-500 w-full"
                   />
                 </div>
               </div>
@@ -18632,7 +19648,7 @@ return (
                     <textarea
                       value={draftEmergency}
                       onChange={(e) => setDraftEmergency(e.target.value)}
-                      className="w-full h-24 bg-slate-50/35 border border-emerald-250/30 rounded-lg p-2 text-[11px] text-emerald-950 font-medium leading-relaxed focus:outline-none focus:bg-white focus:border-emerald-500 transition-all"
+                      className="w-full h-24 bg-slate-50/35 border border-emerald-200/30 rounded-lg p-2 text-[11px] text-emerald-950 font-medium leading-relaxed focus:outline-none focus:bg-white focus:border-emerald-500 transition-all"
                       placeholder="Nhập các biện pháp xử lý khẩn cấp (mỗi biện pháp một dòng)..."
                     />
                   </div>
@@ -18646,7 +19662,7 @@ return (
                     <textarea
                       value={draftPreventative}
                       onChange={(e) => setDraftPreventative(e.target.value)}
-                      className="w-full h-24 bg-slate-50/35 border border-indigo-250/30 rounded-lg p-2 text-[11px] text-indigo-950 font-medium leading-relaxed focus:outline-none focus:bg-white focus:border-indigo-500 transition-all"
+                      className="w-full h-24 bg-slate-50/35 border border-indigo-200/30 rounded-lg p-2 text-[11px] text-indigo-950 font-medium leading-relaxed focus:outline-none focus:bg-white focus:border-indigo-500 transition-all"
                       placeholder="Nhập các biện pháp phòng ngừa lâu dài lỗi tái diễn (mỗi biện pháp một dòng)..."
                     />
                   </div>
@@ -18654,14 +19670,14 @@ return (
                 </div>
 
                 {/* Section 4: Operational stats */}
-                <div className="bg-slate-900 text-slate-105 rounded-2xl p-4.5 text-[11px] space-y-3 shadow-inner font-sans text-left">
+                <div className="bg-slate-900 text-slate-100 rounded-2xl p-4.5 text-[11px] space-y-3 shadow-inner font-sans text-left">
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-white/10 pb-2">
                     <span className="text-slate-400 font-bold uppercase text-[9px] tracking-wide">CHỈ ĐẠO BAN HÀNH BỞI:</span>
                     <input
                       type="text"
                       value={draftOwner}
                       onChange={(e) => setDraftOwner(e.target.value)}
-                      className="bg-slate-800 text-sky-305 font-extrabold border border-slate-700 rounded px-2.5 py-1 w-full sm:w-2/3 focus:outline-none focus:border-sky-400 text-xs"
+                      className="bg-slate-800 text-sky-300 font-extrabold border border-slate-700 rounded px-2.5 py-1 w-full sm:w-2/3 focus:outline-none focus:border-sky-400 text-xs"
                     />
                   </div>
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
@@ -18670,7 +19686,7 @@ return (
                       type="text"
                       value={draftDue}
                       onChange={(e) => setDraftDue(e.target.value)}
-                      className="bg-slate-800 text-amber-400 font-extrabold border border-slate-700 rounded px-2.5 py-1 w-full sm:w-2/3 focus:outline-none focus:border-amber-450 text-xs"
+                      className="bg-slate-800 text-amber-400 font-extrabold border border-slate-700 rounded px-2.5 py-1 w-full sm:w-2/3 focus:outline-none focus:border-amber-400 text-xs"
                     />
                   </div>
                 </div>
@@ -18695,7 +19711,7 @@ return (
                 <button
                   type="button"
                   onClick={handleSaveCustomAnalysis}
-                  className="px-5 py-2 bg-gradient-to-r from-emerald-600 to-teal-650 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl transition shadow-md cursor-pointer select-none flex items-center gap-1.5"
+                  className="px-5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl transition shadow-md cursor-pointer select-none flex items-center gap-1.5"
                 >
                   <Check className="w-4 h-4" /> Lưu thông tin &amp; Ban hành CAPA
                 </button>
@@ -19153,28 +20169,30 @@ return (
 
     {/* OQC TOUCH-FRIENDLY MULTI-DEFECT PICKER MODAL */}
     {activeMultiDefectModalRecord && (
-      <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-[999] animate-in fade-in duration-200">
-        <div className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5">
-          <div className="flex items-start justify-between border-b border-slate-100 pb-3">
-            <div>
-              <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                <span>⚡ Gán Nhiều Lỗi OQC Cho Xe Sêri:</span>
+      <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 z-[999] animate-in fade-in duration-200">
+        <div className="bg-white border border-slate-200 rounded-t-2xl sm:rounded-3xl max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl">
+          <div className="flex items-start justify-between border-b border-slate-200 px-4 sm:px-6 py-3.5 bg-slate-50 shrink-0 gap-2">
+            <div className="min-w-0">
+              <h3 className="text-sm sm:text-base font-black text-slate-900 flex flex-wrap items-center gap-1.5">
+                <span>Gán Lỗi OQC Xe:</span>
                 <span className="font-mono text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
                   {activeMultiDefectModalRecord.serialNo}
                 </span>
               </h3>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Model: <strong>{activeMultiDefectModalRecord.model}</strong> | LSX: <strong>{activeMultiDefectModalRecord.lsx}</strong>
               </p>
             </div>
             <button
+              type="button"
               onClick={() => setActiveMultiDefectModalRecord(null)}
-              className="text-slate-400 hover:text-slate-700 font-bold text-lg p-1 cursor-pointer"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:bg-slate-200 rounded-lg font-bold text-base cursor-pointer shrink-0"
             >
               ✕
             </button>
           </div>
 
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
           {/* Currently selected defects */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 block">
@@ -19186,11 +20204,11 @@ return (
               ) : (
                 selectedModalDefects.map((def, idx) => (
                   <span key={idx} className="inline-flex items-center gap-1 bg-rose-600 text-white font-bold text-xs px-2.5 py-1 rounded-full shadow-xs">
-                    <span>🔴 {def}</span>
+                    <span>{def}</span>
                     <button
                       type="button"
                       onClick={() => setSelectedModalDefects(prev => prev.filter((_, i) => i !== idx))}
-                      className="hover:text-amber-200 font-black ml-1 cursor-pointer"
+                      className="hover:text-amber-200 font-black ml-1 px-0.5 cursor-pointer"
                     >
                       ×
                     </button>
@@ -19201,14 +20219,13 @@ return (
           </div>
 
           {/* Categories */}
-          <div className="space-y-3 max-h-[280px] overflow-y-auto pr-1">
-            {/* Change 2: Use module-level KCS_DEFECT_CATEGORIES */}
+          <div className="space-y-3">
             {KCS_DEFECT_CATEGORIES.map((catGroup, gIdx) => (
               <div key={gIdx} className="space-y-1.5">
-                <h4 className="text-[11px] font-black text-slate-800 uppercase tracking-tight bg-slate-100 px-2.5 py-1 rounded">
+                <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight bg-slate-100 px-2.5 py-1.5 rounded-lg">
                   {catGroup.category}
                 </h4>
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-2 gap-2">
                   {catGroup.items.map((item, itemIdx) => {
                     const isSelected = selectedModalDefects.includes(item);
                     return (
@@ -19222,13 +20239,13 @@ return (
                             setSelectedModalDefects(prev => [...prev, item]);
                           }
                         }}
-                        className={`p-2 rounded-xl border text-left text-xs font-bold transition flex items-center justify-between cursor-pointer active:scale-95 ${isSelected
+                        className={`min-h-[42px] p-2.5 rounded-xl border text-left text-xs font-bold transition flex items-center justify-between gap-1.5 cursor-pointer active:scale-95 ${isSelected
                             ? 'bg-rose-50 border-rose-400 text-rose-900 shadow-xs'
                             : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                           }`}
                       >
-                        <span>{item}</span>
-                        <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${isSelected ? 'bg-rose-600 text-white' : 'border border-slate-300 text-transparent'}`}>
+                        <span className="leading-snug">{item}</span>
+                        <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] shrink-0 ${isSelected ? 'bg-rose-600 text-white' : 'border border-slate-300 text-transparent'}`}>
                           ✓
                         </span>
                       </button>
@@ -19238,9 +20255,17 @@ return (
               </div>
             ))}
           </div>
+          </div>
 
-          {/* Action buttons */}
-          <div className="flex items-center gap-3 pt-2 border-t border-slate-100">
+          {/* Sticky Bottom Action Bar */}
+          <div className="grid grid-cols-3 sm:flex items-center gap-2 px-4 sm:px-6 py-3 border-t border-slate-200 bg-white shrink-0">
+            <button
+              type="button"
+              onClick={() => setActiveMultiDefectModalRecord(null)}
+              className="col-span-1 min-h-[44px] px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm sm:text-xs font-bold transition cursor-pointer"
+            >
+              Hủy
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -19270,16 +20295,9 @@ return (
                   applyKcsRecordOverride(targetRec, override);
                 }
               }}
-              className="flex-1 py-3 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-rose-600/30 transition cursor-pointer active:scale-95 text-center"
+              className="col-span-2 sm:flex-1 min-h-[44px] py-3 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-sm sm:text-xs font-extrabold shadow-lg shadow-rose-600/20 transition cursor-pointer active:scale-95 text-center"
             >
-              💾 Lưu Danh Sách Lỗi Cho Xe ({selectedModalDefects.length} lỗi)
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveMultiDefectModalRecord(null)}
-              className="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition cursor-pointer"
-            >
-              Hủy
+              Lưu Lỗi ({selectedModalDefects.length} lỗi)
             </button>
           </div>
         </div>

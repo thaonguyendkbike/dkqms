@@ -461,7 +461,7 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                     }
                   }}
                   aria-label="Chọn năm báo cáo"
-                  className="px-3 py-2 rounded-xl border-2 border-slate-300 bg-white text-sm font-bold text-slate-800 focus:border-blue-600 focus:outline-none"
+                  className="px-3 py-2 min-h-[42px] sm:min-h-0 rounded-xl border-2 border-slate-300 bg-white text-base sm:text-sm font-bold text-slate-800 focus:border-blue-600 focus:outline-none"
                 >
                   {yearOptions.map((y) => (
                     <option key={y} value={y}>
@@ -470,12 +470,12 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                   ))}
                 </select>
 
-                <div className="inline-flex items-center gap-1">
+                <div className="inline-flex items-center gap-1 max-w-full">
                   <button
                     type="button"
                     onClick={() => handleStep(-1)}
                     title="Kỳ trước"
-                    className="p-2 rounded-xl border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                    className="min-h-[42px] min-w-[40px] sm:min-h-0 sm:min-w-0 p-2 rounded-xl border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-50 flex items-center justify-center shrink-0"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -485,7 +485,7 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                       value={period.value}
                       onChange={(e) => setPeriodValue(Number(e.target.value))}
                       aria-label="Chọn tuần ISO"
-                      className="px-3 py-2 rounded-xl border-2 border-slate-300 bg-white text-sm font-bold text-slate-800 focus:border-blue-600 focus:outline-none max-w-[250px]"
+                      className="px-3 py-2 min-h-[42px] sm:min-h-0 rounded-xl border-2 border-slate-300 bg-white text-base sm:text-sm font-bold text-slate-800 focus:border-blue-600 focus:outline-none min-w-0 max-w-[230px] sm:max-w-[250px]"
                     >
                       {weeksInYear.map((w) => (
                         <option key={w.week} value={w.week}>
@@ -498,7 +498,7 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                       value={period.value}
                       onChange={(e) => setPeriodValue(Number(e.target.value))}
                       aria-label="Chọn tháng"
-                      className="px-3 py-2 rounded-xl border-2 border-slate-300 bg-white text-sm font-bold text-slate-800 focus:border-blue-600 focus:outline-none"
+                      className="px-3 py-2 min-h-[42px] sm:min-h-0 rounded-xl border-2 border-slate-300 bg-white text-base sm:text-sm font-bold text-slate-800 focus:border-blue-600 focus:outline-none"
                     >
                       {Array.from({ length: 12 }, (_, idx) => idx + 1).map((m) => (
                         <option key={m} value={m}>
@@ -512,7 +512,7 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                     type="button"
                     onClick={() => handleStep(1)}
                     title="Kỳ sau"
-                    className="p-2 rounded-xl border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                    className="min-h-[42px] min-w-[40px] sm:min-h-0 sm:min-w-0 p-2 rounded-xl border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-50 flex items-center justify-center shrink-0"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -521,7 +521,7 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                 <button
                   type="button"
                   onClick={handleResetCurrent}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[42px] sm:min-h-0 rounded-xl border-2 border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-slate-100"
                 >
                   <Calendar className="w-3.5 h-3.5" /> Kỳ hiện tại
                 </button>
@@ -591,13 +591,13 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
               <span>({period.rangeLabel} — Chuẩn ISO 8601)</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto whitespace-nowrap w-full sm:w-auto pb-1 sm:pb-0">
               {tabs.map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => setSubTab(t.id)}
-                  className={`px-3.5 py-1.5 rounded-xl text-sm font-bold border-2 transition ${
+                  className={`shrink-0 min-h-[40px] sm:min-h-0 px-3.5 py-1.5 rounded-xl text-sm font-bold border-2 transition cursor-pointer ${
                     subTab === t.id
                       ? 'bg-blue-600 text-white border-blue-600'
                       : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
@@ -1048,10 +1048,54 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm theo dòng xe, LSX, số khung, lỗi..."
-                className="w-full sm:w-80 px-3 py-2 rounded-xl border-2 border-slate-300 text-sm focus:border-blue-600 focus:outline-none"
+                className="w-full sm:w-80 px-3 py-2 rounded-xl border-2 border-slate-300 text-base sm:text-sm focus:border-blue-600 focus:outline-none"
               />
             )}
-            <div className="overflow-x-auto">
+            {/* Mobile Card View (<768px) */}
+            <div className="md:hidden space-y-2.5">
+              {(() => {
+                const filteredFailed = production.oqcFailedRecords
+                  .filter(
+                    (r) =>
+                      !qFilter ||
+                      `${r.model} ${r.lsx} ${r.serialNo} ${r.chassisNo} ${r.defectDetail}`
+                        .toLowerCase()
+                        .includes(qFilter)
+                  )
+                  .slice(0, 40);
+                if (filteredFailed.length === 0) {
+                  return (
+                    <div className="p-4 text-center text-sm text-slate-500 border border-slate-200 rounded-xl">
+                      Không phát sinh xe lỗi OQC trong kỳ.
+                    </div>
+                  );
+                }
+                return filteredFailed.map((r) => (
+                  <div key={r.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5 text-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-extrabold text-slate-900">{r.model}</span>
+                      <span className="text-xs font-mono text-slate-500">{formatDateStrVi(r.date)}</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                      <span className="px-2 py-0.5 rounded bg-white border border-slate-200 font-semibold text-slate-700">LSX: {r.lsx || '--'}</span>
+                      <span className="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-slate-700">{r.serialNo || r.chassisNo || '--'}</span>
+                      {r.rootCause && (
+                        <span className="px-2 py-0.5 rounded bg-rose-50 border border-rose-200 font-bold text-rose-700">{r.rootCause}</span>
+                      )}
+                    </div>
+                    <div className="text-slate-800">{r.defectDetail || r.defectCauseDetail || '--'}</div>
+                    {r.treatment && (
+                      <div className="text-xs text-slate-600">
+                        <strong className="text-slate-800">Xử lý:</strong> {r.treatment}
+                      </div>
+                    )}
+                  </div>
+                ));
+              })()}
+            </div>
+
+            {/* Desktop Table View (>=768px) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-xs text-left border-collapse">
                 <thead>
                   <tr className="bg-slate-100 text-slate-700 border-b border-slate-300">
@@ -1180,7 +1224,40 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
             <div className="text-sm font-extrabold text-slate-900 mb-3">
               Chi tiết thẩm định linh kiện lỗi trong kỳ ({market.partEvalsInPeriod.length} biên bản)
             </div>
-            <div className="overflow-x-auto">
+            {/* Mobile Card View (<768px) */}
+            <div className="md:hidden space-y-2.5">
+              {market.partEvalsInPeriod.length === 0 ? (
+                <div className="p-4 text-center text-sm text-slate-500 border border-slate-200 rounded-xl">
+                  Không phát sinh biên bản thẩm định linh kiện trong kỳ.
+                </div>
+              ) : (
+                market.partEvalsInPeriod.slice(0, 40).map((p) => (
+                  <div key={p.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5 text-sm">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-extrabold text-slate-900">{p.partName}</div>
+                        <div className="text-xs font-mono text-slate-500">
+                          {p.id} • {formatDateStrVi(p.receivedDate)}
+                        </div>
+                      </div>
+                      <span className="shrink-0 px-2 py-0.5 rounded bg-blue-50 border border-blue-200 font-mono text-xs font-extrabold text-blue-800">
+                        SL: {p.quantity || 1}
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-600">
+                      {[p.model, p.dealer, p.supplierName].filter(Boolean).join(' • ') || '--'}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 text-xs font-bold">
+                      <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-800">{p.rootCauseCategory}</span>
+                      <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800">{p.resolution}</span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Desktop Table View (>=768px) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-xs text-left border-collapse">
                 <thead>
                   <tr className="bg-slate-100 text-slate-700 border-b border-slate-300">
@@ -1367,10 +1444,10 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                             <button
                               type="button"
                               onClick={() => setEditingDailyLog({ ...item })}
-                              className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold cursor-pointer"
+                              className="shrink-0 min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2 sm:py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold cursor-pointer"
                               title="Sửa tiến độ & nhập Đánh giá"
                             >
-                              <Pencil className="w-3 h-3" /> Sửa
+                              <Pencil className="w-3.5 h-3.5 sm:w-3 sm:h-3" /> Sửa
                             </button>
                           )}
                         </div>
@@ -1482,7 +1559,103 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                 Chưa có tác vụ kế hoạch nào được lập cho kỳ báo cáo này.
               </p>
             ) : (
-              <div className="overflow-x-auto">
+              <>
+              {/* Mobile Card View (<768px) */}
+              <div className="md:hidden space-y-2.5">
+                {[
+                  ...work.planningTasksInPeriod.map((t) => ({ task: t, isOverduePrev: false })),
+                  ...work.planningTasksOverdue
+                    .filter((o) => !work.planningTasksInPeriod.some((p) => p.id === o.id))
+                    .map((t) => ({ task: t, isOverduePrev: true }))
+                ].map(({ task, isOverduePrev }) => {
+                  const sectionLabel: Record<string, string> = {
+                    backlog: 'Tồn đọng',
+                    capa: 'CAPA',
+                    ptsp: 'PTSP',
+                    coordination: 'Phối hợp',
+                    eco: 'ECO'
+                  };
+                  const statusLabel =
+                    task.status === 'Completed'
+                      ? 'Hoàn thành'
+                      : task.status === 'In_Progress'
+                        ? 'Đang làm'
+                        : 'Chờ xử lý';
+                  const statusCls =
+                    task.status === 'Completed'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : isOverduePrev
+                        ? 'bg-rose-100 text-rose-800'
+                        : task.status === 'In_Progress'
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-slate-100 text-slate-700';
+                  const shortAssignee = task.assignee
+                    ? task.assignee
+                        .split(/[,;/|+&]+/)
+                        .map((s: string) => {
+                          const t = s.trim();
+                          const lower = t.toLowerCase();
+                          if (!t || lower.startsWith('phòng ') || lower.startsWith('ban ') || lower.startsWith('tổ ')) return t;
+                          const parts = t.split(/\s+/);
+                          return parts.length >= 2 ? parts[parts.length - 1] : t;
+                        })
+                        .filter(Boolean)
+                        .join(', ')
+                    : '--';
+                  return (
+                    <div key={task.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded bg-white border border-slate-300 text-xs font-extrabold text-slate-800">
+                            {sectionLabel[task.section] || task.section}
+                          </span>
+                          {isOverduePrev && (
+                            <span className="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-xs font-bold">
+                              Tồn {periodType === 'week' ? 'tuần trước' : 'tháng trước'}
+                            </span>
+                          )}
+                        </div>
+                        <span className={`shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold ${statusCls}`}>
+                          {statusLabel}
+                        </span>
+                      </div>
+                      <div className="text-sm font-bold text-slate-900">{task.title}</div>
+                      {(task as any).target && (
+                        <div className="text-xs font-semibold text-blue-700">
+                          Mục tiêu: {(task as any).target}
+                        </div>
+                      )}
+                      {(task.modelOrSupplier || task.notes) && (
+                        <div className="text-xs text-slate-600">
+                          {[task.modelOrSupplier, task.notes].filter(Boolean).join(' • ')}
+                        </div>
+                      )}
+                      {task.evaluation && (
+                        <div className="text-xs text-blue-800 bg-blue-50 border border-blue-100 rounded-lg px-2.5 py-1.5">
+                          <strong>Đánh giá:</strong> {task.evaluation}
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs">
+                        <div className="text-slate-600">
+                          <strong>{shortAssignee}</strong> • Hạn: {task.deadline ? formatDateStrVi(task.deadline) : task.week || '--'}
+                        </div>
+                        {onUpdatePlanningTask && (
+                          <button
+                            type="button"
+                            onClick={() => setEditingPlanningTask({ ...task })}
+                            className="min-h-[40px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5" /> Sửa
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table View (>=768px) */}
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-xs border-collapse">
                   <thead>
                     <tr className="bg-slate-100 text-slate-800 border-b border-slate-300">
@@ -1593,6 +1766,7 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </div>
         </div>
@@ -1606,7 +1780,42 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
             <div className="text-sm font-extrabold text-slate-900 mb-2">
               1. Phiếu kiểm tra (Check Sheet) — Tần suất lỗi theo {periodType === 'week' ? 'Thứ' : 'Tuần'}
             </div>
-            <div className="overflow-x-auto">
+            {/* Mobile Card View (<768px) */}
+            <div className="md:hidden space-y-2.5">
+              {qcTools.checkSheet.rows.length === 0 ? (
+                <div className="p-4 text-center text-sm text-slate-500 border border-slate-200 rounded-xl">
+                  Không phát sinh dữ liệu trong kỳ.
+                </div>
+              ) : (
+                qcTools.checkSheet.rows.map((r) => (
+                  <div key={r.label} className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-extrabold text-slate-900">{r.label}</span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-blue-600 text-white font-mono text-xs font-extrabold">
+                        Tổng: {r.total}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {qcTools.checkSheet.columns.map((col, i) => (
+                        <span
+                          key={col}
+                          className={`px-2 py-0.5 rounded-md border text-xs font-mono ${
+                            r.counts[i] > 0
+                              ? 'bg-blue-50 border-blue-200 text-blue-800 font-bold'
+                              : 'bg-white border-slate-200 text-slate-400'
+                          }`}
+                        >
+                          {col}: {r.counts[i] || '-'}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Desktop Table View (>=768px) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-xs border-collapse">
                 <thead>
                   <tr className="bg-slate-100 text-slate-800 border-b border-slate-300">
@@ -1741,21 +1950,21 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
 
       {/* ==================== MODAL: GỬI BÁO CÁO TUẦN / THÁNG QUA GMAIL ==================== */}
       {gmailModalPreset && (
-        <div className="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="w-full max-w-6xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
-            <div className="flex items-center justify-between px-5 py-3 bg-slate-900 text-white">
-              <span className="text-xs font-extrabold uppercase tracking-wider flex items-center gap-2">
+        <div className="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="w-full sm:max-w-6xl max-h-[92dvh] bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+            <div className="shrink-0 flex items-center justify-between px-4 sm:px-5 py-3 bg-slate-900 text-white">
+              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wider flex items-center gap-2">
                 <Mail className="w-4 h-4 text-indigo-300" /> Gửi {period.label} qua Gmail
               </span>
               <button
                 type="button"
                 onClick={() => setGmailModalPreset(null)}
-                className="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-4 max-h-[85vh] overflow-y-auto">
+            <div className="flex-1 overflow-y-auto p-3 sm:p-4">
               <GmailManager
                 embeddedMode
                 externalPreset={gmailModalPreset}
@@ -1774,22 +1983,25 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
 
       {/* ==================== MODAL: NHẬN XÉT QLCL ==================== */}
       {showNoteModal && (
-        <div className="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border-2 border-slate-300 w-full max-w-2xl shadow-2xl overflow-hidden">
-            <div className="bg-slate-900 px-5 py-4 flex items-center justify-between">
-              <h2 className="text-base font-extrabold text-white">
-                Nhận xét & Kết luận QLCL — {period.label}
+        <div className="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <form
+            onSubmit={handleSaveNoteSubmit}
+            className="bg-white rounded-t-2xl sm:rounded-2xl border-2 border-slate-300 w-full sm:max-w-2xl max-h-[92dvh] shadow-2xl flex flex-col overflow-hidden"
+          >
+            <div className="shrink-0 bg-slate-900 px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between gap-2">
+              <h2 className="text-sm sm:text-base font-extrabold text-white">
+                Nhận xét &amp; Kết luận QLCL — {period.label}
               </h2>
               <button
                 type="button"
                 onClick={() => setShowNoteModal(false)}
-                className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveNoteSubmit} className="p-5 space-y-4">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
               <div>
                 <label className="block text-xs font-extrabold uppercase text-slate-700 mb-1">
                   Nhận định chung về chất lượng trong kỳ *
@@ -1799,7 +2011,7 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                   value={noteSummary}
                   onChange={(e) => setNoteSummary(e.target.value)}
                   placeholder="VD: Chất lượng OQC ổn định đạt 97.2%, cần tập trung xử lý lỗi IC điều tốc của NCC X..."
-                  className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base sm:text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
                   required
                 />
               </div>
@@ -1813,7 +2025,7 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                   value={noteHighlights}
                   onChange={(e) => setNoteHighlights(e.target.value)}
                   placeholder="VD: Đã đóng 3 CAPA trọng điểm, tỷ lệ đạt IQC tăng 2.1%..."
-                  className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base sm:text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
                 />
               </div>
 
@@ -1826,87 +2038,87 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                   value={noteNextActions}
                   onChange={(e) => setNoteNextActions(e.target.value)}
                   placeholder="VD: Audit đột xuất dây chuyền lắp ráp, siết kiểm IQC lô bộ sạc..."
-                  className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base sm:text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
                 />
               </div>
+            </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
-                <div>
-                  {snapshot.note && (
-                    <button
-                      type="button"
-                      onClick={handleDeleteCurrentNote}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-bold"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" /> Xóa nhận xét
-                    </button>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
+            <div className="shrink-0 border-t border-slate-200 bg-white px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                {snapshot.note && (
                   <button
                     type="button"
-                    onClick={() => setShowNoteModal(false)}
-                    className="px-4 py-2 rounded-xl border-2 border-slate-300 text-slate-700 text-sm font-bold hover:bg-slate-50"
+                    onClick={handleDeleteCurrentNote}
+                    className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-bold cursor-pointer"
                   >
-                    Đóng
+                    <Trash2 className="w-3.5 h-3.5" /> Xóa nhận xét
                   </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm"
-                  >
-                    Lưu nhận xét
-                  </button>
-                </div>
+                )}
               </div>
-            </form>
-          </div>
+              <div className="flex items-center gap-2 ml-auto">
+                <button
+                  type="button"
+                  onClick={() => setShowNoteModal(false)}
+                  className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl border-2 border-slate-300 text-slate-700 text-sm font-bold hover:bg-slate-50 cursor-pointer"
+                >
+                  Đóng
+                </button>
+                <button
+                  type="submit"
+                  className="min-h-[44px] sm:min-h-0 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm cursor-pointer"
+                >
+                  Lưu nhận xét
+                </button>
+              </div>
+            </div>
+          </form>
         </div>
       )}
       {/* Modal Sửa & Đánh giá Công việc tồn đọng (DailyLogRecord) */}
       {editingDailyLog && (
-        <div className="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border-2 border-slate-300 w-full max-w-xl shadow-2xl overflow-hidden">
-            <div className="bg-slate-900 px-5 py-3.5 flex items-center justify-between">
+        <div className="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (onUpdateDailyLog) {
+                onUpdateDailyLog(editingDailyLog);
+                onToast('Đã lưu cập nhật & đánh giá công việc lên Cloud.', 'success');
+              }
+              setEditingDailyLog(null);
+            }}
+            className="bg-white rounded-t-2xl sm:rounded-2xl border-2 border-slate-300 w-full sm:max-w-xl max-h-[92dvh] shadow-2xl flex flex-col overflow-hidden"
+          >
+            <div className="shrink-0 bg-slate-900 px-4 sm:px-5 py-3.5 flex items-center justify-between gap-2">
               <h3 className="text-sm font-extrabold text-white">
                 Sửa &amp; Đánh giá Công việc tồn đọng
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingDailyLog(null)}
-                className="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (onUpdateDailyLog) {
-                  onUpdateDailyLog(editingDailyLog);
-                  onToast('Đã lưu cập nhật & đánh giá công việc lên Cloud.', 'success');
-                }
-                setEditingDailyLog(null);
-              }}
-              className="p-5 space-y-3.5 text-xs"
-            >
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 text-xs">
               <div>
                 <label className="block font-bold text-slate-600 uppercase mb-1">Nội dung công việc</label>
                 <textarea
                   rows={2}
                   value={editingDailyLog.content}
                   onChange={(e) => setEditingDailyLog({ ...editingDailyLog, content: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base sm:text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
                   required
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-600 uppercase mb-1">Phụ trách</label>
                   <input
                     type="text"
                     value={editingDailyLog.assignee || ''}
                     onChange={(e) => setEditingDailyLog({ ...editingDailyLog, assignee: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base sm:text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1914,7 +2126,7 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                   <select
                     value={editingDailyLog.statusPercent || '0%'}
                     onChange={(e) => setEditingDailyLog({ ...editingDailyLog, statusPercent: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-sm font-bold text-slate-900 focus:border-blue-600 focus:outline-none bg-white"
+                    className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base sm:text-sm font-bold text-slate-900 focus:border-blue-600 focus:outline-none bg-white"
                   >
                     {['0%', '20%', '40%', '50%', '60%', '80%', '90%', '100%'].map((pct) => (
                       <option key={pct} value={pct}>{pct}</option>
@@ -1929,7 +2141,7 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                   value={editingDailyLog.note || ''}
                   onChange={(e) => setEditingDailyLog({ ...editingDailyLog, note: e.target.value })}
                   placeholder="Nhập ghi chú xử lý..."
-                  className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base sm:text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
                 />
               </div>
               <div>
@@ -1939,74 +2151,74 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                   value={editingDailyLog.evaluation || ''}
                   onChange={(e) => setEditingDailyLog({ ...editingDailyLog, evaluation: e.target.value })}
                   placeholder="Nhập nhận xét / đánh giá kết quả thực hiện..."
-                  className="w-full px-3 py-2 rounded-xl border-2 border-blue-300 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border-2 border-blue-300 text-base sm:text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
                 />
               </div>
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
-                <button
-                  type="button"
-                  onClick={() => setEditingDailyLog(null)}
-                  className="px-4 py-2 rounded-xl border-2 border-slate-300 text-slate-700 font-bold cursor-pointer"
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer"
-                >
-                  Lưu &amp; Đồng bộ
-                </button>
-              </div>
-            </form>
-          </div>
+            </div>
+            <div className="shrink-0 border-t border-slate-200 bg-white px-4 sm:px-5 py-3 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingDailyLog(null)}
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl border-2 border-slate-300 text-slate-700 text-sm font-bold cursor-pointer"
+              >
+                Hủy
+              </button>
+              <button
+                type="submit"
+                className="min-h-[44px] sm:min-h-0 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold cursor-pointer"
+              >
+                Lưu &amp; Đồng bộ
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
       {/* Modal Sửa & Đánh giá Tác vụ từ Lập kế hoạch Chất lượng (QualityTask) */}
       {editingPlanningTask && (
-        <div className="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border-2 border-slate-300 w-full max-w-xl shadow-2xl overflow-hidden">
-            <div className="bg-slate-900 px-5 py-3.5 flex items-center justify-between">
+        <div className="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (onUpdatePlanningTask) {
+                onUpdatePlanningTask(editingPlanningTask);
+                onToast('Đã lưu cập nhật & đánh giá tác vụ lên Cloud.', 'success');
+              }
+              setEditingPlanningTask(null);
+            }}
+            className="bg-white rounded-t-2xl sm:rounded-2xl border-2 border-slate-300 w-full sm:max-w-xl max-h-[92dvh] shadow-2xl flex flex-col overflow-hidden"
+          >
+            <div className="shrink-0 bg-slate-900 px-4 sm:px-5 py-3.5 flex items-center justify-between gap-2">
               <h3 className="text-sm font-extrabold text-white">
                 Sửa &amp; Đánh giá Tác vụ Lập kế hoạch Chất lượng
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingPlanningTask(null)}
-                className="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (onUpdatePlanningTask) {
-                  onUpdatePlanningTask(editingPlanningTask);
-                  onToast('Đã lưu cập nhật & đánh giá tác vụ lên Cloud.', 'success');
-                }
-                setEditingPlanningTask(null);
-              }}
-              className="p-5 space-y-3.5 text-xs"
-            >
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 text-xs">
               <div>
                 <label className="block font-bold text-slate-600 uppercase mb-1">Nội dung tác vụ</label>
                 <input
                   type="text"
                   value={editingPlanningTask.title}
                   onChange={(e) => setEditingPlanningTask({ ...editingPlanningTask, title: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base sm:text-sm font-semibold text-slate-900 focus:border-blue-600 focus:outline-none"
                   required
                 />
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block font-bold text-slate-600 uppercase mb-1">Phụ trách</label>
                   <input
                     type="text"
                     value={editingPlanningTask.assignee || ''}
                     onChange={(e) => setEditingPlanningTask({ ...editingPlanningTask, assignee: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base sm:text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -2016,7 +2228,7 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                     value={editingPlanningTask.deadline || ''}
                     onChange={(e) => setEditingPlanningTask({ ...editingPlanningTask, deadline: e.target.value })}
                     placeholder="DD/MM/YYYY"
-                    className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base sm:text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -2024,7 +2236,7 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                   <select
                     value={editingPlanningTask.status}
                     onChange={(e) => setEditingPlanningTask({ ...editingPlanningTask, status: e.target.value as QualityTask['status'] })}
-                    className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-sm font-bold text-slate-900 focus:border-blue-600 focus:outline-none bg-white"
+                    className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base sm:text-sm font-bold text-slate-900 focus:border-blue-600 focus:outline-none bg-white"
                   >
                     <option value="Pending">Chờ xử lý</option>
                     <option value="In_Progress">Đang làm</option>
@@ -2039,7 +2251,7 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                   value={editingPlanningTask.notes || ''}
                   onChange={(e) => setEditingPlanningTask({ ...editingPlanningTask, notes: e.target.value })}
                   placeholder="Nhập ghi chú..."
-                  className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base sm:text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
                 />
               </div>
               <div>
@@ -2049,26 +2261,26 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                   value={editingPlanningTask.evaluation || ''}
                   onChange={(e) => setEditingPlanningTask({ ...editingPlanningTask, evaluation: e.target.value })}
                   placeholder="Nhập nhận xét / đánh giá kết quả thực hiện..."
-                  className="w-full px-3 py-2 rounded-xl border-2 border-blue-300 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border-2 border-blue-300 text-base sm:text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
                 />
               </div>
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
-                <button
-                  type="button"
-                  onClick={() => setEditingPlanningTask(null)}
-                  className="px-4 py-2 rounded-xl border-2 border-slate-300 text-slate-700 font-bold cursor-pointer"
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer"
-                >
-                  Lưu &amp; Đồng bộ
-                </button>
-              </div>
-            </form>
-          </div>
+            </div>
+            <div className="shrink-0 border-t border-slate-200 bg-white px-4 sm:px-5 py-3 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingPlanningTask(null)}
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl border-2 border-slate-300 text-slate-700 text-sm font-bold cursor-pointer"
+              >
+                Hủy
+              </button>
+              <button
+                type="submit"
+                className="min-h-[44px] sm:min-h-0 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold cursor-pointer"
+              >
+                Lưu &amp; Đồng bộ
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
@@ -2087,15 +2299,15 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
 
         return (
           <div
-            className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
+            className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
             onClick={(e) => {
               if (e.target === e.currentTarget) setShowMissingDateModal(false);
             }}
           >
-            <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-2xl w-full max-w-4xl max-h-[86vh] flex flex-col overflow-hidden">
-              <div className="bg-amber-950 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+            <div className="bg-white rounded-t-2xl sm:rounded-2xl border-2 border-slate-300 shadow-2xl w-full sm:max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden">
+              <div className="bg-amber-950 text-white px-4 sm:px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
+                  <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
                     DKBike QLCL • Rà soát dữ liệu báo cáo
                   </div>
                   <h3 className="text-sm font-extrabold">
@@ -2105,18 +2317,18 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowMissingDateModal(false)}
-                  className="p-1.5 rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-200 cursor-pointer"
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-200 cursor-pointer shrink-0"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="px-5 py-3 bg-amber-50/70 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <div className="px-4 sm:px-5 py-3 bg-amber-50/70 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setMissingDateSourceFilter('ALL')}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer transition ${
+                    className={`px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-bold border cursor-pointer transition ${
                       missingDateSourceFilter === 'ALL'
                         ? 'bg-amber-700 text-white border-amber-800'
                         : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
@@ -2129,7 +2341,7 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                       key={src}
                       type="button"
                       onClick={() => setMissingDateSourceFilter(src)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer transition ${
+                      className={`px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-bold border cursor-pointer transition ${
                         missingDateSourceFilter === src
                           ? 'bg-amber-700 text-white border-amber-800'
                           : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
@@ -2143,50 +2355,72 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                   <button
                     type="button"
                     onClick={jumpToInvalidIqcRecords}
-                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition shadow-xs"
+                    className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition shadow-xs"
                   >
                     Mở Hồ sơ IQC lọc sẵn {invalidIqcCount} phiếu để sửa / xóa ↗
                   </button>
                 )}
               </div>
 
-              <div className="overflow-y-auto flex-1">
-                <table className="w-full text-left border-collapse text-xs">
-                  <thead className="sticky top-0 bg-slate-100 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-600">
-                    <tr>
-                      <th className="py-2 px-3 w-12 text-center">STT</th>
-                      <th className="py-2 px-3 w-28">Phân hệ</th>
-                      <th className="py-2 px-3 w-40">Mã bản ghi</th>
-                      <th className="py-2 px-3 w-40">Giá trị ngày đang lưu</th>
-                      <th className="py-2 px-3">Nội dung tóm tắt</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filteredMissing.map((item, idx) => (
-                      <tr key={`${item.source}-${item.code}-${idx}`} className="hover:bg-amber-50/40">
-                        <td className="py-2 px-3 text-center text-slate-400 font-mono">{idx + 1}</td>
-                        <td className="py-2 px-3 font-bold text-slate-700 whitespace-nowrap">{item.source}</td>
-                        <td className="py-2 px-3 font-mono font-bold text-indigo-700 whitespace-nowrap">{item.code}</td>
-                        <td className="py-2 px-3 whitespace-nowrap">
-                          <span className="inline-block px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-mono font-bold text-[11px]">
-                            {item.rawDate || '(Trống)'}
-                          </span>
-                        </td>
-                        <td className="py-2 px-3 text-slate-700">{item.summary}</td>
+              <div className="flex-1 overflow-y-auto">
+                {/* Mobile Card View (<768px) */}
+                <div className="md:hidden divide-y divide-slate-200 p-3 space-y-2">
+                  {filteredMissing.map((item, idx) => (
+                    <div key={`${item.source}-${item.code}-${idx}`} className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5 text-sm">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono font-bold text-indigo-700">{item.code}</span>
+                        <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-xs font-bold">{item.source}</span>
+                      </div>
+                      <div className="text-xs">
+                        <span className="text-slate-500 mr-1.5">Giá trị ngày:</span>
+                        <span className="inline-block px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-mono font-bold">
+                          {item.rawDate || '(Trống)'}
+                        </span>
+                      </div>
+                      <div className="text-xs text-slate-700">{item.summary}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table View (>=768px) */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead className="sticky top-0 bg-slate-100 border-b border-slate-200 text-xs font-extrabold uppercase text-slate-600">
+                      <tr>
+                        <th className="py-2 px-3 w-12 text-center">STT</th>
+                        <th className="py-2 px-3 w-28">Phân hệ</th>
+                        <th className="py-2 px-3 w-40">Mã bản ghi</th>
+                        <th className="py-2 px-3 w-40">Giá trị ngày đang lưu</th>
+                        <th className="py-2 px-3">Nội dung tóm tắt</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredMissing.map((item, idx) => (
+                        <tr key={`${item.source}-${item.code}-${idx}`} className="hover:bg-amber-50/40">
+                          <td className="py-2 px-3 text-center text-slate-400 font-mono">{idx + 1}</td>
+                          <td className="py-2 px-3 font-bold text-slate-700 whitespace-nowrap">{item.source}</td>
+                          <td className="py-2 px-3 font-mono font-bold text-indigo-700 whitespace-nowrap">{item.code}</td>
+                          <td className="py-2 px-3 whitespace-nowrap">
+                            <span className="inline-block px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-mono font-bold text-xs">
+                              {item.rawDate || '(Trống)'}
+                            </span>
+                          </td>
+                          <td className="py-2 px-3 text-slate-700">{item.summary}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
 
-              <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600 shrink-0">
-                <span>
+              <div className="px-4 sm:px-5 py-3 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 shrink-0">
+                <span className="hidden sm:inline flex-1">
                   Gợi ý: Các phiếu IQC có ngày trống hoặc chữ lạ thường phát sinh từ dòng ngắt/trống khi dán bảng Ecount. Anh có thể mở tab IQC để tự động khôi phục ngày theo mã PNK, gán ngày hàng loạt hoặc xóa dòng rác.
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowMissingDateModal(false)}
-                  className="ml-3 px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold cursor-pointer shrink-0"
+                  className="ml-auto min-h-[44px] sm:min-h-0 px-5 py-2 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold cursor-pointer shrink-0"
                 >
                   Đóng
                 </button>

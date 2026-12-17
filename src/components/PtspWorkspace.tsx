@@ -627,10 +627,10 @@ export default function PtspWorkspace({
         <>
           {/* Thẻ tóm tắt Model đang chọn */}
           <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
-            <div className="flex items-center gap-4">
+            <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 w-full md:w-auto">
               <div
                 onClick={() => selectedModel.image && setZoomImage(selectedModel.image)}
-                className="w-24 h-20 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 cursor-pointer"
+                className="w-20 h-18 sm:w-24 sm:h-20 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 cursor-pointer"
               >
                 {selectedModel.image ? (
                   <img src={selectedModel.image} alt={selectedModel.modelName} className="w-full h-full object-contain p-1" />
@@ -638,15 +638,15 @@ export default function PtspWorkspace({
                   <Bike className="w-8 h-8 text-slate-300" />
                 )}
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1 min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10px] font-mono font-black px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  <span className="text-xs font-mono font-black px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
                     {selectedModel.code}
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
                     {selectedModel.projectType}
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
                     {selectedModel.status}
                   </span>
                 </div>
@@ -659,21 +659,21 @@ export default function PtspWorkspace({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0 w-full md:w-auto">
               <div className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <div className="text-[10px] text-slate-500 font-bold">Đánh giá mẫu</div>
+                <div className="text-xs text-slate-500 font-bold">Đánh giá mẫu</div>
                 <div className="text-xs font-black text-indigo-700 font-mono">
                   {samplePassCount}/{selectedModel.sampleChecks.length} Đạt
                 </div>
               </div>
               <div className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <div className="text-[10px] text-slate-500 font-bold">Lỗi còn mở</div>
+                <div className="text-xs text-slate-500 font-bold">Lỗi còn mở</div>
                 <div className={`text-xs font-black font-mono ${openIssuesCount > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
                   {openIssuesCount} vấn đề
                 </div>
               </div>
               <div className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <div className="text-[10px] text-slate-500 font-bold">Sẵn sàng SOP</div>
+                <div className="text-xs text-slate-500 font-bold">Sẵn sàng SOP</div>
                 <div className="text-xs font-black text-emerald-700 font-mono">{sopPct}%</div>
               </div>
               {canEdit && (
@@ -681,7 +681,7 @@ export default function PtspWorkspace({
                   <button
                     type="button"
                     onClick={() => openEditModel(selectedModel)}
-                    className="p-2 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 cursor-pointer"
+                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 cursor-pointer"
                     title="Chỉnh sửa thông tin Model"
                   >
                     <Pencil className="w-4 h-4" />
@@ -689,7 +689,7 @@ export default function PtspWorkspace({
                   <button
                     type="button"
                     onClick={() => handleDeleteModel(selectedModel)}
-                    className="p-2 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 cursor-pointer"
+                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 cursor-pointer"
                     title="Xóa Model"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -752,7 +752,7 @@ export default function PtspWorkspace({
                     <button
                       type="button"
                       onClick={openCreateIssue}
-                      className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer"
+                      className="min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Ghi nhận lỗi mẫu</span>
@@ -760,7 +760,92 @@ export default function PtspWorkspace({
                   )}
                 </div>
 
-                <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                {/* Mobile Card View (<768px) */}
+                <div className="md:hidden space-y-2.5">
+                  {selectedModel.issues.length === 0 ? (
+                    <div className="p-6 text-center text-sm text-slate-400 italic border border-slate-200 rounded-xl">
+                      Chưa ghi nhận vấn đề lỗi nào trên xe mẫu này.
+                    </div>
+                  ) : (
+                    selectedModel.issues.map((iss, idx) => (
+                      <div key={iss.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <span className="text-xs font-mono text-slate-500 mr-1.5">#{idx + 1}</span>
+                            <span className="text-sm font-extrabold text-slate-900">{iss.partOrArea}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span
+                              className={`px-2 py-0.5 rounded font-black text-xs ${
+                                iss.severity === 'A'
+                                  ? 'bg-rose-100 text-rose-800'
+                                  : iss.severity === 'B'
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : 'bg-slate-100 text-slate-700'
+                              }`}
+                            >
+                              Mức {iss.severity}
+                            </span>
+                            <span
+                              className={`px-2 py-0.5 rounded text-xs font-bold ${
+                                iss.status === 'Đã chốt'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : iss.status === 'Đang xử lý'
+                                  ? 'bg-blue-100 text-blue-800'
+                                  : 'bg-rose-50 text-rose-700 border border-rose-200'
+                              }`}
+                            >
+                              {iss.status}
+                            </span>
+                          </div>
+                        </div>
+                        <p className="text-sm text-slate-700 whitespace-pre-line">{iss.description}</p>
+                        {iss.image && (
+                          <img
+                            src={iss.image}
+                            alt=""
+                            onClick={() => setZoomImage(iss.image!)}
+                            className="w-16 h-16 object-cover rounded-lg border border-slate-200 cursor-pointer"
+                          />
+                        )}
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs">
+                          <div className="text-slate-600">
+                            Xử lý: <strong className="text-slate-800">{iss.ownerDept}</strong> • Hạn: <span className="font-mono">{iss.dueDate || '—'}</span>
+                          </div>
+                          {canEdit && (
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => openEditIssue(iss)}
+                                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 cursor-pointer"
+                                title="Sửa"
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (!window.confirm('Xóa vấn đề này?')) return;
+                                  updateSelectedModel((cur) => ({
+                                    ...cur,
+                                    issues: cur.issues.filter((x) => x.id !== iss.id)
+                                  }));
+                                }}
+                                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-rose-50 text-rose-600 border border-rose-200 cursor-pointer"
+                                title="Xóa"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Desktop Table View (>=768px) */}
+                <div className="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
                   <table className="w-full text-xs text-left">
                     <thead className="bg-slate-100 border-b-2 border-slate-300 text-slate-700 text-xs font-extrabold uppercase">
                       <tr>
@@ -876,16 +961,82 @@ export default function PtspWorkspace({
                   <button
                     type="button"
                     onClick={handlePrintSampleSheet}
-                    className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5" />
                     <span>In Phiếu Đánh Giá A4</span>
                   </button>
                 </div>
 
-                <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                {/* Mobile Card View (<768px) — Chấm nhanh 1 chạm */}
+                <div className="md:hidden space-y-2.5">
+                  {selectedModel.sampleChecks.map((chk, idx) => (
+                    <div key={chk.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+                      <div>
+                        <span className="text-xs font-extrabold text-indigo-800 block">
+                          #{idx + 1} • {chk.group}
+                        </span>
+                        <div className="text-sm font-extrabold text-slate-900 mt-0.5">{chk.item}</div>
+                        {chk.checkPoint && <div className="text-xs text-slate-600">{chk.checkPoint}</div>}
+                      </div>
+                      <div className="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                        <strong className="text-slate-800">Tiêu chuẩn:</strong> {chk.standard}
+                      </div>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {(['Chưa KT', 'Đạt', 'Không đạt'] as const).map((st) => {
+                          const active = chk.status === st;
+                          const activeCls =
+                            st === 'Đạt'
+                              ? 'bg-emerald-600 text-white border-emerald-700'
+                              : st === 'Không đạt'
+                              ? 'bg-rose-600 text-white border-rose-700'
+                              : 'bg-slate-700 text-white border-slate-800';
+                          return (
+                            <button
+                              key={st}
+                              type="button"
+                              disabled={!canEdit}
+                              onClick={() =>
+                                updateSelectedModel((cur) => ({
+                                  ...cur,
+                                  sampleChecks: cur.sampleChecks.map((x) =>
+                                    x.id === chk.id ? { ...x, status: st } : x
+                                  )
+                                }))
+                              }
+                              className={`min-h-[40px] px-2 rounded-lg border text-xs font-extrabold transition cursor-pointer disabled:opacity-60 ${
+                                active ? activeCls : 'bg-white text-slate-700 border-slate-300'
+                              }`}
+                            >
+                              {st}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <input
+                        type="text"
+                        disabled={!canEdit}
+                        value={chk.note || ''}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          updateSelectedModel((cur) => ({
+                            ...cur,
+                            sampleChecks: cur.sampleChecks.map((x) =>
+                              x.id === chk.id ? { ...x, note: v } : x
+                            )
+                          }));
+                        }}
+                        placeholder="Nhập ghi chú / giá trị đo..."
+                        className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white focus:border-indigo-500 text-base sm:text-sm"
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table View (>=768px) */}
+                <div className="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-100 text-slate-700 text-[11px]">
+                    <thead className="bg-slate-100 text-slate-700 text-xs">
                       <tr>
                         <th className="p-2.5 w-10 text-center">STT</th>
                         <th className="p-2.5 w-36">Nhóm</th>
@@ -902,7 +1053,7 @@ export default function PtspWorkspace({
                           <td className="p-2.5 font-bold text-indigo-900">{chk.group}</td>
                           <td className="p-2.5">
                             <div className="font-bold text-slate-900">{chk.item}</div>
-                            <div className="text-[11px] text-slate-500">{chk.checkPoint}</div>
+                            <div className="text-xs text-slate-500">{chk.checkPoint}</div>
                           </td>
                           <td className="p-2.5 text-slate-700">{chk.standard}</td>
                           <td className="p-2 text-center">
@@ -918,7 +1069,7 @@ export default function PtspWorkspace({
                                   )
                                 }));
                               }}
-                              className={`px-2 py-1 rounded-lg border font-bold text-xs ${
+                              className={`px-2 py-1 rounded-lg border font-bold text-base sm:text-xs ${
                                 chk.status === 'Đạt'
                                   ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                                   : chk.status === 'Không đạt'
@@ -946,7 +1097,7 @@ export default function PtspWorkspace({
                                 }));
                               }}
                               placeholder="Nhập ghi chú..."
-                              className="w-full px-2 py-1 rounded border border-slate-200 focus:border-indigo-500 text-xs"
+                              className="w-full px-2 py-1 rounded border border-slate-200 focus:border-indigo-500 text-base sm:text-xs"
                             />
                           </td>
                         </tr>
@@ -984,7 +1135,7 @@ export default function PtspWorkspace({
                       <button
                         type="button"
                         onClick={() => setShowPartModal(true)}
-                        className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer"
+                        className="min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Thêm linh kiện mới</span>
@@ -992,7 +1143,76 @@ export default function PtspWorkspace({
                     )}
                   </div>
 
-                  <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                  {/* Mobile Card View (<768px) */}
+                  <div className="md:hidden space-y-2.5">
+                    {partsList.length === 0 ? (
+                      <div className="p-6 text-center text-sm text-slate-400 italic border border-slate-200 rounded-xl">
+                        Chưa có linh kiện mới/thay đổi nào được thêm cho model này.
+                      </div>
+                    ) : (
+                      partsList.map((pt, idx) => (
+                        <div key={pt.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <span className="text-xs font-mono text-slate-500 mr-1.5">#{idx + 1}</span>
+                              <span className="text-sm font-extrabold text-slate-900">{pt.partName}</span>
+                              <div className="text-xs text-slate-600 mt-0.5">
+                                {pt.partCode && <span className="font-mono font-bold text-indigo-700 mr-2">{pt.partCode}</span>}
+                                {pt.supplierName && <span>NCC: <strong>{pt.supplierName}</strong></span>}
+                              </div>
+                            </div>
+                            {canEdit && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (!window.confirm('Xóa linh kiện này?')) return;
+                                  updateSelectedModel((cur) => ({
+                                    ...cur,
+                                    newParts: (cur.newParts || []).filter((x) => x.id !== pt.id)
+                                  }));
+                                }}
+                                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-rose-50 text-rose-600 border border-rose-200 cursor-pointer shrink-0"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                          {pt.changeNote && (
+                            <p className="text-sm text-slate-700 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                              {pt.changeNote}
+                            </p>
+                          )}
+                          <select
+                            disabled={!canEdit}
+                            value={pt.iqcSampleStatus}
+                            onChange={(e) => {
+                              const val = e.target.value as PtspNewPartItem['iqcSampleStatus'];
+                              updateSelectedModel((cur) => ({
+                                ...cur,
+                                newParts: (cur.newParts || []).map((x) =>
+                                  x.id === pt.id ? { ...x, iqcSampleStatus: val } : x
+                                )
+                              }));
+                            }}
+                            className={`w-full min-h-[42px] px-3 py-2 rounded-lg border text-base sm:text-sm font-bold ${
+                              pt.iqcSampleStatus === 'Đã chốt mẫu'
+                                ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                                : pt.iqcSampleStatus === 'Đang đánh giá'
+                                ? 'bg-amber-50 border-amber-300 text-amber-800'
+                                : 'bg-white border-slate-300 text-slate-700'
+                            }`}
+                          >
+                            <option value="Chưa có mẫu">Chưa có mẫu</option>
+                            <option value="Đang đánh giá">Đang đánh giá</option>
+                            <option value="Đã chốt mẫu">Đã chốt mẫu</option>
+                          </select>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  {/* Desktop Table View (>=768px) */}
+                  <div className="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
                     <table className="w-full text-xs text-left">
                       <thead className="bg-slate-100 border-b-2 border-slate-300 text-slate-700 text-xs font-extrabold uppercase">
                         <tr>
@@ -1078,14 +1298,87 @@ export default function PtspWorkspace({
                       <Gauge className="w-4 h-4 text-emerald-600" />
                       <span>B. Kết Quả Đo Kiểm Thiết Bị Đăng Kiểm &amp; Đường Chạy Thử (C–D)</span>
                     </h4>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-xs text-slate-500">
                       Ghi nhận giá trị đo thực tế của xe mẫu (tốc độ, lực phanh, đèn, độ ồn, gầm xe, leo dốc).
                     </p>
                   </div>
 
-                  <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                  {/* Mobile Card View (<768px) — Chấm nhanh đo kiểm C-D */}
+                  <div className="md:hidden space-y-2.5">
+                    {roadList.map((rt, idx) => (
+                      <div key={rt.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                        <div>
+                          <span className="text-xs font-extrabold text-indigo-800 block">
+                            #{idx + 1} • {rt.category}
+                          </span>
+                          <div className="text-sm font-extrabold text-slate-900 mt-0.5">{rt.item}</div>
+                          <div className="text-xs text-slate-600 mt-0.5">Tiêu chuẩn: {rt.standard}</div>
+                        </div>
+                        <input
+                          type="text"
+                          disabled={!canEdit}
+                          value={rt.measuredValue}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            updateSelectedModel((cur) => {
+                              const base = cur.roadTests && cur.roadTests.length > 0 ? cur.roadTests : createDefaultRoadTests();
+                              return { ...cur, roadTests: base.map((x) => (x.id === rt.id ? { ...x, measuredValue: val } : x)) };
+                            });
+                          }}
+                          placeholder="Giá trị đo thực tế (VD: 44 km/h, 54 dB...)"
+                          className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-base sm:text-sm"
+                        />
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {(['Chưa đo', 'Đạt', 'Không đạt'] as const).map((res) => {
+                            const active = rt.result === res;
+                            const activeCls =
+                              res === 'Đạt'
+                                ? 'bg-emerald-600 text-white border-emerald-700'
+                                : res === 'Không đạt'
+                                ? 'bg-rose-600 text-white border-rose-700'
+                                : 'bg-slate-700 text-white border-slate-800';
+                            return (
+                              <button
+                                key={res}
+                                type="button"
+                                disabled={!canEdit}
+                                onClick={() =>
+                                  updateSelectedModel((cur) => {
+                                    const base = cur.roadTests && cur.roadTests.length > 0 ? cur.roadTests : createDefaultRoadTests();
+                                    return { ...cur, roadTests: base.map((x) => (x.id === rt.id ? { ...x, result: res } : x)) };
+                                  })
+                                }
+                                className={`min-h-[40px] px-2 rounded-lg border text-xs font-extrabold transition cursor-pointer disabled:opacity-60 ${
+                                  active ? activeCls : 'bg-white text-slate-700 border-slate-300'
+                                }`}
+                              >
+                                {res}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <input
+                          type="text"
+                          disabled={!canEdit}
+                          value={rt.note || ''}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            updateSelectedModel((cur) => {
+                              const base = cur.roadTests && cur.roadTests.length > 0 ? cur.roadTests : createDefaultRoadTests();
+                              return { ...cur, roadTests: base.map((x) => (x.id === rt.id ? { ...x, note: val } : x)) };
+                            });
+                          }}
+                          placeholder="Ghi chú..."
+                          className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop Table View (>=768px) */}
+                  <div className="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
                     <table className="w-full text-xs text-left">
-                      <thead className="bg-slate-100 text-slate-700 text-[11px]">
+                      <thead className="bg-slate-100 text-slate-700 text-xs">
                         <tr>
                           <th className="p-2.5 w-10 text-center">STT</th>
                           <th className="p-2.5 w-40">Hạng mục</th>
@@ -1300,7 +1593,7 @@ export default function PtspWorkspace({
                       </span>
                     </label>
 
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-2 text-xs w-full sm:w-auto">
                       <input
                         type="text"
                         disabled={!canEdit}
@@ -1315,7 +1608,7 @@ export default function PtspWorkspace({
                           }));
                         }}
                         placeholder="Người xác nhận..."
-                        className="w-36 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs"
+                        className="flex-1 sm:flex-initial sm:w-36 px-2.5 py-2 sm:py-1 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
                       />
                       <input
                         type="date"
@@ -1330,7 +1623,7 @@ export default function PtspWorkspace({
                             )
                           }));
                         }}
-                        className="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-mono"
+                        className="px-2.5 py-2 sm:py-1 rounded-lg border border-slate-300 bg-white text-base sm:text-xs font-mono"
                       />
                     </div>
                   </div>
@@ -1345,26 +1638,26 @@ export default function PtspWorkspace({
 
       {/* Modal Thêm / Sửa Model PTSP */}
       {showModelModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
           <form
             onSubmit={handleSaveModel}
-            className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto"
+            className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl w-full sm:max-w-xl max-h-[92dvh] flex flex-col overflow-hidden"
           >
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
+            <div className="shrink-0 flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50">
               <h3 className="text-base font-extrabold text-slate-900">
                 {editingModelId ? 'Chỉnh sửa Model PTSP' : 'Thêm Model Xe Mới / Nâng Cấp'}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowModelModal(false)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-slate-200 text-slate-500 cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-5 space-y-3 text-xs">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 text-xs">
               <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="w-24 h-18 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
+                <div className="w-24 h-18 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
                   {modelForm.image ? (
                     <img src={modelForm.image} alt="" className="w-full h-full object-contain" />
                   ) : (
@@ -1377,9 +1670,9 @@ export default function PtspWorkspace({
                     type="button"
                     disabled={compressing}
                     onClick={() => modelImgRef.current?.click()}
-                    className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[40px] px-3 py-2 rounded-lg bg-slate-900 text-white font-bold flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Camera className="w-3.5 h-3.5" />
+                    <Camera className="w-4 h-4" />
                     <span>{compressing ? 'Đang nén...' : 'Chọn ảnh model (<30KB)'}</span>
                   </button>
                 </div>
@@ -1394,7 +1687,7 @@ export default function PtspWorkspace({
                     value={modelForm.modelName}
                     onChange={(e) => setModelForm((p) => ({ ...p, modelName: e.target.value }))}
                     placeholder="VD: DK Roma SX 2027"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -1404,7 +1697,7 @@ export default function PtspWorkspace({
                     value={modelForm.code}
                     onChange={(e) => setModelForm((p) => ({ ...p, code: e.target.value }))}
                     placeholder="VD: DK-ROMA-SX-27"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -1412,7 +1705,7 @@ export default function PtspWorkspace({
                   <select
                     value={modelForm.projectType}
                     onChange={(e) => setModelForm((p) => ({ ...p, projectType: e.target.value as any }))}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
                   >
                     <option value="Model mới">Model mới</option>
                     <option value="Nâng cấp / Cải tiến">Nâng cấp / Cải tiến</option>
@@ -1423,7 +1716,7 @@ export default function PtspWorkspace({
                   <select
                     value={modelForm.status}
                     onChange={(e) => setModelForm((p) => ({ ...p, status: e.target.value as any }))}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
                   >
                     <option value="Đang đánh giá mẫu">Đang đánh giá mẫu</option>
                     <option value="Đang chạy thử Pilot">Đang chạy thử Pilot</option>
@@ -1437,7 +1730,7 @@ export default function PtspWorkspace({
                     type="text"
                     value={modelForm.manager}
                     onChange={(e) => setModelForm((p) => ({ ...p, manager: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -1446,7 +1739,7 @@ export default function PtspWorkspace({
                     type="date"
                     value={modelForm.targetSopDate}
                     onChange={(e) => setModelForm((p) => ({ ...p, targetSopDate: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-base sm:text-sm"
                   />
                 </div>
               </div>
@@ -1457,23 +1750,23 @@ export default function PtspWorkspace({
                   rows={2}
                   value={modelForm.notes}
                   onChange={(e) => setModelForm((p) => ({ ...p, notes: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-2 px-5 py-3 border-t border-slate-200 bg-slate-50">
+            <div className="shrink-0 flex justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 bg-white">
               <button
                 type="button"
                 onClick={() => setShowModelModal(false)}
-                className="px-4 py-2 rounded-lg border border-slate-300 bg-white font-bold text-xs cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg border border-slate-300 bg-white font-bold text-xs cursor-pointer"
               >
                 Hủy
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer"
               >
-                <Check className="w-3.5 h-3.5" />
+                <Check className="w-4 h-4" />
                 <span>Lưu Model</span>
               </button>
             </div>
@@ -1483,24 +1776,24 @@ export default function PtspWorkspace({
 
       {/* Modal Ghi nhận / Sửa Lỗi Mẫu */}
       {showIssueModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
           <form
             onSubmit={handleSaveIssue}
-            className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+            className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl w-full sm:max-w-lg max-h-[92dvh] flex flex-col overflow-hidden"
           >
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
+            <div className="shrink-0 flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50">
               <h3 className="text-base font-extrabold text-slate-900">
                 {editingIssueId ? 'Cập nhật vấn đề mẫu' : 'Ghi nhận lỗi trên xe mẫu'}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowIssueModal(false)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-slate-200 text-slate-500 cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-5 space-y-3 text-xs">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 text-xs">
               <div>
                 <label className="block font-bold text-slate-700 mb-1">Vị trí / Linh kiện *</label>
                 <input
@@ -1509,7 +1802,7 @@ export default function PtspWorkspace({
                   value={issueForm.partOrArea}
                   onChange={(e) => setIssueForm((p) => ({ ...p, partOrArea: e.target.value }))}
                   placeholder="VD: Dàn nhựa đầu, Chân chống cạnh..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
                 />
               </div>
               <div>
@@ -1519,16 +1812,16 @@ export default function PtspWorkspace({
                   required
                   value={issueForm.description}
                   onChange={(e) => setIssueForm((p) => ({ ...p, description: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
                 />
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Mức độ</label>
                   <select
                     value={issueForm.severity}
                     onChange={(e) => setIssueForm((p) => ({ ...p, severity: e.target.value as any }))}
-                    className="w-full px-2 py-2 rounded-lg border border-slate-300 bg-white"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
                   >
                     <option value="A">A (Nghiêm trọng)</option>
                     <option value="B">B (Trung bình)</option>
@@ -1540,7 +1833,7 @@ export default function PtspWorkspace({
                   <select
                     value={issueForm.ownerDept}
                     onChange={(e) => setIssueForm((p) => ({ ...p, ownerDept: e.target.value as any }))}
-                    className="w-full px-2 py-2 rounded-lg border border-slate-300 bg-white"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
                   >
                     <option value="NCC">NCC</option>
                     <option value="Kỹ thuật">Kỹ thuật</option>
@@ -1554,7 +1847,7 @@ export default function PtspWorkspace({
                     type="date"
                     value={issueForm.dueDate}
                     onChange={(e) => setIssueForm((p) => ({ ...p, dueDate: e.target.value }))}
-                    className="w-full px-2 py-2 rounded-lg border border-slate-300 font-mono"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -1562,7 +1855,7 @@ export default function PtspWorkspace({
                   <select
                     value={issueForm.status}
                     onChange={(e) => setIssueForm((p) => ({ ...p, status: e.target.value as any }))}
-                    className="w-full px-2 py-2 rounded-lg border border-slate-300 bg-white"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
                   >
                     <option value="Mở">Mở</option>
                     <option value="Đang xử lý">Đang xử lý</option>
@@ -1576,9 +1869,9 @@ export default function PtspWorkspace({
                 <button
                   type="button"
                   onClick={() => issueImgRef.current?.click()}
-                  className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[40px] px-3 py-2 rounded-lg bg-slate-900 text-white font-bold flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Camera className="w-3.5 h-3.5" />
+                  <Camera className="w-4 h-4" />
                   <span>{issueForm.image ? 'Đổi ảnh lỗi' : 'Đính kèm ảnh (<30KB)'}</span>
                 </button>
                 {issueForm.image && (
@@ -1586,19 +1879,19 @@ export default function PtspWorkspace({
                 )}
               </div>
             </div>
-            <div className="flex justify-end gap-2 px-5 py-3 border-t border-slate-200 bg-slate-50">
+            <div className="shrink-0 flex justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 bg-white">
               <button
                 type="button"
                 onClick={() => setShowIssueModal(false)}
-                className="px-4 py-2 rounded-lg border border-slate-300 bg-white font-bold text-xs cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg border border-slate-300 bg-white font-bold text-xs cursor-pointer"
               >
                 Hủy
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer"
               >
-                <CheckCircle2 className="w-3.5 h-3.5" />
+                <CheckCircle2 className="w-4 h-4" />
                 <span>Lưu vấn đề</span>
               </button>
             </div>
@@ -1608,16 +1901,16 @@ export default function PtspWorkspace({
 
       {/* Modal Thêm Linh Kiện Mới / Thay Đổi */}
       {showPartModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
-          <form onSubmit={handleSavePart} className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <form onSubmit={handleSavePart} className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl w-full sm:max-w-lg max-h-[92dvh] flex flex-col overflow-hidden">
+            <div className="shrink-0 flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50">
               <h3 className="text-base font-extrabold text-slate-900">Thêm Linh Kiện Mới / Thay Đổi</h3>
-              <button type="button" onClick={() => setShowPartModal(false)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">
-                <X className="w-4 h-4" />
+              <button type="button" onClick={() => setShowPartModal(false)} className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-slate-200 text-slate-500 cursor-pointer">
+                <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-5 space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Tên linh kiện *</label>
                   <input
@@ -1626,7 +1919,7 @@ export default function PtspWorkspace({
                     value={partForm.partName}
                     onChange={(e) => setPartForm((p) => ({ ...p, partName: e.target.value }))}
                     placeholder="VD: Đèn pha 4 bi cầu"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -1635,7 +1928,7 @@ export default function PtspWorkspace({
                     type="text"
                     value={partForm.partCode}
                     onChange={(e) => setPartForm((p) => ({ ...p, partCode: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -1644,7 +1937,7 @@ export default function PtspWorkspace({
                     type="text"
                     value={partForm.supplierName}
                     onChange={(e) => setPartForm((p) => ({ ...p, supplierName: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -1652,7 +1945,7 @@ export default function PtspWorkspace({
                   <select
                     value={partForm.iqcSampleStatus}
                     onChange={(e) => setPartForm((p) => ({ ...p, iqcSampleStatus: e.target.value as any }))}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
                   >
                     <option value="Chưa có mẫu">Chưa có mẫu</option>
                     <option value="Đang đánh giá">Đang đánh giá</option>
@@ -1666,13 +1959,13 @@ export default function PtspWorkspace({
                   rows={3}
                   value={partForm.changeNote}
                   onChange={(e) => setPartForm((p) => ({ ...p, changeNote: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-2 px-5 py-3 border-t border-slate-200 bg-slate-50">
-              <button type="button" onClick={() => setShowPartModal(false)} className="px-4 py-2 rounded-lg border border-slate-300 bg-white font-bold text-xs cursor-pointer">Hủy</button>
-              <button type="submit" className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs cursor-pointer">Lưu linh kiện</button>
+            <div className="shrink-0 flex justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 bg-white">
+              <button type="button" onClick={() => setShowPartModal(false)} className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg border border-slate-300 bg-white font-bold text-xs cursor-pointer">Hủy</button>
+              <button type="submit" className="min-h-[44px] sm:min-h-0 px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs cursor-pointer">Lưu linh kiện</button>
             </div>
           </form>
         </div>
@@ -1680,15 +1973,15 @@ export default function PtspWorkspace({
 
       {/* Modal Thêm Link Tài Liệu Kỹ Thuật */}
       {showDocModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
-          <form onSubmit={handleSaveDoc} className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <form onSubmit={handleSaveDoc} className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl w-full sm:max-w-lg max-h-[92dvh] flex flex-col overflow-hidden">
+            <div className="shrink-0 flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50">
               <h3 className="text-base font-extrabold text-slate-900">Thêm Đường Dẫn Tài Liệu Kỹ Thuật</h3>
-              <button type="button" onClick={() => setShowDocModal(false)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">
-                <X className="w-4 h-4" />
+              <button type="button" onClick={() => setShowDocModal(false)} className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-slate-200 text-slate-500 cursor-pointer">
+                <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-5 space-y-3 text-xs">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 text-xs">
               <div>
                 <label className="block font-bold text-slate-700 mb-1">Tên tài liệu *</label>
                 <input
@@ -1697,7 +1990,7 @@ export default function PtspWorkspace({
                   value={docForm.title}
                   onChange={(e) => setDocForm((p) => ({ ...p, title: e.target.value }))}
                   placeholder="VD: Bảng thông số kỹ thuật DK Roma SX 2027"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
                 />
               </div>
               <div>
@@ -1705,7 +1998,7 @@ export default function PtspWorkspace({
                 <select
                   value={docForm.docType}
                   onChange={(e) => setDocForm((p) => ({ ...p, docType: e.target.value as any }))}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
                 >
                   <option value="Thông số KT">Thông số KT</option>
                   <option value="Tiêu chuẩn IQC/OQC">Tiêu chuẩn IQC/OQC</option>
@@ -1722,13 +2015,13 @@ export default function PtspWorkspace({
                   value={docForm.url}
                   onChange={(e) => setDocForm((p) => ({ ...p, url: e.target.value }))}
                   placeholder="https://drive.google.com/..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-base sm:text-sm"
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-2 px-5 py-3 border-t border-slate-200 bg-slate-50">
-              <button type="button" onClick={() => setShowDocModal(false)} className="px-4 py-2 rounded-lg border border-slate-300 bg-white font-bold text-xs cursor-pointer">Hủy</button>
-              <button type="submit" className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs cursor-pointer">Lưu link tài liệu</button>
+            <div className="shrink-0 flex justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 bg-white">
+              <button type="button" onClick={() => setShowDocModal(false)} className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg border border-slate-300 bg-white font-bold text-xs cursor-pointer">Hủy</button>
+              <button type="submit" className="min-h-[44px] sm:min-h-0 px-5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs cursor-pointer">Lưu link tài liệu</button>
             </div>
           </form>
         </div>

@@ -433,7 +433,7 @@ export default function OqcTvDashboard({ oqcRecords = [], oqcHandoverList = [] }
             <Tv className="w-6 h-6 text-white" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-base sm:text-xl font-black uppercase tracking-wide text-white">
                 Công ty TNHH Xe điện DK Việt Nhật
               </h1>
@@ -452,7 +452,7 @@ export default function OqcTvDashboard({ oqcRecords = [], oqcHandoverList = [] }
         </div>
 
         {/* Cụm điều khiển Tivi */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
           {/* Bộ lọc thời gian: Tất cả (mặc định) | Năm 2026 | Tháng | Hôm nay | Lịch chọn ngày */}
           <div className="bg-slate-800 p-1 rounded-xl border border-slate-700 flex flex-wrap items-center gap-1">
             <button
@@ -518,7 +518,7 @@ export default function OqcTvDashboard({ oqcRecords = [], oqcHandoverList = [] }
                     setTimeFilter('all');
                   }
                 }}
-                className={`text-xs px-2 py-1 rounded-lg bg-slate-900 border transition cursor-pointer outline-none ${
+                className={`text-base sm:text-xs px-2 py-1 rounded-lg bg-slate-900 border transition cursor-pointer outline-none ${
                   timeFilter === 'custom_date'
                     ? 'border-blue-500 text-white font-bold'
                     : 'border-slate-700 text-slate-400 hover:text-slate-200'
@@ -538,7 +538,7 @@ export default function OqcTvDashboard({ oqcRecords = [], oqcHandoverList = [] }
                   step="5"
                   value={breakMinutes}
                   onChange={(e) => handleBreakMinutesChange(Number(e.target.value))}
-                  className="w-12 px-1 py-0.5 text-center font-bold bg-slate-900 border border-slate-700 rounded-lg text-amber-300 focus:border-amber-400 outline-none text-xs"
+                  className="w-14 sm:w-12 px-1 py-0.5 text-center font-bold bg-slate-900 border border-slate-700 rounded-lg text-amber-300 focus:border-amber-400 outline-none text-base sm:text-xs"
                   title="Thời gian nghỉ trưa (phút) - Tự động trừ khi có xe cả sáng (<12h) và chiều (>13h)"
                 />
                 <span className="text-[11px] text-slate-400">p</span>
@@ -657,7 +657,7 @@ export default function OqcTvDashboard({ oqcRecords = [], oqcHandoverList = [] }
                   step="5"
                   value={breakMinutes}
                   onChange={(e) => handleBreakMinutesChange(Number(e.target.value))}
-                  className="w-11 px-1 py-0.5 text-center font-bold bg-slate-900 border border-slate-700 rounded text-amber-300 focus:border-amber-400 outline-none text-xs"
+                  className="w-14 sm:w-11 px-1 py-0.5 text-center font-bold bg-slate-900 border border-slate-700 rounded text-amber-300 focus:border-amber-400 outline-none text-base sm:text-xs"
                 />
                 <span className="text-slate-400">p</span>
               </div>
@@ -811,7 +811,7 @@ export default function OqcTvDashboard({ oqcRecords = [], oqcHandoverList = [] }
             </div>
 
             {/* Chú giải Donut */}
-            <div className="flex items-center justify-center gap-5 mt-4 text-xs font-bold">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 mt-4 text-xs font-bold">
               <div className="flex items-center gap-1.5">
                 <span className="w-3.5 h-3.5 rounded-full bg-emerald-500 shrink-0" />
                 <span className="text-slate-300">Đạt lần 1:</span>
@@ -847,7 +847,8 @@ export default function OqcTvDashboard({ oqcRecords = [], oqcHandoverList = [] }
               Chưa có dữ liệu lắp ráp trong kỳ lọc này.
             </div>
           ) : (
-            <div className="flex-1 flex flex-col justify-end pt-2 pb-1 relative select-none">
+            <div className="flex-1 overflow-x-auto">
+            <div className="flex flex-col justify-end pt-2 pb-1 relative select-none min-w-[520px]">
               <div className="h-[210px] sm:h-[230px] w-full relative">
                 {/* Horizontal Gridlines */}
                 <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
@@ -906,13 +907,14 @@ export default function OqcTvDashboard({ oqcRecords = [], oqcHandoverList = [] }
                 })}
               </div>
             </div>
+            </div>
           )}
         </div>
       </section>
 
       {/* ==================== 3. HÀNG TOP SAI LỖI (PARETO TRỌNG ĐIỂM) ==================== */}
       <section className="mt-4 bg-slate-800/90 rounded-2xl border border-slate-700/80 p-4 shadow-md">
-        <div className="flex items-center justify-between border-b border-slate-700/60 pb-2.5 mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/60 pb-2.5 mb-3">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-rose-400" />
             <h3 className="font-black text-xs sm:text-sm uppercase tracking-wider text-rose-300">
@@ -951,7 +953,7 @@ export default function OqcTvDashboard({ oqcRecords = [], oqcHandoverList = [] }
       </section>
 
       {/* ==================== FOOTER KIOSK ==================== */}
-      <footer className="mt-4 pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs text-slate-500 font-bold">
+      <footer className="mt-4 pt-2.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 font-bold">
         <span>DKBike QLCL • Hệ thống Quản trị Chất lượng Xe điện DK Việt Nhật</span>
         <span>
           Tự động đồng bộ Realtime • Lần làm mới gần nhất: {lastRefreshedAt.toLocaleTimeString('vi-VN')}

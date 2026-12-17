@@ -1012,419 +1012,416 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
          ===================================================================== */}
       {showEntryModal && (
         <div
-          className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) handleCloseEntryModal();
           }}
         >
-          <div className="max-w-5xl w-full max-h-[92vh] overflow-y-auto rounded-2xl shadow-2xl">
-            <form
-              id="part_eval_quick_form"
-              onSubmit={handleSubmit}
-              className="bg-white border border-slate-300 rounded-2xl overflow-hidden"
-            >
-              <div className="px-6 py-4 bg-slate-100 border-b-2 border-slate-300 text-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <h2
-                    className="text-sm sm:text-base font-extrabold uppercase tracking-wide flex items-center gap-2 text-slate-900"
-                  >
-                    <PackageCheck className="w-5 h-5 text-blue-600 shrink-0" />
-                    <span>{editingId ? `Chỉnh sửa đánh giá: ${editingId}` : 'Nhập đánh giá linh kiện lỗi (BM-KTTD-01)'}</span>
-                  </h2>
-                  <p className="text-xs text-slate-600 mt-1">
-                    Nhân sự thẩm định: <b className="text-slate-900">{inspector}</b> • Tự động lưu SafeStorage &amp; đồng bộ Cloud tức thời
-                  </p>
-                </div>
-                <div className="flex items-center gap-2.5 shrink-0">
-                  <div className="flex items-center gap-2 text-xs font-mono bg-white px-3 py-1.5 rounded-lg border border-slate-300 whitespace-nowrap">
-                    <span className="text-slate-600">
-                      Mã BB: <strong className="text-blue-700">{previewAutoId}</strong>
-                    </span>
-                    <span className="text-slate-300">•</span>
-                    <input
-                      type="date"
-                      value={receivedDate}
-                      onChange={(e) => setReceivedDate(e.target.value)}
-                      className="bg-transparent text-slate-900 font-bold focus:outline-none cursor-pointer"
-                      title="Ngày tiếp nhận / đánh giá"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleCloseEntryModal}
-                    className="p-2 rounded-lg bg-white hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer"
-                    title="Đóng cửa sổ nhập liệu"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
+          <form
+            id="part_eval_quick_form"
+            onSubmit={handleSubmit}
+            className="bg-white border border-slate-300 w-full sm:max-w-5xl max-h-[92dvh] rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+          >
+            <div className="shrink-0 px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-100 border-b-2 border-slate-300 text-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="min-w-0">
+                <h2
+                  className="text-sm sm:text-base font-extrabold uppercase tracking-wide flex items-center gap-2 text-slate-900"
+                >
+                  <PackageCheck className="w-5 h-5 text-blue-600 shrink-0" />
+                  <span>{editingId ? `Chỉnh sửa đánh giá: ${editingId}` : 'Nhập đánh giá linh kiện lỗi (BM-KTTD-01)'}</span>
+                </h2>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Nhân sự thẩm định: <b className="text-slate-900">{inspector}</b> • Tự động lưu SafeStorage &amp; đồng bộ Cloud tức thời
+                </p>
               </div>
-
-              <div className="p-5 sm:p-6 space-y-5">
-                {/* Bấm chọn nhanh linh kiện hay gặp */}
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center gap-1.5 flex-wrap">
-                  <span className="text-xs font-extrabold text-slate-600 mr-1 whitespace-nowrap">Chọn nhanh:</span>
-                  {COMMON_PARTS_QUICK_LIST.map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => setPartName(item)}
-                      className={`px-2.5 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${
-                        partName === item
-                          ? 'bg-indigo-600 text-white border-indigo-700 shadow-2xs'
-                          : 'bg-white hover:bg-indigo-50 text-slate-700 border-slate-300'
-                      }`}
-                    >
-                      {item}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Hàng 1: 1. Linh kiện lỗi * | Tình trạng bảo hành | Thời gian sử dụng | Số lượng */}
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-                  <div className="md:col-span-4">
-                    <label className="text-xs font-extrabold text-slate-700 block mb-1.5 whitespace-nowrap">
-                      1. Linh kiện lỗi <span className="text-rose-600">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      list="dkqms_part_eval_parts"
-                      value={partName}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        const matchByCombo = bomPartsCache.find(
-                          (bp) => `${bp.partCode} — ${bp.partName}` === val || bp.partCode.toUpperCase() === val.trim().toUpperCase()
-                        );
-                        if (matchByCombo) {
-                          setPartCode(matchByCombo.partCode);
-                          setPartName(matchByCombo.partName);
-                          if (!supplierName && matchByCombo.supplierName) {
-                            setSupplierName(matchByCombo.supplierName);
-                          }
-                        } else {
-                          setPartName(val);
-                          const matchByName = bomPartsCache.find((bp) => bp.partName.trim().toLowerCase() === val.trim().toLowerCase());
-                          if (matchByName) {
-                            setPartCode(matchByName.partCode);
-                            if (!supplierName && matchByName.supplierName) setSupplierName(matchByName.supplierName);
-                          }
-                        }
-                      }}
-                      placeholder="Chọn từ danh mục /lk hoặc nhập tên linh kiện..."
-                      className="w-full h-10 border border-slate-300 rounded-lg px-3.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-indigo-600 bg-white"
-                    />
-                    <datalist id="dkqms_part_eval_parts">
-                      {bomPartsCache.slice(0, 1200).map((bp) => (
-                        <option key={bp.partCode} value={`${bp.partCode} — ${bp.partName}`}>
-                          {bp.supplierName ? `NCC: ${bp.supplierName}` : bp.partName}
-                        </option>
-                      ))}
-                      {suggestedPartNames.map((p) => (
-                        <option key={p} value={p} />
-                      ))}
-                    </datalist>
-                  </div>
-
-                  <div className="md:col-span-3">
-                    <label className="text-xs font-extrabold text-slate-700 block mb-1.5 whitespace-nowrap">
-                      Tình trạng bảo hành
-                    </label>
-                    <select
-                      value={warrantyStatus}
-                      onChange={(e) => setWarrantyStatus(e.target.value)}
-                      aria-label="Tình trạng bảo hành"
-                      className="w-full h-10 border border-slate-300 bg-white rounded-lg px-3 text-xs font-bold text-indigo-800 focus:outline-none focus:border-indigo-600 cursor-pointer"
-                    >
-                      <option value="Còn bảo hành">Còn bảo hành</option>
-                      <option value="Hết bảo hành">Hết bảo hành</option>
-                      <option value="Chưa rõ">Chưa rõ</option>
-                    </select>
-                  </div>
-
-                  <div className="md:col-span-3">
-                    <label className="text-xs font-extrabold text-slate-700 block mb-1.5 whitespace-nowrap">
-                      Thời gian sử dụng (km / tháng)
-                    </label>
-                    <input
-                      type="text"
-                      value={usageDuration}
-                      onChange={(e) => setUsageDuration(e.target.value)}
-                      placeholder="VD: 3 tháng / 1.200km"
-                      className="w-full h-10 border border-slate-300 rounded-lg px-3.5 text-xs font-semibold text-slate-900 focus:outline-none focus:border-indigo-600 bg-white"
-                    />
-                  </div>
-
-                  <div className="md:col-span-2">
-                    <label className="text-xs font-extrabold text-slate-700 block mb-1.5 whitespace-nowrap">
-                      Số lượng
-                    </label>
-                    <div className="flex items-center h-10 border border-slate-300 rounded-lg overflow-hidden bg-white">
-                      <button
-                        type="button"
-                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                        className="h-full px-3 bg-slate-100 hover:bg-slate-200 font-black text-slate-700 cursor-pointer"
-                      >
-                        -
-                      </button>
-                      <input
-                        type="number"
-                        min={1}
-                        value={quantity}
-                        onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value || '1', 10) || 1))}
-                        className="w-full text-center h-full text-xs font-black text-slate-900 focus:outline-none"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setQuantity((q) => q + 1)}
-                        className="h-full px-3 bg-slate-100 hover:bg-slate-200 font-black text-slate-700 cursor-pointer"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Hàng 2: 3 cột cân đối (Dòng xe | Đại lý gửi về | Nhà cung cấp) */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-                  <div>
-                    <label className="text-xs font-extrabold text-slate-700 block mb-1.5 whitespace-nowrap">
-                      Dòng xe (tùy chọn)
-                    </label>
-                    <input
-                      type="text"
-                      list="dkqms_part_eval_models"
-                      value={model}
-                      onChange={(e) => setModel(e.target.value)}
-                      placeholder="VD: DK EZ5, DK S1..."
-                      className="w-full h-10 border border-slate-300 rounded-lg px-3.5 text-xs font-semibold text-slate-900 focus:outline-none focus:border-indigo-600 bg-white"
-                    />
-                    <datalist id="dkqms_part_eval_models">
-                      {models.map((m) => (
-                        <option key={m} value={m} />
-                      ))}
-                    </datalist>
-                  </div>
-
-                  <div>
-                    <label className="text-xs font-extrabold text-slate-700 block mb-1.5 whitespace-nowrap">
-                      Đại lý gửi về (tùy chọn)
-                    </label>
-                    <input
-                      type="text"
-                      list="dkqms_part_eval_dealers"
-                      value={dealer}
-                      onChange={(e) => setDealer(e.target.value)}
-                      placeholder="Chọn hoặc gõ tên đại lý..."
-                      className="w-full h-10 border border-slate-300 rounded-lg px-3.5 text-xs font-semibold text-slate-900 focus:outline-none focus:border-indigo-600 bg-white"
-                    />
-                    <datalist id="dkqms_part_eval_dealers">
-                      {dealers.map((dl) => (
-                        <option key={dl} value={dl} />
-                      ))}
-                    </datalist>
-                  </div>
-
-                  <div>
-                    <label
-                      className={`text-xs font-extrabold block mb-1.5 whitespace-nowrap ${
-                        rootCauseCategory === 'Lỗi NCC' ? 'text-rose-700' : 'text-slate-700'
-                      }`}
-                    >
-                      Nhà cung cấp (nếu biết)
-                    </label>
-                    <input
-                      type="text"
-                      list="dkqms_part_eval_suppliers"
-                      value={supplierName}
-                      onChange={(e) => setSupplierName(e.target.value)}
-                      placeholder="Chọn hoặc gõ tên NCC..."
-                      className={`w-full h-10 border rounded-lg px-3.5 text-xs font-semibold text-slate-900 focus:outline-none ${
-                        rootCauseCategory === 'Lỗi NCC'
-                          ? 'border-rose-300 bg-rose-50/40 focus:border-rose-500'
-                          : 'border-slate-300 bg-white focus:border-indigo-600'
-                      }`}
-                    />
-                    <datalist id="dkqms_part_eval_suppliers">
-                      {suppliers.map((s) => (
-                        <option key={s} value={s} />
-                      ))}
-                    </datalist>
-                  </div>
-                </div>
-
-                {/* Hàng 3: Nguyên nhân gốc & Phương án xử lý thẳng hàng */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-xs font-extrabold text-slate-700 block mb-1.5 whitespace-nowrap">
-                      2. Kết luận nguyên nhân gốc
-                    </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {ROOT_CAUSE_OPTIONS.map((opt) => (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => setRootCauseCategory(opt.value)}
-                          className={`h-10 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold border transition cursor-pointer flex items-center justify-center whitespace-nowrap ${
-                            rootCauseCategory === opt.value
-                              ? opt.activeClass
-                              : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-300'
-                          }`}
-                          title={opt.fullLabel}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="text-xs font-extrabold text-slate-700 block mb-1.5 whitespace-nowrap">
-                      3. Phương án xử lý bảo hành
-                    </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {RESOLUTION_OPTIONS.map((opt) => (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => setResolution(opt.value)}
-                          className={`h-10 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold border transition cursor-pointer flex items-center justify-center whitespace-nowrap ${
-                            resolution === opt.value
-                              ? opt.activeClass
-                              : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-300'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Hàng 4: Hiện trạng & kết quả giám định (full width) */}
-                <div>
-                  <label className="text-xs font-extrabold text-slate-700 block mb-1.5">
-                    4. Hiện trạng hư hỏng &amp; Kết quả kiểm tra giám định (ngắn gọn, tùy chọn)
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={findingNote}
-                    onChange={(e) => setFindingNote(e.target.value)}
-                    placeholder="VD: Đo không thông mạch, cháy MOSFET pha IC, rò nước giắc..."
-                    className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-indigo-600 bg-white"
-                  />
-                </div>
-
-          {/* Khu vực mở rộng thông tin phụ của BM-KTTD-01 (ẩn mặc định) */}
-          {showOptionalFields && (
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-                <div>
-                  <label className="text-[10px] font-bold text-slate-500 block mb-0.5">Mã biên bản (tự sinh nếu trống)</label>
+              <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                <div className="flex items-center gap-2 text-xs font-mono bg-white px-2.5 py-1.5 rounded-lg border border-slate-300">
+                  <span className="text-slate-600 whitespace-nowrap">
+                    Mã BB: <strong className="text-blue-700">{previewAutoId}</strong>
+                  </span>
+                  <span className="text-slate-300">•</span>
                   <input
-                    type="text"
-                    value={customId}
-                    onChange={(e) => setCustomId(e.target.value)}
-                    placeholder={generateNextEvalId(evaluations, receivedDate)}
-                    className="w-full border border-slate-300 bg-white rounded px-2.5 py-1.5 font-mono text-xs"
+                    type="date"
+                    value={receivedDate}
+                    onChange={(e) => setReceivedDate(e.target.value)}
+                    className="bg-transparent text-slate-900 font-bold text-base sm:text-xs focus:outline-none cursor-pointer"
+                    title="Ngày tiếp nhận / đánh giá"
                   />
                 </div>
-                <div>
-                  <label className="text-[10px] font-bold text-slate-500 block mb-0.5">Nhân sự kiểm tra đánh giá</label>
-                  <input
-                    type="text"
-                    value={inspector}
-                    onChange={(e) => setInspector(e.target.value)}
-                    className="w-full border border-slate-300 bg-white rounded px-2.5 py-1.5 text-xs font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold text-slate-500 block mb-0.5">Số Khung xe (VIN)</label>
-                  <input
-                    type="text"
-                    value={vin}
-                    onChange={(e) => setVin(e.target.value)}
-                    placeholder="Số khung..."
-                    className="w-full border border-slate-300 bg-white rounded px-2.5 py-1.5 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold text-slate-500 block mb-0.5">Số Động cơ / Cụm chi tiết</label>
-                  <input
-                    type="text"
-                    value={engineNo}
-                    onChange={(e) => setEngineNo(e.target.value)}
-                    placeholder="Số động cơ..."
-                    className="w-full border border-slate-300 bg-white rounded px-2.5 py-1.5 text-xs"
-                  />
-                </div>
-                <div className="sm:col-span-2 lg:col-span-4">
-                  <label className="text-[10px] font-bold text-slate-500 block mb-0.5">Hành động phản hồi NCC / Bộ phận chịu phí</label>
-                  <input
-                    type="text"
-                    value={nccFeedbackAction}
-                    onChange={(e) => setNccFeedbackAction(e.target.value)}
-                    placeholder="VD: Trừ công nợ NCC / Yêu cầu gửi bù 1-1..."
-                    className="w-full border border-slate-300 bg-white rounded px-2.5 py-1.5 text-xs"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-slate-200">
-                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg text-xs font-bold text-slate-700 cursor-pointer">
-                  <Camera className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>Đính kèm ảnh (tối đa 3 ảnh, nén &lt; 30KB)</span>
-                  <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" />
-                </label>
-                {images.map((img, i) => (
-                  <div key={i} className="relative group">
-                    <img src={img} alt="LK" className="w-11 h-11 object-cover rounded border border-slate-300" />
-                    <button
-                      type="button"
-                      onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
-                      className="absolute -top-1.5 -right-1.5 bg-rose-600 text-white rounded-full p-0.5 cursor-pointer"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                ))}
+                <button
+                  type="button"
+                  onClick={handleCloseEntryModal}
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-white hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer shrink-0"
+                  title="Đóng cửa sổ nhập liệu"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
             </div>
-          )}
 
-                {/* Thanh nút Lưu + mở rộng chi tiết */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
-                  <div className="flex items-center gap-3 flex-wrap">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+              {/* Bấm chọn nhanh linh kiện hay gặp */}
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center gap-1.5 flex-wrap">
+                <span className="text-xs font-extrabold text-slate-600 mr-1 whitespace-nowrap">Chọn nhanh:</span>
+                {COMMON_PARTS_QUICK_LIST.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setPartName(item)}
+                    className={`px-3 py-1.5 min-h-[36px] sm:min-h-0 sm:py-1 rounded-full text-xs font-bold border transition cursor-pointer ${
+                      partName === item
+                        ? 'bg-indigo-600 text-white border-indigo-700 shadow-2xs'
+                        : 'bg-white hover:bg-indigo-50 text-slate-700 border-slate-300'
+                    }`}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+
+              {/* Hàng 1: 1. Linh kiện lỗi * | Tình trạng bảo hành | Thời gian sử dụng | Số lượng */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                <div className="md:col-span-4">
+                  <label className="text-xs font-extrabold text-slate-700 block mb-1.5">
+                    1. Linh kiện lỗi <span className="text-rose-600">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    list="dkqms_part_eval_parts"
+                    value={partName}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      const matchByCombo = bomPartsCache.find(
+                        (bp) => `${bp.partCode} — ${bp.partName}` === val || bp.partCode.toUpperCase() === val.trim().toUpperCase()
+                      );
+                      if (matchByCombo) {
+                        setPartCode(matchByCombo.partCode);
+                        setPartName(matchByCombo.partName);
+                        if (!supplierName && matchByCombo.supplierName) {
+                          setSupplierName(matchByCombo.supplierName);
+                        }
+                      } else {
+                        setPartName(val);
+                        const matchByName = bomPartsCache.find((bp) => bp.partName.trim().toLowerCase() === val.trim().toLowerCase());
+                        if (matchByName) {
+                          setPartCode(matchByName.partCode);
+                          if (!supplierName && matchByName.supplierName) setSupplierName(matchByName.supplierName);
+                        }
+                      }
+                    }}
+                    placeholder="Chọn từ danh mục /lk hoặc nhập tên linh kiện..."
+                    className="w-full h-11 sm:h-10 border border-slate-300 rounded-lg px-3.5 text-base sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-indigo-600 bg-white"
+                  />
+                  <datalist id="dkqms_part_eval_parts">
+                    {bomPartsCache.slice(0, 1200).map((bp) => (
+                      <option key={bp.partCode} value={`${bp.partCode} — ${bp.partName}`}>
+                        {bp.supplierName ? `NCC: ${bp.supplierName}` : bp.partName}
+                      </option>
+                    ))}
+                    {suggestedPartNames.map((p) => (
+                      <option key={p} value={p} />
+                    ))}
+                  </datalist>
+                </div>
+
+                <div className="md:col-span-3">
+                  <label className="text-xs font-extrabold text-slate-700 block mb-1.5">
+                    Tình trạng bảo hành
+                  </label>
+                  <select
+                    value={warrantyStatus}
+                    onChange={(e) => setWarrantyStatus(e.target.value)}
+                    aria-label="Tình trạng bảo hành"
+                    className="w-full h-11 sm:h-10 border border-slate-300 bg-white rounded-lg px-3 text-base sm:text-sm font-bold text-indigo-800 focus:outline-none focus:border-indigo-600 cursor-pointer"
+                  >
+                    <option value="Còn bảo hành">Còn bảo hành</option>
+                    <option value="Hết bảo hành">Hết bảo hành</option>
+                    <option value="Chưa rõ">Chưa rõ</option>
+                  </select>
+                </div>
+
+                <div className="md:col-span-3">
+                  <label className="text-xs font-extrabold text-slate-700 block mb-1.5">
+                    Thời gian sử dụng (km / tháng)
+                  </label>
+                  <input
+                    type="text"
+                    value={usageDuration}
+                    onChange={(e) => setUsageDuration(e.target.value)}
+                    placeholder="VD: 3 tháng / 1.200km"
+                    className="w-full h-11 sm:h-10 border border-slate-300 rounded-lg px-3.5 text-base sm:text-sm font-semibold text-slate-900 focus:outline-none focus:border-indigo-600 bg-white"
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="text-xs font-extrabold text-slate-700 block mb-1.5">
+                    Số lượng
+                  </label>
+                  <div className="flex items-center h-11 sm:h-10 border border-slate-300 rounded-lg overflow-hidden bg-white">
                     <button
                       type="button"
-                      onClick={() => setShowOptionalFields((v) => !v)}
-                      className="text-xs font-bold text-indigo-700 hover:text-indigo-900 flex items-center gap-1.5 cursor-pointer bg-indigo-50 px-3 py-2 rounded-lg border border-indigo-200"
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      className="h-full min-w-[40px] px-3 bg-slate-100 hover:bg-slate-200 font-black text-slate-700 cursor-pointer"
                     >
-                      {showOptionalFields ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                      <span>{showOptionalFields ? 'Thu gọn chi tiết' : 'Chi tiết thêm (VIN, Số máy, Ảnh...)'}</span>
+                      -
                     </button>
-                  </div>
-
-                  <div className="flex items-center gap-2.5">
+                    <input
+                      type="number"
+                      min={1}
+                      value={quantity}
+                      onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value || '1', 10) || 1))}
+                      className="w-full text-center h-full text-base sm:text-sm font-black text-slate-900 focus:outline-none"
+                    />
                     <button
                       type="button"
-                      onClick={handleCloseEntryModal}
-                      className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold rounded-lg transition cursor-pointer"
+                      onClick={() => setQuantity((q) => q + 1)}
+                      className="h-full min-w-[40px] px-3 bg-slate-100 hover:bg-slate-200 font-black text-slate-700 cursor-pointer"
                     >
-                      {editingId ? 'Hủy sửa' : 'Đóng'}
-                    </button>
-                    <button
-                      type="submit"
-                      className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold rounded-lg transition shadow-sm flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Plus className="w-4 h-4" />
-                      <span>{editingId ? 'Lưu cập nhật' : 'Lưu đánh giá'}</span>
+                      +
                     </button>
                   </div>
                 </div>
               </div>
-            </form>
-          </div>
+
+              {/* Hàng 2: 3 cột cân đối (Dòng xe | Đại lý gửi về | Nhà cung cấp) */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                <div>
+                  <label className="text-xs font-extrabold text-slate-700 block mb-1.5">
+                    Dòng xe (tùy chọn)
+                  </label>
+                  <input
+                    type="text"
+                    list="dkqms_part_eval_models"
+                    value={model}
+                    onChange={(e) => setModel(e.target.value)}
+                    placeholder="VD: DK EZ5, DK S1..."
+                    className="w-full h-11 sm:h-10 border border-slate-300 rounded-lg px-3.5 text-base sm:text-sm font-semibold text-slate-900 focus:outline-none focus:border-indigo-600 bg-white"
+                  />
+                  <datalist id="dkqms_part_eval_models">
+                    {models.map((m) => (
+                      <option key={m} value={m} />
+                    ))}
+                  </datalist>
+                </div>
+
+                <div>
+                  <label className="text-xs font-extrabold text-slate-700 block mb-1.5">
+                    Đại lý gửi về (tùy chọn)
+                  </label>
+                  <input
+                    type="text"
+                    list="dkqms_part_eval_dealers"
+                    value={dealer}
+                    onChange={(e) => setDealer(e.target.value)}
+                    placeholder="Chọn hoặc gõ tên đại lý..."
+                    className="w-full h-11 sm:h-10 border border-slate-300 rounded-lg px-3.5 text-base sm:text-sm font-semibold text-slate-900 focus:outline-none focus:border-indigo-600 bg-white"
+                  />
+                  <datalist id="dkqms_part_eval_dealers">
+                    {dealers.map((dl) => (
+                      <option key={dl} value={dl} />
+                    ))}
+                  </datalist>
+                </div>
+
+                <div>
+                  <label
+                    className={`text-xs font-extrabold block mb-1.5 ${
+                      rootCauseCategory === 'Lỗi NCC' ? 'text-rose-700' : 'text-slate-700'
+                    }`}
+                  >
+                    Nhà cung cấp (nếu biết)
+                  </label>
+                  <input
+                    type="text"
+                    list="dkqms_part_eval_suppliers"
+                    value={supplierName}
+                    onChange={(e) => setSupplierName(e.target.value)}
+                    placeholder="Chọn hoặc gõ tên NCC..."
+                    className={`w-full h-11 sm:h-10 border rounded-lg px-3.5 text-base sm:text-sm font-semibold text-slate-900 focus:outline-none ${
+                      rootCauseCategory === 'Lỗi NCC'
+                        ? 'border-rose-300 bg-rose-50/40 focus:border-rose-500'
+                        : 'border-slate-300 bg-white focus:border-indigo-600'
+                    }`}
+                  />
+                  <datalist id="dkqms_part_eval_suppliers">
+                    {suppliers.map((s) => (
+                      <option key={s} value={s} />
+                    ))}
+                  </datalist>
+                </div>
+              </div>
+
+              {/* Hàng 3: Nguyên nhân gốc & Phương án xử lý thẳng hàng */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-extrabold text-slate-700 block mb-1.5">
+                    2. Kết luận nguyên nhân gốc
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {ROOT_CAUSE_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setRootCauseCategory(opt.value)}
+                        className={`min-h-[44px] sm:h-10 px-2.5 rounded-lg text-xs font-extrabold border transition cursor-pointer flex items-center justify-center text-center ${
+                          rootCauseCategory === opt.value
+                            ? opt.activeClass
+                            : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-300'
+                        }`}
+                        title={opt.fullLabel}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-extrabold text-slate-700 block mb-1.5">
+                    3. Phương án xử lý bảo hành
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {RESOLUTION_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setResolution(opt.value)}
+                        className={`min-h-[44px] sm:h-10 px-2.5 rounded-lg text-xs font-extrabold border transition cursor-pointer flex items-center justify-center text-center ${
+                          resolution === opt.value
+                            ? opt.activeClass
+                            : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-300'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Hàng 4: Hiện trạng & kết quả giám định (full width) */}
+              <div>
+                <label className="text-xs font-extrabold text-slate-700 block mb-1.5">
+                  4. Hiện trạng hư hỏng &amp; Kết quả kiểm tra giám định (ngắn gọn, tùy chọn)
+                </label>
+                <textarea
+                  rows={2}
+                  value={findingNote}
+                  onChange={(e) => setFindingNote(e.target.value)}
+                  placeholder="VD: Đo không thông mạch, cháy MOSFET pha IC, rò nước giắc..."
+                  className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-base sm:text-sm text-slate-900 focus:outline-none focus:border-indigo-600 bg-white"
+                />
+              </div>
+
+              {/* Khu vực mở rộng thông tin phụ của BM-KTTD-01 (ẩn mặc định) */}
+              {showOptionalFields && (
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div>
+                      <label className="text-xs font-bold text-slate-600 block mb-1">Mã biên bản (tự sinh nếu trống)</label>
+                      <input
+                        type="text"
+                        value={customId}
+                        onChange={(e) => setCustomId(e.target.value)}
+                        placeholder={generateNextEvalId(evaluations, receivedDate)}
+                        className="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 font-mono text-base sm:text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-600 block mb-1">Nhân sự kiểm tra đánh giá</label>
+                      <input
+                        type="text"
+                        value={inspector}
+                        onChange={(e) => setInspector(e.target.value)}
+                        className="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-base sm:text-sm font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-600 block mb-1">Số Khung xe (VIN)</label>
+                      <input
+                        type="text"
+                        value={vin}
+                        onChange={(e) => setVin(e.target.value)}
+                        placeholder="Số khung..."
+                        className="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-base sm:text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-600 block mb-1">Số Động cơ / Cụm chi tiết</label>
+                      <input
+                        type="text"
+                        value={engineNo}
+                        onChange={(e) => setEngineNo(e.target.value)}
+                        placeholder="Số động cơ..."
+                        className="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-base sm:text-sm"
+                      />
+                    </div>
+                    <div className="sm:col-span-2 lg:col-span-4">
+                      <label className="text-xs font-bold text-slate-600 block mb-1">Hành động phản hồi NCC / Bộ phận chịu phí</label>
+                      <input
+                        type="text"
+                        value={nccFeedbackAction}
+                        onChange={(e) => setNccFeedbackAction(e.target.value)}
+                        placeholder="VD: Trừ công nợ NCC / Yêu cầu gửi bù 1-1..."
+                        className="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-base sm:text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-200">
+                    <label className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] bg-white border border-slate-300 hover:bg-slate-100 rounded-lg text-xs font-bold text-slate-700 cursor-pointer">
+                      <Camera className="w-4 h-4 text-indigo-600" />
+                      <span>Đính kèm ảnh (tối đa 3 ảnh, nén &lt; 30KB)</span>
+                      <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" />
+                    </label>
+                    {images.map((img, i) => (
+                      <div key={i} className="relative group">
+                        <img src={img} alt="LK" className="w-14 h-14 object-cover rounded-lg border border-slate-300" />
+                        <button
+                          type="button"
+                          onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
+                          className="absolute -top-2 -right-2 w-6 h-6 bg-rose-600 text-white rounded-full flex items-center justify-center shadow-sm cursor-pointer"
+                          title="Xóa ảnh"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Sticky Footer: nút mở rộng chi tiết + Lưu/Đóng */}
+            <div className="shrink-0 border-t border-slate-200 bg-white px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowOptionalFields((v) => !v)}
+                className="min-h-[44px] sm:min-h-0 text-xs font-bold text-indigo-700 hover:text-indigo-900 flex items-center gap-1.5 cursor-pointer bg-indigo-50 px-3 py-2 rounded-lg border border-indigo-200"
+              >
+                {showOptionalFields ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                <span>{showOptionalFields ? 'Thu gọn chi tiết' : 'Chi tiết thêm (VIN, Ảnh...)'}</span>
+              </button>
+
+              <div className="flex items-center gap-2 ml-auto">
+                <button
+                  type="button"
+                  onClick={handleCloseEntryModal}
+                  className="min-h-[44px] sm:min-h-0 px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold rounded-lg transition cursor-pointer"
+                >
+                  {editingId ? 'Hủy sửa' : 'Đóng'}
+                </button>
+                <button
+                  type="submit"
+                  className="min-h-[44px] sm:min-h-0 px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold rounded-lg transition shadow-sm flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>{editingId ? 'Lưu cập nhật' : 'Lưu đánh giá'}</span>
+                </button>
+              </div>
+            </div>
+          </form>
         </div>
       )}
 
@@ -1437,7 +1434,7 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
             <button
               type="button"
               onClick={handleOpenCreateModal}
-              className="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition flex items-center gap-1.5 cursor-pointer"
               title="Nhập đánh giá linh kiện lỗi (BM-KTTD-01)"
             >
               <Plus className="w-4 h-4" />
@@ -1447,7 +1444,7 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
             <button
               type="button"
               onClick={() => setIsFilterExpanded((v) => !v)}
-              className={`px-3 py-2 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer relative ${
+              className={`px-3 py-2 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer relative ${
                 isFilterExpanded || hasActiveFilters
                   ? 'bg-indigo-50 text-indigo-800 border-indigo-300'
                   : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-300'
@@ -1474,7 +1471,7 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
                   setFilterMonth('All');
                   setFilterYear('All');
                 }}
-                className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-indigo-50 transition cursor-pointer"
+                className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 px-2.5 py-2 min-h-[40px] sm:min-h-0 sm:py-1.5 rounded-lg hover:bg-indigo-50 transition cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Xóa lọc</span>
@@ -1486,7 +1483,7 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
             <button
               type="button"
               onClick={() => setShowSummaryReport((v) => !v)}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1 cursor-pointer ${
+              className={`px-3 py-2 min-h-[40px] sm:min-h-0 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1 cursor-pointer ${
                 showSummaryReport
                   ? 'bg-blue-600 text-white border-blue-700'
                   : 'bg-slate-100 text-slate-700 border-slate-300'
@@ -1499,7 +1496,7 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
             <button
               type="button"
               onClick={handleCopyReportText}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 transition flex items-center gap-1 cursor-pointer"
+              className="px-3 py-2 min-h-[40px] sm:min-h-0 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 transition flex items-center gap-1 cursor-pointer"
               title="Copy báo cáo tóm tắt để gửi nhanh"
             >
               {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
@@ -1508,7 +1505,7 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
             <button
               type="button"
               onClick={handlePrintSummaryReport}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white transition flex items-center gap-1 cursor-pointer"
+              className="px-3 py-2 min-h-[40px] sm:min-h-0 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white transition flex items-center gap-1 cursor-pointer"
               title="In báo cáo tổng hợp"
             >
               <Printer className="w-3.5 h-3.5" />
@@ -1517,7 +1514,7 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
             <button
               type="button"
               onClick={handleExportExcel}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition flex items-center gap-1 cursor-pointer"
+              className="px-3 py-2 min-h-[40px] sm:min-h-0 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition flex items-center gap-1 cursor-pointer"
               title="Xuất file Excel"
             >
               <Download className="w-3.5 h-3.5" />
@@ -1528,18 +1525,18 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
 
         {isFilterExpanded && (
           <div className="pt-3 border-t border-slate-200 flex items-center gap-2 flex-wrap">
-            <div className="relative flex-1 min-w-[200px] max-w-xs">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <div className="relative w-full sm:flex-1 sm:min-w-[200px] sm:max-w-xs">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Tìm linh kiện, mã BB, đại lý, model..."
-                className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:outline-none focus:border-indigo-600"
+                className="w-full pl-9 pr-3 py-2 sm:py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-base sm:text-sm focus:outline-none focus:border-indigo-600"
               />
             </div>
 
-            <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px] font-bold">
+            <div className="flex items-center flex-wrap gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs font-bold w-full sm:w-auto">
               {(
                 [
                   { id: 'all', label: 'Tất cả' },
@@ -1552,7 +1549,7 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
                   key={t.id}
                   type="button"
                   onClick={() => setFilterTime(t.id)}
-                  className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+                  className={`flex-1 sm:flex-initial px-2.5 py-1.5 sm:py-1 rounded-md transition cursor-pointer ${
                     filterTime === t.id ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -1564,7 +1561,7 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
             <select
               value={filterCause}
               onChange={(e) => setFilterCause(e.target.value)}
-              className="border border-slate-300 bg-slate-50 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700"
+              className="w-full sm:w-auto border border-slate-300 bg-slate-50 rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm font-bold text-slate-700"
             >
               <option value="All">Nguyên nhân: Tất cả</option>
               <option value="Lỗi NCC">Lỗi NCC</option>
@@ -1575,7 +1572,7 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
             <select
               value={filterResolution}
               onChange={(e) => setFilterResolution(e.target.value)}
-              className="border border-slate-300 bg-slate-50 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700"
+              className="w-full sm:w-auto border border-slate-300 bg-slate-50 rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm font-bold text-slate-700"
             >
               <option value="All">Xử lý: Tất cả</option>
               <option value="Đổi mới BH">Đổi mới BH</option>
@@ -1586,7 +1583,7 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
             <select
               value={filterModel}
               onChange={(e) => setFilterModel(e.target.value)}
-              className="border border-slate-300 bg-slate-50 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700"
+              className="w-full sm:w-auto border border-slate-300 bg-slate-50 rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm font-bold text-slate-700"
             >
               <option value="All">Dòng xe: Tất cả</option>
               {models.map((m) => (
@@ -1599,7 +1596,7 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
             <select
               value={filterMonth}
               onChange={(e) => setFilterMonth(e.target.value)}
-              className="border border-slate-300 bg-slate-50 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-700"
+              className="w-[calc(50%-4px)] sm:w-auto border border-slate-300 bg-slate-50 rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm font-bold text-slate-700"
             >
               <option value="All">Tháng: Tất cả</option>
               {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
@@ -1612,7 +1609,7 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
             <select
               value={filterYear}
               onChange={(e) => setFilterYear(e.target.value)}
-              className="border border-slate-300 bg-slate-50 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-700"
+              className="w-[calc(50%-4px)] sm:w-auto border border-slate-300 bg-slate-50 rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm font-bold text-slate-700"
             >
               <option value="All">Năm: Tất cả</option>
               {availableYears.map((y) => (
@@ -1636,11 +1633,11 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
                 <BarChart3 className="w-4 h-4 text-blue-600" />
                 Báo cáo tổng hợp đánh giá linh kiện lỗi
               </h3>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-xs text-slate-500">
                 Thống kê trực tiếp theo dữ liệu đang lọc • Phân định tỷ lệ trách nhiệm NCC / Sản xuất / Khách hàng
               </p>
             </div>
-            <div className="flex items-center gap-2 text-[11px] font-bold">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
               <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                 Đổi mới BH: {summaryStats.exchangeQty} LK
               </span>
@@ -1656,29 +1653,29 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
           {/* 4 KPI Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
-              <span className="text-[10px] font-bold uppercase text-slate-500 block">Tổng linh kiện đã đánh giá</span>
-              <div className="mt-1 flex items-baseline gap-2">
+              <span className="text-xs font-bold uppercase text-slate-600 block">Tổng linh kiện đã đánh giá</span>
+              <div className="mt-1 flex items-baseline gap-2 flex-wrap">
                 <span className="text-2xl font-black text-slate-900 font-mono">{summaryStats.totalQty}</span>
                 <span className="text-xs font-bold text-slate-500">LK ({summaryStats.totalRecords} BB)</span>
               </div>
             </div>
             <div className="p-3.5 rounded-xl border border-rose-200 bg-rose-50/70">
-              <span className="text-[10px] font-bold uppercase text-rose-700 block">Lỗi Nhà cung cấp (NCC)</span>
-              <div className="mt-1 flex items-baseline gap-2">
+              <span className="text-xs font-bold uppercase text-rose-700 block">Lỗi Nhà cung cấp (NCC)</span>
+              <div className="mt-1 flex items-baseline gap-2 flex-wrap">
                 <span className="text-2xl font-black text-rose-700 font-mono">{summaryStats.nccQty}</span>
                 <span className="text-xs font-extrabold text-rose-600">{summaryStats.nccPct}% ({summaryStats.nccRecords} BB)</span>
               </div>
             </div>
             <div className="p-3.5 rounded-xl border border-amber-200 bg-amber-50/70">
-              <span className="text-[10px] font-bold uppercase text-amber-800 block">Lỗi Sản xuất / Lắp ráp DKBike</span>
-              <div className="mt-1 flex items-baseline gap-2">
+              <span className="text-xs font-bold uppercase text-amber-800 block">Lỗi Sản xuất / Lắp ráp</span>
+              <div className="mt-1 flex items-baseline gap-2 flex-wrap">
                 <span className="text-2xl font-black text-amber-800 font-mono">{summaryStats.sxQty}</span>
                 <span className="text-xs font-extrabold text-amber-700">{summaryStats.sxPct}% ({summaryStats.sxRecords} BB)</span>
               </div>
             </div>
             <div className="p-3.5 rounded-xl border border-slate-300 bg-slate-100/70">
-              <span className="text-[10px] font-bold uppercase text-slate-700 block">Lỗi Khách hàng / Đại lý sử dụng</span>
-              <div className="mt-1 flex items-baseline gap-2">
+              <span className="text-xs font-bold uppercase text-slate-700 block">Lỗi Khách hàng / Đại lý</span>
+              <div className="mt-1 flex items-baseline gap-2 flex-wrap">
                 <span className="text-2xl font-black text-slate-800 font-mono">{summaryStats.khQty}</span>
                 <span className="text-xs font-extrabold text-slate-600">{summaryStats.khPct}% ({summaryStats.khRecords} BB)</span>
               </div>
@@ -1700,7 +1697,7 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setReportGroupTab(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                  className={`px-3 py-2 sm:py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
                     reportGroupTab === tab.id
                       ? 'bg-slate-900 text-white border-slate-900'
                       : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-300'
@@ -1711,7 +1708,46 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
               ))}
             </div>
 
-            <div className="overflow-x-auto border border-slate-200 rounded-lg">
+            {/* Mobile Card View (<768px) */}
+            <div className="md:hidden space-y-2.5">
+              {activeGroupList.length === 0 ? (
+                <div className="p-4 text-center text-sm text-slate-400 italic border border-slate-200 rounded-xl">
+                  Chưa có dữ liệu thống kê cho nhóm này.
+                </div>
+              ) : (
+                activeGroupList.map((g, idx) => {
+                  const pct = summaryStats.totalQty > 0 ? Math.round((g.qty / summaryStats.totalQty) * 100) : 0;
+                  return (
+                    <div key={g.name} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="text-xs font-mono text-slate-500 mr-1.5">#{idx + 1}</span>
+                          <span className="text-sm font-extrabold text-slate-900">{g.name}</span>
+                        </div>
+                        <span className="shrink-0 font-mono font-black text-sm text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md">
+                          {g.qty} LK ({g.records} lượt)
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 text-xs font-bold">
+                        <span className="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">NCC: {g.nccQty}</span>
+                        <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">SX: {g.sxQty}</span>
+                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">KH: {g.khQty}</span>
+                        <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Đổi mới: {g.exchangeQty}</span>
+                      </div>
+                      <div className="flex items-center gap-2 pt-0.5">
+                        <div className="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+                          <div className="h-full bg-indigo-600 rounded-full" style={{ width: `${pct}%` }} />
+                        </div>
+                        <span className="font-mono font-bold text-xs text-slate-700 w-10 text-right">{pct}%</span>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Desktop Table View (>=768px) */}
+            <div className="hidden md:block overflow-x-auto border border-slate-200 rounded-lg">
               <table className="w-full text-left text-xs border-collapse">
                 <thead className="bg-slate-100 text-[10px] font-extrabold uppercase text-slate-700 border-b border-slate-300">
                   <tr>
@@ -1771,16 +1807,126 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
       <div className="bg-white border border-slate-300 rounded-xl shadow-sm overflow-hidden">
         <div className="px-4 py-3 bg-slate-50 border-b border-slate-300 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-xs font-extrabold uppercase text-slate-800">
+            <h3 className="text-sm font-extrabold uppercase text-slate-800">
               Bảng tổng hợp chi tiết đánh giá linh kiện lỗi ({filteredEvaluations.length} biên bản • {summaryStats.totalQty} linh kiện)
             </h3>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-slate-500">
               Theo dõi từng biên bản BM-KTTD-01 • Bấm biểu tượng văn bản để xem / in biên bản chuẩn A4
             </p>
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card View (<768px) */}
+        <div className="md:hidden divide-y divide-slate-200">
+          {filteredEvaluations.length === 0 ? (
+            <div className="p-6 text-center text-sm text-slate-400 italic">
+              Chưa có biên bản đánh giá linh kiện lỗi nào. Bấm <strong>Nhập mới</strong> để thêm nhanh.
+            </div>
+          ) : (
+            filteredEvaluations.map((ev) => {
+              const causeMeta = ROOT_CAUSE_OPTIONS.find((o) => o.value === ev.rootCauseCategory) || ROOT_CAUSE_OPTIONS[0];
+              const resMeta = RESOLUTION_OPTIONS.find((o) => o.value === ev.resolution) || RESOLUTION_OPTIONS[0];
+              return (
+                <div key={ev.id} className="p-4 space-y-2.5 bg-white">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-mono text-xs font-extrabold text-indigo-700">{ev.id}</span>
+                        <span className="text-xs text-slate-500">• {formatDateVn(ev.receivedDate)}</span>
+                      </div>
+                      <div className="text-sm font-extrabold text-slate-900 mt-0.5">
+                        {ev.partName}{' '}
+                        <span className="inline-block ml-1 px-2 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-black text-slate-800">
+                          SL: {ev.quantity || 1}
+                        </span>
+                      </div>
+                    </div>
+                    <span className={`shrink-0 px-2 py-0.5 rounded text-xs font-extrabold ${causeMeta.badgeClass}`}>
+                      {ev.rootCauseCategory}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className={`px-2 py-0.5 rounded font-extrabold ${resMeta.badgeClass}`}>
+                      {ev.resolution}
+                    </span>
+                    {ev.warrantyStatus && (
+                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">{ev.warrantyStatus}</span>
+                    )}
+                    {ev.model && <span className="font-bold text-slate-800">• {ev.model}</span>}
+                    {ev.dealer && <span className="text-slate-600">• ĐL: {ev.dealer}</span>}
+                    {ev.supplierName && <span className="text-rose-700 font-semibold">• NCC: {ev.supplierName}</span>}
+                  </div>
+
+                  {ev.findingNote && (
+                    <p className="text-sm text-slate-700 whitespace-pre-line bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+                      {ev.findingNote}
+                    </p>
+                  )}
+
+                  {(ev.vin || ev.engineNo || ev.nccFeedbackAction) && (
+                    <div className="text-xs text-slate-600 flex flex-wrap gap-x-3 gap-y-1">
+                      {ev.vin && <span>VIN: <b>{ev.vin}</b></span>}
+                      {ev.engineNo && <span>ĐC: <b>{ev.engineNo}</b></span>}
+                      {ev.nccFeedbackAction && <span className="text-indigo-700 font-semibold">{ev.nccFeedbackAction}</span>}
+                    </div>
+                  )}
+
+                  {ev.images && ev.images.length > 0 && (
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {ev.images.map((img, i) => (
+                        <img key={i} src={img} alt="LK" className="w-12 h-12 object-cover rounded-lg border border-slate-300" />
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <span className="text-xs text-slate-500 font-medium">
+                      Thẩm định: <strong className="text-slate-700">{ev.inspector || defaultInspector}</strong>
+                    </span>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewRecord(ev)}
+                        className="min-h-[40px] px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      >
+                        <FileText className="w-3.5 h-3.5" /> Xem/In
+                      </button>
+                      {onCreateCapaFromEvaluation && (ev.rootCauseCategory === 'Lỗi NCC' || ev.rootCauseCategory === 'Lỗi SX') && (
+                        <button
+                          type="button"
+                          onClick={() => onCreateCapaFromEvaluation(ev)}
+                          className="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold text-amber-800 bg-amber-50 border border-amber-200 cursor-pointer"
+                        >
+                          +CAPA
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleLoadForEdit(ev)}
+                        className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 cursor-pointer"
+                        title="Sửa đánh giá"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteEvaluation(ev.id)}
+                        className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-rose-50 text-rose-600 border border-rose-200 cursor-pointer"
+                        title="Xóa đánh giá"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table View (>=768px) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead className="bg-slate-100 text-[10px] font-bold uppercase text-slate-700 border-b border-slate-300">
               <tr>
@@ -1906,38 +2052,33 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
 
       {/* Modal xem trước & In 1 biên bản BM-KTTD-01 */}
       {previewRecord && (
-        <div className="fixed inset-0 bg-slate-900/65 z-50 flex items-center justify-center p-3 overflow-y-auto">
-          <div className="bg-white border border-slate-300 rounded-xl max-w-2xl w-full shadow-2xl overflow-hidden">
-            <div className="bg-slate-100 px-4 py-3 border-b border-slate-300 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-black px-2 py-0.5 rounded bg-slate-900 text-white">BM-KTTD-01</span>
-                <span className="text-sm font-black text-slate-900">{previewRecord.id}</span>
+        <div
+          className="fixed inset-0 bg-slate-900/65 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPreviewRecord(null);
+          }}
+        >
+          <div className="bg-white border border-slate-300 rounded-t-2xl sm:rounded-2xl max-w-2xl w-full max-h-[92dvh] shadow-2xl flex flex-col overflow-hidden">
+            <div className="shrink-0 bg-slate-100 px-4 py-3 border-b border-slate-300 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="font-mono text-xs font-black px-2 py-0.5 rounded bg-slate-900 text-white shrink-0">BM-KTTD-01</span>
+                <span className="text-sm font-black text-slate-900 truncate">{previewRecord.id}</span>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handlePrintSingleBmKttd01(previewRecord)}
-                  className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg flex items-center gap-1 cursor-pointer"
-                >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>In BM-KTTD-01</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPreviewRecord(null)}
-                  className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewRecord(null)}
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-200 cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
-            <div className="p-5 text-xs space-y-3 max-h-[75vh] overflow-y-auto font-serif">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 text-sm space-y-3 font-serif">
               <div className="text-center border-b border-slate-300 pb-2">
                 <div className="font-bold text-sm">CÔNG TY TNHH XE ĐIỆN DK VIỆT NHẬT • PHÒNG QUẢN LÝ CHẤT LƯỢNG (QLCL)</div>
-                <div className="text-[11px] italic text-slate-600">DKBike - Xe cho cả gia đình • DK QMS</div>
+                <div className="text-xs italic text-slate-600">DKBike - Xe cho cả gia đình • DK QMS</div>
                 <div className="font-bold text-base mt-2">BIÊN BẢN GIÁM ĐỊNH BẢO HÀNH &amp; NGUYÊN NHÂN SỰ CỐ</div>
               </div>
-              <div className="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded border border-slate-200 font-sans">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200 font-sans text-xs sm:text-sm">
                 <div><b>Mã biên bản:</b> {previewRecord.id}</div>
                 <div><b>Ngày tiếp nhận:</b> {formatDateVn(previewRecord.receivedDate)}</div>
                 <div><b>Đại lý / KH:</b> {previewRecord.dealer || '--'}</div>
@@ -1947,8 +2088,8 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
                 <div><b>Nguyên nhân gốc:</b> {previewRecord.rootCauseCategory}</div>
                 <div><b>Phương án xử lý:</b> {previewRecord.resolution}</div>
               </div>
-              <div className="border border-slate-300 rounded p-3">
-                <div className="font-bold uppercase text-[11px] mb-1">Hiện trạng &amp; Kết quả giám định:</div>
+              <div className="border border-slate-300 rounded-lg p-3">
+                <div className="font-bold uppercase text-xs mb-1">Hiện trạng &amp; Kết quả giám định:</div>
                 <div className="whitespace-pre-line">{previewRecord.findingNote || '--'}</div>
               </div>
               {previewRecord.images && previewRecord.images.length > 0 && (
@@ -1958,6 +2099,23 @@ export const PartEvaluationsTab: React.FC<PartEvaluationsTabProps> = ({
                   ))}
                 </div>
               )}
+            </div>
+            <div className="shrink-0 px-4 py-3 border-t border-slate-200 bg-white flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setPreviewRecord(null)}
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"
+              >
+                Đóng
+              </button>
+              <button
+                type="button"
+                onClick={() => handlePrintSingleBmKttd01(previewRecord)}
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 cursor-pointer"
+              >
+                <Printer className="w-4 h-4" />
+                <span>In BM-KTTD-01</span>
+              </button>
             </div>
           </div>
         </div>

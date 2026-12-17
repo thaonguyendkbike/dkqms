@@ -44,6 +44,11 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
   const [cameraReady, setCameraReady] = useState(false);
   const [activeCaption, setActiveCaption] = useState<string>('Tổng quan');
   const [shots, setShots] = useState<CapturedShotItem[]>([]);
+  const shotsRef = useRef<CapturedShotItem[]>([]);
+
+  useEffect(() => {
+    shotsRef.current = shots;
+  }, [shots]);
 
   const stopStream = () => {
     if (streamRef.current) {
@@ -129,7 +134,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
 
   useEffect(() => {
     return () => {
-      shots.forEach((s) => URL.revokeObjectURL(s.previewUrl));
+      shotsRef.current.forEach((s) => URL.revokeObjectURL(s.previewUrl));
     };
   }, []);
 
@@ -150,13 +155,29 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
     const video = videoRef.current;
     if (!video || !video.videoWidth || !video.videoHeight) return;
 
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    const targetRatio = 4 / 3;
+    const videoRatio = vw / vh;
+    let sx = 0;
+    let sy = 0;
+    let sw = vw;
+    let sh = vh;
+    if (videoRatio > targetRatio) {
+      sw = Math.round(vh * targetRatio);
+      sx = Math.round((vw - sw) / 2);
+    } else if (videoRatio < targetRatio) {
+      sh = Math.round(vw / targetRatio);
+      sy = Math.round((vh - sh) / 2);
+    }
+
     const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    canvas.width = sw;
+    canvas.height = sh;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, sw, sh);
     canvas.toBlob(
       (blob) => {
         if (!blob) return;
@@ -206,11 +227,11 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[70] bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
-      <div className="bg-slate-900 text-white rounded-2xl max-w-lg w-full max-h-[92dvh] flex flex-col border border-slate-700 shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-[70] bg-slate-950/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-slate-900 text-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[94dvh] sm:max-h-[92dvh] flex flex-col border-t sm:border border-slate-700 shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="px-3.5 py-2.5 bg-slate-950 flex items-center justify-between gap-2 border-b border-slate-800 shrink-0">
-          <h3 className="text-xs sm:text-sm font-black flex items-center gap-1.5 truncate min-w-0">
+        <div className="px-3.5 py-2 bg-slate-950 flex items-center justify-between gap-2 border-b border-slate-800 shrink-0">
+          <h3 className="text-sm font-black flex items-center gap-2 truncate min-w-0">
             <Camera className="w-4 h-4 text-emerald-400 shrink-0" />
             <span className="truncate">{title}</span>
           </h3>
@@ -219,20 +240,20 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
               type="button"
               disabled={saving}
               onClick={() => setFacingMode((m) => (m === 'environment' ? 'user' : 'environment'))}
-              className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+              className="px-3 min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
               title="Đổi camera trước / sau"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              <RefreshCw className="w-4 h-4" />
               Đổi cam
             </button>
             <button
               type="button"
               disabled={saving}
               onClick={onClose}
-              className="p-1.5 rounded-lg hover:bg-white/10 cursor-pointer"
+              className="min-w-[44px] min-h-[44px] rounded-xl hover:bg-white/10 inline-flex items-center justify-center cursor-pointer"
               title="Đóng"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           </div>
         </div>
@@ -249,15 +270,15 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
         />
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
+        <div className="flex-1 overflow-y-auto touch-scroll p-3 space-y-3">
           {/* Quick Caption Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[11px]">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 text-xs">
             {QUICK_CAPTIONS.map((cap) => (
               <button
                 key={cap || 'empty'}
                 type="button"
                 onClick={() => setActiveCaption(cap)}
-                className={`px-2.5 py-1 rounded-full font-bold border whitespace-nowrap shrink-0 transition cursor-pointer ${
+                className={`px-3.5 min-h-[36px] rounded-full font-bold border whitespace-nowrap shrink-0 transition cursor-pointer ${
                   activeCaption === cap
                     ? 'bg-indigo-600 text-white border-indigo-400'
                     : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
@@ -293,7 +314,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 <button
                   type="button"
                   onClick={() => nativeCameraInputRef.current?.click()}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Smartphone className="w-4 h-4" />
                   Mở Camera ĐT
@@ -308,9 +329,9 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
               type="button"
               disabled={!cameraReady || Boolean(cameraError) || saving}
               onClick={handleCaptureFrame}
-              className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs sm:text-sm font-black inline-flex items-center justify-center gap-2 shadow-lg cursor-pointer active:scale-95 transition"
+              className="flex-1 sm:flex-none px-6 min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-sm font-black inline-flex items-center justify-center gap-2 shadow-lg cursor-pointer active:scale-95 transition"
             >
-              <Camera className="w-4 h-4" />
+              <Camera className="w-5 h-5" />
               Chụp ảnh
             </button>
 
@@ -318,7 +339,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
               type="button"
               disabled={saving}
               onClick={() => nativeCameraInputRef.current?.click()}
-              className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="px-4 min-h-[48px] rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
               title="Dùng ứng dụng Camera mặc định của điện thoại"
             >
               <Smartphone className="w-4 h-4" />
@@ -328,32 +349,32 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
 
           {/* Captured Shots Preview */}
           {shots.length > 0 && (
-            <div className="bg-slate-950/70 rounded-xl border border-slate-800 p-2 space-y-1.5">
-              <span className="text-[11px] font-extrabold text-emerald-400 block">
+            <div className="bg-slate-950/70 rounded-xl border border-slate-800 p-2.5 space-y-2">
+              <span className="text-xs font-extrabold text-emerald-400 block">
                 Đã chụp ({shots.length} ảnh):
               </span>
-              <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+              <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
                 {shots.map((shot) => (
                   <div
                     key={shot.id}
-                    className="relative w-16 shrink-0 rounded-lg overflow-hidden border border-slate-700 bg-slate-900"
+                    className="relative w-20 shrink-0 rounded-lg overflow-hidden border border-slate-700 bg-slate-900"
                   >
                     <img
                       src={shot.previewUrl}
                       alt={shot.caption || 'Ảnh chụp'}
-                      className="w-16 h-16 object-cover"
+                      className="w-20 h-20 object-cover"
                     />
                     <button
                       type="button"
                       disabled={saving}
                       onClick={() => handleRemoveShot(shot.id)}
-                      className="absolute top-0.5 right-0.5 p-0.5 rounded-full bg-rose-600 text-white cursor-pointer"
+                      className="absolute top-1 right-1 w-7 h-7 rounded-full bg-rose-600/95 hover:bg-rose-500 text-white inline-flex items-center justify-center shadow cursor-pointer"
                       title="Xóa ảnh"
                     >
-                      <Trash2 className="w-3 h-3" />
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                     {shot.caption && (
-                      <div className="px-1 py-0.5 text-[9px] font-bold text-center text-slate-200 bg-slate-900 truncate">
+                      <div className="px-1.5 py-0.5 text-xs font-bold text-center text-slate-200 bg-slate-900 truncate">
                         {shot.caption}
                       </div>
                     )}
@@ -365,12 +386,12 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-3.5 py-2.5 bg-slate-950 border-t border-slate-800 flex items-center justify-between gap-2 text-xs shrink-0">
+        <div className="px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-slate-950 border-t border-slate-800 flex items-center justify-between gap-2.5 text-sm shrink-0">
           <button
             type="button"
             disabled={saving}
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer"
+            className="px-5 min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer"
           >
             Hủy
           </button>
@@ -379,7 +400,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
             type="button"
             disabled={shots.length === 0 || saving}
             onClick={handleSaveShots}
-            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+            className="flex-1 sm:flex-none px-5 min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
           >
             {saving ? (
               <Loader2 className="w-4 h-4 animate-spin" />

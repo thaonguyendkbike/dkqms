@@ -58,7 +58,7 @@ export const QIndexGauge: React.FC<{
           <span className="text-3xl font-extrabold tracking-tight text-slate-900">
             {clamped.toFixed(1)}
           </span>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
             / 100 điểm
           </span>
         </div>
@@ -107,10 +107,10 @@ export const ParetoSvgChart: React.FC<{
   const y80 = padT + plotH * 0.2; // 80% from bottom
 
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="w-full space-y-2">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="w-full h-auto min-w-[460px]"
+        className="w-full h-auto block"
         role="img"
         aria-label="Biểu đồ Pareto 80/20"
       >
@@ -124,7 +124,7 @@ export const ParetoSvgChart: React.FC<{
                 x={padL - 6}
                 y={y + 4}
                 textAnchor="end"
-                fontSize={10}
+                fontSize={11}
                 fill="#64748b"
                 fontWeight={600}
               >
@@ -134,7 +134,7 @@ export const ParetoSvgChart: React.FC<{
                 x={width - padR + 6}
                 y={y + 4}
                 textAnchor="start"
-                fontSize={10}
+                fontSize={11}
                 fill="#64748b"
                 fontWeight={600}
               >
@@ -154,7 +154,7 @@ export const ParetoSvgChart: React.FC<{
           strokeWidth={1.5}
           strokeDasharray="5 4"
         />
-        <text x={width - padR - 4} y={y80 - 5} textAnchor="end" fontSize={10} fill="#dc2626" fontWeight={700}>
+        <text x={width - padR - 4} y={y80 - 5} textAnchor="end" fontSize={11} fill="#dc2626" fontWeight={700}>
           Ngưỡng 80%
         </text>
 
@@ -180,7 +180,7 @@ export const ParetoSvgChart: React.FC<{
                 x={cx}
                 y={Math.max(padT + 10, y - 5)}
                 textAnchor="middle"
-                fontSize={10}
+                fontSize={11}
                 fontWeight={700}
                 fill="#0f172a"
               >
@@ -191,7 +191,7 @@ export const ParetoSvgChart: React.FC<{
                 y={padT + plotH + 14}
                 textAnchor="end"
                 transform={`rotate(-25 ${cx} ${padT + plotH + 14})`}
-                fontSize={10}
+                fontSize={11}
                 fill="#334155"
                 fontWeight={600}
               >
@@ -217,7 +217,7 @@ export const ParetoSvgChart: React.FC<{
               x={p.cx}
               y={Math.max(12, p.cy - 8)}
               textAnchor="middle"
-              fontSize={9}
+              fontSize={10.5}
               fontWeight={700}
               fill="#b45309"
             >
@@ -226,6 +226,17 @@ export const ParetoSvgChart: React.FC<{
           </g>
         ))}
       </svg>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-slate-600 pt-1">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-xs bg-blue-600 inline-block" /> Nhóm trọng yếu (≤85%)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" /> Tỷ lệ cộng dồn (%)
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-rose-700">
+          --- Ngưỡng 80%
+        </span>
+      </div>
     </div>
   );
 };
@@ -269,10 +280,10 @@ export const PChartSvg: React.FC<{
   const lclPolyline = pts.map((p, i) => `${toX(i).toFixed(1)},${toY(p.lclPct).toFixed(1)}`).join(' ');
 
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="w-full space-y-2">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="w-full h-auto min-w-[460px]"
+        className="w-full h-auto block"
         role="img"
         aria-label={series.title}
       >
@@ -282,7 +293,7 @@ export const PChartSvg: React.FC<{
           return (
             <g key={r}>
               <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="#e2e8f0" strokeWidth={1} />
-              <text x={padL - 6} y={y + 4} textAnchor="end" fontSize={10} fill="#64748b" fontWeight={600}>
+              <text x={padL - 6} y={y + 4} textAnchor="end" fontSize={11} fill="#64748b" fontWeight={600}>
                 {val.toFixed(1)}%
               </text>
             </g>
@@ -325,7 +336,7 @@ export const PChartSvg: React.FC<{
                 strokeWidth={1.5}
               />
               {p.outOfControl && (
-                <text x={x} y={Math.max(12, y - 9)} textAnchor="middle" fontSize={9} fontWeight={700} fill="#dc2626">
+                <text x={x} y={Math.max(12, y - 9)} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="#dc2626">
                   {p.ratePct.toFixed(1)}%
                 </text>
               )}
@@ -334,7 +345,7 @@ export const PChartSvg: React.FC<{
                   x={x}
                   y={padT + plotH + 16}
                   textAnchor="middle"
-                  fontSize={9.5}
+                  fontSize={10.5}
                   fill="#475569"
                   fontWeight={600}
                 >
@@ -344,20 +355,14 @@ export const PChartSvg: React.FC<{
             </g>
           );
         })}
-
-        {/* Legend top-right */}
-        <g transform={`translate(${padL}, 10)`}>
-          <text x={0} y={4} fontSize={10} fontWeight={700} fill="#16a34a">
-            --- p̄: {series.pBarPct.toFixed(2)}%
-          </text>
-          <text x={115} y={4} fontSize={10} fontWeight={700} fill="#dc2626">
-            --- UCL (giới hạn trên)
-          </text>
-          <text x={265} y={4} fontSize={10} fontWeight={700} fill="#2563eb">
-            ● Tỷ lệ lỗi thực tế
-          </text>
-        </g>
       </svg>
+
+      {/* Responsive wrapped HTML legend */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold pt-1">
+        <span className="text-emerald-700">--- p̄: {series.pBarPct.toFixed(2)}%</span>
+        <span className="text-rose-700">--- UCL (giới hạn trên)</span>
+        <span className="text-blue-700">● Tỷ lệ lỗi thực tế</span>
+      </div>
     </div>
   );
 };

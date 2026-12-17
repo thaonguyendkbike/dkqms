@@ -748,7 +748,7 @@ export default function GmailManager({
                   type="date"
                   value={selectedLogDate}
                   onChange={(e) => setSelectedLogDate(e.target.value)}
-                  className="bg-slate-50 font-bold border-2 border-slate-300 rounded-xl px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:border-blue-600 cursor-pointer"
+                  className="bg-slate-50 font-bold border-2 border-slate-300 rounded-xl px-3 py-1.5 text-base sm:text-sm text-slate-800 focus:outline-none focus:border-blue-600 cursor-pointer"
                 />
               </div>
             ) : (
@@ -759,7 +759,7 @@ export default function GmailManager({
                     type="date"
                     value={selectedReportDate}
                     onChange={(e) => setSelectedReportDate(e.target.value)}
-                    className="bg-slate-50 font-bold border-2 border-slate-300 rounded-xl px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:border-blue-600 cursor-pointer"
+                    className="bg-slate-50 font-bold border-2 border-slate-300 rounded-xl px-3 py-1.5 text-base sm:text-sm text-slate-800 focus:outline-none focus:border-blue-600 cursor-pointer"
                   />
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -768,7 +768,7 @@ export default function GmailManager({
                     type="date"
                     value={selectedPlanDate}
                     onChange={(e) => setSelectedPlanDate(e.target.value)}
-                    className="bg-slate-50 font-bold border-2 border-slate-300 rounded-xl px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:border-blue-600 cursor-pointer"
+                    className="bg-slate-50 font-bold border-2 border-slate-300 rounded-xl px-3 py-1.5 text-base sm:text-sm text-slate-800 focus:outline-none focus:border-blue-600 cursor-pointer"
                   />
                 </div>
               </div>
@@ -847,7 +847,7 @@ export default function GmailManager({
           </div>
         </div>
 
-        <div className="p-5 overflow-x-auto bg-white">
+        <div className="p-3 sm:p-5 overflow-x-auto bg-white">
           <div
             className="max-w-4xl mx-auto"
             dangerouslySetInnerHTML={{
@@ -937,55 +937,59 @@ export default function GmailManager({
               value={emailTo}
               onChange={(e) => setEmailTo(e.target.value)}
               placeholder="manager@dkbike.vn, group-qaqc@dkbike.vn"
-              className="w-full bg-slate-50 focus:bg-white border-2 border-slate-200 rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:border-blue-600"
+              className="w-full bg-slate-50 focus:bg-white border-2 border-slate-200 rounded-xl px-3.5 py-2 text-base sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-blue-600"
             />
 
             <div className="flex flex-wrap gap-1.5 pt-1">
               <button
                 type="button"
                 onClick={() => activatePlanningGroup(selectedThread)}
-                className="text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg transition cursor-pointer"
+                className="min-h-[36px] text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg transition cursor-pointer"
                 id="btn-planning-group-re"
               >
-                👥 Nhóm Báo cáo ({selectedThread.replace('GROUP BÁO CÁO KẾ HOẠCH ', '')})
+                Nhóm Báo cáo ({selectedThread.replace('GROUP BÁO CÁO KẾ HOẠCH ', '')})
               </button>
               <button
                 type="button"
                 onClick={() => handleFillStaffRecipient('sanxuat-manager@dkbike.vn')}
-                className="text-xs font-bold bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                className="min-h-[36px] text-xs font-bold bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
               >
                 GĐ Sản xuất
               </button>
               <button
                 type="button"
                 onClick={() => handleFillStaffRecipient('xuonglaprap@dkbike.vn, thaisonqc@dkbike.vn')}
-                className="text-xs font-bold bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                className="min-h-[36px] text-xs font-bold bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
               >
                 Xưởng Lắp Ráp &amp; QC
               </button>
-              {staff.map(s => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => handleFillStaffRecipient(s.email)}
-                  className="text-xs font-semibold bg-white border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 text-slate-700 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer"
-                  title={s.email}
-                >
-                  <UserCheck className="w-3.5 h-3.5 text-indigo-500" />
-                  <span>{s.name}</span>
-                </button>
-              ))}
+              {staff.map(s => {
+                const nameParts = (s.name || '').trim().split(/\s+/);
+                const shortName = nameParts.length > 0 ? nameParts[nameParts.length - 1] : s.name;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => handleFillStaffRecipient(s.email)}
+                    className="min-h-[36px] text-xs font-semibold bg-white border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 text-slate-700 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer"
+                    title={`${s.name} (${s.email})`}
+                  >
+                    <UserCheck className="w-3.5 h-3.5 text-indigo-500" />
+                    <span>{shortName}</span>
+                  </button>
+                );
+              })}
               <button
                 type="button"
                 onClick={() => handleFillStaffRecipient(initialSenderEmail)}
-                className="text-xs font-bold bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                className="min-h-[36px] text-xs font-bold bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
               >
-                Tôi ({initialSenderName})
+                Tôi ({(initialSenderName || '').trim().split(/\s+/).pop() || initialSenderName})
               </button>
               <button
                 type="button"
                 onClick={() => setEmailTo('')}
-                className="text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                className="min-h-[36px] text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
               >
                 Xóa trắng
               </button>
@@ -1025,25 +1029,25 @@ export default function GmailManager({
             </div>
 
             {showAddThreadInput && (
-              <div className="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-indigo-200">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-indigo-200">
                 <input
                   type="text"
                   value={newThreadInput}
                   onChange={(e) => setNewThreadInput(e.target.value)}
                   placeholder="Nhập tiêu đề luồng..."
-                  className="flex-1 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-indigo-500 text-slate-800"
+                  className="flex-1 min-w-0 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-base sm:text-sm font-semibold focus:outline-none focus:border-indigo-500 text-slate-800"
                 />
                 <button
                   type="button"
                   onClick={() => handleAddPlanningThread(newThreadInput)}
-                  className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-xs cursor-pointer"
+                  className="min-h-[40px] sm:min-h-0 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-xs cursor-pointer"
                 >
                   Lưu
                 </button>
                 <button
                   type="button"
                   onClick={() => { setShowAddThreadInput(false); setNewThreadInput(''); }}
-                  className="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-bold text-xs cursor-pointer"
+                  className="min-h-[40px] sm:min-h-0 px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-bold text-xs cursor-pointer"
                 >
                   Hủy
                 </button>
@@ -1061,7 +1065,7 @@ export default function GmailManager({
                   setLastMessageId(null);
                   if (isThreaded) activatePlanningGroup(val);
                 }}
-                className="flex-1 min-w-[240px] bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-500"
+                className="flex-1 min-w-0 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-base sm:text-sm font-bold text-slate-800 focus:outline-none focus:border-indigo-500"
               >
                 {planningThreads.map((thread) => (
                   <option key={thread} value={thread}>{thread}</option>
@@ -1072,7 +1076,7 @@ export default function GmailManager({
                 type="button"
                 onClick={() => handleRemovePlanningThread(selectedThread)}
                 title="Xóa luồng báo cáo này"
-                className="p-2 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 rounded-xl transition cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center p-2 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 rounded-xl transition cursor-pointer shrink-0"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -1082,19 +1086,21 @@ export default function GmailManager({
                   {isSearchingThread ? (
                     <span className="text-xs font-bold text-indigo-600">Đang tìm luồng...</span>
                   ) : threadId ? (
-                    <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg">
-                      🟢 Đã liên kết luồng
+                    <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                      Đã liên kết luồng
                     </span>
                   ) : (
-                    <span className="text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-1.5 rounded-lg">
-                      🔴 Chưa liên kết luồng
+                    <span className="text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-rose-500" />
+                      Chưa liên kết luồng
                     </span>
                   )}
                   <button
                     type="button"
                     onClick={() => activatePlanningGroup(selectedThread)}
                     disabled={isSearchingThread || !accessToken}
-                    className="px-3 py-1.5 bg-white hover:bg-slate-100 disabled:opacity-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-xl flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[40px] sm:min-h-0 px-3 py-1.5 bg-white hover:bg-slate-100 disabled:opacity-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-xl flex items-center gap-1.5 cursor-pointer"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isSearchingThread ? 'animate-spin' : ''}`} />
                     <span>Đồng bộ luồng</span>
@@ -1134,17 +1140,17 @@ export default function GmailManager({
 
       {/* Safety Confirm Dialog (Modal Component as Instructed in Workspace-integration Skills) */}
       {showConfirmModal && (
-        <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4" id="gmail-safety-modal">
-          <div className="bg-white rounded-xl shadow-2xl border border-slate-250 max-w-md w-full overflow-hidden animate-zoomIn">
+        <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" id="gmail-safety-modal">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full max-h-[92dvh] flex flex-col overflow-hidden animate-zoomIn">
             
             {/* Header */}
-            <div className="bg-indigo-900 text-white px-5 py-4 flex items-center gap-2">
+            <div className="bg-indigo-900 text-white px-5 py-4 flex items-center gap-2 shrink-0">
               <Mail className="w-5 h-5 text-indigo-300" />
               <h4 className="text-xs font-black uppercase tracking-wider">Xác Nhận Hành Động Gửi Email</h4>
             </div>
 
             {/* Content info */}
-            <div className="p-5 space-y-3.5">
+            <div className="p-5 space-y-3.5 flex-1 overflow-y-auto">
               <div className="flex gap-2.5">
                 <AlertCircle className="w-5 h-5 text-indigo-600 mt-0.5 shrink-0" />
                 <div className="space-y-1.5">
@@ -1161,35 +1167,35 @@ export default function GmailManager({
               <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs leading-relaxed space-y-1.5">
                 <div>
                   <span className="text-slate-400 font-bold">Người gửi:</span>{' '}
-                  <strong className="text-slate-800 lowercase font-mono">{googleUser?.email}</strong>
+                  <strong className="text-slate-800 lowercase font-mono break-all">{googleUser?.email}</strong>
                 </div>
                 <div>
                   <span className="text-slate-400 font-bold">Người nhận (To):</span>{' '}
-                  <strong className="text-indigo-600 font-mono font-extrabold">{emailTo}</strong>
+                  <strong className="text-indigo-600 font-mono font-extrabold break-all">{emailTo}</strong>
                 </div>
                 <div>
                   <span className="text-slate-400 font-bold">Chủ đề (Subject):</span>{' '}
                   <strong className="text-slate-800 font-semibold">{emailSubject}</strong>
                 </div>
                 {presetMode === 'daily_log' && (
-                  <div className="text-[10px] text-amber-700 bg-amber-50 rounded px-2 py-1 font-bold mt-1">
-                    📊 Báo cáo bao gồm {getPreviewEmailContent().count} bản ghi QA/QC ngày {getPreviewEmailContent().formattedDate}.
+                  <div className="text-xs text-amber-700 bg-amber-50 rounded px-2.5 py-1.5 font-bold mt-1">
+                    Báo cáo bao gồm {getPreviewEmailContent().count} bản ghi QA/QC ngày {getPreviewEmailContent().formattedDate}.
                   </div>
                 )}
                 {presetMode === 'two_days' && (
-                  <div className="text-[10px] text-amber-700 bg-amber-50 rounded px-2 py-1 font-bold mt-1">
-                    📊 Báo cáo kép bao gồm {getPreviewEmailContent().todayCount} công việc ngày {getPreviewEmailContent().todayStr} và {getPreviewEmailContent().tomorrowCount} kế hoạch ngày {getPreviewEmailContent().tomorrowStr}.
+                  <div className="text-xs text-amber-700 bg-amber-50 rounded px-2.5 py-1.5 font-bold mt-1">
+                    Báo cáo kép bao gồm {getPreviewEmailContent().todayCount} công việc ngày {getPreviewEmailContent().todayStr} và {getPreviewEmailContent().tomorrowCount} kế hoạch ngày {getPreviewEmailContent().tomorrowStr}.
                   </div>
                 )}
               </div>
             </div>
 
             {/* Actions footer */}
-            <div className="bg-slate-50 border-t border-slate-205 px-5 py-3.5 flex items-center justify-end gap-2 text-xs">
+            <div className="bg-white sm:bg-slate-50 border-t border-slate-200 px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] flex items-center justify-end gap-2 text-xs shrink-0">
               <button
                 type="button"
                 onClick={() => setShowConfirmModal(false)}
-                className="px-4 py-2 text-slate-600 hover:text-slate-900 bg-slate-200 hover:bg-slate-300 transition font-extrabold rounded-lg cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 text-slate-600 hover:text-slate-900 bg-slate-200 hover:bg-slate-300 transition font-extrabold rounded-lg cursor-pointer"
               >
                 Hủy bỏ
               </button>
@@ -1197,7 +1203,7 @@ export default function GmailManager({
               <button
                 type="button"
                 onClick={handleSendConfirmed}
-                className="px-5 py-2 text-white bg-indigo-650 hover:bg-indigo-700 transition font-black rounded-lg cursor-pointer flex items-center gap-1 shadow-sm hover:shadow"
+                className="min-h-[44px] sm:min-h-0 px-5 py-2 text-white bg-indigo-600 hover:bg-indigo-700 transition font-black rounded-lg cursor-pointer flex items-center gap-1 shadow-sm hover:shadow"
               >
                 <Check className="w-4 h-4 stroke-[3]" />
                 <span>Tôi đồng ý gửi ngay</span>

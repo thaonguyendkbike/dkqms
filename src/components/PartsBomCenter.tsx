@@ -159,7 +159,7 @@ const PaginationBar: React.FC<PaginationBarProps> = ({
           type="button"
           disabled={safePage <= 1}
           onClick={() => onPageChange(safePage - 1)}
-          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 font-bold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
+          className="min-h-[40px] sm:min-h-0 px-3 sm:px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 font-bold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
           Trước
@@ -175,7 +175,7 @@ const PaginationBar: React.FC<PaginationBarProps> = ({
               key={item}
               type="button"
               onClick={() => onPageChange(item)}
-              className={`min-w-[30px] px-2.5 py-1.5 rounded-lg border font-extrabold transition cursor-pointer ${item === safePage
+              className={`min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-[30px] px-2.5 py-1.5 rounded-lg border font-extrabold transition cursor-pointer ${item === safePage
                 ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
                 : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'
                 }`}
@@ -189,7 +189,7 @@ const PaginationBar: React.FC<PaginationBarProps> = ({
           type="button"
           disabled={safePage >= totalPages}
           onClick={() => onPageChange(safePage + 1)}
-          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 font-bold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
+          className="min-h-[40px] sm:min-h-0 px-3 sm:px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 font-bold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
         >
           Sau
           <ChevronRight className="w-3.5 h-3.5" />
@@ -1643,7 +1643,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                   value={modelSearch}
                   onChange={(e) => setModelSearch(e.target.value)}
                   placeholder="Tìm Model, màu sắc hoặc mã xe..."
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-hidden focus:border-indigo-500"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-hidden focus:border-indigo-500"
                 />
               </div>
 
@@ -1692,7 +1692,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                 </button>
               )}
 
-              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 ml-auto">
+              <div className="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 ml-auto">
                 <button
                   type="button"
                   onClick={() => setModelViewMode('grid')}
@@ -1839,7 +1839,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                             onClick={() =>
                               openLightbox(summary.modelName, [{ url: bom.imageUrl!, caption: summary.modelName }], 0)
                             }
-                            className="absolute top-2 right-2 p-1.5 rounded-lg bg-slate-900/60 text-white opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                            className="absolute top-2 right-2 min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 rounded-lg bg-slate-900/60 text-white opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition cursor-pointer"
                             title="Phóng to ảnh Model"
                           >
                             <ZoomIn className="w-3.5 h-3.5" />
@@ -1952,9 +1952,51 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                 })}
               </div>
             ) : (
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
+              <>
+                {/* Mobile Card Fallback when modelViewMode === 'list' */}
+                <div className="md:hidden grid grid-cols-1 gap-3">
+                  {filteredModels.map(({ summary, bom }) => {
+                    const items = bom?.items || [];
+                    const isDiscontinued = Boolean(bom?.isDiscontinued);
+                    return (
+                      <div
+                        key={`m-mlist-${summary.modelKey}`}
+                        className={`bg-white rounded-2xl border p-3.5 shadow-xs flex items-center gap-3 ${isDiscontinued ? 'border-slate-300 opacity-85' : 'border-slate-200'}`}
+                      >
+                        <div className="w-16 h-14 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                          {bom?.imageUrl ? (
+                            <img src={bom.imageUrl} alt={summary.modelName} loading="lazy" className="w-full h-full object-contain p-1" />
+                          ) : (
+                            <Bike className="w-6 h-6 text-slate-400" />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-sm font-black text-slate-900 truncate">{summary.modelName}</h3>
+                          <p className="text-xs text-slate-600 mt-0.5">
+                            {summary.colors.length} màu • <strong className="text-emerald-700">{items.length} LK BOM</strong>
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedModelKey(summary.modelKey);
+                            setBomSearch('');
+                            setBomSpecFilter('ALL');
+                            setBomStatusFilter('ALL');
+                            setBomMissingImgOnly(false);
+                          }}
+                          className="min-h-[40px] px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shrink-0 cursor-pointer"
+                        >
+                          Xem BOM
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="bg-slate-900 text-white text-[11px] uppercase tracking-wider">
                         {!readOnly && bulkModelSelectMode && (
@@ -2150,6 +2192,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                   </table>
                 </div>
               </div>
+              </>
             )}
 
             {filteredModels.length === 0 && (
@@ -2207,7 +2250,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                       <button
                         type="button"
                         onClick={() => handleTriggerModelPhotoUpload(selectedModelEntry.summary.modelKey)}
-                        className="absolute inset-x-1 bottom-1 py-0.5 rounded bg-slate-900/75 text-white text-[10px] font-bold opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                        className="absolute inset-x-1 bottom-1 py-0.5 rounded bg-slate-900/75 text-white text-xs font-bold opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition cursor-pointer"
                       >
                         Đổi ảnh
                       </button>
@@ -2383,7 +2426,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                     value={bomSearch}
                     onChange={(e) => setBomSearch(e.target.value)}
                     placeholder="Tìm Mã, Tên LK, TSKT, NCC..."
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-hidden focus:border-indigo-500"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-hidden focus:border-indigo-500"
                   />
                 </div>
 
@@ -2392,7 +2435,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                   <select
                     value={bomSpecFilter}
                     onChange={(e) => setBomSpecFilter(e.target.value)}
-                    className="w-full sm:w-auto px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white"
+                    className="w-full sm:w-auto px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-sm font-bold bg-white"
                   >
                     <option value="ALL">Tất cả Thông số</option>
                     {allSpecGroups.map((g) => (
@@ -2405,7 +2448,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                   <select
                     value={bomStatusFilter}
                     onChange={(e) => setBomStatusFilter(e.target.value as any)}
-                    className="w-full sm:w-auto px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white"
+                    className="w-full sm:w-auto px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-sm font-bold bg-white"
                   >
                     <option value="ALL">Tất cả Trạng thái</option>
                     {PART_STATUS_OPTIONS.map((st) => (
@@ -2500,11 +2543,11 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                             ) : (
                               <ImageIcon className="w-6 h-6 text-slate-300" />
                             )}
-                            <span className="absolute top-1 left-1 px-1.5 py-0.2 rounded bg-slate-900/75 text-white text-[9px] font-black">
+                            <span className="absolute top-1 left-1 px-1.5 py-0.2 rounded bg-slate-900/75 text-white text-xs font-black">
                               #{globalIdx}
                             </span>
                             {images.length > 1 && (
-                              <span className="absolute bottom-1 right-1 px-1 rounded bg-slate-900/80 text-white text-[9px] font-extrabold">
+                              <span className="absolute bottom-1 right-1 px-1.5 rounded bg-slate-900/80 text-white text-xs font-extrabold">
                                 +{images.length - 1}
                               </span>
                             )}
@@ -2512,26 +2555,26 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
 
                           <div className="flex-1 min-w-0 space-y-1">
                             <div className="flex items-start justify-between gap-2">
-                              <span className="text-[13px] font-extrabold text-slate-900 line-clamp-2 leading-snug">
+                              <span className="text-sm font-extrabold text-slate-900 line-clamp-2 leading-snug">
                                 {part?.partName || code}
                               </span>
-                              <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${STATUS_BADGE_MAP[status]}`}>
+                              <span className={`px-2 py-0.5 rounded-full text-xs font-bold border shrink-0 ${STATUS_BADGE_MAP[status]}`}>
                                 {status}
                               </span>
                             </div>
 
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="font-mono text-[11px] font-semibold text-slate-400">
+                              <span className="font-mono text-xs font-semibold text-slate-500">
                                 {code}
                               </span>
                               {part?.specGroup && (
-                                <span className="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-semibold text-slate-600 border border-slate-200">
+                                <span className="px-1.5 py-0.5 rounded bg-slate-100 text-xs font-semibold text-slate-600 border border-slate-200">
                                   {part.specGroup}
                                 </span>
                               )}
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
+                            <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
                               <span className="font-black text-slate-800">
                                 ĐM: {line.qty} {line.unit || part?.unit || 'Cái'}
                               </span>
@@ -2541,18 +2584,18 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                             </div>
 
                             {part?.supplierName && (
-                              <p className="text-[11px] text-indigo-700/90 font-semibold truncate">
+                              <p className="text-xs text-indigo-700/90 font-semibold truncate">
                                 NCC: {part.supplierName}
                               </p>
                             )}
 
                             <div className="flex items-center justify-between gap-2 pt-0.5">
-                              <span className="text-[11px] font-bold text-slate-400">
+                              <span className="text-xs font-bold text-slate-500">
                                 Dùng chung: {sharedList.length} model
                               </span>
                               {!readOnly && part && (
                                 <div
-                                  className="flex items-center gap-1"
+                                  className="flex items-center gap-1.5"
                                   onClick={(e) => e.stopPropagation()}
                                 >
                                   <button
@@ -2565,18 +2608,18 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                                         note: line.note || ''
                                       })
                                     }
-                                    className="p-1.5 rounded-lg bg-amber-50 text-amber-700 cursor-pointer"
+                                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer"
                                     title="Sửa ĐM / QL Kho"
                                   >
-                                    <Edit3 className="w-3.5 h-3.5" />
+                                    <Edit3 className="w-4 h-4" />
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => handleRemoveBomLine(code)}
-                                    className="p-1.5 rounded-lg bg-rose-50 text-rose-700 cursor-pointer"
+                                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer"
                                     title="Gỡ khỏi BOM"
                                   >
-                                    <Trash2 className="w-3.5 h-3.5" />
+                                    <Trash2 className="w-4 h-4" />
                                   </button>
                                 </div>
                               )}
@@ -2807,7 +2850,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                     value={partSearch}
                     onChange={(e) => setPartSearch(e.target.value)}
                     placeholder="Tìm Mã mặt hàng, Tên linh kiện, TSKT, NCC..."
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-hidden focus:border-indigo-500"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-hidden focus:border-indigo-500"
                   />
                 </div>
 
@@ -2902,7 +2945,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                 <select
                   value={partSpecFilter}
                   onChange={(e) => setPartSpecFilter(e.target.value)}
-                  className="flex-1 min-w-[140px] sm:flex-none px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 font-bold bg-white"
+                  className="flex-1 min-w-[140px] sm:flex-none px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl border border-slate-200 font-bold bg-white text-base sm:text-sm"
                 >
                   <option value="ALL">Tất cả Thông số</option>
                   {allSpecGroups.map((g) => (
@@ -2915,7 +2958,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                 <select
                   value={partStatusFilter}
                   onChange={(e) => setPartStatusFilter(e.target.value as any)}
-                  className="flex-1 min-w-[140px] sm:flex-none px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 font-bold bg-white"
+                  className="flex-1 min-w-[140px] sm:flex-none px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl border border-slate-200 font-bold bg-white text-base sm:text-sm"
                 >
                   <option value="ALL">Tất cả Trạng thái</option>
                   {PART_STATUS_OPTIONS.map((st) => (
@@ -3085,7 +3128,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                           </div>
 
                           <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
-                            <span className="text-[11px] font-bold text-slate-400 truncate">
+                            <span className="text-xs font-bold text-slate-500 truncate">
                               Dùng chung: {usedModels.length} model
                             </span>
                             {!readOnly && (
@@ -3095,10 +3138,10 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                                   e.stopPropagation();
                                   openPartModalForEdit(part);
                                 }}
-                                className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer shrink-0"
+                                className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer shrink-0"
                                 title="Chỉnh sửa linh kiện"
                               >
-                                <Edit3 className="w-3.5 h-3.5" />
+                                <Edit3 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                               </button>
                             )}
                           </div>
@@ -3208,7 +3251,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                           )}
 
                           <div className="flex items-center justify-between gap-2 pt-0.5">
-                            <span className="text-[11px] font-bold text-slate-400">
+                            <span className="text-xs font-bold text-slate-500">
                               Dùng chung: {usedModels.length} model
                             </span>
                             {!readOnly && (
@@ -3218,10 +3261,10 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                                   e.stopPropagation();
                                   openPartModalForEdit(part);
                                 }}
-                                className="p-1.5 rounded-lg bg-slate-100 text-slate-700 cursor-pointer"
+                                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer"
                                 title="Chỉnh sửa linh kiện"
                               >
-                                <Edit3 className="w-3.5 h-3.5" />
+                                <Edit3 className="w-4 h-4" />
                               </button>
                             )}
                           </div>
@@ -3430,52 +3473,63 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
 
       {/* MODAL DANH SÁCH MÃ MÀU THEO MODEL (TỪ BẢNG MÃ XE OQC) */}
       {colorModalModel && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div className="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-black">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div className="px-4 sm:px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
+              <div className="min-w-0 pr-2">
+                <h3 className="text-sm font-black truncate">
                   Bảng Mã Xe &amp; Màu Sắc — {colorModalModel.modelName}
                 </h3>
-                <p className="text-[11px] text-slate-300">
+                <p className="text-xs text-slate-300 truncate">
                   Đồng bộ từ Tab OQC &gt; Bảng mã xe ({colorModalModel.colors.length} mã màu)
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setColorModalModel(null)}
-                className="p-1.5 rounded-lg hover:bg-white/10 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-white/10 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 overflow-y-auto">
+            <div className="p-3.5 sm:p-4 overflow-y-auto flex-1">
               {colorModalModel.colors.length === 0 ? (
                 <p className="text-sm text-slate-500 text-center py-6">
                   Model này chưa có mã quy cách màu trong Bảng mã xe OQC.
                 </p>
               ) : (
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="bg-slate-100 text-slate-700">
-                      <th className="py-2 px-3">STT</th>
-                      <th className="py-2 px-3">Mã quy cách xe</th>
-                      <th className="py-2 px-3">Màu sắc</th>
-                      <th className="py-2 px-3">Tên đầy đủ</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {colorModalModel.colors.map((c, idx) => (
-                      <tr key={`${c.partCode}-${idx}`} className="hover:bg-slate-50">
-                        <td className="py-2 px-3 font-bold text-slate-500">{idx + 1}</td>
-                        <td className="py-2 px-3 font-mono font-bold text-indigo-700">{c.partCode}</td>
-                        <td className="py-2 px-3 font-semibold">{c.color}</td>
-                        <td className="py-2 px-3 text-slate-600">{c.nameWithColor}</td>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="bg-slate-100 text-slate-700">
+                        <th className="py-2 px-3">STT</th>
+                        <th className="py-2 px-3">Mã quy cách xe</th>
+                        <th className="py-2 px-3">Màu sắc</th>
+                        <th className="py-2 px-3">Tên đầy đủ</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {colorModalModel.colors.map((c, idx) => (
+                        <tr key={`${c.partCode}-${idx}`} className="hover:bg-slate-50">
+                          <td className="py-2 px-3 font-bold text-slate-500">{idx + 1}</td>
+                          <td className="py-2 px-3 font-mono font-bold text-indigo-700 whitespace-nowrap">{c.partCode}</td>
+                          <td className="py-2 px-3 font-semibold whitespace-nowrap">{c.color}</td>
+                          <td className="py-2 px-3 text-slate-600">{c.nameWithColor}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
+            </div>
+            <div className="px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white sm:bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
+              <button
+                type="button"
+                onClick={() => setColorModalModel(null)}
+                className="min-h-[40px] sm:min-h-0 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold cursor-pointer"
+              >
+                Đóng
+              </button>
             </div>
           </div>
         </div>
@@ -3485,11 +3539,11 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
       {partModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div
-            className={`bg-white rounded-t-2xl sm:rounded-2xl w-full max-h-[95vh] sm:max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden ${partModalMode === 'view' ? 'max-w-5xl' : 'max-w-4xl'
+            className={`bg-white rounded-t-2xl sm:rounded-2xl w-full max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden ${partModalMode === 'view' ? 'max-w-5xl' : 'max-w-4xl'
               }`}
           >
             {/* Header */}
-            <div className="px-3.5 sm:px-5 py-3 sm:py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2.5 sm:gap-3">
+            <div className="px-3.5 sm:px-5 py-3 sm:py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2.5 sm:gap-3 shrink-0">
               <div className="min-w-0">
                 <h3 className="text-sm sm:text-base font-black truncate">
                   {partModalMode === 'create'
@@ -3498,7 +3552,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                       ? `Chỉnh sửa Linh Kiện: ${partForm.partCode}`
                       : `Chi tiết Linh Kiện: ${partForm.partCode}`}
                 </h3>
-                <p className="text-[11px] text-indigo-200 truncate">
+                <p className="text-xs text-indigo-200 truncate">
                   Công ty TNHH Xe điện DK Việt Nhật — DKBike (Xe cho cả gia đình) | Quản lý chất lượng (QLCL)
                 </p>
               </div>
@@ -3507,7 +3561,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                   <button
                     type="button"
                     onClick={() => setPartModalMode('edit')}
-                    className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold flex items-center gap-1 cursor-pointer"
+                    className="min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold flex items-center gap-1 cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     Chỉnh sửa
@@ -3516,7 +3570,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                 <button
                   type="button"
                   onClick={() => setPartModalOpen(false)}
-                  className="p-1.5 rounded-lg hover:bg-white/10 cursor-pointer"
+                  className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 rounded-lg hover:bg-white/10 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -3545,7 +3599,8 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                 const usedModels = whereUsedMap.get(codeUpper) || [];
 
                 return (
-                  <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-4 sm:space-y-5">
+                  <div className="flex flex-col flex-1 min-h-0">
+                    <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-4 sm:space-y-5">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
                       {/* CỘT TRÁI: TRÌNH XEM ẢNH CHÍNH + THUMBNAILS */}
                       <div className="lg:col-span-6 space-y-2.5 sm:space-y-3">
@@ -3882,14 +3937,15 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                         </div>
                       )}
                     </div>
+                    </div>
 
-                    {/* Footer View */}
-                    <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
+                    {/* Sticky Footer View */}
+                    <div className="px-3.5 sm:px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-200 bg-white flex items-center justify-between gap-2 shrink-0">
                       {!readOnly ? (
                         <button
                           type="button"
                           onClick={() => setPartModalMode('edit')}
-                          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                          className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           Sửa / Ảnh
@@ -3900,7 +3956,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                       <button
                         type="button"
                         onClick={() => setPartModalOpen(false)}
-                        className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer"
+                        className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer"
                       >
                         Đóng
                       </button>
@@ -3910,7 +3966,8 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
               })()
             ) : (
               /* CHẾ ĐỘ TẠO MỚI / CHỈNH SỬA (UNIFIED FORM) */
-              <form onSubmit={handleSavePartModal} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+              <form onSubmit={handleSavePartModal} className="flex flex-col flex-1 min-h-0">
+                <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 [&_input]:text-base sm:[&_input]:text-sm [&_select]:text-base sm:[&_select]:text-sm [&_textarea]:text-base sm:[&_textarea]:text-sm">
                 {/* GALLERY ẢNH LINH KIỆN */}
                 <div className="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -4007,7 +4064,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                                   idx
                                 )
                               }
-                              className="absolute top-1.5 left-1.5 p-1 rounded bg-slate-900/70 text-white opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                              className="absolute top-1.5 left-1.5 p-1 rounded bg-slate-900/70 text-white opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition cursor-pointer"
                             >
                               <ZoomIn className="w-3 h-3" />
                             </button>
@@ -4448,9 +4505,10 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                     )}
                   </div>
                 )}
+                </div>
 
-                {/* Footer Buttons */}
-                <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                {/* Sticky Footer Buttons */}
+                <div className="px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2 shrink-0">
                   {partModalMode === 'edit' && !readOnly && editingPartId ? (
                     <button
                       type="button"
@@ -4458,7 +4516,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                         const existing = partsByCode.get(partForm.partCode.trim().toUpperCase());
                         if (existing) handleDeletePartMaster(existing);
                       }}
-                      className="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[44px] sm:min-h-0 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Xóa
@@ -4471,7 +4529,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                     <button
                       type="button"
                       onClick={() => setPartModalOpen(false)}
-                      className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer"
+                      className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer"
                     >
                       Đóng
                     </button>
@@ -4479,7 +4537,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                       <button
                         type="submit"
                         disabled={partSaving || partImagesUploading}
-                        className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-[44px] sm:min-h-0 px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
                       >
                         {partSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                         Lưu
@@ -4495,24 +4553,25 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
 
       {/* MODAL CHỌN LINH KIỆN CÓ SẴN TỪ KHO ĐỂ GẮN VÀO MODEL BOM */}
       {addExistingModalOpen && selectedModelEntry && !readOnly && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
           <form
             onSubmit={handleAddExistingPartToBom}
-            className="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-4"
+            className="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black text-slate-900">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-200 shrink-0">
+              <h3 className="text-sm font-black text-slate-900 truncate pr-2">
                 Gắn Linh Kiện Có Sẵn vào {selectedModelEntry.summary.modelName}
               </h3>
               <button
                 type="button"
                 onClick={() => setAddExistingModalOpen(false)}
-                className="p-1 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-slate-100 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
+            <div className="p-4 sm:p-5 space-y-4 flex-1 overflow-y-auto [&_input]:text-base sm:[&_input]:text-sm">
             <div className="space-y-2 text-xs">
               <label className="block font-bold text-slate-700">Tìm mã linh kiện trong Kho:</label>
               <input
@@ -4538,14 +4597,14 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                       key={p.id}
                       type="button"
                       onClick={() => setSelectedExistingPartCode(p.partCode)}
-                      className={`w-full text-left px-3 py-2 flex items-center justify-between gap-2 hover:bg-indigo-50 cursor-pointer ${selectedExistingPartCode === p.partCode ? 'bg-indigo-100' : ''
+                      className={`w-full min-h-[44px] text-left px-3 py-2 flex items-center justify-between gap-2 hover:bg-indigo-50 cursor-pointer ${selectedExistingPartCode === p.partCode ? 'bg-indigo-100' : ''
                         }`}
                     >
                       <div className="min-w-0">
                         <span className="font-mono font-bold text-indigo-700">{p.partCode}</span>
                         <span className="ml-2 font-semibold text-slate-800">{p.partName}</span>
                       </div>
-                      <span className="text-[10px] text-slate-500 shrink-0">
+                      <span className="text-xs text-slate-500 shrink-0">
                         {(p.images || []).length} ảnh
                       </span>
                     </button>
@@ -4553,11 +4612,12 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
                 <label className="block font-bold text-slate-700 mb-1">Số lượng / xe</label>
                 <input
                   type="number"
+                  inputMode="decimal"
                   step="any"
                   min="0.01"
                   required
@@ -4577,19 +4637,20 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                 />
               </div>
             </div>
+            </div>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2 px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-200 bg-white shrink-0">
               <button
                 type="button"
                 onClick={() => setAddExistingModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
               >
                 Hủy
               </button>
               <button
                 type="submit"
                 disabled={!selectedExistingPartCode}
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-extrabold cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-extrabold cursor-pointer"
               >
                 Thêm vào BOM
               </button>
@@ -4600,29 +4661,31 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
 
       {/* MODAL SỬA NHANH DÒNG BOM (SL / GHI CHÚ RIÊNG MODEL) */}
       {editingBomLine && selectedModelEntry && !readOnly && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
           <form
             onSubmit={handleSaveBomLineEdit}
-            className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 text-xs"
+            className="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden text-xs"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black text-slate-900">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-200 shrink-0">
+              <h3 className="text-sm font-black text-slate-900 truncate pr-2">
                 Cập nhật định mức: {editingBomLine.partCode}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingBomLine(null)}
-                className="p-1 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-slate-100 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
+            <div className="p-4 sm:p-5 space-y-4 flex-1 overflow-y-auto [&_input]:text-base sm:[&_input]:text-sm">
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block font-bold text-slate-700 mb-1">Số lượng / xe</label>
                 <input
                   type="number"
+                  inputMode="decimal"
                   step="any"
                   min="0.01"
                   required
@@ -4661,18 +4724,19 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                 className="w-full px-3 py-2 rounded-xl border border-slate-300"
               />
             </div>
+            </div>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2 px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-200 bg-white shrink-0">
               <button
                 type="button"
                 onClick={() => setEditingBomLine(null)}
-                className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold cursor-pointer"
               >
                 Hủy
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold cursor-pointer"
               >
                 Lưu thay đổi
               </button>
@@ -4683,21 +4747,21 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
 
       {/* MODAL XEM TRƯỚC IMPORT EXCEL ECOUNT */}
       {importModalState && !readOnly && (
-        <div className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div className="px-5 py-3.5 bg-indigo-900 text-white flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-black">
+        <div className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl max-w-4xl w-full max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div className="px-4 sm:px-5 py-3.5 bg-indigo-900 text-white flex items-center justify-between shrink-0">
+              <div className="min-w-0 pr-2">
+                <h3 className="text-sm font-black truncate">
                   Xác nhận Import BOM Excel Ecount — {importModalState.modelName}
                 </h3>
-                <p className="text-[11px] text-indigo-200">
+                <p className="text-xs text-indigo-200 truncate">
                   File: {importModalState.fileName} | Đọc được {importModalState.rows.length} mã linh kiện
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setImportModalState(null)}
-                className="p-1.5 rounded-lg hover:bg-white/10 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-white/10 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -4836,11 +4900,11 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
               </div>
             </div>
 
-            <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+            <div className="px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white sm:bg-slate-50 border-t border-slate-200 flex justify-end gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setImportModalState(null)}
-                className="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-extrabold cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-extrabold cursor-pointer"
               >
                 Hủy
               </button>
@@ -4848,7 +4912,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                 type="button"
                 disabled={importingExcel}
                 onClick={handleConfirmImportExcel}
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
               >
                 {importingExcel && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 Import Cloud

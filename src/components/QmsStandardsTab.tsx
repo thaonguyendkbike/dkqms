@@ -1212,16 +1212,16 @@ export default function QmsStandardsTab({ readOnly = false }: { readOnly?: boole
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             {section !== 'parts_link' && (
-              <div className="relative">
+              <div className="relative w-full sm:w-64">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Tìm hạng mục, tiêu chuẩn, thông số..."
-                  className="pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-800 w-64 focus:outline-hidden focus:border-indigo-500"
+                  className="pl-8 pr-3 py-2 sm:py-1.5 rounded-lg border border-slate-300 text-base sm:text-sm text-slate-800 w-full focus:outline-hidden focus:border-indigo-500"
                 />
               </div>
             )}
@@ -1232,7 +1232,7 @@ export default function QmsStandardsTab({ readOnly = false }: { readOnly?: boole
                   <button
                     type="button"
                     onClick={openAddModal}
-                    className="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+                    className="min-h-[40px] sm:min-h-0 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Thêm dòng</span>
@@ -1242,7 +1242,7 @@ export default function QmsStandardsTab({ readOnly = false }: { readOnly?: boole
                   <button
                     type="button"
                     onClick={handleResetDefault}
-                    className="px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                    className="min-h-[40px] sm:min-h-0 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
                     title="Khôi phục nội dung mặc định"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -1252,7 +1252,7 @@ export default function QmsStandardsTab({ readOnly = false }: { readOnly?: boole
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+                  className="min-h-[40px] sm:min-h-0 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer"
                 >
                   <Printer className="w-4 h-4" />
                   <span>In A4</span>
@@ -1351,11 +1351,11 @@ export default function QmsStandardsTab({ readOnly = false }: { readOnly?: boole
                   value={draftLink}
                   onChange={(e) => setDraftLink(e.target.value)}
                   placeholder="https://drive.google.com/..."
-                  className="flex-1 min-w-[240px] px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 bg-white focus:outline-hidden focus:border-indigo-500"
+                  className="flex-1 min-w-0 sm:min-w-[240px] px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm text-slate-900 bg-white focus:outline-hidden focus:border-indigo-500"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[40px] sm:min-h-0 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>Lưu link</span>
@@ -1414,7 +1414,67 @@ export default function QmsStandardsTab({ readOnly = false }: { readOnly?: boole
             Tiêu chuẩn / Danh mục đánh giá mẫu
           </h3>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Card View: Tiêu chuẩn đánh giá mẫu */}
+          <div className="md:hidden space-y-3">
+            {(['I', 'II', 'III', 'IV'] as const).map((grp) => {
+              const rows = indexedSampleRows.filter((item) => item.row.groupId === grp);
+              if (rows.length === 0) return null;
+              return (
+                <div key={`m-sample-${grp}`} className="space-y-2">
+                  <div className="px-3 py-2 rounded-lg bg-indigo-50 border border-indigo-200 text-xs font-extrabold text-indigo-950 uppercase">
+                    {rows[0].row.groupTitle}
+                  </div>
+                  {rows.map(({ row: r, idx: origIdx }) => (
+                    <div key={`m-s-${grp}-${r.sttPoint}-${origIdx}`} className="bg-white border border-slate-200 rounded-xl p-3 space-y-2 shadow-2xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="inline-block px-1.5 py-0.5 rounded bg-slate-900 text-white font-mono text-xs font-bold mr-1.5">
+                            {r.sttPoint || r.sttGroup}
+                          </span>
+                          <span className="text-sm font-extrabold text-slate-900">{r.item}</span>
+                          {r.checkPoint && (
+                            <p className="text-xs font-bold text-indigo-700 mt-0.5">Điểm KT: {r.checkPoint}</p>
+                          )}
+                        </div>
+                        {!readOnly && (
+                          <button
+                            type="button"
+                            onClick={() => setEditingTarget({ kind: 'sample', index: origIdx, draft: { ...r } })}
+                            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0 cursor-pointer"
+                            title="Chỉnh sửa dòng tiêu chuẩn này"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                      {r.description && (
+                        <div className="text-xs text-slate-700 whitespace-pre-line bg-slate-50 rounded-lg p-2">
+                          <span className="font-bold text-slate-500 block mb-0.5">Diễn giải:</span>
+                          {r.description}
+                        </div>
+                      )}
+                      <div className="text-xs text-slate-900 whitespace-pre-line bg-emerald-50/60 border border-emerald-200/70 rounded-lg p-2">
+                        <span className="font-extrabold text-emerald-800 block mb-0.5">Tiêu chuẩn chấp nhận:</span>
+                        {r.standard}
+                      </div>
+                      {r.method && (
+                        <div className="text-xs text-slate-600 font-semibold">
+                          Phương pháp: <span className="text-slate-900 font-bold">{r.method}</span>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+            {filteredSampleRows.length === 0 && (
+              <div className="p-6 text-center text-xs text-slate-500 border border-slate-200 rounded-xl">
+                Không tìm thấy hạng mục nào khớp với từ khóa "{searchQuery}".
+              </div>
+            )}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full border-collapse border border-slate-400 text-xs">
               <thead>
                 <tr className="bg-slate-900 text-white">
@@ -1492,26 +1552,36 @@ export default function QmsStandardsTab({ readOnly = false }: { readOnly?: boole
 
           <div className="pt-2">
             <div className="text-xs font-extrabold uppercase text-slate-800 mb-1.5">Kết luận, nêu vấn đề</div>
-            <table className="w-full border-collapse border border-slate-400 text-xs">
-              <thead>
-                <tr className="bg-slate-100 text-slate-800">
-                  <th className="border border-slate-400 px-2 py-1.5 w-12 text-center">STT</th>
-                  <th className="border border-slate-400 px-2.5 py-1.5 text-left">Vấn đề</th>
-                  <th className="border border-slate-400 px-2.5 py-1.5 text-left">Giải pháp</th>
-                  <th className="border border-slate-400 px-2.5 py-1.5 w-48 text-left">Ghi chú</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[1, 2, 3].map((n) => (
-                  <tr key={n}>
-                    <td className="border border-slate-400 px-2 py-2 text-center font-bold text-slate-600">{n}</td>
-                    <td className="border border-slate-400 px-2.5 py-2" />
-                    <td className="border border-slate-400 px-2.5 py-2" />
-                    <td className="border border-slate-400 px-2.5 py-2" />
+            <div className="md:hidden space-y-2">
+              {[1, 2, 3].map((n) => (
+                <div key={`m-concl-${n}`} className="rounded-lg border border-slate-300 bg-slate-50/70 p-2.5 text-xs text-slate-600 flex items-center justify-between">
+                  <span className="font-bold text-slate-800">Mục #{n}</span>
+                  <span>Vấn đề / Giải pháp / Ghi chú (điền khi in A4)</span>
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full border-collapse border border-slate-400 text-xs">
+                <thead>
+                  <tr className="bg-slate-100 text-slate-800">
+                    <th className="border border-slate-400 px-2 py-1.5 w-12 text-center">STT</th>
+                    <th className="border border-slate-400 px-2.5 py-1.5 text-left">Vấn đề</th>
+                    <th className="border border-slate-400 px-2.5 py-1.5 text-left">Giải pháp</th>
+                    <th className="border border-slate-400 px-2.5 py-1.5 w-48 text-left">Ghi chú</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {[1, 2, 3].map((n) => (
+                    <tr key={n}>
+                      <td className="border border-slate-400 px-2 py-2 text-center font-bold text-slate-600">{n}</td>
+                      <td className="border border-slate-400 px-2.5 py-2" />
+                      <td className="border border-slate-400 px-2.5 py-2" />
+                      <td className="border border-slate-400 px-2.5 py-2" />
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -1583,7 +1653,50 @@ export default function QmsStandardsTab({ readOnly = false }: { readOnly?: boole
                   <div className="px-3 py-2 rounded-lg bg-indigo-50 border border-indigo-200 text-xs sm:text-sm font-extrabold text-indigo-950 uppercase">
                     {title}
                   </div>
-                  <div className="overflow-x-auto">
+                  {/* Mobile Card View: A & B */}
+                  <div className="md:hidden space-y-2">
+                    {rows.map(({ row: r, idx: origIdx }) => (
+                      <div key={`m-ab-${sec}-${origIdx}`} className="bg-white border border-slate-200 rounded-xl p-3 space-y-2 shadow-2xs">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <span className="inline-block px-1.5 py-0.5 rounded bg-slate-900 text-white font-mono text-xs font-bold mr-1.5">
+                              {r.stt}
+                            </span>
+                            <span className="text-sm font-extrabold text-slate-900">{r.position}</span>
+                          </div>
+                          {!readOnly && (
+                            <button
+                              type="button"
+                              onClick={() => setEditingTarget({ kind: 'ab', index: origIdx, draft: { ...r } })}
+                              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0 cursor-pointer"
+                              title="Chỉnh sửa dòng tiêu chuẩn này"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                        {r.guide && (
+                          <div className="text-xs text-slate-700 whitespace-pre-line bg-slate-50 rounded-lg p-2">
+                            <span className="font-bold text-slate-500 block mb-0.5">Hướng dẫn KT:</span>
+                            {r.guide}
+                          </div>
+                        )}
+                        <div className="text-xs text-slate-900 whitespace-pre-line bg-emerald-50/60 border border-emerald-200/70 rounded-lg p-2">
+                          <span className="font-extrabold text-emerald-800 block mb-0.5">Tiêu chuẩn:</span>
+                          {r.standard}
+                        </div>
+                        <div className="flex flex-wrap gap-2 text-xs text-slate-600">
+                          {r.tool && (
+                            <span className="px-2 py-0.5 rounded bg-slate-100 font-semibold">PT: {r.tool}</span>
+                          )}
+                          {r.frequency && (
+                            <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 font-semibold">Tần suất: {r.frequency}</span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="hidden md:block overflow-x-auto">
                     <table className="w-full border-collapse border border-slate-400 text-xs">
                       <thead>
                         <tr className="bg-slate-900 text-white">
@@ -1655,7 +1768,36 @@ export default function QmsStandardsTab({ readOnly = false }: { readOnly?: boole
                   <div className="px-3 py-2 rounded-lg bg-indigo-50 border border-indigo-200 text-xs sm:text-sm font-extrabold text-indigo-950 uppercase">
                     {title}
                   </div>
-                  <div className="overflow-x-auto">
+                  {/* Mobile Card View: C & D */}
+                  <div className="md:hidden space-y-2">
+                    {rows.map(({ row: r, idx: origIdx }) => (
+                      <div key={`m-cd-${sec}-${r.stt}-${origIdx}`} className="bg-white border border-slate-200 rounded-xl p-3 space-y-2 shadow-2xs">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <span className="inline-block px-1.5 py-0.5 rounded bg-slate-900 text-white font-mono text-xs font-bold mr-1.5">
+                              {r.stt}
+                            </span>
+                            <span className="text-sm font-extrabold text-slate-900">{r.item}</span>
+                          </div>
+                          {!readOnly && (
+                            <button
+                              type="button"
+                              onClick={() => setEditingTarget({ kind: 'cd', index: origIdx, draft: { ...r } })}
+                              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0 cursor-pointer"
+                              title="Chỉnh sửa dòng tiêu chuẩn này"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                        <div className="text-xs text-slate-900 whitespace-pre-line bg-emerald-50/60 border border-emerald-200/70 rounded-lg p-2">
+                          <span className="font-extrabold text-emerald-800 block mb-0.5">Tiêu chuẩn:</span>
+                          {r.standard}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="hidden md:block overflow-x-auto">
                     <table className="w-full border-collapse border border-slate-400 text-xs">
                       <thead>
                         <tr className="bg-slate-900 text-white">
@@ -1713,25 +1855,25 @@ export default function QmsStandardsTab({ readOnly = false }: { readOnly?: boole
 
       {/* Modal Chỉnh sửa / Thêm mới dòng tiêu chuẩn */}
       {editingTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
           <form
             onSubmit={handleSaveEdit}
-            className="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+            className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[92dvh] flex flex-col overflow-hidden"
           >
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 sticky top-0 bg-white z-10">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-white shrink-0">
               <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
                 {editingTarget.index === null ? 'Thêm dòng tiêu chuẩn mới' : 'Chỉnh sửa tiêu chuẩn'}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingTarget(null)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-5 space-y-3 text-xs">
+            <div className="p-4 sm:p-5 space-y-3 text-xs flex-1 overflow-y-auto [&_input]:text-base sm:[&_input]:text-sm [&_select]:text-base sm:[&_select]:text-sm [&_textarea]:text-base sm:[&_textarea]:text-sm">
               {editingTarget.kind === 'sample' && (
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2024,13 +2166,13 @@ export default function QmsStandardsTab({ readOnly = false }: { readOnly?: boole
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-2 px-5 py-3 border-t border-slate-200 bg-slate-50">
+            <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-200 bg-white sm:bg-slate-50 shrink-0">
               <div>
                 {editingTarget.index !== null && (
                   <button
                     type="button"
                     onClick={handleDeleteTarget}
-                    className="px-3 py-2 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                    className="min-h-[40px] sm:min-h-0 px-3 py-2 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Xóa dòng</span>
@@ -2041,13 +2183,13 @@ export default function QmsStandardsTab({ readOnly = false }: { readOnly?: boole
                 <button
                   type="button"
                   onClick={() => setEditingTarget(null)}
-                  className="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
+                  className="min-h-[40px] sm:min-h-0 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[40px] sm:min-h-0 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>Lưu thay đổi</span>

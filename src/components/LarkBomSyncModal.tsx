@@ -261,15 +261,15 @@ export const LarkBomSyncModal: React.FC<LarkBomSyncModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="bg-white rounded-t-2xl sm:rounded-2xl max-w-4xl w-full max-h-[95vh] sm:max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl max-w-4xl w-full max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
         {/* Header */}
-        <div className="px-4 sm:px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3">
+        <div className="px-4 sm:px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <h3 className="text-sm sm:text-base font-black flex items-center gap-2 truncate">
               <CloudDownload className="w-4 h-4 text-indigo-300 shrink-0" />
               Đồng bộ ảnh từ Lark Base sang Kho LK
             </h3>
-            <p className="text-[11px] text-indigo-200 truncate">
+            <p className="text-xs text-indigo-200 truncate">
               Tự động lấy ảnh Tổng quan &amp; Kích thước, nén HD &amp; gom mã Nhựa màu dài về Phôi
             </p>
           </div>
@@ -277,7 +277,7 @@ export const LarkBomSyncModal: React.FC<LarkBomSyncModalProps> = ({
             type="button"
             disabled={syncing}
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-white/10 disabled:opacity-40 cursor-pointer"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-white/10 disabled:opacity-40 cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -295,7 +295,7 @@ export const LarkBomSyncModal: React.FC<LarkBomSyncModalProps> = ({
                 value={domain}
                 disabled={syncing}
                 onChange={(e) => setDomain(e.target.value)}
-                className="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold text-[11px]"
+                className="w-full sm:w-auto px-2.5 py-2 sm:py-1 rounded-lg border border-slate-300 bg-white font-bold text-base sm:text-xs"
               >
                 <option value="https://open.larksuite.com">Lark Quốc tế (open.larksuite.com)</option>
                 <option value="https://open.feishu.cn">Feishu CN (open.feishu.cn)</option>
@@ -311,7 +311,7 @@ export const LarkBomSyncModal: React.FC<LarkBomSyncModalProps> = ({
                   value={appId}
                   onChange={(e) => setAppId(e.target.value)}
                   placeholder="cli_..."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-base sm:text-sm"
                 />
               </div>
               <div>
@@ -324,7 +324,7 @@ export const LarkBomSyncModal: React.FC<LarkBomSyncModalProps> = ({
                   value={appSecret}
                   onChange={(e) => setAppSecret(e.target.value)}
                   placeholder="Nhập App Secret để xác thực phiên này..."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-base sm:text-sm"
                 />
               </div>
               <div>
@@ -335,7 +335,7 @@ export const LarkBomSyncModal: React.FC<LarkBomSyncModalProps> = ({
                   value={appToken}
                   onChange={(e) => setAppToken(e.target.value)}
                   placeholder="PxMTwI..."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-base sm:text-sm"
                 />
               </div>
               <div>
@@ -346,20 +346,20 @@ export const LarkBomSyncModal: React.FC<LarkBomSyncModalProps> = ({
                   value={tableId}
                   onChange={(e) => setTableId(e.target.value)}
                   placeholder="tbl..."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-base sm:text-sm"
                 />
               </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <p className="text-[11px] text-slate-500">
+              <p className="text-xs text-slate-500">
                 App Secret chỉ dùng tạm trên phiên trình duyệt hiện tại, không lưu lên máy chủ/GitHub.
               </p>
               <button
                 type="button"
                 disabled={loadingRecords || syncing}
                 onClick={handleScanLark}
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
               >
                 {loadingRecords ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -620,18 +620,18 @@ export const LarkBomSyncModal: React.FC<LarkBomSyncModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 text-xs">
-          <span className="text-[11px] text-slate-500">
+        <div className="px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white sm:bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+          <span className="hidden sm:inline text-xs text-slate-500">
             Mỗi ảnh được nén chuẩn HD 1400×1400px &amp; lưu ngay sau từng mã.
           </span>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto sm:shrink-0">
             {syncing ? (
               <button
                 type="button"
                 onClick={() => {
                   cancelRequestedRef.current = true;
                 }}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Square className="w-3.5 h-3.5 fill-current" />
                 Dừng lại
@@ -641,7 +641,7 @@ export const LarkBomSyncModal: React.FC<LarkBomSyncModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold cursor-pointer"
+                  className="flex-1 sm:flex-none min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold cursor-pointer"
                 >
                   Đóng
                 </button>
@@ -649,10 +649,10 @@ export const LarkBomSyncModal: React.FC<LarkBomSyncModalProps> = ({
                   <button
                     type="button"
                     onClick={handleStartSync}
-                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                    className="flex-[2] sm:flex-none min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs text-center"
                   >
-                    <Play className="w-3.5 h-3.5 fill-current" />
-                    Bắt đầu đồng bộ ({summary.plans.length} mã / {summary.totalImagesToUpload} ảnh)
+                    <Play className="w-3.5 h-3.5 fill-current shrink-0" />
+                    <span>Bắt đầu đồng bộ ({summary.plans.length} mã / {summary.totalImagesToUpload} ảnh)</span>
                   </button>
                 )}
               </>

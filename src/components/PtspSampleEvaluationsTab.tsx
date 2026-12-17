@@ -206,6 +206,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
   const [filterModel, setFilterModel] = useState('All');
   const [filterSupplier, setFilterSupplier] = useState('All');
   const [filterConclusion, setFilterConclusion] = useState('All');
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   // Modal Tạo mới / Chỉnh sửa Phiếu (Đồng nhất 100% trường dữ liệu)
   const [showFormModal, setShowFormModal] = useState(false);
@@ -1143,35 +1144,49 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl bg-slate-100 p-1 border-2 border-slate-300">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <div className="flex flex-wrap sm:inline-flex rounded-xl bg-slate-100 p-1 border-2 border-slate-300 w-full sm:w-auto gap-1 sm:gap-0">
               <button
                 type="button"
                 onClick={() => setViewMode('sheets')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer ${
+                className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                   viewMode === 'sheets' ? 'bg-blue-600 text-white shadow-sm border border-blue-700' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
                 }`}
               >
-                <LayoutList className="w-3.5 h-3.5" />
+                <LayoutList className="w-3.5 h-3.5 shrink-0" />
                 <span>Theo Phiếu ({filteredSheets.length})</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('compare_parts')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer ${
+                className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                   viewMode === 'compare_parts' ? 'bg-blue-600 text-white shadow-sm border border-blue-700' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
                 }`}
               >
-                <Layers className="w-3.5 h-3.5" />
-                <span>So sánh Linh kiện ({groupedPartsAcrossSheets.length})</span>
+                <Layers className="w-3.5 h-3.5 shrink-0" />
+                <span>So sánh LK ({groupedPartsAcrossSheets.length})</span>
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setShowMobileFilters((v) => !v)}
+              className={`md:hidden min-h-[40px] px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 cursor-pointer ${
+                showMobileFilters || hasActiveFilters
+                  ? 'bg-indigo-50 text-indigo-800 border-indigo-300'
+                  : 'bg-slate-50 text-slate-700 border-slate-300'
+              }`}
+            >
+              <Filter className="w-3.5 h-3.5" />
+              <span>Bộ lọc</span>
+              {hasActiveFilters && <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />}
+            </button>
 
             {canEdit && (
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer ml-auto sm:ml-0"
               >
                 <Plus className="w-4 h-4" />
                 <span>Tạo phiếu đánh giá mẫu</span>
@@ -1180,23 +1195,23 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
           </div>
         </div>
 
-        {/* Bộ lọc */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-3 border-t border-slate-200">
+        {/* Bộ lọc (collapsible on <md) */}
+        <div className={`${showMobileFilters ? 'grid' : 'hidden md:grid'} grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-3 border-t border-slate-200`}>
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Tìm mã phiếu, NCC, tên LK (Việt/Trung)..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs focus:bg-white focus:border-blue-600 focus:outline-none"
+              className="w-full pl-9 pr-3 py-2 sm:py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-base sm:text-sm focus:bg-white focus:border-blue-600 focus:outline-none"
             />
           </div>
 
           <select
             value={filterModel}
             onChange={(e) => setFilterModel(e.target.value)}
-            className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700"
+            className="px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm font-medium text-slate-700"
           >
             <option value="All">Tất cả Model xe</option>
             {usedModelsForFilter.map((m) => (
@@ -1209,7 +1224,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
           <select
             value={filterSupplier}
             onChange={(e) => setFilterSupplier(e.target.value)}
-            className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700"
+            className="px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm font-medium text-slate-700"
           >
             <option value="All">Tất cả Nhà cung cấp</option>
             {usedSuppliersForFilter.map((s) => (
@@ -1223,7 +1238,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
             <select
               value={filterConclusion}
               onChange={(e) => setFilterConclusion(e.target.value)}
-              className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700"
+              className="flex-1 px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm font-medium text-slate-700"
             >
               <option value="All">Tất cả kết luận chung</option>
               {CONCLUSION_OPTIONS.map((opt) => (
@@ -1236,9 +1251,9 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
               <button
                 type="button"
                 onClick={resetFilters}
-                className="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer shrink-0 flex items-center gap-1"
+                className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer shrink-0 flex items-center gap-1"
               >
-                <Filter className="w-3 h-3" />
+                <Filter className="w-3.5 h-3.5" />
                 <span>Reset</span>
               </button>
             )}
@@ -1288,16 +1303,16 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-mono text-[11px] font-black px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      <span className="font-mono text-xs font-black px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
                         {sheet.id}
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-extrabold">
+                      <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-extrabold">
                         Model: {sheet.modelName || 'Chung'}
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200 text-xs font-bold">
                         NCC: {sheet.supplierName}
                       </span>
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-extrabold ${meta.badgeClass}`}>
+                      <span className={`px-2 py-0.5 rounded text-xs font-extrabold ${meta.badgeClass}`}>
                         {sheet.overallConclusion}
                       </span>
                     </div>
@@ -1310,7 +1325,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                     >
                       {sheet.title}
                     </h4>
-                    <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                    <div className="text-xs text-slate-500 flex flex-wrap items-center gap-x-3 gap-y-0.5">
                       <span>Ngày lập: <strong className="font-mono text-slate-700">{formatDateVn(sheet.evaluationDate)}</strong></span>
                       {sheet.receivedDate && (
                         <span>Thực nhận: <strong className="font-mono text-slate-700">{formatDateVn(sheet.receivedDate)}</strong></span>
@@ -1341,7 +1356,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                         exportPtspSampleSheetToExcel(sheet);
                         triggerToast?.(`Đã xuất file Excel chuẩn mẫu cho phiếu ${sheet.id}`, 'success');
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                      className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs cursor-pointer"
                       title="Tải Excel 2 sheet theo đúng mẫu (Danh sách LK + BBXN Việt-Trung)"
                     >
                       <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -1353,7 +1368,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                         setViewingRecord(sheet);
                         setViewDetailTab('list');
                       }}
-                      className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1 cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>Chi tiết</span>
@@ -1366,7 +1381,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                             prev === `card:${sheet.id}` ? null : `card:${sheet.id}`
                           )
                         }
-                        className="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                         title="Chọn phiên bản ngôn ngữ in Biên bản Xác nhận Linh kiện"
                       >
                         <Printer className="w-3.5 h-3.5" />
@@ -1379,8 +1394,8 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                             className="fixed inset-0 z-30"
                             onClick={() => setOpenPrintMenuKey(null)}
                           />
-                          <div className="absolute right-0 top-full mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-40">
-                            <div className="px-3 py-1 text-[10px] font-black uppercase text-slate-400 border-b border-slate-100">
+                          <div className="absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-40">
+                            <div className="px-3 py-1 text-xs font-black uppercase text-slate-400 border-b border-slate-100">
                               Chọn phiên bản in BBXN
                             </div>
                             {BBXN_PRINT_LANG_OPTIONS.map((opt) => (
@@ -1391,10 +1406,10 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                                   setOpenPrintMenuKey(null);
                                   handlePrintSheet(sheet, 'bbxn', opt.value);
                                 }}
-                                className="w-full text-left px-3 py-2 hover:bg-indigo-50 transition cursor-pointer flex flex-col"
+                                className="w-full text-left px-3 py-2.5 sm:py-2 hover:bg-indigo-50 transition cursor-pointer flex flex-col"
                               >
                                 <span className="text-xs font-extrabold text-slate-800">{opt.label}</span>
-                                <span className="text-[10px] text-slate-500">{opt.sub}</span>
+                                <span className="text-xs text-slate-500">{opt.sub}</span>
                               </button>
                             ))}
                           </div>
@@ -1406,26 +1421,26 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                         <button
                           type="button"
                           onClick={() => openCloneSheetForAnotherSupplier(sheet)}
-                          className="p-1.5 rounded-lg border border-slate-200 hover:bg-emerald-50 text-emerald-700 cursor-pointer"
+                          className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 sm:p-1.5 flex items-center justify-center rounded-lg border border-slate-200 hover:bg-emerald-50 text-emerald-700 cursor-pointer"
                           title="Sao chép danh sách linh kiện để đánh giá NCC khác"
                         >
-                          <Copy className="w-3.5 h-3.5" />
+                          <Copy className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => openEditModal(sheet)}
-                          className="p-1.5 rounded-lg border border-slate-200 hover:bg-indigo-50 text-indigo-600 cursor-pointer"
+                          className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 sm:p-1.5 flex items-center justify-center rounded-lg border border-slate-200 hover:bg-indigo-50 text-indigo-600 cursor-pointer"
                           title="Chỉnh sửa phiếu"
                         >
-                          <Pencil className="w-3.5 h-3.5" />
+                          <Pencil className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => onDeleteEvaluation(sheet.id)}
-                          className="p-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-500 cursor-pointer"
+                          className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 sm:p-1.5 flex items-center justify-center rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-500 cursor-pointer"
                           title="Xóa phiếu"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                         </button>
                       </>
                     )}
@@ -1568,27 +1583,27 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
 
       {/* ==================== MODAL TẠO MỚI / CHỈNH SỬA PHIẾU ĐA LINH KIỆN (ĐỒNG NHẤT 100%) ==================== */}
       {showFormModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-[1px] flex items-center justify-center p-2 sm:p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
           <form
             onSubmit={handleSubmitForm}
-            className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-[96vw] xl:max-w-7xl max-h-[94vh] flex flex-col overflow-hidden"
+            className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl w-full sm:max-w-[96vw] xl:max-w-7xl max-h-[92dvh] flex flex-col overflow-hidden"
           >
             {/* Header Modal */}
-            <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-slate-50 shrink-0">
-              <div>
-                <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                  <FlaskConical className="w-4 h-4 text-indigo-600" />
-                  <span>
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b border-slate-200 bg-slate-50 shrink-0">
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
+                  <FlaskConical className="w-4 h-4 text-indigo-600 shrink-0" />
+                  <span className="truncate sm:whitespace-normal">
                     {editingId
-                      ? `Chỉnh sửa Phiếu Đánh Giá Linh Kiện Mẫu (${editingId})`
-                      : 'Tạo Phiếu Đánh Giá Nhiều Linh Kiện Mẫu (Chuẩn mẫu Excel Việt – Trung)'}
+                      ? `Chỉnh sửa Phiếu Đánh Giá LK Mẫu (${editingId})`
+                      : 'Tạo Phiếu Đánh Giá Nhiều Linh Kiện Mẫu'}
                   </span>
                 </h3>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-slate-500 hidden sm:block">
                   Công ty TNHH Xe điện DK Việt Nhật (DKBike) • Thêm nhiều linh kiện trên cùng 1 phiếu • Ảnh lưu trực tiếp Firebase Storage.
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <input
                   ref={importExcelInputRef}
                   type="file"
@@ -1599,24 +1614,24 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                 <button
                   type="button"
                   onClick={() => importExcelInputRef.current?.click()}
-                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                  className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shadow-2xs"
                   title="Nhập nhanh danh sách linh kiện từ file Excel mẫu (VD: DKBike - Đánh giá LK xe EZ5...xlsx)"
                 >
                   <Upload className="w-3.5 h-3.5" />
-                  <span>Nhập nhanh từ Excel (.xlsx)</span>
+                  <span>Nhập Excel</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowFormModal(false)}
-                  className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 cursor-pointer"
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-slate-200 text-slate-500 cursor-pointer"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
 
             {/* Body Modal */}
-            <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
+            <div className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
               {/* PHẦN 1: Thông tin chung phiếu & Thông tin 2 bên (cho cả Sheet 1 & Sheet 2 BBXN) */}
               <div className="bg-slate-50/80 border border-slate-200 rounded-xl p-3.5 space-y-3">
                 <div className="text-xs font-black text-indigo-800 uppercase">
@@ -1631,7 +1646,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                       disabled={Boolean(editingId)}
                       onChange={(e) => setFormState((p) => ({ ...p, id: e.target.value }))}
                       placeholder="VD: BBXN-2026-EZ5-01"
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono bg-white disabled:bg-slate-100 disabled:text-slate-500"
+                      className="w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 font-mono text-base sm:text-sm bg-white disabled:bg-slate-100 disabled:text-slate-500"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -1642,7 +1657,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                       value={formState.title}
                       onChange={(e) => setFormState((p) => ({ ...p, title: e.target.value }))}
                       placeholder="VD: DK - Danh sách LK mẫu EZ5 (TV Hefa)"
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold"
+                      className="w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-base sm:text-sm"
                     />
                   </div>
                   <div>
@@ -1654,7 +1669,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                       value={formState.modelName}
                       onChange={(e) => setFormState((p) => ({ ...p, modelName: e.target.value }))}
                       placeholder="VD: DK EZ5, Roma SX..."
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"
+                      className="w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
                     />
                     <datalist id="ptsp_sample_models_datalist">
                       {suggestedModels.map((m) => (
@@ -1672,7 +1687,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                       value={formState.supplierName}
                       onChange={(e) => setFormState((p) => ({ ...p, supplierName: e.target.value }))}
                       placeholder="VD: TV HEFA..."
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold"
+                      className="w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-base sm:text-sm"
                     />
                     <datalist id="ptsp_sample_suppliers_datalist">
                       {suggestedSuppliers.map((s) => (
@@ -1687,7 +1702,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                       required
                       value={formState.evaluationDate}
                       onChange={(e) => setFormState((p) => ({ ...p, evaluationDate: e.target.value }))}
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono"
+                      className="w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-base sm:text-sm"
                     />
                   </div>
                   <div>
@@ -1696,7 +1711,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                       type="date"
                       value={formState.receivedDate || ''}
                       onChange={(e) => setFormState((p) => ({ ...p, receivedDate: e.target.value }))}
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono"
+                      className="w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-base sm:text-sm"
                     />
                   </div>
                   <div>
@@ -1706,7 +1721,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                       value={formState.orderCode || ''}
                       onChange={(e) => setFormState((p) => ({ ...p, orderCode: e.target.value }))}
                       placeholder="VD: PO-2026-05..."
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono"
+                      className="w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-base sm:text-sm"
                     />
                   </div>
 
@@ -1716,7 +1731,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                       type="text"
                       value={formState.evaluator}
                       onChange={(e) => setFormState((p) => ({ ...p, evaluator: e.target.value }))}
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"
+                      className="w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
                     />
                   </div>
                   <div>
@@ -1726,7 +1741,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                       value={formState.supplierRep || ''}
                       onChange={(e) => setFormState((p) => ({ ...p, supplierRep: e.target.value }))}
                       placeholder="VD: Mr. Wang - Sales"
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"
+                      className="w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
                     />
                   </div>
                   <div>
@@ -1736,7 +1751,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                       value={formState.supplierContact || ''}
                       onChange={(e) => setFormState((p) => ({ ...p, supplierContact: e.target.value }))}
                       placeholder="SĐT / Email / WeChat..."
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"
+                      className="w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
                     />
                   </div>
                   <div>
@@ -1746,7 +1761,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                       onChange={(e) =>
                         setFormState((p) => ({ ...p, overallConclusion: e.target.value as PtspSampleConclusion }))
                       }
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold"
+                      className="w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-base sm:text-sm"
                     >
                       {CONCLUSION_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -1766,15 +1781,15 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                       2. Danh sách linh kiện mẫu trong phiếu ({formStats.total} LK • {formStats.pass} Đạt •{' '}
                       {formStats.needFix + formStats.fail} Cần sửa/K.đạt • {formStats.pendingCount} Chưa phát/Dùng chung)
                     </div>
-                    <p className="text-[11px] text-slate-500">
-                      Những dòng chọn kết quả <strong>Cần chỉnh sửa</strong> hoặc <strong>Không đạt</strong> sẽ tự động trích sang <strong>Sheet 2 (Biên bản Xác nhận Việt–Trung)</strong> khi xuất Excel hoặc In.
+                    <p className="text-xs text-slate-500">
+                      Những dòng chọn <strong>Cần chỉnh sửa</strong> hoặc <strong>Không đạt</strong> sẽ tự động trích sang <strong>Sheet 2 (BBXN Việt–Trung)</strong>.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => handleAddLineItem('Đã nhận mẫu')}
-                      className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer"
+                      className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Thêm linh kiện</span>
@@ -1782,15 +1797,267 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                     <button
                       type="button"
                       onClick={() => handleAddLineItem('Chưa phát / Chưa có mẫu')}
-                      className="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-extrabold flex items-center gap-1 cursor-pointer"
+                      className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-extrabold flex items-center gap-1 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>Thêm LK chưa phát / Dùng chung</span>
+                      <span>Thêm LK chưa phát</span>
                     </button>
                   </div>
                 </div>
 
-                <div className="overflow-x-auto border border-slate-300 rounded-xl">
+                {/* Mobile Per-Item Edit Cards (<768px) */}
+                <div className="md:hidden space-y-3">
+                  {formState.items.map((it, idx) => {
+                    const isPending = it.deliveryStatus !== 'Đã nhận mẫu';
+                    const cardBg = isPending
+                      ? 'bg-slate-50 border-slate-300'
+                      : it.result === 'Đạt'
+                      ? 'bg-emerald-50/40 border-emerald-200'
+                      : it.result === 'Cần chỉnh sửa'
+                      ? 'bg-amber-50/60 border-amber-300'
+                      : it.result === 'Không đạt'
+                      ? 'bg-rose-50/60 border-rose-300'
+                      : 'bg-white border-slate-300';
+                    const isUploadingOld = uploadingTarget?.itemId === it.id && uploadingTarget?.kind === 'old';
+                    const isUploadingNew = uploadingTarget?.itemId === it.id && uploadingTarget?.kind === 'new';
+
+                    return (
+                      <div key={it.id} className={`rounded-xl border-2 p-3.5 space-y-2.5 ${cardBg}`}>
+                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
+                          <span className="font-mono text-xs font-black text-indigo-800">Linh kiện #{idx + 1}</span>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleDuplicateLineItem(it)}
+                              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-white border border-slate-300 text-indigo-600 cursor-pointer"
+                              title="Nhân bản dòng này"
+                            >
+                              <Copy className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveLineItem(it.id)}
+                              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-white border border-rose-200 text-rose-600 cursor-pointer"
+                              title="Xóa dòng"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <input
+                            type="text"
+                            required
+                            value={it.partName}
+                            onChange={(e) => handleUpdateLineItem(it.id, 'partName', e.target.value)}
+                            placeholder="Tên linh kiện (Tiếng Việt) *"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-bold text-slate-900 text-base"
+                          />
+                          <input
+                            type="text"
+                            value={it.partNameCn || ''}
+                            onChange={(e) => handleUpdateLineItem(it.id, 'partNameCn', e.target.value)}
+                            placeholder="名称 (Tên Tiếng Trung - tùy chọn)"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-base"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-xs font-bold text-slate-600 mb-1">ĐVT</label>
+                            <select
+                              value={UNIT_OPTIONS.includes(it.unit) ? it.unit : 'Cái'}
+                              onChange={(e) => handleUpdateLineItem(it.id, 'unit', e.target.value)}
+                              className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-base"
+                            >
+                              {UNIT_OPTIONS.map((u) => (
+                                <option key={u} value={u}>{u}</option>
+                              ))}
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-slate-600 mb-1">单位 (TQ)</label>
+                            <input
+                              type="text"
+                              value={it.unitCn || ''}
+                              onChange={(e) => handleUpdateLineItem(it.id, 'unitCn', e.target.value)}
+                              placeholder="个 / 套..."
+                              className="w-full px-2.5 py-2 rounded-lg border border-slate-200 bg-white text-base"
+                            />
+                          </div>
+                        </div>
+
+                        {!isPending ? (
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="block text-xs font-bold text-slate-600 mb-1">SL Gửi</label>
+                              <input
+                                type="number"
+                                min={0}
+                                value={it.plannedQty ?? ''}
+                                onChange={(e) =>
+                                  handleUpdateLineItem(it.id, 'plannedQty', e.target.value === '' ? '' : Number(e.target.value))
+                                }
+                                className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-mono text-base"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-slate-600 mb-1">SL Thực nhận</label>
+                              <input
+                                type="number"
+                                min={0}
+                                value={it.receivedQty ?? ''}
+                                onChange={(e) =>
+                                  handleUpdateLineItem(it.id, 'receivedQty', e.target.value === '' ? '' : Number(e.target.value))
+                                }
+                                className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-mono font-bold text-base"
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          <input
+                            type="text"
+                            value={it.commonModelNote || ''}
+                            onChange={(e) => handleUpdateLineItem(it.id, 'commonModelNote', e.target.value)}
+                            placeholder="VD: Dùng chung Gogo / Chưa có mẫu"
+                            className="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-amber-900 text-base"
+                          />
+                        )}
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-xs font-bold text-slate-600 mb-1">Trạng thái nhận</label>
+                            <select
+                              value={it.deliveryStatus}
+                              onChange={(e) =>
+                                handleUpdateLineItem(it.id, 'deliveryStatus', e.target.value as PtspSampleItemDeliveryStatus)
+                              }
+                              className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-semibold text-base"
+                            >
+                              <option value="Đã nhận mẫu">Đã nhận mẫu</option>
+                              <option value="Chưa phát / Chưa có mẫu">Chưa phát mẫu</option>
+                              <option value="Dùng chung model khác">Dùng chung model</option>
+                            </select>
+                          </div>
+                          {!isPending && (
+                            <div>
+                              <label className="block text-xs font-bold text-slate-600 mb-1">Kết quả đánh giá</label>
+                              <select
+                                value={it.result}
+                                onChange={(e) =>
+                                  handleUpdateLineItem(it.id, 'result', e.target.value as PtspSampleItemResult)
+                                }
+                                className={`w-full px-2.5 py-2 rounded-lg border font-extrabold text-base ${
+                                  it.result === 'Đạt'
+                                    ? 'bg-emerald-100 border-emerald-400 text-emerald-900'
+                                    : it.result === 'Cần chỉnh sửa'
+                                    ? 'bg-amber-100 border-amber-400 text-amber-900'
+                                    : it.result === 'Không đạt'
+                                    ? 'bg-rose-100 border-rose-400 text-rose-900'
+                                    : 'bg-white border-slate-300 text-slate-600'
+                                }`}
+                              >
+                                <option value="Đạt">Đạt</option>
+                                <option value="Cần chỉnh sửa">Cần chỉnh sửa</option>
+                                <option value="Không đạt">Không đạt</option>
+                                <option value="Chưa đánh giá">Chưa đánh giá</option>
+                              </select>
+                            </div>
+                          )}
+                        </div>
+
+                        <textarea
+                          rows={2}
+                          value={it.evaluationContent}
+                          onChange={(e) => handleUpdateLineItem(it.id, 'evaluationContent', e.target.value)}
+                          placeholder="Nội dung đánh giá / vấn đề phát hiện..."
+                          className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base"
+                        />
+
+                        <textarea
+                          rows={2}
+                          value={it.qualityRequirement || ''}
+                          onChange={(e) => handleUpdateLineItem(it.id, 'qualityRequirement', e.target.value)}
+                          placeholder="Yêu cầu chất lượng / Trạng thái mới (đưa lên BBXN)..."
+                          className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base"
+                        />
+
+                        <div className="space-y-2 pt-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={Boolean(uploadingTarget)}
+                              onClick={() => triggerItemImageUpload(it.id, 'old')}
+                              className="min-h-[40px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                            >
+                              {isUploadingOld ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
+                              <span>Ảnh mẫu ({it.imagesOld.length})</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={Boolean(uploadingTarget)}
+                              onClick={() => triggerItemImageUpload(it.id, 'new')}
+                              className="min-h-[40px] px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                            >
+                              {isUploadingNew ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
+                              <span>Ảnh Y/C ({it.imagesNew.length})</span>
+                            </button>
+                          </div>
+                          {(it.imagesOld.length > 0 || it.imagesNew.length > 0) && (
+                            <div className="flex flex-wrap gap-2">
+                              {it.imagesOld.map((u, i) => (
+                                <div key={`old-${i}`} className="relative">
+                                  <img
+                                    src={u}
+                                    alt=""
+                                    onClick={() => setLightboxState({ images: it.imagesOld, index: i, caption: `${it.partName} — Ảnh mẫu (Cũ)` })}
+                                    className="w-12 h-12 object-cover rounded-lg border border-slate-300 cursor-pointer"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveItemImage(it.id, 'old', i)}
+                                    className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-sm cursor-pointer"
+                                  >
+                                    <X className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              ))}
+                              {it.imagesNew.map((u, i) => (
+                                <div key={`new-${i}`} className="relative">
+                                  <img
+                                    src={u}
+                                    alt=""
+                                    onClick={() => setLightboxState({ images: it.imagesNew, index: i, caption: `${it.partName} — Ảnh yêu cầu (Mới)` })}
+                                    className="w-12 h-12 object-cover rounded-lg border-2 border-sky-400 cursor-pointer"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveItemImage(it.id, 'new', i)}
+                                    className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-sm cursor-pointer"
+                                  >
+                                    <X className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        <textarea
+                          rows={1}
+                          value={it.note || ''}
+                          onChange={(e) => handleUpdateLineItem(it.id, 'note', e.target.value)}
+                          placeholder="Ghi chú (VD: Dài 330mm, 28 răng)..."
+                          className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-base"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop 10-Col Table View (>=768px) */}
+                <div className="hidden md:block overflow-x-auto border border-slate-300 rounded-xl">
                   <table className="w-full text-[11px] text-left border-collapse min-w-[1160px]">
                     <thead className="bg-slate-100 border-b-2 border-slate-300 text-slate-700">
                       <tr>
@@ -2131,28 +2398,28 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                   value={formState.generalNotes || ''}
                   onChange={(e) => setFormState((p) => ({ ...p, generalNotes: e.target.value }))}
                   placeholder="Lưu ý chung về tiến độ gửi mẫu bổ sung, báo giá tổng thể..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
                 />
               </div>
             </div>
 
             {/* Footer Modal */}
-            <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-t border-slate-200 bg-slate-50 shrink-0">
-              <div className="text-[11px] text-slate-500">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 bg-white shrink-0">
+              <div className="text-xs text-slate-500 hidden sm:block">
                 Đồng bộ Cloud Realtime &amp; sao lưu tự động • Ảnh mẫu lưu sắc nét trên Firebase Storage.
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 ml-auto">
                 <button
                   type="button"
                   onClick={() => setShowFormModal(false)}
-                  className="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-xs cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-xs cursor-pointer"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
                   disabled={Boolean(uploadingTarget)}
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  className="min-h-[44px] sm:min-h-0 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>{editingId ? 'Lưu cập nhật phiếu' : 'Lưu phiếu đánh giá'}</span>
@@ -2171,40 +2438,40 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
         const confirmItems = getActionableConfirmItems(rec.items);
 
         return (
-          <div className="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-[1px] flex items-center justify-center p-2 sm:p-4">
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden">
+          <div className="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl w-full sm:max-w-6xl max-h-[92dvh] flex flex-col overflow-hidden">
               {/* Header */}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-slate-200 bg-slate-50 shrink-0">
-                <div>
+              <div className="flex items-start justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50 shrink-0">
+                <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-mono text-xs font-black text-indigo-700">{rec.id}</span>
-                    <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold">
                       {rec.modelName}
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-xs font-bold">
                       NCC: {rec.supplierName}
                     </span>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-extrabold ${getConclusionMeta(rec.overallConclusion).badgeClass}`}>
+                    <span className={`px-2 py-0.5 rounded text-xs font-extrabold ${getConclusionMeta(rec.overallConclusion).badgeClass}`}>
                       {rec.overallConclusion}
                     </span>
                   </div>
-                  <h3 className="text-base font-black text-slate-900 mt-0.5">{rec.title}</h3>
+                  <h3 className="text-sm sm:text-base font-black text-slate-900 mt-0.5">{rec.title}</h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setViewingRecord(null)}
-                  className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 cursor-pointer"
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-slate-200 text-slate-500 cursor-pointer shrink-0"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
               {/* Thanh chuyển 2 Sheet xem trực tiếp */}
-              <div className="flex items-center gap-2 px-5 py-2.5 bg-slate-100 border-b border-slate-200 shrink-0">
+              <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 px-4 sm:px-5 py-2.5 bg-slate-100 border-b border-slate-200 shrink-0 overflow-x-auto whitespace-nowrap">
                 <button
                   type="button"
                   onClick={() => setViewDetailTab('list')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition ${
+                  className={`shrink-0 min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition ${
                     viewDetailTab === 'list' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -2213,19 +2480,93 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                 <button
                   type="button"
                   onClick={() => setViewDetailTab('bbxn')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition ${
+                  className={`shrink-0 min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition ${
                     viewDetailTab === 'bbxn' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Sheet 2: Biên bản Xác nhận Việt–Trung ({confirmItems.length} hạng mục sửa)
+                  Sheet 2: BBXN Việt–Trung ({confirmItems.length} sửa)
                 </button>
               </div>
 
               {/* Nội dung chi tiết */}
-              <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
+              <div className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
                 {viewDetailTab === 'list' ? (
                   <div className="space-y-4">
-                    <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                    {/* Mobile Card View (<768px) — Sheet 1 Received */}
+                    <div className="md:hidden space-y-2.5">
+                      {received.map((it, idx) => (
+                        <div
+                          key={it.id}
+                          className={`p-3.5 rounded-xl border space-y-2 ${
+                            it.result === 'Cần chỉnh sửa'
+                              ? 'bg-amber-50/60 border-amber-300'
+                              : it.result === 'Không đạt'
+                              ? 'bg-rose-50/60 border-rose-300'
+                              : 'bg-slate-50/70 border-slate-200'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <span className="text-xs font-mono text-slate-500 mr-1.5">#{idx + 1}</span>
+                              <span className="text-sm font-extrabold text-slate-900">{it.partName}</span>
+                              {it.partNameCn && <div className="text-xs text-slate-600">{it.partNameCn}</div>}
+                            </div>
+                            <span
+                              className={`shrink-0 px-2 py-0.5 rounded font-extrabold text-xs ${
+                                it.result === 'Đạt'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : it.result === 'Cần chỉnh sửa'
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : it.result === 'Không đạt'
+                                  ? 'bg-rose-100 text-rose-800'
+                                  : 'bg-slate-100 text-slate-600'
+                              }`}
+                            >
+                              {it.result}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap gap-2 text-xs text-slate-600">
+                            <span>ĐVT: <strong>{it.unit}{it.unitCn ? ` / ${it.unitCn}` : ''}</strong></span>
+                            <span>• Gửi: <strong className="font-mono">{it.plannedQty ?? '—'}</strong></span>
+                            <span>• Nhận: <strong className="font-mono">{it.receivedQty ?? '—'}</strong></span>
+                          </div>
+                          <div className="text-sm text-slate-800 whitespace-pre-line">
+                            {it.evaluationContent || (it.result === 'Đạt' ? 'Đạt' : '—')}
+                          </div>
+                          {it.qualityRequirement && (
+                            <div className="text-xs text-indigo-800 font-semibold whitespace-pre-line bg-indigo-50/70 border border-indigo-200 rounded-lg p-2">
+                              Y/C mới: {it.qualityRequirement}
+                            </div>
+                          )}
+                          {it.note && <div className="text-xs text-slate-600 whitespace-pre-line">Ghi chú: {it.note}</div>}
+                          {(it.imagesOld.length > 0 || it.imagesNew.length > 0) && (
+                            <div className="flex flex-wrap gap-2 pt-1">
+                              {it.imagesOld.map((u, i) => (
+                                <img
+                                  key={`o-${i}`}
+                                  src={u}
+                                  alt=""
+                                  onClick={() => setLightboxState({ images: it.imagesOld, index: i, caption: `${it.partName} — Ảnh mẫu (Cũ)` })}
+                                  className="w-14 h-14 object-cover rounded-lg border border-slate-300 cursor-pointer"
+                                />
+                              ))}
+                              {it.imagesNew.map((u, i) => (
+                                <img
+                                  key={`n-${i}`}
+                                  src={u}
+                                  alt=""
+                                  onClick={() => setLightboxState({ images: it.imagesNew, index: i, caption: `${it.partName} — Ảnh yêu cầu (Mới)` })}
+                                  className="w-14 h-14 object-cover rounded-lg border-2 border-sky-400 cursor-pointer"
+                                />
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Desktop Table View (>=768px) — Sheet 1 Received */}
+                    <div className="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
                       <table className="w-full text-xs text-left">
                         <thead className="bg-slate-100 border-b-2 border-slate-300 text-slate-700 text-xs">
                           <tr>
@@ -2334,11 +2675,28 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                     </div>
 
                     {pending.length > 0 && (
-                      <div className="space-y-1.5">
+                      <div className="space-y-2">
                         <div className="font-black text-amber-900 bg-amber-100 border border-amber-300 rounded-lg px-3 py-1.5">
                           未发配件 / Những linh kiện chưa phát &amp; Dùng chung model khác ({pending.length})
                         </div>
-                        <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                        {/* Mobile Card View (<768px) — Pending */}
+                        <div className="md:hidden space-y-2">
+                          {pending.map((it, idx) => (
+                            <div key={it.id} className="p-3 rounded-xl border border-amber-200 bg-amber-50/40 space-y-1">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="text-sm font-bold text-slate-900">
+                                  #{idx + 1} {it.partName}
+                                </div>
+                                <span className="text-xs text-slate-600 shrink-0">{it.unit}</span>
+                              </div>
+                              {it.partNameCn && <div className="text-xs text-slate-600">{it.partNameCn}</div>}
+                              <div className="text-xs font-semibold text-amber-800">{it.commonModelNote || it.deliveryStatus}</div>
+                              {it.note && <div className="text-xs text-slate-600">{it.note}</div>}
+                            </div>
+                          ))}
+                        </div>
+                        {/* Desktop Table View (>=768px) — Pending */}
+                        <div className="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
                           <table className="w-full text-xs text-left">
                             <thead className="bg-slate-100 text-slate-700 text-[11px]">
                               <tr>
@@ -2381,13 +2739,62 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                           Bên A: Công ty TNHH Xe điện DK Việt Nhật ({rec.evaluator}) • Bên B: {rec.supplierName}
                         </div>
                       </div>
-                      <div className="text-right font-mono text-[11px] text-slate-700">
+                      <div className="text-right font-mono text-xs text-slate-700">
                         <div>Mã BB: <strong>{rec.id}</strong></div>
                         <div>Ngày lập: {formatDateVn(rec.evaluationDate)}</div>
                       </div>
                     </div>
 
-                    <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                    {/* Mobile Card View (<768px) — Sheet 2 BBXN */}
+                    <div className="md:hidden space-y-2.5">
+                      {confirmItems.length === 0 ? (
+                        <div className="p-6 text-center text-emerald-700 font-bold border border-emerald-200 rounded-xl bg-emerald-50/40">
+                          Tất cả linh kiện mẫu đã đánh giá đều ĐẠT — không có hạng mục cần lập biên bản chỉnh sửa.
+                        </div>
+                      ) : (
+                        confirmItems.map((it, idx) => (
+                          <div key={it.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                            <div>
+                              <span className="text-xs font-mono text-slate-500 mr-1.5">#{idx + 1}</span>
+                              <span className="text-sm font-extrabold text-slate-900">{it.partName}</span>
+                              {it.partNameCn && <div className="text-xs text-slate-600">{it.partNameCn}</div>}
+                            </div>
+                            <div className="text-sm text-slate-800 whitespace-pre-line">
+                              <strong>Nội dung:</strong> {it.evaluationContent || it.result}
+                            </div>
+                            <div className="text-sm font-semibold text-indigo-900 whitespace-pre-line bg-indigo-50/70 border border-indigo-200 rounded-lg p-2">
+                              <strong>Yêu cầu CL / Trạng thái mới:</strong> {it.qualityRequirement || '—'}
+                            </div>
+                            {(it.imagesOld.length > 0 || it.imagesNew.length > 0) && (
+                              <div className="flex flex-wrap gap-2">
+                                {it.imagesOld.map((u, i) => (
+                                  <img
+                                    key={`old-${i}`}
+                                    src={u}
+                                    alt=""
+                                    onClick={() => setLightboxState({ images: it.imagesOld, index: i, caption: `${it.partName} — Trạng thái cũ` })}
+                                    className="w-16 h-16 object-cover rounded-lg border border-slate-300 cursor-pointer"
+                                  />
+                                ))}
+                                {it.imagesNew.map((u, i) => (
+                                  <img
+                                    key={`new-${i}`}
+                                    src={u}
+                                    alt=""
+                                    onClick={() => setLightboxState({ images: it.imagesNew, index: i, caption: `${it.partName} — Trạng thái mới` })}
+                                    className="w-16 h-16 object-cover rounded-lg border-2 border-sky-400 cursor-pointer"
+                                  />
+                                ))}
+                              </div>
+                            )}
+                            {it.note && <div className="text-xs text-slate-600 whitespace-pre-line">Ghi chú: {it.note}</div>}
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    {/* Desktop Table View (>=768px) — Sheet 2 BBXN */}
+                    <div className="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
                       <table className="w-full text-xs text-left">
                         <thead className="bg-slate-100 border-b-2 border-slate-300 text-slate-700 text-xs">
                           <tr>
@@ -2468,25 +2875,25 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
               </div>
 
               {/* Footer Modal chi tiết */}
-              <div className="flex flex-wrap items-center justify-end gap-2 px-5 py-3 border-t border-slate-200 bg-slate-50 shrink-0">
+              <div className="flex flex-wrap items-center justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 bg-white shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     exportPtspSampleSheetToExcel(rec);
                     triggerToast?.(`Đã xuất file Excel chuẩn mẫu cho phiếu ${rec.id}`, 'success');
                   }}
-                  className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Tải Excel (Theo mẫu 2 Sheet)</span>
+                  <span>Tải Excel</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handlePrintSheet(rec, 'list')}
-                  className="px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
-                  <span>In Danh sách LK</span>
+                  <span>In DS LK</span>
                 </button>
                 <div className="relative">
                   <button
@@ -2496,7 +2903,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                         prev === `modal:${rec.id}` ? null : `modal:${rec.id}`
                       )
                     }
-                    className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-black text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[44px] sm:min-h-0 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-black text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5" />
                     <span>In Biên bản</span>
@@ -2508,8 +2915,8 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                         className="fixed inset-0 z-30"
                         onClick={() => setOpenPrintMenuKey(null)}
                       />
-                      <div className="absolute right-0 bottom-full mb-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-40">
-                        <div className="px-3 py-1 text-[10px] font-black uppercase text-slate-400 border-b border-slate-100">
+                      <div className="absolute left-0 sm:left-auto sm:right-0 bottom-full mb-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-40">
+                        <div className="px-3 py-1 text-xs font-black uppercase text-slate-400 border-b border-slate-100">
                           Chọn phiên bản in BBXN
                         </div>
                         {BBXN_PRINT_LANG_OPTIONS.map((opt) => (
@@ -2520,10 +2927,10 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                               setOpenPrintMenuKey(null);
                               handlePrintSheet(rec, 'bbxn', opt.value);
                             }}
-                            className="w-full text-left px-3 py-2 hover:bg-indigo-50 transition cursor-pointer flex flex-col"
+                            className="w-full text-left px-3 py-2.5 sm:py-2 hover:bg-indigo-50 transition cursor-pointer flex flex-col"
                           >
                             <span className="text-xs font-extrabold text-slate-800">{opt.label}</span>
-                            <span className="text-[10px] text-slate-500">{opt.sub}</span>
+                            <span className="text-xs text-slate-500">{opt.sub}</span>
                           </button>
                         ))}
                       </div>
@@ -2537,10 +2944,10 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
                       setViewingRecord(null);
                       openEditModal(rec);
                     }}
-                    className="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[44px] sm:min-h-0 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5" />
-                    <span>Chỉnh sửa phiếu</span>
+                    <span>Chỉnh sửa</span>
                   </button>
                 )}
               </div>

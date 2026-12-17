@@ -535,14 +535,14 @@ export default function QMSWorkflowTab({
                 <button
                   type="button"
                   onClick={() => handleOpenModule('dashboard')}
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition cursor-pointer"
+                  className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition cursor-pointer"
                 >
                   Mở Báo cáo
                 </button>
                 <button
                   type="button"
                   onClick={() => handleOpenModule('kpi_dashboard')}
-                  className="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-300 text-slate-800 text-sm font-extrabold transition cursor-pointer"
+                  className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-300 text-slate-800 text-sm font-extrabold transition cursor-pointer"
                 >
                   Mở KPI QLCL
                 </button>
@@ -551,7 +551,7 @@ export default function QMSWorkflowTab({
               <button
                 type="button"
                 onClick={() => handleOpenModule(node.targetTab, node.targetQcSubTab)}
-                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition cursor-pointer"
+                className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition cursor-pointer"
               >
                 Mở phân hệ này
               </button>
@@ -559,7 +559,7 @@ export default function QMSWorkflowTab({
             <button
               type="button"
               onClick={() => setSelectedNodeId(null)}
-              className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border-2 border-slate-300 text-slate-700 text-sm font-bold transition cursor-pointer"
+              className="px-3.5 py-2 min-h-[42px] sm:min-h-0 rounded-xl bg-white hover:bg-slate-100 border-2 border-slate-300 text-slate-700 text-sm font-bold transition cursor-pointer"
             >
               Thu gọn
             </button>
@@ -624,47 +624,53 @@ export default function QMSWorkflowTab({
     const hasAlert = Boolean(stat?.alertLabel);
 
     return (
-      <button
-        key={node.id}
-        id={`qms_node_${node.id}`}
-        type="button"
-        onClick={() => handleToggleNode(node.id)}
-        className={`w-full text-left p-4 rounded-2xl border-2 transition cursor-pointer flex flex-col justify-between gap-2.5 shadow-sm ${
-          isActive
-            ? 'bg-blue-50/70 border-blue-600'
-            : hasAlert
-              ? 'bg-white border-rose-300 hover:border-blue-500'
-              : 'bg-white border-slate-300 hover:border-blue-500'
-        }`}
-      >
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-extrabold uppercase tracking-wide text-slate-500">
-            {node.code}
-          </span>
-          {hasAlert ? (
-            <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-300 text-xs font-bold whitespace-nowrap">
-              {stat.alertLabel}
+      <div key={node.id} className="space-y-3">
+        <button
+          id={`qms_node_${node.id}`}
+          type="button"
+          onClick={() => handleToggleNode(node.id)}
+          className={`w-full text-left p-4 rounded-2xl border-2 transition cursor-pointer flex flex-col justify-between gap-2.5 shadow-sm ${
+            isActive
+              ? 'bg-blue-50/70 border-blue-600'
+              : hasAlert
+                ? 'bg-white border-rose-300 hover:border-blue-500'
+                : 'bg-white border-slate-300 hover:border-blue-500'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-extrabold uppercase tracking-wide text-slate-500">
+              {node.code}
             </span>
-          ) : (
-            <span className="text-xs font-bold text-emerald-700">Ổn định</span>
-          )}
-        </div>
+            {hasAlert ? (
+              <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-300 text-xs font-bold whitespace-nowrap">
+                {stat.alertLabel}
+              </span>
+            ) : (
+              <span className="text-xs font-bold text-emerald-700">Ổn định</span>
+            )}
+          </div>
 
-        <div>
-          <div className={`text-base font-extrabold leading-snug ${isActive ? 'text-blue-700' : 'text-slate-900'}`}>
-            {node.shortTitle}
+          <div>
+            <div className={`text-base font-extrabold leading-snug ${isActive ? 'text-blue-700' : 'text-slate-900'}`}>
+              {node.shortTitle}
+            </div>
+            <div className="text-lg font-black text-slate-900 mt-1.5">
+              {stat?.primary || '—'}
+            </div>
+            <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500 mt-1.5 border-t border-slate-200 pt-1.5">
+              <span className="truncate">{stat?.secondary || ''}</span>
+              <span className={`shrink-0 font-bold ${isActive ? 'text-blue-700' : 'text-slate-400'}`}>
+                {isActive ? 'Thu gọn ▴' : 'Xem chi tiết ▾'}
+              </span>
+            </div>
           </div>
-          <div className="text-lg font-black text-slate-900 mt-1.5">
-            {stat?.primary || '—'}
+        </button>
+        {isActive && (
+          <div className="md:hidden">
+            {renderInlineDetailPanel([node])}
           </div>
-          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500 mt-1.5 border-t border-slate-200 pt-1.5">
-            <span className="truncate">{stat?.secondary || ''}</span>
-            <span className={`shrink-0 font-bold ${isActive ? 'text-blue-700' : 'text-slate-400'}`}>
-              {isActive ? 'Thu gọn ▴' : 'Xem chi tiết ▾'}
-            </span>
-          </div>
-        </div>
-      </button>
+        )}
+      </div>
     );
   };
 
@@ -762,7 +768,9 @@ export default function QMSWorkflowTab({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {tier1Nodes.map(renderNodeCard)}
             </div>
-            {renderInlineDetailPanel(tier1Nodes)}
+            <div className="hidden md:block">
+              {renderInlineDetailPanel(tier1Nodes)}
+            </div>
           </div>
 
           {/* TẦNG 2: CHUỖI KIỂM SOÁT SẢN PHẨM & THỊ TRƯỜNG (2 HÀNG ĐỂ MỞ DROPDOWN NGAY DƯỚI HÀNG ĐANG BẤM) */}
@@ -777,17 +785,21 @@ export default function QMSWorkflowTab({
             </div>
 
             <div className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {tier2Row1.map(renderNodeCard)}
               </div>
-              {renderInlineDetailPanel(tier2Row1)}
+              <div className="hidden md:block">
+                {renderInlineDetailPanel(tier2Row1)}
+              </div>
             </div>
 
             <div className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {tier2Row2.map(renderNodeCard)}
               </div>
-              {renderInlineDetailPanel(tier2Row2)}
+              <div className="hidden md:block">
+                {renderInlineDetailPanel(tier2Row2)}
+              </div>
             </div>
           </div>
 
@@ -796,10 +808,12 @@ export default function QMSWorkflowTab({
             <h3 className="text-sm font-extrabold uppercase tracking-wide text-slate-700">
               Tầng 3 — Hỗ trợ Kỹ thuật, Khắc phục &amp; Cải tiến
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {tier3Nodes.map(renderNodeCard)}
             </div>
-            {renderInlineDetailPanel(tier3Nodes)}
+            <div className="hidden md:block">
+              {renderInlineDetailPanel(tier3Nodes)}
+            </div>
           </div>
         </div>
       )}
@@ -823,7 +837,7 @@ export default function QMSWorkflowTab({
                 value={handbookSearch}
                 onChange={e => setHandbookSearch(e.target.value)}
                 placeholder="Tìm tên phân hệ, nhân sự, tính năng..."
-                className="w-full sm:w-80 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-sm font-medium text-slate-800 focus:bg-white focus:border-blue-600 focus:outline-none"
+                className="w-full sm:w-80 min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-base sm:text-sm font-medium text-slate-800 focus:bg-white focus:border-blue-600 focus:outline-none"
               />
             </div>
 
@@ -861,7 +875,7 @@ export default function QMSWorkflowTab({
                         <button
                           type="button"
                           onClick={() => handleOpenModule(node.targetTab, node.targetQcSubTab)}
-                          className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition cursor-pointer shrink-0"
+                          className="px-3.5 py-2 min-h-[40px] sm:min-h-0 sm:py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition cursor-pointer shrink-0"
                         >
                           Mở phân hệ
                         </button>
@@ -880,7 +894,22 @@ export default function QMSWorkflowTab({
                 Luồng liên thông dữ liệu tự động giữa các phân hệ
               </h3>
             </div>
-            <div className="overflow-x-auto">
+            {/* Mobile Card View (<768px) */}
+            <div className="md:hidden divide-y divide-slate-200">
+              {DATA_FLOW_LINKS.map((link, idx) => (
+                <div key={idx} className="p-4 space-y-1.5">
+                  <div className="text-sm font-extrabold text-slate-900">{link.from}</div>
+                  <div className="text-xs font-bold text-blue-700 flex items-center gap-1">
+                    <span>→</span>
+                    <span>{link.to}</span>
+                  </div>
+                  <p className="text-sm text-slate-700 leading-relaxed pt-1">{link.mechanism}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View (>=768px) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-sm border-collapse">
                 <thead className="bg-slate-100 border-b-2 border-slate-300 text-slate-700 text-xs font-extrabold uppercase">
                   <tr>

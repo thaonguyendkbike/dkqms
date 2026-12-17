@@ -114,6 +114,7 @@ function compareLsxDesc(a: string, b: string): number {
 
 const CUSTOM_STAGE_VALUE = '__CUSTOM__';
 const LSX_PAGE_SIZE = 20;
+const LOGS_PAGE_SIZE = 20;
 
 function isPqcRecordNg(r: PQCRecord): boolean {
   if (r.result === 'Không đạt') return true;
@@ -180,15 +181,20 @@ export default function PqcProcessLogPanel({
 
   const sharedPersonnel = pqcConfig.personnel.length > 0 ? pqcConfig.personnel : PQC_DEFAULT_SHARED_PERSONNEL;
 
-  // Compact single-row filters + LSX pagination (20 LSX / page)
+  // Compact single-row filters + pagination (20 items / page)
   const [searchText, setSearchText] = useState('');
   const [filterMonth, setFilterMonth] = useState('All');
   const [filterResult, setFilterResult] = useState<'All' | 'Đạt' | 'Không đạt' | 'Dừng trạm'>('All');
   const [lsxPage, setLsxPage] = useState(1);
+  const [logsPage, setLogsPage] = useState(1);
 
   useEffect(() => {
     setLsxPage(1);
   }, [searchText, filterMonth]);
+
+  useEffect(() => {
+    setLogsPage(1);
+  }, [searchText, filterMonth, filterResult]);
 
   // Single 1-screen unified modal (Create & Edit share 100% identical fields)
   const [showFormModal, setShowFormModal] = useState(false);
@@ -436,6 +442,13 @@ export default function PqcProcessLogPanel({
       return compareLsxDesc(a.lsx, b.lsx);
     });
   }, [oqcRecords, filteredRecords, filterMonth, searchText]);
+
+  const totalLogsPages = Math.max(1, Math.ceil(filteredRecords.length / LOGS_PAGE_SIZE));
+  const safeLogsPage = Math.min(logsPage, totalLogsPages);
+  const paginatedLogs = useMemo(() => {
+    const startIdx = (safeLogsPage - 1) * LOGS_PAGE_SIZE;
+    return filteredRecords.slice(startIdx, startIdx + LOGS_PAGE_SIZE);
+  }, [filteredRecords, safeLogsPage]);
 
   const totalLsxPages = Math.max(1, Math.ceil(lsxSummaries.length / LSX_PAGE_SIZE));
   const safeLsxPage = Math.min(lsxPage, totalLsxPages);
@@ -782,7 +795,7 @@ export default function PqcProcessLogPanel({
           <select
             value={filterResult}
             onChange={e => setFilterResult(e.target.value as any)}
-            className="px-3 py-2.5 sm:py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm sm:text-xs font-bold text-slate-700"
+            className="px-3 py-2.5 sm:py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-bold text-slate-700"
           >
             <option value="All">Tất cả kết quả</option>
             <option value="Đạt">Đạt (OK)</option>
@@ -792,7 +805,7 @@ export default function PqcProcessLogPanel({
           <select
             value={filterMonth}
             onChange={e => setFilterMonth(e.target.value)}
-            className="px-3 py-2.5 sm:py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm sm:text-xs font-bold text-slate-700"
+            className="px-3 py-2.5 sm:py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-bold text-slate-700"
           >
             <option value="All">Tất cả tháng</option>
             {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
@@ -812,7 +825,7 @@ export default function PqcProcessLogPanel({
                 Chưa có lượt kiểm tra PQC nào. Bấm <strong>+ Ghi nhận PQC</strong> để lưu vết ngay.
               </div>
             ) : (
-              filteredRecords.map(r => {
+              paginatedLogs.map(r => {
                 const isNg = isPqcRecordNg(r);
                 const imgs = r.imageUrls && r.imageUrls.length > 0 ? r.imageUrls : r.imageUrl ? [r.imageUrl] : [];
                 return (
@@ -890,18 +903,18 @@ export default function PqcProcessLogPanel({
                     )}
 
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => handlePrintSinglePqc(r)}
-                          className="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                          className="min-h-[40px] px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1 cursor-pointer"
                         >
                           <Printer className="w-3.5 h-3.5" /> In phiếu
                         </button>
                         <button
                           type="button"
                           onClick={() => openEditModal(r)}
-                          className="px-3 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                          className="min-h-[40px] px-3 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" /> Sửa
                         </button>
@@ -909,7 +922,7 @@ export default function PqcProcessLogPanel({
                           <button
                             type="button"
                             onClick={() => handleCreateCapa(r)}
-                            className="px-2.5 py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-black cursor-pointer"
+                            className="min-h-[40px] px-2.5 py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-black cursor-pointer"
                           >
                             +CAPA
                           </button>
@@ -918,7 +931,7 @@ export default function PqcProcessLogPanel({
                       <button
                         type="button"
                         onClick={() => handleDelete(r.id)}
-                        className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                        className="min-w-[40px] min-h-[40px] p-2 rounded-lg text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
                         title="Xóa"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -951,7 +964,7 @@ export default function PqcProcessLogPanel({
                   </td>
                 </tr>
               ) : (
-                filteredRecords.map(r => {
+                paginatedLogs.map(r => {
                   const isNg = isPqcRecordNg(r);
                   const imgs = r.imageUrls && r.imageUrls.length > 0 ? r.imageUrls : r.imageUrl ? [r.imageUrl] : [];
                   return (
@@ -1064,6 +1077,35 @@ export default function PqcProcessLogPanel({
             </tbody>
           </table>
           </div>
+
+          {filteredRecords.length > LOGS_PAGE_SIZE && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs">
+              <span className="font-semibold text-slate-600 text-center sm:text-left">
+                Hiển thị {(safeLogsPage - 1) * LOGS_PAGE_SIZE + 1}–{Math.min(safeLogsPage * LOGS_PAGE_SIZE, filteredRecords.length)} / {filteredRecords.length} lượt kiểm PQC
+              </span>
+              <div className="grid grid-cols-3 sm:flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={safeLogsPage <= 1}
+                  onClick={() => setLogsPage(p => Math.max(1, p - 1))}
+                  className="min-h-[40px] sm:min-h-0 px-3 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700 disabled:opacity-40 cursor-pointer"
+                >
+                  ← Trước
+                </button>
+                <span className="px-2 py-2.5 sm:py-1.5 font-mono font-black text-slate-800 text-center">
+                  {safeLogsPage} / {totalLogsPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={safeLogsPage >= totalLogsPages}
+                  onClick={() => setLogsPage(p => Math.min(totalLogsPages, p + 1))}
+                  className="min-h-[40px] sm:min-h-0 px-3 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700 disabled:opacity-40 cursor-pointer"
+                >
+                  Sau →
+                </button>
+              </div>
+            </div>
+          )}
         </>
       )}
 
@@ -1249,7 +1291,7 @@ export default function PqcProcessLogPanel({
                       const v = e.target.value;
                       setFLsx(v);
                       const m = knownLsxOptions.find(o => o.lsx === v.trim().toUpperCase());
-                      if (m?.model && !fModel) setFModel(m.model);
+                      if (m?.model && (formMode === 'create' || !fModel)) setFModel(m.model);
                     }}
                     list="pqc-simple-lsx"
                     placeholder="VD: 26-90"
@@ -1466,7 +1508,7 @@ export default function PqcProcessLogPanel({
                       <select
                         value={fResumedBy}
                         onChange={e => setFResumedBy(e.target.value)}
-                        className="px-2.5 py-2 sm:py-1.5 bg-white border border-rose-300 rounded-xl sm:rounded-lg font-bold text-sm sm:text-xs"
+                        className="px-2.5 py-2 sm:py-1.5 bg-white border border-rose-300 rounded-xl sm:rounded-lg font-bold text-base sm:text-sm"
                       >
                         <option value="">Người mở trạm (chưa mở)</option>
                         {sharedPersonnel.map(p => (
@@ -1554,7 +1596,7 @@ export default function PqcProcessLogPanel({
                       <select
                         value={fStatus}
                         onChange={e => setFStatus(e.target.value as PQCRecord['status'])}
-                        className="w-full sm:w-auto sm:ml-auto px-3 py-2.5 sm:px-2.5 sm:py-2 bg-white border border-slate-300 rounded-xl sm:rounded-lg font-bold text-sm sm:text-xs"
+                        className="w-full sm:w-auto sm:ml-auto px-3 py-2.5 sm:px-2.5 sm:py-2 bg-white border border-slate-300 rounded-xl sm:rounded-lg font-bold text-base sm:text-sm"
                       >
                         <option value="Đang cải tiến">Đang cải tiến</option>
                         <option value="Đã cải tiến">Đã cải tiến</option>
@@ -1589,97 +1631,101 @@ export default function PqcProcessLogPanel({
       )}
 
       {/* =========================================================================
-          SIMPLE CONFIG MODAL: SHARED PERSONNEL & CUSTOM STATION
+          SIMPLE CONFIG MODAL: SHARED PERSONNEL & CUSTOM STATION (BOTTOM-SHEET ON MOBILE)
       ========================================================================= */}
       {showConfigModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-2xl max-w-lg w-full p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
-              <h3 className="text-sm font-black text-slate-900 uppercase">Danh sách Nhân sự cố định & Trạm PQC</h3>
-              <button type="button" onClick={() => setShowConfigModal(false)} className="p-1 text-slate-500 hover:bg-slate-100 rounded-lg cursor-pointer">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border-t-2 sm:border-2 border-slate-300 shadow-2xl max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-slate-200 bg-slate-50 shrink-0">
+              <h3 className="text-sm font-black text-slate-900 uppercase">Danh sách Nhân sự cố định &amp; Trạm PQC</h3>
+              <button type="button" onClick={() => setShowConfigModal(false)} className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:bg-slate-200 rounded-lg cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="space-y-2">
-              <div className="text-xs font-extrabold text-slate-700">Danh sách nhân sự kiểm tra PQC cố định:</div>
-              <div className="flex flex-wrap gap-1.5">
-                {sharedPersonnel.map(p => (
-                  <span key={p} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-900 text-xs font-bold">
-                    {p}
-                    {sharedPersonnel.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => persistPqcConfig({ ...pqcConfig, personnel: sharedPersonnel.filter(x => x !== p) })}
-                        className="text-rose-600 font-black cursor-pointer"
-                      >
-                        ×
-                      </button>
-                    )}
-                  </span>
-                ))}
+            <div className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+              <div className="space-y-2">
+                <div className="text-xs font-extrabold text-slate-700">Danh sách nhân sự kiểm tra PQC cố định:</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {sharedPersonnel.map(p => (
+                    <span key={p} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-900 text-xs font-bold">
+                      {p}
+                      {sharedPersonnel.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => persistPqcConfig({ ...pqcConfig, personnel: sharedPersonnel.filter(x => x !== p) })}
+                          className="text-rose-600 font-black cursor-pointer px-1"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </span>
+                  ))}
+                </div>
+                <div className="flex flex-wrap sm:flex-nowrap gap-2">
+                  <input
+                    type="text"
+                    value={newPersonInput}
+                    onChange={e => setNewPersonInput(e.target.value)}
+                    placeholder="Nhập tên nhân sự mới..."
+                    className="flex-1 min-w-[180px] px-3 py-2 border border-slate-300 rounded-xl sm:rounded-lg text-base sm:text-sm font-semibold"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const clean = newPersonInput.trim();
+                      if (clean && !sharedPersonnel.includes(clean)) {
+                        persistPqcConfig({ ...pqcConfig, personnel: [...sharedPersonnel, clean] });
+                      }
+                      setNewPersonInput('');
+                    }}
+                    className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl sm:rounded-lg bg-blue-600 text-white text-sm sm:text-xs font-extrabold cursor-pointer shrink-0"
+                  >
+                    + Thêm
+                  </button>
+                </div>
               </div>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={newPersonInput}
-                  onChange={e => setNewPersonInput(e.target.value)}
-                  placeholder="Nhập tên nhân sự mới..."
-                  className="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const clean = newPersonInput.trim();
-                    if (clean && !sharedPersonnel.includes(clean)) {
-                      persistPqcConfig({ ...pqcConfig, personnel: [...sharedPersonnel, clean] });
-                    }
-                    setNewPersonInput('');
-                  }}
-                  className="px-3.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-extrabold cursor-pointer"
-                >
-                  + Thêm
-                </button>
+
+              <div className="space-y-2 pt-3 border-t border-slate-200">
+                <div className="text-xs font-extrabold text-slate-700">Thêm trạm công đoạn mới (nếu phát sinh):</div>
+                <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
+                  <select
+                    value={newStationZone}
+                    onChange={e => setNewStationZone(e.target.value as PqcZoneName)}
+                    className="w-full sm:w-auto px-3 py-2 border border-slate-300 rounded-xl sm:rounded-lg text-base sm:text-sm font-bold"
+                  >
+                    {ZONES.map(z => <option key={z} value={z}>{z}</option>)}
+                  </select>
+                  <div className="flex gap-2 flex-1">
+                    <input
+                      type="text"
+                      value={newStationName}
+                      onChange={e => setNewStationName(e.target.value)}
+                      placeholder="Tên trạm mới..."
+                      className="flex-1 min-w-0 px-3 py-2 border border-slate-300 rounded-xl sm:rounded-lg text-base sm:text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const n = newStationName.trim();
+                        if (!n) return;
+                        persistPqcConfig({
+                          ...pqcConfig,
+                          customStations: [...(pqcConfig.customStations || []), { code: 'TC', zone: newStationZone, name: n, fullLabel: n }]
+                        });
+                        setNewStationName('');
+                      }}
+                      className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl sm:rounded-lg bg-slate-800 text-white text-sm sm:text-xs font-extrabold cursor-pointer shrink-0"
+                    >
+                      + Thêm
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="space-y-2 pt-3 border-t border-slate-200">
-              <div className="text-xs font-extrabold text-slate-700">Thêm trạm công đoạn mới (nếu phát sinh):</div>
-              <div className="flex gap-2">
-                <select
-                  value={newStationZone}
-                  onChange={e => setNewStationZone(e.target.value as PqcZoneName)}
-                  className="px-2 py-1.5 border border-slate-300 rounded-lg text-xs font-bold"
-                >
-                  {ZONES.map(z => <option key={z} value={z}>{z}</option>)}
-                </select>
-                <input
-                  type="text"
-                  value={newStationName}
-                  onChange={e => setNewStationName(e.target.value)}
-                  placeholder="Tên trạm mới..."
-                  className="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg text-xs"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const n = newStationName.trim();
-                    if (!n) return;
-                    persistPqcConfig({
-                      ...pqcConfig,
-                      customStations: [...(pqcConfig.customStations || []), { code: 'TC', zone: newStationZone, name: n, fullLabel: n }]
-                    });
-                    setNewStationName('');
-                  }}
-                  className="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-extrabold cursor-pointer"
-                >
-                  + Thêm
-                </button>
-              </div>
-            </div>
-
-            <div className="flex justify-end pt-2 border-t border-slate-200">
-              <button type="button" onClick={() => setShowConfigModal(false)} className="px-4 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-extrabold cursor-pointer">
+            <div className="px-4 sm:px-5 py-3 border-t border-slate-200 bg-white flex justify-end shrink-0">
+              <button type="button" onClick={() => setShowConfigModal(false)} className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg bg-blue-600 text-white text-sm sm:text-xs font-extrabold cursor-pointer">
                 Xong
               </button>
             </div>

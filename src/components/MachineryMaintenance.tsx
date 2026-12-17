@@ -1130,14 +1130,14 @@ export default function MachineryMaintenance({
   return (
     <div className="space-y-4 pb-10" id="machinery_maintenance_module">
       {/* Top Control & Action Bar — Đồng bộ phong cách phân hệ Báo cáo */}
-      <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-sm space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex flex-wrap rounded-xl border-2 border-slate-300 bg-slate-100 p-0.5">
+      <div className="bg-white rounded-2xl border-2 border-slate-300 p-3 sm:p-4 shadow-sm space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          <div className="w-full lg:w-auto overflow-x-auto no-scrollbar">
+            <div className="inline-flex flex-nowrap whitespace-nowrap rounded-xl border-2 border-slate-300 bg-slate-100 p-0.5">
               <button
                 type="button"
                 onClick={() => setSubTab('overview')}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer ${subTab === 'overview'
+                className={`shrink-0 min-h-[38px] sm:min-h-0 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer ${subTab === 'overview'
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'text-slate-700 hover:bg-white'
                   }`}
@@ -1147,44 +1147,44 @@ export default function MachineryMaintenance({
               <button
                 type="button"
                 onClick={() => setSubTab('maintenance')}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer ${subTab === 'maintenance'
+                className={`shrink-0 min-h-[38px] sm:min-h-0 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer ${subTab === 'maintenance'
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'text-slate-700 hover:bg-white'
                   }`}
               >
-                Hiệu chuẩn & Bảo trì ({filteredLogs.length})
+                Hiệu chuẩn &amp; Bảo trì ({filteredLogs.length})
               </button>
               <button
                 type="button"
                 onClick={() => setSubTab('fabrication')}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer ${subTab === 'fabrication'
+                className={`shrink-0 min-h-[38px] sm:min-h-0 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer ${subTab === 'fabrication'
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'text-slate-700 hover:bg-white'
                   }`}
               >
-                Đồ gá & Sửa chữa ({filteredFabJobs.length})
+                Đồ gá &amp; Sửa chữa ({filteredFabJobs.length})
               </button>
               <button
                 type="button"
                 onClick={() => setSubTab('incidents')}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer ${subTab === 'incidents'
+                className={`shrink-0 min-h-[38px] sm:min-h-0 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer ${subTab === 'incidents'
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'text-slate-700 hover:bg-white'
                   }`}
               >
-                Sự cố & Đình chỉ ({filteredIncidents.length + suspendedEquipments.length})
+                Sự cố &amp; Đình chỉ ({filteredIncidents.length + suspendedEquipments.length})
               </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => {
                 setNewEq(createInitialNewEq());
                 setShowAddEqModal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-blue-600 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-xs transition cursor-pointer"
+              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl border-2 border-blue-600 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer"
             >
               <Plus className="w-4 h-4" /> Thêm thiết bị
             </button>
@@ -1194,28 +1194,28 @@ export default function MachineryMaintenance({
                 setNewLog(createInitialNewLog());
                 setShowAddLogModal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-bold transition cursor-pointer"
+              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-bold transition cursor-pointer"
             >
               <CheckCircle className="w-4 h-4 text-slate-600" /> Hiệu chuẩn
             </button>
             <button
               type="button"
               onClick={openCreateFabModal}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-bold transition cursor-pointer"
+              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-bold transition cursor-pointer"
             >
               <Hammer className="w-4 h-4 text-slate-600" /> Đồ gá
             </button>
             <button
               type="button"
               onClick={() => setShowAddIncModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-slate-300 bg-white hover:bg-rose-50 text-rose-700 text-sm font-bold transition cursor-pointer"
+              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border-2 border-slate-300 bg-white hover:bg-rose-50 text-rose-700 text-xs sm:text-sm font-bold transition cursor-pointer"
             >
               <AlertTriangle className="w-4 h-4" /> Báo sự cố
             </button>
             <button
               type="button"
               onClick={handleExportBmKttd02Excel}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-bold transition cursor-pointer"
+              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-bold transition cursor-pointer"
               title="Xuất Sổ theo dõi hiệu chuẩn thiết bị BM-KTTD-02 (.xlsx)"
             >
               <FileSpreadsheet className="w-4 h-4 text-emerald-700" /> Xuất Excel
@@ -1225,22 +1225,22 @@ export default function MachineryMaintenance({
       </div>
 
       {/* 4 Large-Number KPI Cards — Đồng bộ kích thước, font & màu với ReportsHub */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="eq_statistics_bento">
-        <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-sm">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3" id="eq_statistics_bento">
+        <div className="bg-white rounded-2xl border-2 border-slate-300 p-3 sm:p-4 shadow-sm">
           <div className="text-xs font-bold uppercase text-slate-500">Tổng thiết bị</div>
-          <div className="mt-1 text-3xl font-extrabold text-slate-900">
+          <div className="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900">
             {equipments.length}
-            <span className="text-base font-bold text-slate-500 ml-1">thiết bị</span>
+            <span className="text-xs sm:text-base font-bold text-slate-500 ml-1">thiết bị</span>
           </div>
           <div className="text-xs text-slate-600 mt-1">
             Đo lường: {equipmentStats.measuringCount} | Đồ gá: {equipmentStats.jigCount} | SX/KCS: {equipmentStats.lineOrOqcCount}
           </div>
-          <div className="mt-2 text-xs font-semibold text-slate-500">Sổ cái BM-KTTD-02</div>
+          <div className="mt-1.5 sm:mt-2 text-xs font-semibold text-slate-500">Sổ cái BM-KTTD-02</div>
         </div>
 
-        <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-sm">
+        <div className="bg-white rounded-2xl border-2 border-slate-300 p-3 sm:p-4 shadow-sm">
           <div className="text-xs font-bold uppercase text-slate-500">Tem hiệu chuẩn</div>
-          <div className="mt-1 text-3xl font-extrabold text-slate-900">
+          <div className="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900">
             {equipments.length > 0 ? `${equipmentStats.calComplianceRate}%` : '--'}
           </div>
           <div className="text-xs text-slate-600 mt-1">
@@ -1250,7 +1250,7 @@ export default function MachineryMaintenance({
             </span>
           </div>
           <div
-            className={`mt-2 text-xs font-bold ${equipmentStats.suspendedCount > 0 ? 'text-rose-700' : 'text-emerald-700'
+            className={`mt-1.5 sm:mt-2 text-xs font-bold ${equipmentStats.suspendedCount > 0 ? 'text-rose-700' : 'text-emerald-700'
               }`}
           >
             {equipmentStats.suspendedCount > 0
@@ -1259,25 +1259,25 @@ export default function MachineryMaintenance({
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-sm">
-          <div className="text-xs font-bold uppercase text-slate-500">Đồ gá & Sửa chữa</div>
-          <div className="mt-1 text-3xl font-extrabold text-slate-900">
+        <div className="bg-white rounded-2xl border-2 border-slate-300 p-3 sm:p-4 shadow-sm">
+          <div className="text-xs font-bold uppercase text-slate-500">Đồ gá &amp; Sửa chữa</div>
+          <div className="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900">
             {fabricationJobs.length}
-            <span className="text-base font-bold text-slate-500 ml-1">phiếu</span>
+            <span className="text-xs sm:text-base font-bold text-slate-500 ml-1">phiếu</span>
           </div>
           <div className="text-xs text-slate-600 mt-1">
             Đang thực hiện: {equipmentStats.activeFabCount} | Hoàn thành: {equipmentStats.doneFabCount}
           </div>
-          <div className="mt-2 text-xs font-semibold text-slate-500">
+          <div className="mt-1.5 sm:mt-2 text-xs font-semibold text-slate-500">
             Đúng hạn: {equipmentStats.onTimeFabCount}/{equipmentStats.doneFabCount} phiếu
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-sm">
-          <div className="text-xs font-bold uppercase text-slate-500">Sự cố & Dừng máy</div>
-          <div className="mt-1 text-3xl font-extrabold text-slate-900">
+        <div className="bg-white rounded-2xl border-2 border-slate-300 p-3 sm:p-4 shadow-sm">
+          <div className="text-xs font-bold uppercase text-slate-500">Sự cố &amp; Dừng máy</div>
+          <div className="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900">
             {equipmentIncidents.length}
-            <span className="text-base font-bold text-slate-500 ml-1">sự cố</span>
+            <span className="text-xs sm:text-base font-bold text-slate-500 ml-1">sự cố</span>
           </div>
           <div className="text-xs text-slate-600 mt-1">
             Đang xử lý:{' '}
@@ -1286,7 +1286,7 @@ export default function MachineryMaintenance({
             </span>{' '}
             | Dừng máy: {equipmentStats.totalDowntime} phút
           </div>
-          <div className="mt-2 text-xs font-semibold text-slate-500">
+          <div className="mt-1.5 sm:mt-2 text-xs font-semibold text-slate-500">
             Đã khắc phục: {equipmentIncidents.length - equipmentStats.activeBreakdownsCount} | Đình chỉ:{' '}
             {equipmentStats.suspendedCount}
           </div>
@@ -1298,23 +1298,23 @@ export default function MachineryMaintenance({
       {/* ========================================================================= */}
       {subTab === 'overview' && (
         <div className="space-y-4" id="view_overview_equipment">
-          <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-sm flex flex-wrap gap-3 items-center justify-between">
-            <div className="flex flex-wrap gap-2.5 items-center flex-1">
-              <div className="relative flex-1 min-w-[220px] max-w-xs">
+          <div className="bg-white rounded-2xl border-2 border-slate-300 p-3 sm:p-4 shadow-sm flex flex-wrap gap-2.5 sm:gap-3 items-center justify-between">
+            <div className="flex flex-wrap gap-2 items-center flex-1 w-full">
+              <div className="relative w-full sm:flex-1 sm:min-w-[220px] sm:max-w-xs">
                 <Search className="absolute left-3 top-3 w-4 h-4 text-slate-400" />
                 <input
                   type="text"
                   placeholder="Tìm mã TB, seri, tên thiết bị..."
                   value={eqSearch}
                   onChange={e => setEqSearch(e.target.value)}
-                  className="w-full bg-white border-2 border-slate-300 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-800 focus:border-blue-600 focus:outline-none font-bold"
+                  className="w-full bg-white border-2 border-slate-300 rounded-xl pl-9 pr-3 py-2 text-base sm:text-sm text-slate-800 focus:border-blue-600 focus:outline-none font-bold"
                 />
               </div>
 
               <select
                 value={eqFilterGroup}
                 onChange={e => setEqFilterGroup(e.target.value)}
-                className="bg-white border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 cursor-pointer focus:border-blue-600 focus:outline-none"
+                className="flex-1 sm:flex-none bg-white border-2 border-slate-300 rounded-xl px-3 py-2 text-base sm:text-sm font-bold text-slate-800 cursor-pointer focus:border-blue-600 focus:outline-none"
               >
                 <option value="All">Nhóm: Tất cả</option>
                 <option value="measuring">Thiết bị đo lường QLCL</option>
@@ -1326,7 +1326,7 @@ export default function MachineryMaintenance({
               <select
                 value={eqFilterStatus}
                 onChange={e => setEqFilterStatus(e.target.value)}
-                className="bg-white border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 cursor-pointer focus:border-blue-600 focus:outline-none"
+                className="flex-1 sm:flex-none bg-white border-2 border-slate-300 rounded-xl px-3 py-2 text-base sm:text-sm font-bold text-slate-800 cursor-pointer focus:border-blue-600 focus:outline-none"
               >
                 <option value="All">Trạng thái: Tất cả</option>
                 <option value="Running">Running (Hoạt động)</option>
@@ -1339,7 +1339,7 @@ export default function MachineryMaintenance({
               <select
                 value={eqFilterCal}
                 onChange={e => setEqFilterCal(e.target.value as any)}
-                className="bg-white border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 cursor-pointer focus:border-blue-600 focus:outline-none"
+                className="w-full sm:w-auto bg-white border-2 border-slate-300 rounded-xl px-3 py-2 text-base sm:text-sm font-bold text-slate-800 cursor-pointer focus:border-blue-600 focus:outline-none"
               >
                 <option value="All">Tem HC: Tất cả</option>
                 <option value="passed">Đã dán tem ĐẠT</option>
@@ -1347,7 +1347,7 @@ export default function MachineryMaintenance({
                 <option value="suspended">Đang đình chỉ</option>
               </select>
 
-              <div className="inline-flex rounded-xl border-2 border-slate-300 p-0.5 bg-slate-100 gap-0.5 shrink-0 select-none">
+              <div className="hidden md:inline-flex rounded-xl border-2 border-slate-300 p-0.5 bg-slate-100 gap-0.5 shrink-0 select-none">
                 <button
                   type="button"
                   onClick={() => setViewMode('list')}
@@ -1377,12 +1377,141 @@ export default function MachineryMaintenance({
           </div>
 
           {viewMode === 'list' ? (
-            <div
-              className="bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden"
-              id="machinery_devices_list_mode"
-            >
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-sm select-text">
+            <>
+              {/* Mobile Card View — Tab 1 Danh mục thiết bị */}
+              <div className="md:hidden space-y-2.5">
+                {filteredEquipments.map(eq => {
+                  const activeInc = equipmentIncidents.find(
+                    i => i.equipmentId === eq.id && i.status !== 'Resolved'
+                  );
+                  const grp = resolveAssetGroup(eq);
+                  const grpMeta = ASSET_GROUP_META[grp];
+                  const calMeta = getCalibrationMeta(eq, todayStartMs);
+
+                  return (
+                    <div
+                      key={`m-eq-${eq.id}`}
+                      className={`bg-white rounded-2xl border-2 p-3.5 shadow-xs space-y-2.5 ${calMeta.isSuspended || eq.status === 'Under Repair'
+                        ? 'border-rose-300 bg-rose-50/20'
+                        : calMeta.isOverdue
+                          ? 'border-amber-300 bg-amber-50/20'
+                          : 'border-slate-200'
+                        }`}
+                    >
+                      <div className="flex items-start gap-2.5">
+                        {eq.imageUrl ? (
+                          <img
+                            src={eq.imageUrl}
+                            alt={eq.name}
+                            referrerPolicy="no-referrer"
+                            onClick={() => setLocalZoomImage(eq.imageUrl || null)}
+                            className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0 cursor-zoom-in"
+                          />
+                        ) : (
+                          <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 shrink-0">
+                            <Wrench className="w-5 h-5" />
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-xs font-black text-indigo-700">{eq.id}</span>
+                            <span className={`px-2 py-0.5 rounded-full text-xs font-extrabold border shrink-0 ${calMeta.badgeClass}`}>
+                              {calMeta.statusLabel}
+                            </span>
+                          </div>
+                          <h4 className="text-sm font-extrabold text-slate-900 leading-snug mt-0.5">{eq.name}</h4>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs">
+                            <span className={`px-2 py-0.5 rounded border font-bold ${grpMeta.badgeClass}`}>{grpMeta.label}</span>
+                            <span className="text-slate-600 font-semibold">{eq.location}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                        <div>
+                          <span className="text-slate-500 block">Phụ trách</span>
+                          <span className="font-bold text-slate-800">{eq.responsiblePerson || '--'}</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 block">Hạn HC / BD</span>
+                          <span className={`font-mono font-bold ${calMeta.isOverdue ? 'text-rose-700' : 'text-slate-800'}`}>
+                            {eq.nextMaintainDate || '--'}
+                          </span>
+                        </div>
+                        {eq.measureRange && (
+                          <div className="col-span-2">
+                            <span className="text-slate-500">Dải đo / ĐCX: </span>
+                            <span className="font-bold text-cyan-800">{eq.measureRange}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {activeInc && (
+                        <div className="bg-rose-50 border border-rose-200 rounded-xl px-2.5 py-2 text-xs text-rose-800 font-semibold">
+                          Sự cố {activeInc.id}: {activeInc.description}
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                        <button
+                          type="button"
+                          onClick={() => handleQuickPassCalibration(eq)}
+                          className="min-h-[40px] px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Award className="w-4 h-4" /> Dán tem ĐẠT
+                        </button>
+                        <div className="flex items-center gap-1.5">
+                          {calMeta.isSuspended ? (
+                            <button
+                              type="button"
+                              onClick={() => handleRestoreEquipment(eq)}
+                              className="min-h-[40px] min-w-[40px] flex items-center justify-center text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl cursor-pointer"
+                              title="Khôi phục"
+                            >
+                              <RotateCcw className="w-4 h-4" />
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSuspendReasonInput(eq.suspensionReason || '');
+                                setSuspendTargetEq(eq);
+                              }}
+                              className="min-h-[40px] min-w-[40px] flex items-center justify-center text-amber-700 bg-amber-50 border border-amber-200 rounded-xl cursor-pointer"
+                              title="Tạm đình chỉ"
+                            >
+                              <Ban className="w-4 h-4" />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setEditingEq(eq)}
+                            className="min-h-[40px] min-w-[40px] flex items-center justify-center text-slate-700 bg-slate-100 border border-slate-200 rounded-xl cursor-pointer"
+                            title="Chỉnh sửa"
+                          >
+                            <Sliders className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteEquipment(eq.id, eq.name)}
+                            className="min-h-[40px] min-w-[40px] flex items-center justify-center text-rose-600 bg-rose-50 border border-rose-200 rounded-xl cursor-pointer"
+                            title="Xóa"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div
+                className="hidden md:block bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden"
+                id="machinery_devices_list_mode"
+              >
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-sm select-text">
                   <thead>
                     <tr className="bg-slate-100 border-b-2 border-slate-200 text-slate-700 font-bold uppercase text-xs select-none">
                       <th className="p-3.5 w-28">Mã TB / Seri</th>
@@ -1622,6 +1751,7 @@ export default function MachineryMaintenance({
                 </table>
               </div>
             </div>
+            </>
           ) : (
             /* GRID VIEW */
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5" id="machinery_devices_grid">
@@ -1739,7 +1869,7 @@ export default function MachineryMaintenance({
                       )}
                       {activeInc && (
                         <div className="bg-red-50 border border-red-200 p-2.5 rounded-xl text-xs text-red-800 font-semibold">
-                          ⚠️ Sự cố {activeInc.id}: {activeInc.description}
+                          Sự cố {activeInc.id}: {activeInc.description}
                         </div>
                       )}
                     </div>
@@ -1748,7 +1878,7 @@ export default function MachineryMaintenance({
                       <button
                         type="button"
                         onClick={() => handleQuickPassCalibration(eq)}
-                        className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                        className="min-h-[40px] sm:min-h-0 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer"
                       >
                         <Award className="w-3.5 h-3.5" /> Dán tem ĐẠT
                       </button>
@@ -1757,7 +1887,7 @@ export default function MachineryMaintenance({
                           <button
                             type="button"
                             onClick={() => handleRestoreEquipment(eq)}
-                            className="p-1.5 text-indigo-700 hover:bg-indigo-100 rounded cursor-pointer"
+                            className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 text-indigo-700 hover:bg-indigo-100 rounded cursor-pointer"
                             title="Khôi phục"
                           >
                             <RotateCcw className="w-4 h-4" />
@@ -1769,7 +1899,7 @@ export default function MachineryMaintenance({
                               setSuspendReasonInput(eq.suspensionReason || '');
                               setSuspendTargetEq(eq);
                             }}
-                            className="p-1.5 text-amber-700 hover:bg-amber-100 rounded cursor-pointer"
+                            className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 text-amber-700 hover:bg-amber-100 rounded cursor-pointer"
                             title="Tạm đình chỉ sử dụng"
                           >
                             <Ban className="w-4 h-4" />
@@ -1778,7 +1908,7 @@ export default function MachineryMaintenance({
                         <button
                           type="button"
                           onClick={() => setEditingEq(eq)}
-                          className="p-1.5 text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded cursor-pointer"
+                          className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded cursor-pointer"
                           title="Chỉnh sửa"
                         >
                           <Sliders className="w-4 h-4" />
@@ -1786,7 +1916,7 @@ export default function MachineryMaintenance({
                         <button
                           type="button"
                           onClick={() => handleDeleteEquipment(eq.id, eq.name)}
-                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
+                          className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
                           title="Xóa"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -1825,22 +1955,22 @@ export default function MachineryMaintenance({
       {/* ========================================================================= */}
       {subTab === 'maintenance' && (
         <div className="space-y-4" id="view_maintenance_logs">
-          <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-sm flex flex-wrap gap-3 items-center justify-between">
-            <div className="flex flex-wrap gap-3 items-center flex-1">
-              <div className="relative flex-1 max-w-xs">
+          <div className="bg-white rounded-2xl border-2 border-slate-300 p-3 sm:p-4 shadow-sm flex flex-wrap gap-2.5 sm:gap-3 items-center justify-between">
+            <div className="flex flex-wrap gap-2.5 items-center flex-1 w-full">
+              <div className="relative w-full sm:flex-1 sm:max-w-xs">
                 <Search className="absolute left-3 top-3 w-4 h-4 text-slate-400" />
                 <input
                   type="text"
                   placeholder="Tìm thiết bị, số chứng chỉ, kỹ sư..."
                   value={mLogSearch}
                   onChange={e => setMLogSearch(e.target.value)}
-                  className="w-full bg-white border-2 border-slate-300 rounded-xl pl-9 pr-4 py-2 text-sm text-slate-800 outline-none focus:border-blue-600 font-bold"
+                  className="w-full bg-white border-2 border-slate-300 rounded-xl pl-9 pr-4 py-2 text-base sm:text-sm text-slate-800 outline-none focus:border-blue-600 font-bold"
                 />
               </div>
               <select
                 value={mLogFilterType}
                 onChange={e => setMLogFilterType(e.target.value)}
-                className="bg-white border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 cursor-pointer focus:border-blue-600 focus:outline-none"
+                className="flex-1 sm:flex-none bg-white border-2 border-slate-300 rounded-xl px-3 py-2 text-base sm:text-sm font-bold text-slate-800 cursor-pointer focus:border-blue-600 focus:outline-none"
               >
                 <option value="All">Loại hình: Tất cả</option>
                 <option value="Hiệu chuẩn">Hiệu chuẩn / Kiểm định</option>
@@ -1856,13 +1986,85 @@ export default function MachineryMaintenance({
                 setNewLog(createInitialNewLog());
                 setShowAddLogModal(true);
               }}
-              className="px-4 py-2 rounded-xl border-2 border-blue-600 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-xs transition cursor-pointer inline-flex items-center gap-1.5"
+              className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-4 py-2 rounded-xl border-2 border-blue-600 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-xs transition cursor-pointer inline-flex items-center justify-center gap-1.5"
             >
               <Plus className="w-4 h-4" /> Ghi nhận
             </button>
           </div>
 
-          <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden">
+          {/* Mobile Card View — Tab 2 Nhật ký hiệu chuẩn & bảo trì */}
+          <div className="md:hidden space-y-2.5">
+            {filteredLogs.map(log => (
+              <div key={`m-log-${log.id}`} className="bg-white rounded-2xl border-2 border-slate-200 p-3.5 shadow-xs space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-mono text-xs font-black text-indigo-700">{log.id}</span>
+                      <span
+                        className={`px-2 py-0.5 rounded font-black text-xs border ${log.type === 'Hiệu chuẩn'
+                          ? 'bg-cyan-100 text-cyan-800 border-cyan-200'
+                          : log.type === 'Định kỳ'
+                            ? 'bg-indigo-100 text-indigo-800 border-indigo-200'
+                            : log.type === 'Nâng cấp'
+                              ? 'bg-purple-100 text-purple-800 border-purple-200'
+                              : 'bg-amber-100 text-amber-800 border-amber-200'
+                          }`}
+                      >
+                        {log.type}
+                      </span>
+                      {log.calibrationResult && (
+                        <span
+                          className={`px-2 py-0.5 rounded font-black text-xs border ${log.calibrationResult === 'ĐẠT'
+                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                            : 'bg-rose-100 text-rose-800 border-rose-200'
+                            }`}
+                        >
+                          {log.calibrationResult}
+                        </span>
+                      )}
+                    </div>
+                    <h4 className="text-sm font-extrabold text-slate-900 mt-1">{log.equipmentName}</h4>
+                    <p className="text-xs text-slate-500 font-mono">
+                      {log.equipmentId} • {log.maintenanceDate} • {log.technician}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      guardAction(() => {
+                        if (window.confirm('Xác nhận xóa bản ghi nhật ký này?')) {
+                          setMaintenanceLogs(prev => prev.filter(l => l.id !== log.id));
+                        }
+                      });
+                    }}
+                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 shrink-0 cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+                <p className="text-xs text-slate-700 leading-relaxed bg-slate-50 rounded-xl p-2.5">{log.details}</p>
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  {log.calibrationCertificateNo && (
+                    <span className="font-mono font-bold text-cyan-800 bg-cyan-50 px-2 py-0.5 rounded">
+                      Tem/CN: {log.calibrationCertificateNo}
+                    </span>
+                  )}
+                  {log.nextCalibrationDate && (
+                    <span className="font-mono font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
+                      Hạn kế: {log.nextCalibrationDate}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+            {filteredLogs.length === 0 && (
+              <div className="bg-white rounded-2xl border-2 border-slate-200 p-8 text-center text-xs text-slate-500 italic">
+                Chưa ghi nhận nhật ký hiệu chuẩn / bảo dưỡng nào.
+              </div>
+            )}
+          </div>
+
+          <div className="hidden md:block bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden">
             <div className="overflow-x-auto text-sm">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -1971,23 +2173,23 @@ export default function MachineryMaintenance({
       {/* ========================================================================= */}
       {subTab === 'fabrication' && (
         <div className="space-y-4" id="view_fabrication_jobs">
-          <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-sm flex flex-wrap gap-3 items-center justify-between">
-            <div className="flex flex-wrap gap-2.5 items-center flex-1">
-              <div className="relative flex-1 min-w-[220px] max-w-xs">
+          <div className="bg-white rounded-2xl border-2 border-slate-300 p-3 sm:p-4 shadow-sm flex flex-wrap gap-2.5 sm:gap-3 items-center justify-between">
+            <div className="flex flex-wrap gap-2 items-center flex-1 w-full">
+              <div className="relative w-full sm:flex-1 sm:min-w-[220px] sm:max-w-xs">
                 <Search className="absolute left-3 top-3 w-4 h-4 text-slate-400" />
                 <input
                   type="text"
                   placeholder="Tìm mã phiếu, đồ gá, dòng xe..."
                   value={fabSearch}
                   onChange={e => setFabSearch(e.target.value)}
-                  className="w-full bg-white border-2 border-slate-300 rounded-xl pl-9 pr-4 py-2 text-sm text-slate-800 outline-none focus:border-blue-600 font-bold"
+                  className="w-full bg-white border-2 border-slate-300 rounded-xl pl-9 pr-4 py-2 text-base sm:text-sm text-slate-800 outline-none focus:border-blue-600 font-bold"
                 />
               </div>
 
               <select
                 value={fabFilterType}
                 onChange={e => setFabFilterType(e.target.value)}
-                className="bg-white border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 cursor-pointer focus:border-blue-600 focus:outline-none"
+                className="flex-1 sm:flex-none bg-white border-2 border-slate-300 rounded-xl px-3 py-2 text-base sm:text-sm font-bold text-slate-800 cursor-pointer focus:border-blue-600 focus:outline-none"
               >
                 <option value="All">Hạng mục: Tất cả</option>
                 <option value="Chế tạo đồ gá">Chế tạo đồ gá</option>
@@ -2000,7 +2202,7 @@ export default function MachineryMaintenance({
               <select
                 value={fabFilterStatus}
                 onChange={e => setFabFilterStatus(e.target.value)}
-                className="bg-white border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 cursor-pointer focus:border-blue-600 focus:outline-none"
+                className="flex-1 sm:flex-none bg-white border-2 border-slate-300 rounded-xl px-3 py-2 text-base sm:text-sm font-bold text-slate-800 cursor-pointer focus:border-blue-600 focus:outline-none"
               >
                 <option value="All">Tiến độ: Tất cả</option>
                 <option value="Chờ thực hiện">Chờ thực hiện</option>
@@ -2013,13 +2215,101 @@ export default function MachineryMaintenance({
             <button
               type="button"
               onClick={openCreateFabModal}
-              className="px-4 py-2 rounded-xl border-2 border-blue-600 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-xs transition cursor-pointer inline-flex items-center gap-1.5"
+              className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-4 py-2 rounded-xl border-2 border-blue-600 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-xs transition cursor-pointer inline-flex items-center justify-center gap-1.5"
             >
               <Plus className="w-4 h-4" /> Tạo phiếu
             </button>
           </div>
 
-          <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden">
+          {/* Mobile Card View — Tab 3 Đồ gá & Sửa chữa */}
+          <div className="md:hidden space-y-2.5">
+            {filteredFabJobs.map(job => {
+              const isDone = job.status === 'Hoàn thành & Bàn giao';
+              const parsedDue = parseFlexibleDate(job.dueDate);
+              const isOverdue = !isDone && parsedDue && parsedDue.getTime() < todayStartMs;
+              return (
+                <div
+                  key={`m-fab-${job.id}`}
+                  className={`bg-white rounded-2xl border-2 p-3.5 shadow-xs space-y-2.5 ${isOverdue ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200'}`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-mono text-xs font-black text-violet-700">{job.id}</span>
+                      <span className="px-2 py-0.5 rounded bg-violet-100 text-violet-800 font-extrabold text-xs">
+                        {job.jobType}
+                      </span>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded-full font-extrabold text-xs border shrink-0 ${job.status === 'Hoàn thành & Bàn giao'
+                        ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                        : job.status === 'Đang thực hiện'
+                          ? 'bg-violet-100 text-violet-800 border-violet-200'
+                          : job.status === 'Tạm dừng'
+                            ? 'bg-rose-100 text-rose-800 border-rose-200'
+                            : 'bg-slate-100 text-slate-700 border-slate-200'
+                        }`}
+                    >
+                      {job.status}
+                    </span>
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-extrabold text-slate-900">{job.title}</h4>
+                    {job.technicalNote && <p className="text-xs text-slate-600 mt-1">{job.technicalNote}</p>}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 rounded-xl p-2.5">
+                    <div>
+                      <span className="text-slate-500 block">Đơn vị / Xe</span>
+                      <span className="font-bold text-slate-800">{job.requestDept}{job.modelName ? ` • ${job.modelName}` : ''}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500 block">Phụ trách / Hạn</span>
+                      <span className={`font-bold ${isOverdue ? 'text-rose-700' : 'text-slate-800'}`}>
+                        {job.assignee} • {formatDateStrVi(job.dueDate)}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    {job.status !== 'Hoàn thành & Bàn giao' ? (
+                      <button
+                        type="button"
+                        onClick={() => handleQuickCompleteFabJob(job)}
+                        className="min-h-[40px] px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <CheckCircle className="w-4 h-4" /> Hoàn thành
+                      </button>
+                    ) : (
+                      <span className="text-xs font-bold text-emerald-700">Đã bàn giao</span>
+                    )}
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEditFabModal(job)}
+                        className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer"
+                        title="Chỉnh sửa phiếu"
+                      >
+                        <Sliders className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteFabJob(job.id, job.title)}
+                        className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-rose-50 text-rose-600 border border-rose-200 cursor-pointer"
+                        title="Xóa phiếu"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+            {filteredFabJobs.length === 0 && (
+              <div className="bg-white rounded-2xl border-2 border-slate-200 p-8 text-center text-xs text-slate-500">
+                Chưa có phiếu Gia công đồ gá / Linh kiện mẫu / Sửa chữa chuyên sâu nào.
+              </div>
+            )}
+          </div>
+
+          <div className="hidden md:block bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden">
             <div className="overflow-x-auto text-sm">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -2216,23 +2506,23 @@ export default function MachineryMaintenance({
             </div>
           )}
 
-          <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-sm flex flex-wrap gap-3 items-center justify-between">
-            <div className="flex flex-wrap gap-3 items-center flex-1">
-              <div className="relative flex-1 max-w-xs">
+          <div className="bg-white rounded-2xl border-2 border-slate-300 p-3 sm:p-4 shadow-sm flex flex-wrap gap-2.5 sm:gap-3 items-center justify-between">
+            <div className="flex flex-wrap gap-2 items-center flex-1 w-full">
+              <div className="relative w-full sm:flex-1 sm:max-w-xs">
                 <Search className="absolute left-3 top-3 w-4 h-4 text-slate-400" />
                 <input
                   type="text"
                   placeholder="Tìm sự cố thiết bị, người báo..."
                   value={incSearch}
                   onChange={e => setIncSearch(e.target.value)}
-                  className="w-full bg-white border-2 border-slate-300 rounded-xl pl-9 pr-4 py-2 text-sm text-slate-800 outline-none focus:border-blue-600 font-bold"
+                  className="w-full bg-white border-2 border-slate-300 rounded-xl pl-9 pr-4 py-2 text-base sm:text-sm text-slate-800 outline-none focus:border-blue-600 font-bold"
                 />
               </div>
 
               <select
                 value={incFilterSeverity}
                 onChange={e => setIncFilterSeverity(e.target.value)}
-                className="bg-white border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 cursor-pointer focus:border-blue-600 focus:outline-none"
+                className="flex-1 sm:flex-none bg-white border-2 border-slate-300 rounded-xl px-3 py-2 text-base sm:text-sm font-bold text-slate-800 cursor-pointer focus:border-blue-600 focus:outline-none"
               >
                 <option value="All">Mức độ: Tất cả</option>
                 <option value="Critical">Critical (Khẩn cấp)</option>
@@ -2243,7 +2533,7 @@ export default function MachineryMaintenance({
               <select
                 value={incFilterStatus}
                 onChange={e => setIncFilterStatus(e.target.value)}
-                className="bg-white border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 cursor-pointer focus:border-blue-600 focus:outline-none"
+                className="flex-1 sm:flex-none bg-white border-2 border-slate-300 rounded-xl px-3 py-2 text-base sm:text-sm font-bold text-slate-800 cursor-pointer focus:border-blue-600 focus:outline-none"
               >
                 <option value="All">Trạng thái: Tất cả</option>
                 <option value="Pending">Pending (Chờ xử lý)</option>
@@ -2255,13 +2545,92 @@ export default function MachineryMaintenance({
             <button
               type="button"
               onClick={() => setShowAddIncModal(true)}
-              className="px-4 py-2 rounded-xl border-2 border-blue-600 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-xs transition cursor-pointer inline-flex items-center gap-1.5"
+              className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-4 py-2 rounded-xl border-2 border-blue-600 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-xs transition cursor-pointer inline-flex items-center justify-center gap-1.5"
             >
               <Plus className="w-4 h-4" /> Báo sự cố
             </button>
           </div>
 
-          <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden">
+          {/* Mobile Card View — Tab 4 Sự cố thiết bị */}
+          <div className="md:hidden space-y-2.5">
+            {filteredIncidents.map(inc => (
+              <div
+                key={`m-inc-${inc.id}`}
+                className={`bg-white rounded-2xl border-2 p-3.5 shadow-xs space-y-2.5 ${inc.status !== 'Resolved' && inc.severity === 'Critical' ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200'}`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-mono text-xs font-black text-slate-800">{inc.id}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded text-xs font-extrabold ${inc.severity === 'Critical'
+                        ? 'bg-red-600 text-white'
+                        : inc.severity === 'Warning'
+                          ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                          : 'bg-slate-100 text-slate-700'
+                        }`}
+                    >
+                      {inc.severity}
+                    </span>
+                  </div>
+                  <span
+                    className={`px-2 py-0.5 rounded font-extrabold text-xs border shrink-0 ${inc.status === 'Resolved'
+                      ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                      : inc.status === 'Repairing'
+                        ? 'bg-amber-100 text-amber-800 border-amber-200'
+                        : 'bg-rose-600 text-white border-rose-700'
+                      }`}
+                  >
+                    {inc.status}
+                  </span>
+                </div>
+                <div>
+                  <h4 className="text-sm font-extrabold text-slate-900">{inc.equipmentName}</h4>
+                  <p className="text-xs text-slate-500 font-mono">
+                    {inc.incidentDate} • Báo: {inc.reportedBy || '--'} • Dừng: {inc.downtimeMinutes || 0}p
+                  </p>
+                </div>
+                <p className="text-xs font-semibold text-slate-800 bg-slate-50 rounded-xl p-2.5">{inc.description}</p>
+                {inc.status === 'Resolved' && (
+                  <div className="bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-200 space-y-0.5 text-xs">
+                    <p className="text-emerald-800 font-bold">Đã khắc phục ({inc.technician} • {inc.resolvedDate})</p>
+                    <p><strong>Nguyên nhân:</strong> {inc.rootCause}</p>
+                    <p><strong>Biện pháp:</strong> {inc.repairAction}</p>
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                  {inc.status !== 'Resolved' ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResolveTechnician(defaultHungName);
+                        setResolveDowntime(inc.downtimeMinutes || 30);
+                        setShowResolveIncModal(inc);
+                      }}
+                      className="min-h-[40px] px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold rounded-xl cursor-pointer"
+                    >
+                      Nghiệm thu
+                    </button>
+                  ) : (
+                    <span className="text-xs font-bold text-emerald-700">Hoàn tất</span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteIncident(inc.id)}
+                    className="min-h-[40px] px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold cursor-pointer"
+                  >
+                    Xóa
+                  </button>
+                </div>
+              </div>
+            ))}
+            {filteredIncidents.length === 0 && (
+              <div className="bg-white rounded-2xl border-2 border-slate-200 p-8 text-center text-xs text-slate-500 italic">
+                Không có sự cố thiết bị nào trong danh sách.
+              </div>
+            )}
+          </div>
+
+          <div className="hidden md:block bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden">
             <div className="overflow-x-auto text-sm">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -2375,12 +2744,12 @@ export default function MachineryMaintenance({
       {/* MODAL 1: ADD / EDIT EQUIPMENT (ĐẦY ĐỦ TRƯỜNG BM-KTTD-02) */}
       {/* ========================================================================= */}
       {(showAddEqModal || editingEq) && (
-        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl w-full max-w-2xl shadow-2xl border border-slate-200 overflow-hidden text-xs">
-            <div className="bg-slate-900 p-4 text-white flex justify-between items-center">
-              <div className="flex items-center gap-2">
-                <Wrench className="w-5 h-5 text-amber-400" />
-                <h3 className="text-sm font-black">
+        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-2xl max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden text-xs">
+            <div className="bg-slate-900 p-4 text-white flex justify-between items-center shrink-0">
+              <div className="flex items-center gap-2 min-w-0 pr-2">
+                <Wrench className="w-5 h-5 text-amber-400 shrink-0" />
+                <h3 className="text-sm font-black truncate">
                   {editingEq
                     ? `Hiệu Chỉnh Thiết Bị / CCDC [${editingEq.id}]`
                     : 'Khai Báo Thiết Bị / CCDC Đo Lường Mới (BM-KTTD-02)'}
@@ -2392,7 +2761,7 @@ export default function MachineryMaintenance({
                   setShowAddEqModal(false);
                   setEditingEq(null);
                 }}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-300 hover:text-white cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2413,8 +2782,9 @@ export default function MachineryMaintenance({
               return (
                 <form
                   onSubmit={isEdit ? handleEditEquipmentSubmit : handleAddEquipment}
-                  className="p-5 space-y-3.5 max-h-[82vh] overflow-y-auto"
+                  className="flex flex-col flex-1 min-h-0"
                 >
+                  <div className="p-4 sm:p-5 space-y-3.5 flex-1 overflow-y-auto [&_input]:text-base sm:[&_input]:text-sm [&_select]:text-base sm:[&_select]:text-sm [&_textarea]:text-base sm:[&_textarea]:text-sm">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="sm:col-span-2 space-y-1">
                       <label className="text-[11px] text-slate-700 font-black uppercase">
@@ -2717,21 +3087,22 @@ export default function MachineryMaintenance({
                       )}
                     </div>
                   </div>
+                  </div>
 
-                  <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-200">
+                  <div className="flex justify-end gap-2.5 px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-200 bg-white shrink-0">
                     <button
                       type="button"
                       onClick={() => {
                         setShowAddEqModal(false);
                         setEditingEq(null);
                       }}
-                      className="px-4 py-2 bg-slate-100 rounded-lg text-slate-700 font-bold hover:bg-slate-200 cursor-pointer"
+                      className="min-h-[44px] sm:min-h-0 px-4 py-2 bg-slate-100 rounded-lg text-slate-700 font-bold hover:bg-slate-200 cursor-pointer"
                     >
                       Hủy
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold cursor-pointer"
+                      className="min-h-[44px] sm:min-h-0 px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold cursor-pointer"
                     >
                       {isEdit ? 'Lưu Cập Nhật' : 'Lưu Thiết Bị Mới'}
                     </button>
@@ -2747,50 +3118,52 @@ export default function MachineryMaintenance({
       {/* MODAL 1.8: SUSPEND EQUIPMENT REASON (QUYỀN IV.3 - ĐOÀN ANH HÙNG) */}
       {/* ========================================================================= */}
       {suspendTargetEq && (
-        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-rose-200 overflow-hidden text-xs">
-            <div className="bg-rose-900 p-4 text-white flex justify-between items-center">
-              <div className="flex items-center gap-2">
-                <Ban className="w-5 h-5 text-rose-300" />
-                <h3 className="text-sm font-black">Tạm Đình Chỉ Sử Dụng Thiết Bị (Quyền IV.3)</h3>
+        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-md max-h-[92dvh] flex flex-col shadow-2xl border border-rose-200 overflow-hidden text-xs">
+            <div className="bg-rose-900 p-4 text-white flex justify-between items-center shrink-0">
+              <div className="flex items-center gap-2 min-w-0 pr-2">
+                <Ban className="w-5 h-5 text-rose-300 shrink-0" />
+                <h3 className="text-sm font-black truncate">Tạm Đình Chỉ Sử Dụng Thiết Bị (Quyền IV.3)</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setSuspendTargetEq(null)}
-                className="text-rose-200 hover:text-white cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-white/10 text-rose-200 hover:text-white cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <form onSubmit={handleConfirmSuspend} className="p-5 space-y-4">
-              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-900">
-                <div className="font-black">[{suspendTargetEq.id}] {suspendTargetEq.name}</div>
-                <p className="mt-1 text-[11px] leading-relaxed">
-                  Theo mục IV.3 Bản giao nhiệm vụ BG-NV-08, khi phát hiện CCDC/thiết bị đo lường sai lệch, hỏng hóc hoặc quá hạn hiệu chuẩn phải tạm đình chỉ ngay để tránh đo sai gây lọt lỗi.
-                </p>
+            <form onSubmit={handleConfirmSuspend} className="flex flex-col flex-1 min-h-0">
+              <div className="p-4 sm:p-5 space-y-4 flex-1 overflow-y-auto [&_textarea]:text-base sm:[&_textarea]:text-sm">
+                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-900">
+                  <div className="font-black">[{suspendTargetEq.id}] {suspendTargetEq.name}</div>
+                  <p className="mt-1 text-xs leading-relaxed">
+                    Theo mục IV.3 Bản giao nhiệm vụ BG-NV-08, khi phát hiện CCDC/thiết bị đo lường sai lệch, hỏng hóc hoặc quá hạn hiệu chuẩn phải tạm đình chỉ ngay để tránh đo sai gây lọt lỗi.
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs text-slate-700 font-black uppercase">Lý Do Đình Chỉ *</label>
+                  <textarea
+                    rows={3}
+                    placeholder="Ví dụ: Lệch điểm 0 khi kiểm tra với căn mẫu Master / Quá hạn tem hiệu chuẩn..."
+                    value={suspendReasonInput}
+                    onChange={e => setSuspendReasonInput(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900"
+                    required
+                  />
+                </div>
               </div>
-              <div className="space-y-1">
-                <label className="text-[11px] text-slate-700 font-black uppercase">Lý Do Đình Chỉ *</label>
-                <textarea
-                  rows={3}
-                  placeholder="Ví dụ: Lệch điểm 0 khi kiểm tra với căn mẫu Master / Quá hạn tem hiệu chuẩn..."
-                  value={suspendReasonInput}
-                  onChange={e => setSuspendReasonInput(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900"
-                  required
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-2 border-t">
+              <div className="flex justify-end gap-2 px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t bg-white shrink-0">
                 <button
                   type="button"
                   onClick={() => setSuspendTargetEq(null)}
-                  className="px-4 py-2 bg-slate-100 rounded-lg text-slate-700 font-bold cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 px-4 py-2 bg-slate-100 rounded-lg text-slate-700 font-bold cursor-pointer"
                 >
                   Đóng
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg font-bold cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg font-bold cursor-pointer"
                 >
                   Xác Nhận Đình Chỉ
                 </button>
@@ -2804,23 +3177,24 @@ export default function MachineryMaintenance({
       {/* MODAL 2: ADD MAINTENANCE / CALIBRATION LOG */}
       {/* ========================================================================= */}
       {showAddLogModal && (
-        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden text-xs">
-            <div className="bg-slate-900 p-4 text-white flex justify-between items-center">
-              <div className="flex items-center gap-2">
-                <CheckCircle className="w-5 h-5 text-emerald-400" />
-                <h3 className="text-sm font-black">Nghiệm Thu Hiệu Chuẩn / Bảo Dưỡng Thiết Bị</h3>
+        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden text-xs">
+            <div className="bg-slate-900 p-4 text-white flex justify-between items-center shrink-0">
+              <div className="flex items-center gap-2 min-w-0 pr-2">
+                <CheckCircle className="w-5 h-5 text-emerald-400 shrink-0" />
+                <h3 className="text-sm font-black truncate">Nghiệm Thu Hiệu Chuẩn / Bảo Dưỡng Thiết Bị</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddLogModal(false)}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-300 hover:text-white cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleAddMaintenanceLog} className="p-5 space-y-3.5 max-h-[82vh] overflow-y-auto">
+            <form onSubmit={handleAddMaintenanceLog} className="flex flex-col flex-1 min-h-0">
+              <div className="p-4 sm:p-5 space-y-3.5 flex-1 overflow-y-auto [&_input]:text-base sm:[&_input]:text-sm [&_select]:text-base sm:[&_select]:text-sm [&_textarea]:text-base sm:[&_textarea]:text-sm">
               <div className="space-y-1">
                 <label className="text-[11px] text-slate-700 font-black uppercase">Chọn Thiết Bị / CCDC *</label>
                 <select
@@ -2847,9 +3221,9 @@ export default function MachineryMaintenance({
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[11px] text-slate-700 font-black uppercase">Loại Hình</label>
+                  <label className="text-xs text-slate-700 font-black uppercase">Loại Hình</label>
                   <select
                     value={newLog.type}
                     onChange={e => setNewLog({ ...newLog, type: e.target.value as MaintenanceLog['type'] })}
@@ -2884,7 +3258,7 @@ export default function MachineryMaintenance({
               </div>
 
               {newLog.type === 'Hiệu chuẩn' && (
-                <div className="grid grid-cols-2 gap-3 p-3 bg-cyan-50/70 border border-cyan-200 rounded-xl">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-cyan-50/70 border border-cyan-200 rounded-xl">
                   <div className="space-y-1">
                     <label className="text-[11px] text-cyan-900 font-black uppercase">
                       Số Chứng Chỉ / Mã Tem HC
@@ -2951,18 +3325,19 @@ export default function MachineryMaintenance({
                   required
                 />
               </div>
+              </div>
 
-              <div className="flex justify-end gap-2.5 pt-3 border-t">
+              <div className="flex justify-end gap-2.5 px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t bg-white shrink-0">
                 <button
                   type="button"
                   onClick={() => setShowAddLogModal(false)}
-                  className="px-4 py-2 bg-slate-100 rounded-lg text-slate-700 font-bold cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 px-4 py-2 bg-slate-100 rounded-lg text-slate-700 font-bold cursor-pointer"
                 >
                   Đóng
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-bold cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 px-5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-bold cursor-pointer"
                 >
                   Lưu Biên Bản Nghiệm Thu
                 </button>
@@ -2976,12 +3351,12 @@ export default function MachineryMaintenance({
       {/* MODAL 2.5: CREATE / EDIT FABRICATION & REPAIR JOB (NV-KTTĐ-05) */}
       {/* ========================================================================= */}
       {showFabModal && (
-        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl w-full max-w-xl shadow-2xl border border-slate-200 overflow-hidden text-xs">
-            <div className="bg-violet-950 p-4 text-white flex justify-between items-center">
-              <div className="flex items-center gap-2">
-                <Hammer className="w-5 h-5 text-violet-300" />
-                <h3 className="text-sm font-black">
+        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-xl max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden text-xs">
+            <div className="bg-violet-950 p-4 text-white flex justify-between items-center shrink-0">
+              <div className="flex items-center gap-2 min-w-0 pr-2">
+                <Hammer className="w-5 h-5 text-violet-300 shrink-0" />
+                <h3 className="text-sm font-black truncate">
                   {editingFabJob
                     ? `Cập Nhật Phiếu [${editingFabJob.id}]`
                     : 'Phiếu Gia Công Đồ Gá, Linh Kiện Mẫu & Sửa Chữa Chuyên Sâu (NV-KTTĐ-05)'}
@@ -2993,13 +3368,14 @@ export default function MachineryMaintenance({
                   setShowFabModal(false);
                   setEditingFabJob(null);
                 }}
-                className="text-violet-300 hover:text-white cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-white/10 text-violet-300 hover:text-white cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveFabJob} className="p-5 space-y-3.5 max-h-[82vh] overflow-y-auto">
+            <form onSubmit={handleSaveFabJob} className="flex flex-col flex-1 min-h-0">
+              <div className="p-4 sm:p-5 space-y-3.5 flex-1 overflow-y-auto [&_input]:text-base sm:[&_input]:text-sm [&_select]:text-base sm:[&_select]:text-sm [&_textarea]:text-base sm:[&_textarea]:text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-[11px] text-slate-700 font-black uppercase">Loại Công Việc</label>
@@ -3215,21 +3591,22 @@ export default function MachineryMaintenance({
                   )}
                 </div>
               </div>
+              </div>
 
-              <div className="flex justify-end gap-2.5 pt-3 border-t">
+              <div className="flex justify-end gap-2.5 px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t bg-white shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     setShowFabModal(false);
                     setEditingFabJob(null);
                   }}
-                  className="px-4 py-2 bg-slate-100 rounded-lg text-slate-700 font-bold cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 px-4 py-2 bg-slate-100 rounded-lg text-slate-700 font-bold cursor-pointer"
                 >
                   Đóng
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg font-bold cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 px-5 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg font-bold cursor-pointer"
                 >
                   {editingFabJob ? 'Lưu Cập Nhật' : 'Lưu Phiếu Kỹ Thuật'}
                 </button>
@@ -3243,25 +3620,26 @@ export default function MachineryMaintenance({
       {/* MODAL 3: ADD INCIDENT */}
       {/* ========================================================================= */}
       {showAddIncModal && (
-        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden text-xs">
-            <div className="bg-rose-950 p-4 text-white flex justify-between items-center">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-rose-400" />
-                <h3 className="text-sm font-black">Báo Cáo Sự Cố Hỏng Hóc Thiết Bị</h3>
+        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden text-xs">
+            <div className="bg-rose-950 p-4 text-white flex justify-between items-center shrink-0">
+              <div className="flex items-center gap-2 min-w-0 pr-2">
+                <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0" />
+                <h3 className="text-sm font-black truncate">Báo Cáo Sự Cố Hỏng Hóc Thiết Bị</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddIncModal(false)}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-300 hover:text-white cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleAddIncident} className="p-5 space-y-3.5">
+            <form onSubmit={handleAddIncident} className="flex flex-col flex-1 min-h-0">
+              <div className="p-4 sm:p-5 space-y-3.5 flex-1 overflow-y-auto [&_input]:text-base sm:[&_input]:text-sm [&_select]:text-base sm:[&_select]:text-sm [&_textarea]:text-base sm:[&_textarea]:text-sm">
               <div className="space-y-1">
-                <label className="text-[11px] text-slate-700 font-black uppercase">Chọn Thiết Bị Gặp Sự Cố *</label>
+                <label className="text-xs text-slate-700 font-black uppercase">Chọn Thiết Bị Gặp Sự Cố *</label>
                 <select
                   value={newInc.equipmentId}
                   onChange={e => setNewInc({ ...newInc, equipmentId: e.target.value })}
@@ -3277,9 +3655,9 @@ export default function MachineryMaintenance({
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[11px] text-slate-700 font-black uppercase">Mức Độ</label>
+                  <label className="text-xs text-slate-700 font-black uppercase">Mức Độ</label>
                   <select
                     value={newInc.severity}
                     onChange={e =>
@@ -3294,7 +3672,7 @@ export default function MachineryMaintenance({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[11px] text-slate-700 font-black uppercase">Người Phát Hiện</label>
+                  <label className="text-xs text-slate-700 font-black uppercase">Người Phát Hiện</label>
                   <input
                     type="text"
                     value={newInc.reportedBy || ''}
@@ -3306,7 +3684,7 @@ export default function MachineryMaintenance({
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] text-slate-700 font-black uppercase">Chi Tiết Hiện Tượng Lỗi *</label>
+                <label className="text-xs text-slate-700 font-black uppercase">Chi Tiết Hiện Tượng Lỗi *</label>
                 <textarea
                   rows={3}
                   placeholder="Mô tả hiện tượng sai số, mất nguồn, rò khí nén..."
@@ -3316,18 +3694,19 @@ export default function MachineryMaintenance({
                   required
                 />
               </div>
+              </div>
 
-              <div className="flex justify-end gap-2.5 pt-3 border-t">
+              <div className="flex justify-end gap-2.5 px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t bg-white shrink-0">
                 <button
                   type="button"
                   onClick={() => setShowAddIncModal(false)}
-                  className="px-4 py-2 bg-slate-100 rounded-lg text-slate-700 font-bold cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 px-4 py-2 bg-slate-100 rounded-lg text-slate-700 font-bold cursor-pointer"
                 >
                   Đóng
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg font-bold cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg font-bold cursor-pointer"
                 >
                   Khai Báo Sự Cố
                 </button>
@@ -3341,24 +3720,25 @@ export default function MachineryMaintenance({
       {/* MODAL 4: RESOLVE INCIDENT */}
       {/* ========================================================================= */}
       {showResolveIncModal && (
-        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden text-xs">
-            <div className="bg-emerald-950 p-4 text-white flex justify-between items-center">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-emerald-400" />
-                <h3 className="text-sm font-black">Nghiệm Thu Khắc Phục Sự Cố</h3>
+        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden text-xs">
+            <div className="bg-emerald-950 p-4 text-white flex justify-between items-center shrink-0">
+              <div className="flex items-center gap-2 min-w-0 pr-2">
+                <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
+                <h3 className="text-sm font-black truncate">Nghiệm Thu Khắc Phục Sự Cố</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowResolveIncModal(null)}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-300 hover:text-white cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleResolveIncidentSubmit} className="p-5 space-y-3.5">
-              <div className="p-3 bg-slate-50 rounded-lg border flex justify-between">
+            <form onSubmit={handleResolveIncidentSubmit} className="flex flex-col flex-1 min-h-0">
+              <div className="p-4 sm:p-5 space-y-3.5 flex-1 overflow-y-auto [&_input]:text-base sm:[&_input]:text-sm [&_select]:text-base sm:[&_select]:text-sm [&_textarea]:text-base sm:[&_textarea]:text-sm">
+              <div className="p-3 bg-slate-50 rounded-lg border flex flex-wrap justify-between gap-2">
                 <span>
                   Sự cố: <strong className="font-mono text-indigo-700">{showResolveIncModal.id}</strong>
                 </span>
@@ -3367,9 +3747,9 @@ export default function MachineryMaintenance({
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[11px] text-slate-700 font-black uppercase">Người Sửa Chữa</label>
+                  <label className="text-xs text-slate-700 font-black uppercase">Người Sửa Chữa</label>
                   <select
                     value={resolveTechnician}
                     onChange={e => setResolveTechnician(e.target.value)}
@@ -3386,9 +3766,10 @@ export default function MachineryMaintenance({
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] text-slate-700 font-black uppercase">Dừng Máy (Phút)</label>
+                  <label className="text-xs text-slate-700 font-black uppercase">Dừng Máy (Phút)</label>
                   <input
                     type="number"
+                    inputMode="numeric"
                     value={resolveDowntime}
                     onChange={e => setResolveDowntime(Number(e.target.value))}
                     className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-slate-900"
@@ -3398,7 +3779,7 @@ export default function MachineryMaintenance({
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] text-slate-700 font-black uppercase">Nguyên Nhân Gốc Rễ *</label>
+                <label className="text-xs text-slate-700 font-black uppercase">Nguyên Nhân Gốc Rễ *</label>
                 <input
                   type="text"
                   placeholder="Nguyên nhân kỹ thuật gây hỏng..."
@@ -3410,7 +3791,7 @@ export default function MachineryMaintenance({
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] text-slate-700 font-black uppercase">Biện Pháp Khắc Phục *</label>
+                <label className="text-xs text-slate-700 font-black uppercase">Biện Pháp Khắc Phục *</label>
                 <textarea
                   rows={3}
                   placeholder="Mô tả thao tác sửa chữa, hiệu chuẩn lại..."
@@ -3420,18 +3801,19 @@ export default function MachineryMaintenance({
                   required
                 />
               </div>
+              </div>
 
-              <div className="flex justify-end gap-2.5 pt-3 border-t">
+              <div className="flex justify-end gap-2.5 px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t bg-white shrink-0">
                 <button
                   type="button"
                   onClick={() => setShowResolveIncModal(null)}
-                  className="px-4 py-2 bg-slate-100 rounded-lg text-slate-700 font-bold cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 px-4 py-2 bg-slate-100 rounded-lg text-slate-700 font-bold cursor-pointer"
                 >
                   Đóng
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-bold cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 px-5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-bold cursor-pointer"
                 >
                   Hoàn Tất Phục Hồi
                 </button>

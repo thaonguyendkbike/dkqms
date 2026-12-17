@@ -99,7 +99,8 @@ import {
   HardDrive,
   Cloud,
   Copy,
-  LogIn
+  LogIn,
+  Camera
 } from 'lucide-react';
 import {
   INITIAL_TASKS,
@@ -148,6 +149,7 @@ import {
   DetailedQCTask
 } from './weeklyReportsData';
 import QualityInspectionRecords from './components/QualityInspectionRecords';
+import { CameraCaptureModal } from './components/CameraCaptureModal';
 import KPIDashboard, { DEFAULT_DETAILED_KPIS } from './components/KPIDashboard';
 import MachineryMaintenance from './components/MachineryMaintenance';
 import QMSWorkflowTab from './components/QMSWorkflowTab';
@@ -1255,9 +1257,9 @@ const DashboardModelDefectTracker = memo(function DashboardModelDefectTracker({
           {currentTreatment || <span className="text-slate-400 font-normal text-[10px] not-italic">Chưa nhập phương án...</span>}
         </td>
         <td className="p-2.5">
-          <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider ${currentStatus === 'Đã xử lý' ? 'bg-emerald-50 text-emerald-700 border border-emerald-150' :
-            currentStatus === 'Cần theo dõi' ? 'bg-amber-50 text-amber-700 border border-amber-150' :
-              'bg-slate-150 text-slate-600 border border-slate-200'
+          <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider ${currentStatus === 'Đã xử lý' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+            currentStatus === 'Cần theo dõi' ? 'bg-amber-50 text-amber-700 border border-amber-200' :
+              'bg-slate-100 text-slate-600 border border-slate-200'
             }`}>
             {currentStatus}
           </span>
@@ -1329,9 +1331,9 @@ const DashboardModelDefectTracker = memo(function DashboardModelDefectTracker({
           {currentTreatment || <span className="text-slate-400 font-normal text-[10px] not-italic">Chưa nhập phương án...</span>}
         </td>
         <td className="p-2.5">
-          <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider ${initialStatus === 'Đã xử lý' ? 'bg-emerald-50 text-emerald-700 border border-emerald-150' :
-            initialStatus === 'Cần theo dõi' ? 'bg-amber-50 text-amber-700 border border-amber-150' :
-              'bg-slate-150 text-slate-600 border border-slate-200'
+          <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider ${initialStatus === 'Đã xử lý' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+            initialStatus === 'Cần theo dõi' ? 'bg-amber-50 text-amber-700 border border-amber-200' :
+              'bg-slate-100 text-slate-600 border border-slate-200'
             }`}>
             {initialStatus}
           </span>
@@ -1719,7 +1721,202 @@ const DashboardModelDefectTracker = memo(function DashboardModelDefectTracker({
           })}
         </div>
       </div>
-      <div className="overflow-x-auto">
+      {/* Mobile Stacked Cards (<768px) */}
+      <div className="md:hidden divide-y divide-slate-200">
+        {filteredModelSummaries.length === 0 ? (
+          <div className="text-center text-slate-400 italic py-6 px-4 text-sm">
+            {statusFilter === 'ALL'
+              ? 'Không có dòng xe nào phát sinh lỗi trong quá trình lắp ráp OQC cần theo dõi.'
+              : `Không có dòng xe nào có lỗi ở trạng thái "${statusFilter}".`}
+          </div>
+        ) : (
+          filteredModelSummaries.map(item => {
+            const isExpanded = expandedModel === item.name;
+            return (
+              <div key={item.id} className="p-3 bg-white space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => setExpandedModel(isExpanded ? null : item.name)}
+                  className="w-full text-left flex items-center justify-between gap-2 min-h-[44px] cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <div className="font-extrabold text-slate-900 text-sm flex items-center gap-1.5 truncate">
+                      <span>{item.name}</span>
+                      <span className="text-xs text-indigo-600">{isExpanded ? '▼' : '▶'}</span>
+                    </div>
+                    <div className="text-xs text-slate-500 mt-0.5">
+                      Lắp ráp: <strong className="font-mono text-slate-800">{item.assemblyQty.toLocaleString('vi-VN')}</strong> xe
+                    </div>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <span className="inline-block px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-extrabold text-xs">
+                      {item.totalErrors} lỗi
+                    </span>
+                  </div>
+                </button>
+
+                <div className="grid grid-cols-3 gap-1.5 text-center text-xs">
+                  <div className="bg-indigo-50/70 border border-indigo-100 rounded-lg py-1.5 px-2">
+                    <div className="text-[11px] text-indigo-600 font-bold">PQC</div>
+                    <div className="font-mono font-extrabold text-indigo-800">{item.pqcRecords.length}</div>
+                  </div>
+                  <div className="bg-blue-50/70 border border-blue-100 rounded-lg py-1.5 px-2">
+                    <div className="text-[11px] text-blue-600 font-bold">OQC</div>
+                    <div className="font-mono font-extrabold text-blue-800">{item.oqcDefects.length}</div>
+                  </div>
+                  <div className="bg-orange-50/70 border border-orange-100 rounded-lg py-1.5 px-2">
+                    <div className="text-[11px] text-orange-600 font-bold">Thị trường</div>
+                    <div className="font-mono font-extrabold text-orange-800">{item.marketDefects.length}</div>
+                  </div>
+                </div>
+
+                {isExpanded && (
+                  <div className="pt-2 space-y-2 border-t border-slate-100">
+                    {item.totalErrors === 0 ? (
+                      <p className="text-center text-slate-400 italic py-3 text-xs">Chưa ghi nhận lỗi nào cho dòng xe này.</p>
+                    ) : (
+                      <>
+                        {item.pqcRecords.map((r) => (
+                          <div key={`m_pqc_${r.id}`} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-[11px]">PQC</span>
+                              <span className="font-mono text-slate-500 text-[11px] truncate">{r.id || r.lotNo || '-'}</span>
+                            </div>
+                            <p className="font-bold text-slate-800">{r.defectDescription || 'Lỗi quá trình PQC'}</p>
+                            {r.correctiveAction && <p className="text-slate-600 italic">Xử lý: {r.correctiveAction}</p>}
+                            <div className="flex gap-2 pt-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActiveTab('quality_inspection_records');
+                                  setQcMainSubTab('pqc');
+                                  setPqcSearch(r.id || r.defectDescription || item.name);
+                                }}
+                                className="flex-1 min-h-[40px] rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-xs cursor-pointer"
+                              >
+                                Xem hồ sơ
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setEditingModelIssue({
+                                    id: r.id,
+                                    type: 'PQC',
+                                    modelName: item.name,
+                                    description: r.defectDescription || '',
+                                    treatment: r.correctiveAction || '',
+                                    status: r.status === 'Đạt' ? 'Đã xử lý' : 'Cần theo dõi',
+                                    originalRecord: r
+                                  })
+                                }
+                                className="flex-1 min-h-[40px] rounded-lg bg-indigo-600 text-white font-bold text-xs cursor-pointer"
+                              >
+                                Sửa phương án
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+
+                        {item.top3Oqc.map((group, gIdx) => {
+                          const currentTreatment = group.records.find(rec => rec.treatment)?.treatment || '';
+                          const groupStatus = group.records.every(rec => rec.status === 'Đạt')
+                            ? 'Đã xử lý'
+                            : group.records.every(rec => rec.status === 'Chưa kiểm tra')
+                              ? 'Chưa xử lý'
+                              : 'Cần theo dõi';
+                          return (
+                            <div key={`m_oqc_${gIdx}_${group.defectDetail}`} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[11px]">OQC ({group.records.length} lần)</span>
+                                <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-[11px]">{groupStatus}</span>
+                              </div>
+                              <p className="font-bold text-slate-800">{group.defectDetail}</p>
+                              {currentTreatment && <p className="text-slate-600 italic">Xử lý: {currentTreatment}</p>}
+                              <div className="flex gap-2 pt-1">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setActiveTab('quality_inspection_records');
+                                    setQcMainSubTab('oqc');
+                                    setOqcSearch(group.defectDetail);
+                                  }}
+                                  className="flex-1 min-h-[40px] rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-xs cursor-pointer"
+                                >
+                                  Xem OQC
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setEditingModelIssue({
+                                      id: `OQC_GROUP_${item.name}_${group.defectDetail}`,
+                                      type: 'OQC',
+                                      modelName: item.name,
+                                      description: group.defectDetail,
+                                      treatment: currentTreatment,
+                                      status: groupStatus,
+                                      originalRecord: group.records
+                                    })
+                                  }
+                                  className="flex-1 min-h-[40px] rounded-lg bg-indigo-600 text-white font-bold text-xs cursor-pointer"
+                                >
+                                  Sửa phương án
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+
+                        {item.marketDefects.map((r) => (
+                          <div key={`m_def_${r.id}`} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="px-2 py-0.5 rounded bg-orange-100 text-orange-800 font-bold text-[11px]">Thị trường</span>
+                              <span className="font-mono text-slate-500 text-[11px]">{r.id}</span>
+                            </div>
+                            <p className="font-bold text-slate-800">{r.description || 'Lỗi phản ánh thị trường'}</p>
+                            {(r.correctiveAction || r.correction) && <p className="text-slate-600 italic">Xử lý: {r.correctiveAction || r.correction}</p>}
+                            <div className="flex gap-2 pt-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActiveTab('defects');
+                                  setMarketDefectsSearch(r.id || r.description || item.name);
+                                }}
+                                className="flex-1 min-h-[40px] rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-xs cursor-pointer"
+                              >
+                                Xem phản ánh
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setEditingModelIssue({
+                                    id: r.id,
+                                    type: 'MarketDefect',
+                                    modelName: item.name,
+                                    description: r.description || '',
+                                    treatment: r.correctiveAction || r.correction || '',
+                                    status: r.status === 'Đã xử lý' ? 'Đã xử lý' : r.status === 'Đang xử lý' ? 'Cần theo dõi' : 'Chưa xử lý',
+                                    originalRecord: r
+                                  })
+                                }
+                                className="flex-1 min-h-[40px] rounded-lg bg-indigo-600 text-white font-bold text-xs cursor-pointer"
+                              >
+                                Sửa phương án
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Table (>=768px) */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left font-sans text-xs">
           <thead className="text-[10px] font-bold text-slate-400 uppercase bg-slate-50/50 border-b">
             <tr>
@@ -2004,7 +2201,26 @@ export function App() {
     let isCurrentlyPulling = false;
     let currentDist = 0;
 
+    const isInsideModalOrNestedScroll = (target: EventTarget | null): boolean => {
+      if (!(target instanceof Element)) return false;
+      if (target.closest('[role="dialog"], .fixed, #sidebar_nav')) return true;
+      let node: Element | null = target;
+      while (node && node !== workspace) {
+        const style = window.getComputedStyle(node);
+        const overflowY = style.overflowY;
+        if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight && node.scrollTop > 0) {
+          return true;
+        }
+        node = node.parentElement;
+      }
+      return false;
+    };
+
     const handleTouchStart = (e: TouchEvent) => {
+      if (isInsideModalOrNestedScroll(e.target)) {
+        isAtTop = false;
+        return;
+      }
       if (workspace.scrollTop <= 0) {
         startY = e.touches[0].clientY;
         isAtTop = true;
@@ -2017,10 +2233,14 @@ export function App() {
 
     const handleTouchMove = (e: TouchEvent) => {
       if (!isAtTop) return;
+      if (isInsideModalOrNestedScroll(e.target)) {
+        isAtTop = false;
+        return;
+      }
       const currentY = e.touches[0].clientY;
       const diffY = currentY - startY;
 
-      if (diffY > 0) {
+      if (diffY > 8) {
         if (e.cancelable) {
           e.preventDefault();
         }
@@ -2062,7 +2282,7 @@ export function App() {
       workspace.removeEventListener('touchmove', handleTouchMove);
       workspace.removeEventListener('touchend', handleTouchEnd);
     };
-  }, []);
+  }, [firebaseUser]);
 
   const [lastSyncErrorMsg, setLastSyncErrorMsg] = useState('');
   const isFirebaseQuotaExceeded = useRef(false);
@@ -5943,7 +6163,19 @@ export function App() {
   const [capas, setCapas] = useState<CAPA[]>(() => getSavedState('dk_capas', INITIAL_CAPAS));
 
   // CAPA Linkage Module Control States
-  const [capaViewMode, setCapaViewMode] = useState<'cards' | 'table'>('table');
+  const [capaViewMode, setCapaViewMode] = useState<'cards' | 'table'>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 768 ? 'cards' : 'table'
+  );
+  const [showCapaFilter, setShowCapaFilter] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
+  const [showMasterAddForm, setShowMasterAddForm] = useState<boolean>(false);
+  const [appCameraConfig, setAppCameraConfig] = useState<{
+    title: string;
+    multiple: boolean;
+    onFiles: (files: File[]) => Promise<void>;
+  } | null>(null);
+  const [appCameraSaving, setAppCameraSaving] = useState(false);
   const [capaSearch, setCapaSearch] = useState('');
   const [capaStatusFilter, setCapaStatusFilter] = useState('Tất cả');
   const [capaSupplierFilter, setCapaSupplierFilter] = useState('Tất cả');
@@ -14712,7 +14944,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     alert(`Lỗi đăng nhập Google: ${error.message || error}\n\nVui lòng thử lại hoặc chọn hình thức ĐĂNG NHẬP REDIRECT.`);
                   }
                 }}
-                className="flex items-center justify-center gap-2 py-3 px-4 bg-indigo-600 hover:bg-indigo-550 text-white rounded-xl font-bold font-sans shadow-lg shadow-indigo-600/25 cursor-pointer active:scale-98 transition duration-150 text-[11px]"
+                className="flex items-center justify-center gap-2 py-3 px-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold font-sans shadow-lg shadow-indigo-600/25 cursor-pointer active:scale-98 transition duration-150 text-[11px]"
                 id="btn_sign_in_google_2"
               >
                 <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
@@ -14730,7 +14962,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     alert(`Lỗi khởi tạo đăng nhập Redirect: ${error.message || error}`);
                   }
                 }}
-                className="flex items-center justify-center gap-2 py-3 px-4 bg-slate-800 hover:bg-slate-705 text-white border border-slate-700 rounded-xl font-bold font-sans shadow-md cursor-pointer active:scale-98 transition duration-150 text-[11px]"
+                className="flex items-center justify-center gap-2 py-3 px-4 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl font-bold font-sans shadow-md cursor-pointer active:scale-98 transition duration-150 text-[11px]"
                 id="btn_sign_in_google_redirect_2"
               >
                 <span className="text-sm">🔄</span>
@@ -14803,7 +15035,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
           <div className="absolute top-0 left-0 w-32 h-32 bg-red-500/5 rounded-full blur-3xl -ml-10 -mt-10"></div>
 
           <div className="text-center space-y-3 relative z-10">
-            <div className="mx-auto w-16 h-16 bg-red-650/10 text-rose-500 border border-red-500/20 rounded-2xl flex items-center justify-center shadow-lg shadow-red-500/5">
+            <div className="mx-auto w-16 h-16 bg-red-600/10 text-rose-500 border border-red-500/20 rounded-2xl flex items-center justify-center shadow-lg shadow-red-500/5">
               <AlertOctagon className="w-10 h-10 animate-bounce text-rose-500" />
             </div>
 
@@ -14820,10 +15052,10 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
           <div className="border-t border-slate-800 pt-5 space-y-4 relative z-10">
             <div className="bg-rose-950/20 rounded-2xl p-4 border border-rose-900/30 space-y-2">
               <p className="text-xs font-bold text-slate-200">Xác thực: {firebaseUser.displayName || 'Google User'}</p>
-              <p className="text-[11px] text-slate-450 leading-normal">
+              <p className="text-[11px] text-slate-500 leading-normal">
                 Tài khoản Google của anh: <strong className="text-rose-400 font-mono">{firebaseUser.email}</strong> chưa nằm trong danh sách phê duyệt nội bộ của ứng dụng QMS DKBike.
               </p>
-              <p className="text-[11px] text-slate-450 leading-normal">
+              <p className="text-[11px] text-slate-500 leading-normal">
                 Vì đây là công cụ chỉ hiển thị và xử lý dữ liệu kiểm thử chất lượng nội bộ, tất cả khách ngoài danh sách không thể truy cập tài liệu.
               </p>
             </div>
@@ -14893,7 +15125,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
           <div className="bg-slate-950/40 rounded-2xl p-4 border border-slate-800/60 relative z-10 space-y-2">
             <span className="text-[10px] font-black tracking-wide text-slate-400 block uppercase">Thủ tục phê duyệt / Liên hệ:</span>
-            <p className="text-[11px] text-slate-350 leading-relaxed">
+            <p className="text-[11px] text-slate-300 leading-relaxed">
               Vui lòng liên hệ trực tiếp đến <strong>anh Nguyễn Xuân Thao</strong> (Trưởng phòng QLCL) để hoàn thành thủ tục đăng ký hòm thư điện tử của anh vào danh sách nội bộ.
             </p>
           </div>
@@ -14979,12 +15211,32 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
     );
   }
 
+  const mobileActiveTabTitle = (() => {
+    if (activeTab === 'dashboard' || activeTab === 'weekly_reports' || activeTab === 'monthly_reports' || activeTab === 'gmail') return 'Báo cáo';
+    if (activeTab === 'kpi_dashboard') return 'Chỉ tiêu & KPI';
+    if (activeTab === 'tasks') return 'Hồ sơ CAPA';
+    if (activeTab === 'daily_logs') return 'Báo cáo ngày';
+    if (activeTab === 'quality_planning') return 'Lập kế hoạch CL';
+    if (activeTab === 'quality_inspection_records') return 'IQC - PQC - OQC';
+    if (activeTab === 'suppliers') return 'Nhà cung cấp';
+    if (activeTab === 'ptsp') return 'PTSP';
+    if (activeTab === 'defects') return 'Phản ánh KH';
+    if (activeTab === 'ecos') return 'ECO / Cải tiến';
+    if (activeTab === 'machinery_maintenance') return 'Thiết bị';
+    if (activeTab === 'copq') return 'Chi phí COPQ';
+    if (activeTab === 'master_lists') return 'Danh mục gốc';
+    if (activeTab === 'qms_workflow') return 'Quy trình QMS';
+    if (activeTab === 'parts_bom') return 'Linh kiện /lk';
+    if (activeTab === 'qms_forms') return 'Biểu mẫu /bm';
+    return 'DKBike QMS';
+  })();
+
   return (
-    <div className="bg-slate-50 flex flex-col h-screen w-full font-sans text-slate-900 overflow-hidden" id="app_root">
+    <div className="bg-slate-50 flex flex-col h-[100dvh] w-full font-sans text-slate-900 overflow-hidden" id="app_root">
 
       {/* Premium custom Toast notifications */}
       {toastMessage && (
-        <div className={`fixed bottom-5 right-5 z-[9999] p-4 rounded-xl shadow-2xl border flex items-center gap-3 animate-slide-in max-w-sm md:max-w-md ${toastType === 'error'
+        <div className={`fixed bottom-20 md:bottom-5 left-3 right-3 sm:left-auto sm:right-5 z-[9999] p-3.5 md:p-4 rounded-xl shadow-2xl border flex items-center gap-3 animate-slide-in sm:max-w-sm md:max-w-md ${toastType === 'error'
           ? 'bg-rose-50 border-rose-200 text-rose-900'
           : toastType === 'info'
             ? 'bg-blue-50 border-blue-200 text-blue-900'
@@ -15018,28 +15270,121 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
       )}
 
       {/* Header Section from Professional Polish */}
-      <header className="min-h-16 md:h-16 bg-white border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between px-3 md:px-6 py-2.5 md:py-0 shrink-0 shadow-sm z-10 gap-2 md:gap-4 animate-in fade-in slide-in-from-top-1 duration-300" id="app_header">
-        <div className="flex items-center gap-2.5 md:gap-4 w-full md:w-auto">
+      <header className="h-14 md:h-16 bg-white border-b border-slate-200 flex items-center justify-between px-2.5 md:px-6 shrink-0 shadow-sm z-20 gap-2 md:gap-4 animate-in fade-in slide-in-from-top-1 duration-300" id="app_header">
+        {/* Compact 1-Row Mobile Topbar (<768px) */}
+        <div className="flex md:hidden items-center justify-between gap-2 w-full min-w-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => setShowSidebar(!showSidebar)}
+              className="min-w-[44px] min-h-[44px] bg-slate-50 active:bg-indigo-50 text-slate-700 border border-slate-200 rounded-xl transition cursor-pointer flex items-center justify-center shrink-0"
+              title={showSidebar ? "Ẩn chức năng điều hành" : "Hiện chức năng điều hành"}
+              aria-label="Mở menu điều hành"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <div className="w-8 h-8 bg-indigo-700 rounded-lg flex items-center justify-center text-white font-bold italic shadow-inner shrink-0 text-sm">
+              DK
+            </div>
+            <div className="flex flex-col min-w-0">
+              <span className="text-sm font-extrabold text-slate-900 leading-tight truncate">
+                {mobileActiveTabTitle}
+              </span>
+              {(() => {
+                const dirtyModuleCount = getDirtyModuleCountFast();
+                const dotColor = !firebaseUser
+                  ? 'bg-slate-400'
+                  : syncStatus === 'syncing'
+                    ? 'bg-blue-500 animate-ping'
+                    : syncStatus === 'error'
+                      ? 'bg-rose-500 animate-pulse'
+                      : dirtyModuleCount > 0
+                        ? 'bg-amber-500 animate-pulse'
+                        : 'bg-emerald-500';
+                const statusLabel = !firebaseUser
+                  ? 'Cục bộ'
+                  : syncStatus === 'syncing'
+                    ? 'Đang đồng bộ...'
+                    : syncStatus === 'error'
+                      ? 'Lỗi đồng bộ'
+                      : dirtyModuleCount > 0
+                        ? `Chờ đồng bộ (${dirtyModuleCount})`
+                        : `Đã đồng bộ${lastSyncedTime ? ` ${lastSyncedTime}` : ''}`;
+                return (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!firebaseUser || dirtyModuleCount > 0) handleManualSyncRetry();
+                      setShowSyncErrorModal(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 text-left truncate cursor-pointer"
+                    title="Quản lý đồng bộ Cloud Firestore"
+                  >
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${dotColor}`} />
+                    <span className="truncate">{statusLabel}</span>
+                  </button>
+                );
+              })()}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            {redAlertDefects.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowRedAlertModal(true)}
+                className="relative min-w-[40px] min-h-[40px] px-2 bg-red-50 active:bg-red-100 border border-red-200 rounded-xl text-red-600 flex items-center justify-center gap-1 cursor-pointer shrink-0"
+                title={`${redAlertDefects.length} Cảnh báo nguy hiểm thị trường`}
+              >
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span className="text-xs font-black">{redAlertDefects.length}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setTempUserName(currentUser.name);
+                setTempUserEmail(currentUser.email);
+                setEnteredPin('');
+                setShowIdentityModal(true);
+              }}
+              className={`min-h-[40px] px-2.5 py-1 rounded-xl border flex items-center gap-1.5 cursor-pointer shrink-0 ${isUserAuthorized()
+                ? 'bg-emerald-50/80 border-emerald-200 text-slate-800'
+                : 'bg-amber-50/80 border-amber-200 text-slate-800'
+                }`}
+              title="Tài khoản & Phân quyền"
+            >
+              <span className="w-6 h-6 rounded-full bg-white border border-slate-200 flex items-center justify-center text-[11px] font-extrabold text-indigo-700 uppercase shrink-0">
+                {(getLastName(currentUser.name) || currentUser.name || 'DK').slice(0, 1)}
+              </span>
+              <span className="text-xs font-extrabold max-w-[68px] truncate">
+                {getLastName(currentUser.name)}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Full Desktop Topbar (>=768px — 100% preserved) */}
+        <div className="hidden md:flex items-center gap-4 w-auto">
           <button
             onClick={() => setShowSidebar(!showSidebar)}
-            className="p-1.5 md:p-2 bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 border border-slate-200 rounded-lg transition shadow-xs cursor-pointer flex items-center justify-center shrink-0"
+            className="p-2 bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 border border-slate-200 rounded-lg transition shadow-xs cursor-pointer flex items-center justify-center shrink-0"
             title={showSidebar ? "Ẩn chức năng điều hành" : "Hiện chức năng điều hành"}
             id="toggle_sidebar_btn"
           >
-            <Menu className="w-4 h-4 md:w-5 md:h-5" />
+            <Menu className="w-5 h-5" />
           </button>
-          <div className="w-8 h-8 md:w-10 md:h-10 bg-indigo-700 rounded-lg flex items-center justify-center text-white font-bold italic shadow-inner shrink-0 text-sm md:text-base">
+          <div className="w-10 h-10 bg-indigo-700 rounded-lg flex items-center justify-center text-white font-bold italic shadow-inner shrink-0 text-base">
             DK
           </div>
           <div className="flex flex-col min-w-0">
-            <h1 className="text-sm sm:text-base md:text-lg font-bold text-indigo-700 leading-tight truncate">
-              <span className="md:inline hidden">[AI] DKBike Quality Management System</span>
-              <span className="inline md:hidden">DKBike QMS</span>
+            <h1 className="text-lg font-bold text-indigo-700 leading-tight truncate">
+              [AI] DKBike Quality Management System
             </h1>
-            <div className="flex flex-wrap items-center gap-1.5 md:gap-2 mt-0.5 md:mt-1">
-              <span className="text-[9px] md:text-xs text-slate-500 font-bold tracking-wide uppercase leading-none">
-                <span className="md:inline hidden">[Ai] Hệ Thống quản lý chất lượng DKBike</span>
-                <span className="inline md:hidden">Hệ Thống Chất Lượng</span>
+            <div className="flex flex-wrap items-center gap-2 mt-1">
+              <span className="text-xs text-slate-500 font-bold tracking-wide uppercase leading-none">
+                [Ai] Hệ Thống quản lý chất lượng DKBike
               </span>
               {(() => {
                 const dirtyModuleCount = getDirtyModuleCountFast();
@@ -15051,7 +15396,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         handleManualSyncRetry();
                         setShowSyncErrorModal(true);
                       }}
-                      className="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-md px-2 py-0.5 font-bold text-[8px] md:text-[9px] flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-all shadow-2xs"
+                      className="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-md px-2 py-0.5 font-bold text-[9px] flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-all shadow-2xs"
                       title="Dữ liệu đang được bảo vệ an toàn trên bộ nhớ thiết bị. Bấm để quản lý đồng bộ hoặc đăng nhập Google."
                     >
                       <HardDrive className="w-3 h-3 text-indigo-600" />
@@ -15064,7 +15409,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   return (
                     <button
                       onClick={() => setShowSyncErrorModal(true)}
-                      className="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-300 rounded-md px-2 py-0.5 font-bold text-[8px] md:text-[9px] flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-all shadow-2xs animate-pulse"
+                      className="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-300 rounded-md px-2 py-0.5 font-bold text-[9px] flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-all shadow-2xs animate-pulse"
                       title="Đang tải và đồng bộ các thay đổi lên máy chủ Cloud Firestore..."
                     >
                       <RefreshCw className="w-3 h-3 text-blue-600 animate-spin" />
@@ -15079,7 +15424,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       onClick={() => {
                         setShowSyncErrorModal(true);
                       }}
-                      className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 rounded-md px-2 py-0.5 font-bold text-[8px] md:text-[9px] flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-all shadow-2xs animate-bounce"
+                      className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 rounded-md px-2 py-0.5 font-bold text-[9px] flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-all shadow-2xs animate-bounce"
                       title={`Lỗi đồng bộ Cloud: ${lastSyncErrorMsg || 'Nhấp để xem chi tiết và thử lại'}`}
                     >
                       <AlertCircle className="w-3 h-3 text-rose-600" />
@@ -15095,7 +15440,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         handleManualSyncRetry();
                         setShowSyncErrorModal(true);
                       }}
-                      className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-md px-2 py-0.5 font-bold text-[8px] md:text-[9px] flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-all shadow-2xs"
+                      className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-md px-2 py-0.5 font-bold text-[9px] flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-all shadow-2xs"
                       title={`Có ${dirtyModuleCount} phân hệ đang lưu an toàn trên máy và chờ đồng bộ lên Cloud. Nhấp để xem chi tiết và đồng bộ ngay.`}
                     >
                       <span className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-ping"></span>
@@ -15108,7 +15453,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   return (
                     <button
                       onClick={() => setShowSyncErrorModal(true)}
-                      className="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 rounded-md px-2 py-0.5 font-bold text-[8px] md:text-[9px] flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-all shadow-2xs"
+                      className="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 rounded-md px-2 py-0.5 font-bold text-[9px] flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-all shadow-2xs"
                       title="Toàn bộ dữ liệu đã được đồng bộ thành công lên Cloud Firestore!"
                     >
                       <CheckCircle2 className="w-3 h-3 text-emerald-600" />
@@ -15121,12 +15466,11 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 return (
                   <button
                     onClick={() => setShowSyncErrorModal(true)}
-                    className="bg-emerald-50/80 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-md px-2 py-0.5 font-bold text-[8px] md:text-[9px] flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-all shadow-2xs"
+                    className="bg-emerald-50/80 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-md px-2 py-0.5 font-bold text-[9px] flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-all shadow-2xs"
                     title={`Cloud Firestore: Đã kết nối & Đồng bộ thời gian thực. Lần đồng bộ gần nhất: ${lastSyncedTime}`}
                   >
                     <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
-                    <span className="md:inline hidden">Cloud Sync: Đã đồng bộ ({lastSyncedTime})</span>
-                    <span className="inline md:hidden">Đã đồng bộ ({lastSyncedTime})</span>
+                    <span>Cloud Sync: Đã đồng bộ ({lastSyncedTime})</span>
                   </button>
                 );
               })()}
@@ -15134,7 +15478,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
           </div>
         </div>
 
-        <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto justify-between md:justify-end border-t border-slate-100 md:border-none pt-2 md:pt-0">
+        <div className="hidden md:flex items-center gap-4 w-auto justify-end">
           <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-0.5 shrink-0" id="quick_route_buttons">
             <a
               href="/lk"
@@ -15178,21 +15522,20 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
           {redAlertDefects.length > 0 && (
             <button
               onClick={() => setShowRedAlertModal(true)}
-              className="flex items-center gap-1.5 md:gap-2 px-2.5 py-1 bg-red-50 hover:bg-rose-100 hover:border-red-300 border border-red-200 rounded-full text-red-600 animate-pulse transition-all duration-200 cursor-pointer select-none shadow-xs active:scale-95 shrink-0"
+              className="flex items-center gap-2 px-2.5 py-1 bg-red-50 hover:bg-rose-100 hover:border-red-300 border border-red-200 rounded-full text-red-600 animate-pulse transition-all duration-200 cursor-pointer select-none shadow-xs active:scale-95 shrink-0"
               title="Nhấp để hiển thị danh sách chi tiết và kiểm soát hành động cải khắc khẩn cấp lỗi thị trường"
             >
-              <span className="relative flex h-2 w-2 md:h-2.5 md:w-2.5 shrink-0">
+              <span className="relative flex h-2.5 w-2.5 shrink-0">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 md:h-2.5 w-2 md:w-2.5 bg-red-600"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600"></span>
               </span>
-              <span className="text-[10px] md:text-xs font-bold uppercase tracking-tight">
-                <span className="md:inline hidden">{redAlertDefects.length} Cảnh báo nguy hiểm thị trường</span>
-                <span className="inline md:hidden">{redAlertDefects.length} Cảnh báo nguy cơ</span>
+              <span className="text-xs font-bold uppercase tracking-tight">
+                {redAlertDefects.length} Cảnh báo nguy hiểm thị trường
               </span>
             </button>
           )}
 
-          <div className="flex items-center gap-2 sm:gap-3 ml-auto md:ml-0">
+          <div className="flex items-center gap-3">
             <button
               onClick={() => {
                 setCalendarViewDate(new Date());
@@ -15214,24 +15557,24 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 setEnteredPin('');
                 setShowIdentityModal(true);
               }}
-              className={`flex items-center gap-2 md:gap-3 px-2 py-1 md:px-3 md:py-1.5 rounded-lg md:rounded-xl border text-left transition select-none cursor-pointer hover:shadow-xs shrink-0 ${isUserAuthorized()
-                ? 'bg-emerald-50/70 border-emerald-250 hover:bg-emerald-100 hover:border-emerald-300'
+              className={`flex items-center gap-3 px-3 py-1.5 rounded-xl border text-left transition select-none cursor-pointer hover:shadow-xs shrink-0 ${isUserAuthorized()
+                ? 'bg-emerald-50/70 border-emerald-200 hover:bg-emerald-100 hover:border-emerald-300'
                 : 'bg-amber-50/70 border-amber-200 hover:bg-amber-100 hover:border-amber-300'
                 }`}
               title="Nhấn để Thay đổi Tài Khoản & Phân Quyền Biên Tập"
               id="user_profile_btn"
             >
-              <div className="w-6 h-6 md:w-8 md:h-8 rounded-full flex items-center justify-center font-bold text-[10px] md:text-xs shadow-inner uppercase tracking-wider bg-white text-slate-700 border shrink-0">
+              <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shadow-inner uppercase tracking-wider bg-white text-slate-700 border shrink-0">
                 {currentUser.name.substring(0, 2)}
               </div>
-              <div className="text-[10px] md:text-xs">
-                <div className="flex items-center gap-1 md:gap-1.5">
+              <div className="text-xs">
+                <div className="flex items-center gap-1.5">
                   <span className="font-extrabold text-slate-800 leading-tight">{currentUser.name}</span>
-                  <span className={`inline-block w-2 h-2 md:w-2.5 md:h-2.5 rounded-full ${isUserAuthorized() ? 'bg-emerald-500' : 'bg-amber-500 border border-white'}`}></span>
+                  <span className={`inline-block w-2.5 h-2.5 rounded-full ${isUserAuthorized() ? 'bg-emerald-500' : 'bg-amber-500 border border-white'}`}></span>
                 </div>
                 <div className="flex items-center gap-1.5 mt-0.5 leading-none">
-                  <span className="text-[8px] md:text-[9px] text-slate-400 font-mono lower-case hidden sm:inline">{currentUser.email}</span>
-                  <span className={`text-[7px] md:text-[8px] font-black uppercase px-1 rounded-xs shrink-0 ${isUserAuthorized() ? 'bg-emerald-200 text-emerald-800' : 'bg-amber-200 text-amber-800'
+                  <span className="text-[9px] text-slate-400 font-mono lower-case">{currentUser.email}</span>
+                  <span className={`text-[8px] font-black uppercase px-1 rounded-xs shrink-0 ${isUserAuthorized() ? 'bg-emerald-200 text-emerald-800' : 'bg-amber-200 text-amber-800'
                     }`}>
                     {isUserAuthorized() ? 'Biên Tập' : 'Chỉ Xem'}
                   </span>
@@ -15244,19 +15587,73 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       <div className="flex flex-1 overflow-hidden relative" id="main_layout_content">
 
-        {/* Sidebar Navigation */}
+        {/* Mobile Drawer Backdrop */}
+        {showSidebar && (
+          <div
+            onClick={() => setShowSidebar(false)}
+            className="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-[1px] md:hidden"
+            aria-hidden="true"
+          />
+        )}
+
+        {/* Sidebar Navigation (Overlay Drawer on <768px, Static Sidebar on >=768px) */}
         <nav
-          className={`bg-white border-r border-slate-200 flex flex-col shrink-0 transition-all duration-300 overflow-hidden ${showSidebar ? 'w-64' : 'w-0 border-r-0'
+          className={`bg-white border-r border-slate-200 flex flex-col shrink-0 transition-all duration-300 overflow-hidden fixed inset-y-0 left-0 z-40 shadow-2xl md:static md:z-auto md:shadow-none ${showSidebar
+            ? 'w-72 max-w-[85vw] translate-x-0 md:w-64'
+            : 'w-72 max-w-[85vw] -translate-x-full pointer-events-none md:pointer-events-auto md:translate-x-0 md:w-0 md:border-r-0'
             }`}
           id="sidebar_nav"
         >
-          <div className="p-4 space-y-1.5 overflow-y-auto flex-1">
-            <div className="px-3 py-2.5 bg-blue-50 text-blue-700 rounded-xl border border-blue-200 font-extrabold mb-4 text-sm tracking-wide uppercase">
-              Chức năng điều hành
+          <div className="p-3.5 md:p-4 space-y-1.5 overflow-y-auto touch-scroll flex-1">
+            <div className="px-3 py-2.5 bg-blue-50 text-blue-700 rounded-xl border border-blue-200 font-extrabold mb-3 md:mb-4 text-sm tracking-wide uppercase flex items-center justify-between gap-2">
+              <span>Chức năng điều hành</span>
+              <button
+                type="button"
+                onClick={() => setShowSidebar(false)}
+                className="md:hidden min-w-[36px] min-h-[36px] -mr-1 rounded-lg bg-white/80 text-slate-600 flex items-center justify-center cursor-pointer"
+                aria-label="Đóng menu"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Mobile Quick Routes (/lk, /bm, /tv) */}
+            <div className="md:hidden grid grid-cols-3 gap-1.5 pb-2 mb-2 border-b border-slate-100">
+              <a
+                href="/lk"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (typeof window !== 'undefined') window.history.pushState({}, '', '/lk');
+                  handleTabChange('parts_bom');
+                }}
+                className="min-h-[40px] rounded-xl border border-slate-200 bg-slate-50 active:bg-indigo-50 flex items-center justify-center text-xs font-extrabold font-mono text-indigo-700"
+              >
+                /lk
+              </a>
+              <a
+                href="/bm"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (typeof window !== 'undefined') window.history.pushState({}, '', '/bm');
+                  handleTabChange('qms_forms');
+                }}
+                className="min-h-[40px] rounded-xl border border-slate-200 bg-slate-50 active:bg-indigo-50 flex items-center justify-center text-xs font-extrabold font-mono text-indigo-700"
+              >
+                /bm
+              </a>
+              <a
+                href="/tv"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setShowSidebar(false)}
+                className="min-h-[40px] rounded-xl border border-slate-200 bg-slate-50 active:bg-indigo-50 flex items-center justify-center text-xs font-extrabold font-mono text-indigo-700"
+              >
+                /tv
+              </a>
             </div>
 
             <button
-              onClick={() => switchTab('dashboard')}
+              onClick={() => handleTabChange('dashboard')}
               className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'dashboard' || activeTab === 'monthly_reports' || activeTab === 'weekly_reports' || activeTab === 'gmail' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_dashboard"
@@ -15266,7 +15663,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => switchTab('kpi_dashboard')}
+              onClick={() => handleTabChange('kpi_dashboard')}
               className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'kpi_dashboard' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_kpi_dashboard"
@@ -15276,7 +15673,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => switchTab('tasks')}
+              onClick={() => handleTabChange('tasks')}
               className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'tasks' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_tasks"
@@ -15286,7 +15683,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => switchTab('daily_logs')}
+              onClick={() => handleTabChange('daily_logs')}
               className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'daily_logs' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_daily_logs"
@@ -15296,7 +15693,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => switchTab('quality_planning')}
+              onClick={() => handleTabChange('quality_planning')}
               className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'quality_planning' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_quality_planning"
@@ -15306,7 +15703,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => switchTab('quality_inspection_records')}
+              onClick={() => handleTabChange('quality_inspection_records')}
               className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'quality_inspection_records' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_quality_inspection_records"
@@ -15316,7 +15713,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => switchTab('suppliers')}
+              onClick={() => handleTabChange('suppliers')}
               className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'suppliers' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_suppliers"
@@ -15326,7 +15723,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => switchTab('ptsp')}
+              onClick={() => handleTabChange('ptsp')}
               className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'ptsp' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_ptsp"
@@ -15336,7 +15733,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => switchTab('defects')}
+              onClick={() => handleTabChange('defects')}
               className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'defects' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_defects"
@@ -15346,7 +15743,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => switchTab('ecos')}
+              onClick={() => handleTabChange('ecos')}
               className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'ecos' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_ecos"
@@ -15356,7 +15753,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => switchTab('machinery_maintenance')}
+              onClick={() => handleTabChange('machinery_maintenance')}
               className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'machinery_maintenance' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_machinery_maintenance"
@@ -15371,7 +15768,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => switchTab('copq')}
+              onClick={() => handleTabChange('copq')}
               className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'copq' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_copq"
@@ -15381,7 +15778,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => switchTab('master_lists')}
+              onClick={() => handleTabChange('master_lists')}
               className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'master_lists' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_master_lists"
@@ -15391,7 +15788,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
-              onClick={() => switchTab('qms_workflow')}
+              onClick={() => handleTabChange('qms_workflow')}
               className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'qms_workflow' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
               id="nav_qms_workflow"
@@ -15401,7 +15798,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
           </div>
 
-          <div className="p-4 border-t border-slate-150 shrink-0 bg-slate-50">
+          <div className="p-4 border-t border-slate-200 shrink-0 bg-slate-50 pb-safe md:pb-4">
             <div className="text-[10px] text-slate-500 mb-1.5 uppercase font-bold tracking-widest italic">VẬN HÀNH HỆ THỐNG</div>
             <div className="flex items-center gap-2">
               <span className="relative flex h-2 w-2">
@@ -15413,7 +15810,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
         </nav>
 
         {/* Main Workspace Area */}
-        <main className="flex-1 p-6 overflow-y-auto bg-slate-100 flex flex-col gap-6 relative" id="main_workspace">
+        <main className="flex-1 p-2.5 sm:p-4 md:p-6 pb-6 overflow-y-auto touch-scroll bg-slate-100 flex flex-col gap-3 md:gap-6 relative" id="main_workspace">
 
           {/* Pull to Refresh Indicator */}
           {isPulling && (
@@ -15532,8 +15929,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
           {activeTab === 'tasks' && (
             <div className="space-y-6" id="view_tasks_content">
 
-              {/* Header Action bar — Đồng bộ phong cách Báo cáo & Phản ánh KH */}
-              <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-sm flex justify-between items-center">
+              {/* Header Action bar — Đồng bộ phong cách Báo cáo & Phản ánh KH (Desktop only to avoid duplicate header on mobile) */}
+              <div className="hidden md:flex bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-sm justify-between items-center">
                 <div>
                   <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
                     <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0" />
@@ -15544,17 +15941,27 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               </div>
 
               {/* CAPA Base Database Checklist */}
-              <div className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm transition-all duration-300" id="capa_tracking_sub">
-                <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 border-b border-slate-200 pb-4 mb-5">
+              <div className="bg-white border-2 border-slate-300 rounded-2xl p-3.5 sm:p-5 shadow-sm transition-all duration-300" id="capa_tracking_sub">
+                <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 md:gap-4 border-b border-slate-200 pb-3.5 md:pb-4 mb-4 md:mb-5">
                   <div>
                     <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                      <ShieldCheck className="w-5 h-5 text-emerald-600" /> Danh Sách Hồ Sơ Khắc Phục &amp; Phòng Ngừa (CAPA)
+                      <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" /> Danh Sách Hồ Sơ Khắc Phục &amp; Phòng Ngừa (CAPA)
                     </h3>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="hidden sm:block text-xs text-slate-500 mt-1">
                       Bảng vận hành liên kết giữa Hồ sơ khắc phục (CAPA) với danh mục Nhà cung cấp, Dòng xe ảnh hưởng và Kỹ sư kiểm soát.
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <button
+                      type="button"
+                      onClick={() => setShowCapaFilter(prev => !prev)}
+                      className={`md:hidden min-h-[40px] px-3 py-2 rounded-xl text-xs font-extrabold border-2 flex items-center gap-1.5 cursor-pointer ${showCapaFilter || capaSearch || capaStatusFilter !== 'Tất cả' || capaSupplierFilter !== 'Tất cả' || capaModelFilter !== 'Tất cả'
+                        ? 'bg-blue-600 text-white border-blue-700'
+                        : 'bg-white text-slate-700 border-slate-300'
+                        }`}
+                    >
+                      <Filter className="w-3.5 h-3.5" /> Lọc
+                    </button>
                     {/* View Modes */}
                     <div className="bg-slate-100 p-1 rounded-xl flex items-center gap-1 text-xs font-bold text-slate-700 border-2 border-slate-300">
                       <button
@@ -15578,7 +15985,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     <button
                       type="button"
                       onClick={() => setShowAddCapaForm(!showAddCapaForm)}
-                      className="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition shadow-xs cursor-pointer"
+                      className="min-h-[40px] bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition shadow-xs cursor-pointer"
                     >
                       <Plus className="w-4 h-4" /> Khai báo CAPA mới
                     </button>
@@ -15586,7 +15993,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 </div>
 
                 {/* Live Relational CAPA Metrics Overview — Đồng bộ style thẻ phân hệ Báo cáo */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-4 md:mb-5">
                   <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-sm">
                     <div className="text-xs font-bold uppercase text-slate-500">Tổng số Hồ sơ CAPA</div>
                     <div className="mt-1 text-3xl font-extrabold text-slate-900">{capas.length}</div>
@@ -15849,7 +16256,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                       key={m.id}
                                       className={`flex items-center gap-1.5 px-2 py-1 rounded border text-[11px] font-bold cursor-pointer transition-all ${isChecked
                                         ? 'bg-sky-50 border-sky-300 text-sky-800'
-                                        : 'bg-slate-50 border-slate-250 text-slate-600 hover:bg-slate-100'
+                                        : 'bg-slate-50 border-slate-300 text-slate-600 hover:bg-slate-100'
                                         }`}
                                     >
                                       <input
@@ -15879,7 +16286,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               {newCapaModels.length > 0 && (
                                 <div className="mt-2 flex flex-wrap gap-1 border-t pt-2 border-slate-100 max-h-24 overflow-y-auto pr-1 select-none">
                                   {newCapaModels.map(name => (
-                                    <span key={name} className="inline-flex items-center gap-1 bg-sky-55/70 text-sky-850 px-2 py-0.5 rounded-full text-[10px] font-black border border-sky-200 animate-fade-in">
+                                    <span key={name} className="inline-flex items-center gap-1 bg-sky-50/70 text-sky-800 px-2 py-0.5 rounded-full text-[10px] font-black border border-sky-200 animate-fade-in">
                                       {name}
                                       <button type="button" className="hover:text-red-500 font-bold ml-0.5 text-xs" onClick={() => {
                                         const updated = newCapaModels.filter(n => n !== name);
@@ -16014,12 +16421,12 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               </select>
                             </div>
                             <div className="pt-4 flex items-center">
-                              <label className="flex items-center gap-2 text-xs text-red-650 font-bold cursor-pointer bg-red-50 px-3 py-1.5 rounded-lg border border-red-100">
+                              <label className="flex items-center gap-2 text-xs text-red-600 font-bold cursor-pointer bg-red-50 px-3 py-1.5 rounded-lg border border-red-100">
                                 <input
                                   type="checkbox"
                                   checked={newCapaIsRepeated}
                                   onChange={e => setNewCapaIsRepeated(e.target.checked)}
-                                  className="rounded text-red-650 h-4 w-4 cursor-pointer focus:ring-0"
+                                  className="rounded text-red-600 h-4 w-4 cursor-pointer focus:ring-0"
                                 />
                                 Khuyếch tán / Lỗi lặp lại?
                               </label>
@@ -16050,7 +16457,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           </div>
 
                           <div>
-                            <label className="block text-slate-500 font-bold mb-1 font-mono text-indigo-750 font-semibold">Bước 1: Khắc phục lập tức (Immediate Correction)</label>
+                            <label className="block text-slate-500 font-bold mb-1 font-mono text-indigo-700 font-semibold">Bước 1: Khắc phục lập tức (Immediate Correction)</label>
                             <textarea
                               rows={1}
                               value={newCapaCorrection}
@@ -16061,7 +16468,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           </div>
 
                           <div>
-                            <label className="block text-slate-500 font-bold mb-1 font-mono text-indigo-750 font-semibold">Bước 2: Hành động khắc phục triệt để (Corrective Action - CA)</label>
+                            <label className="block text-slate-500 font-bold mb-1 font-mono text-indigo-700 font-semibold">Bước 2: Hành động khắc phục triệt để (Corrective Action - CA)</label>
                             <textarea
                               rows={2}
                               value={newCapaCorrectiveAction}
@@ -16075,7 +16482,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           </div>
 
                           <div>
-                            <label className="block text-slate-500 font-bold mb-1 font-mono text-indigo-750 font-semibold">Bước 3: Hành động phòng ngừa hệ thống (Preventive Action - PA)</label>
+                            <label className="block text-slate-500 font-bold mb-1 font-mono text-indigo-700 font-semibold">Bước 3: Hành động phòng ngừa hệ thống (Preventive Action - PA)</label>
                             <textarea
                               rows={2}
                               value={newCapaPreventiveAction}
@@ -16144,41 +16551,71 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                   </div>
                                 ))}
                                 {newCapaImages.length < 3 && (
-                                  <label className="flex flex-col items-center justify-center rounded-lg border border-dash border-slate-300 hover:border-indigo-500 bg-slate-50/50 hover:bg-slate-50 cursor-pointer transition h-20 text-slate-450 hover:text-indigo-600">
-                                    <Plus className="w-4 h-4 mb-0.5" />
-                                    <span className="text-[10px] font-bold text-center leading-tight">Thêm ảnh</span>
-                                    <input
-                                      type="file"
-                                      accept="image/*"
-                                      className="hidden"
-                                      onChange={async (e) => {
-                                        const files = e.target.files;
-                                        if (!files) return;
-                                        const fileList = Array.from(files) as File[];
-                                        if (newCapaImages.length + fileList.length > 3) {
-                                          alert('Chỉ đính kèm tối đa 3 ảnh lỗi để lưu tối ưu.');
-                                          return;
-                                        }
-                                        for (const file of fileList) {
-                                          if (file.type.startsWith('image/')) {
-                                            try {
-                                              const uploadedUrl = await uploadQmsImage(file, 'capa', 'capa');
-                                              if (uploadedUrl) {
-                                                setNewCapaImages(prev => {
-                                                  const next = [...prev, uploadedUrl];
-                                                  return next;
-                                                });
-                                                setNewCapaImage(uploadedUrl);
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setAppCameraConfig({
+                                          title: 'Chụp ảnh lỗi CAPA',
+                                          multiple: true,
+                                          onFiles: async (files) => {
+                                            const remaining = Math.max(0, 3 - newCapaImages.length);
+                                            const slice = files.slice(0, remaining);
+                                            for (const file of slice) {
+                                              try {
+                                                const uploadedUrl = await uploadQmsImage(file, 'capa', 'capa');
+                                                if (uploadedUrl) {
+                                                  setNewCapaImages(prev => prev.length < 3 ? [...prev, uploadedUrl] : prev);
+                                                  setNewCapaImage(uploadedUrl);
+                                                }
+                                              } catch (err) {
+                                                console.error('[CAPA Camera Upload Error]:', err);
                                               }
-                                            } catch (err) {
-                                              console.error("[CAPA Image Upload Error]:", err);
-                                              alert("Không thể tải ảnh đính kèm lên Firebase Storage. Vui lòng chọn tệp ảnh hợp lệ khác.");
                                             }
                                           }
-                                        }
-                                      }}
-                                    />
-                                  </label>
+                                        })
+                                      }
+                                      className="flex flex-col items-center justify-center rounded-lg border border-dashed border-emerald-400 hover:border-emerald-600 bg-emerald-50/60 hover:bg-emerald-50 cursor-pointer transition h-20 text-emerald-700"
+                                    >
+                                      <Camera className="w-4 h-4 mb-0.5" />
+                                      <span className="text-[11px] font-bold text-center leading-tight">Chụp ảnh</span>
+                                    </button>
+                                    <label className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/50 hover:bg-slate-50 cursor-pointer transition h-20 text-slate-500 hover:text-indigo-600">
+                                      <Plus className="w-4 h-4 mb-0.5" />
+                                      <span className="text-[11px] font-bold text-center leading-tight">Chọn ảnh</span>
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        className="hidden"
+                                        onChange={async (e) => {
+                                          const files = e.target.files;
+                                          if (!files) return;
+                                          const fileList = Array.from(files) as File[];
+                                          if (newCapaImages.length + fileList.length > 3) {
+                                            alert('Chỉ đính kèm tối đa 3 ảnh lỗi để lưu tối ưu.');
+                                            return;
+                                          }
+                                          for (const file of fileList) {
+                                            if (file.type.startsWith('image/')) {
+                                              try {
+                                                const uploadedUrl = await uploadQmsImage(file, 'capa', 'capa');
+                                                if (uploadedUrl) {
+                                                  setNewCapaImages(prev => {
+                                                    const next = [...prev, uploadedUrl];
+                                                    return next;
+                                                  });
+                                                  setNewCapaImage(uploadedUrl);
+                                                }
+                                              } catch (err) {
+                                                console.error("[CAPA Image Upload Error]:", err);
+                                                alert("Không thể tải ảnh đính kèm lên Firebase Storage. Vui lòng chọn tệp ảnh hợp lệ khác.");
+                                              }
+                                            }
+                                          }
+                                        }}
+                                      />
+                                    </label>
+                                  </>
                                 )}
                               </div>
                             </div>
@@ -16209,8 +16646,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   </form>
                 )}
 
-                {/* Relational search toolbar */}
-                <div className="bg-slate-55 p-3.5 rounded-xl border border-slate-200 mb-5 flex flex-wrap gap-3 items-center">
+                {/* Relational search toolbar (collapsible on mobile, always visible on desktop) */}
+                <div className={`${showCapaFilter ? 'flex' : 'hidden md:flex'} bg-slate-50 p-3.5 rounded-xl border border-slate-200 mb-5 flex-wrap gap-3 items-center`}>
                   <div className="flex-1 min-w-[200px] relative">
                     <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
                     <input
@@ -16223,7 +16660,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <div className="flex items-center gap-1 bg-white border border-slate-250 p-1.5 rounded-lg">
+                    <div className="flex items-center gap-1 bg-white border border-slate-300 p-1.5 rounded-lg">
                       <span className="text-[10px] text-slate-400 font-bold uppercase pl-1">Trạng thái:</span>
                       <select
                         value={capaStatusFilter}
@@ -16237,7 +16674,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       </select>
                     </div>
 
-                    <div className="flex items-center gap-1 bg-white border border-slate-250 p-1.5 rounded-lg">
+                    <div className="flex items-center gap-1 bg-white border border-slate-300 p-1.5 rounded-lg">
                       <span className="text-[10px] text-slate-400 font-bold uppercase pl-1">Nhà CC (Vendor):</span>
                       <select
                         value={capaSupplierFilter}
@@ -16251,7 +16688,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       </select>
                     </div>
 
-                    <div className="flex items-center gap-1 bg-white border border-slate-250 p-1.5 rounded-lg">
+                    <div className="flex items-center gap-1 bg-white border border-slate-300 p-1.5 rounded-lg">
                       <span className="text-[10px] text-slate-400 font-bold uppercase pl-1">Mẫu xe (Model):</span>
                       <select
                         value={capaModelFilter}
@@ -16294,7 +16731,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         link.click();
                         document.body.removeChild(link);
                       }}
-                      className="bg-slate-100 hover:bg-slate-200 border border-slate-250 hover:text-indigo-700 text-slate-600 p-2 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1"
+                      className="bg-slate-100 hover:bg-slate-200 border border-slate-300 hover:text-indigo-700 text-slate-600 p-2 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1"
                       title="Xuất bảng dữ liệu liên kết CSV"
                     >
                       <FileSpreadsheet className="w-4 h-4 text-emerald-600" /> Xuất Liên kết CSV
@@ -16408,7 +16845,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                     )}
                                     <div className="text-slate-600">
                                       <span className="font-extrabold text-slate-700 text-[10px] block">Khắc phục tạm thời (Correction):</span>
-                                      <p className="text-slate-650 line-clamp-1 italic">{cap.Correction || 'Tách cô lập lô lỗi tại chỗ.'}</p>
+                                      <p className="text-slate-600 line-clamp-1 italic">{cap.Correction || 'Tách cô lập lô lỗi tại chỗ.'}</p>
                                     </div>
                                     <div className="text-indigo-900 border-t pt-1">
                                       <span className="font-extrabold text-indigo-950 text-[10px] block">Hành động khắc phục (CA):</span>
@@ -16507,7 +16944,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             </span>
                           </div>
 
-                          <div className="mt-3 bg-slate-50 border p-2.5 rounded-lg text-[11px] text-slate-650 space-y-1.5">
+                          <div className="mt-3 bg-slate-50 border p-2.5 rounded-lg text-[11px] text-slate-600 space-y-1.5">
                             {cap.locationOfOrigin && (
                               <div className="text-[9px] text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-100 max-w-max font-bold mb-1">
                                 📍 Nơi phát sinh: {cap.locationOfOrigin}
@@ -16549,10 +16986,10 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             )}
                           </div>
 
-                          <div className="border-t border-slate-100 pt-2.5 mt-3 flex justify-between items-center text-[10px] text-slate-400">
-                            <div>
-                              <span>Hạn chót: <strong className="text-slate-550 font-sans">{cap.targetDate || cap.DueDate}</strong></span>
-                              <span className="block">Phụ trách: <strong className="text-slate-500">{cap.assignee || cap.Owner}</strong></span>
+                          <div className="border-t border-slate-100 pt-2.5 mt-3 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5 text-xs text-slate-500">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                              <span>Hạn: <strong className="text-slate-700 font-mono">{cap.targetDate || cap.DueDate}</strong></span>
+                              <span>Phụ trách: <strong className="text-slate-700">{getLastName(cap.assignee || cap.Owner || '') || 'QC'}</strong></span>
                             </div>
                             <div className="flex gap-1.5 items-center flex-wrap justify-end">
                               <button
@@ -16560,42 +16997,42 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                   setSqcPrefilledCapa(cap);
                                   setShowAddSqcLogModal(true);
                                 }}
-                                className="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-2 py-1 rounded flex items-center gap-1 font-black text-[9px] transition cursor-pointer"
+                                className="min-h-[40px] sm:min-h-0 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-2.5 py-1.5 sm:py-1 rounded-lg sm:rounded flex items-center gap-1 font-bold text-xs sm:text-[10px] transition cursor-pointer"
                                 title="Kích hoạt quy trình giám sát nhà cung cấp cải tiến SQC trực thuộc CAPA này"
                               >
-                                🛡️ Giám sát SQC
+                                Giám sát SQC
                               </button>
                               <button
                                 onClick={() => {
                                   setSelectedCapaForDoc(cap);
                                   setShowCapaDocModal(true);
                                 }}
-                                className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-2 py-1 rounded border border-emerald-200 flex items-center gap-1 font-semibold text-[9px] transition cursor-pointer"
+                                className="min-h-[40px] sm:min-h-0 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-2.5 py-1.5 sm:py-1 rounded-lg sm:rounded border border-emerald-200 flex items-center gap-1 font-bold text-xs sm:text-[10px] transition cursor-pointer"
                                 title="Xuất văn bản Word / in ấn QMS"
                               >
-                                📄 Báo cáo
+                                Báo cáo
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setViewDetailModal({ type: 'capa', data: cap })}
-                                className="bg-blue-50 hover:bg-blue-100 text-blue-700 p-1.5 rounded border border-blue-200"
+                                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 bg-blue-50 hover:bg-blue-100 text-blue-700 p-2 sm:p-1.5 rounded-lg sm:rounded border border-blue-200 flex items-center justify-center cursor-pointer"
                                 title="Xem chi tiết hồ sơ CAPA"
                               >
-                                <Eye className="w-3.5 h-3.5" />
+                                <Eye className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                               </button>
                               <button
                                 onClick={() => handleOpenEditModal('capa', cap)}
-                                className="bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 p-1.5 rounded text-slate-650"
+                                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 p-2 sm:p-1.5 rounded-lg sm:rounded text-slate-600 flex items-center justify-center cursor-pointer"
                                 title="Chỉnh sửa chi tiết"
                               >
-                                <Pencil className="w-3.5 h-3.5" />
+                                <Pencil className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                               </button>
                               <button
                                 onClick={() => handleDeleteItem('capa', cap.id)}
-                                className="bg-slate-100 hover:bg-rose-50 hover:text-rose-600 p-1.5 rounded text-rose-500"
+                                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 p-2 sm:p-1.5 rounded-lg sm:rounded text-rose-500 flex items-center justify-center cursor-pointer"
                                 title="Xóa bỏ bản ghi"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                               </button>
                             </div>
                           </div>
@@ -16695,7 +17132,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   </div>
 
                   {logFormError && (
-                    <div className="p-2.5 bg-red-50 text-red-850 font-semibold rounded text-xs border border-red-200">
+                    <div className="p-2.5 bg-red-50 text-red-800 font-semibold rounded text-xs border border-red-200">
                       ⚠️ {logFormError}
                     </div>
                   )}
@@ -16711,7 +17148,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         onChange={(e) => setNewLogContent(e.target.value)}
                         placeholder="Nội dung chi tiết (Ví dụ: Kiểm tra chất lượng...)"
                         list="popular-log-options-add"
-                        className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-xs focus:bg-white focus:outline-none focus:border-indigo-600 font-semibold text-slate-800"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-xs focus:bg-white focus:outline-none focus:border-indigo-600 font-semibold text-slate-800"
                         required
                       />
                       <datalist id="popular-log-options-add">
@@ -16752,7 +17189,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <select
                         value={newLogCategory}
                         onChange={(e) => setNewLogCategory(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-xs text-slate-700 font-bold focus:bg-white focus:ring-1 focus:ring-indigo-600"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-xs text-slate-700 font-bold focus:bg-white focus:ring-1 focus:ring-indigo-600"
                       >
                         <option value="IQC">Kiểm soát linh kiện (IQC)</option>
                         <option value="PQC">Kiểm soát quá trình sản xuất (PQC)</option>
@@ -16771,7 +17208,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         <select
                           value={newLogMonth}
                           onChange={(e) => setNewLogMonth(Number(e.target.value))}
-                          className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-xs text-slate-705 font-bold cursor-pointer focus:bg-white focus:ring-1 focus:ring-indigo-600"
+                          className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-xs text-slate-700 font-bold cursor-pointer focus:bg-white focus:ring-1 focus:ring-indigo-600"
                         >
                           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => (
                             <option key={m} value={m}>Tháng {m}</option>
@@ -16783,7 +17220,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         <select
                           value={newLogDate}
                           onChange={(e) => setNewLogDate(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-xs text-slate-705 font-bold cursor-pointer focus:bg-white focus:ring-1 focus:ring-indigo-600"
+                          className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-xs text-slate-700 font-bold cursor-pointer focus:bg-white focus:ring-1 focus:ring-indigo-600"
                         >
                           {newLogMonthDates.map(d => {
                             const parts = d.split('/');
@@ -16804,7 +17241,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         type="text"
                         value={newLogWeek}
                         disabled
-                        className="w-full bg-slate-100 border border-slate-205 rounded p-2 text-xs text-indigo-700 font-extrabold focus:outline-none"
+                        className="w-full bg-slate-100 border border-slate-200 rounded p-2 text-xs text-indigo-700 font-extrabold focus:outline-none"
                       />
                     </div>
 
@@ -16815,7 +17252,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         value={newLogTarget}
                         onChange={(e) => setNewLogTarget(e.target.value)}
                         placeholder="Số lượng (Ví dụ: 2)"
-                        className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-xs focus:bg-white focus:ring-1 focus:ring-indigo-600 font-semibold text-slate-800"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-xs focus:bg-white focus:ring-1 focus:ring-indigo-600 font-semibold text-slate-800"
                       />
                     </div>
 
@@ -16826,7 +17263,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         value={newLogUnit}
                         onChange={(e) => setNewLogUnit(e.target.value)}
                         placeholder="Ví dụ: Lượt, Bộ, Giờ..."
-                        className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-xs focus:bg-white focus:ring-1 focus:ring-indigo-600 font-semibold text-slate-800"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-xs focus:bg-white focus:ring-1 focus:ring-indigo-600 font-semibold text-slate-800"
                       />
                     </div>
 
@@ -16834,7 +17271,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">
                         Nhân sự thực hiện (Chọn một hoặc nhiều người)
                       </label>
-                      <div className="p-2 border border-slate-205 rounded bg-slate-50 space-y-2">
+                      <div className="p-2 border border-slate-200 rounded bg-slate-50 space-y-2">
                         <div className="flex flex-wrap gap-1.5 max-h-[140px] overflow-y-auto">
                           {staff.map(s => {
                             const currentList = newLogAssignee ? newLogAssignee.split(',').map((x: string) => x.trim()).filter(Boolean) : [];
@@ -16901,7 +17338,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         value={newLogResult}
                         onChange={(e) => setNewLogResult(e.target.value)}
                         placeholder="Số lượng (Ví dụ: 2)"
-                        className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-xs focus:bg-white focus:ring-1 focus:ring-indigo-600 font-semibold text-slate-800"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-xs focus:bg-white focus:ring-1 focus:ring-indigo-600 font-semibold text-slate-800"
                       />
                     </div>
 
@@ -16910,7 +17347,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <select
                         value={newLogStatusPercent}
                         onChange={(e) => setNewLogStatusPercent(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-xs text-slate-705 font-semibold focus:bg-white focus:ring-1 focus:ring-indigo-600"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-xs text-slate-700 font-semibold focus:bg-white focus:ring-1 focus:ring-indigo-600"
                       >
                         <option value="100%">Hoàn thành tuyệt đối (100%)</option>
                         <option value="50%">Đang xử lý dở dang (50%)</option>
@@ -16925,7 +17362,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         value={newLogNote}
                         onChange={(e) => setNewLogNote(e.target.value)}
                         placeholder="Chi tiết nguyên nhân nếu chưa hoàn thành gác lại..."
-                        className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-xs h-[38px] focus:bg-white focus:outline-none focus:border-indigo-600 font-semibold text-slate-800"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-xs h-[38px] focus:bg-white focus:outline-none focus:border-indigo-600 font-semibold text-slate-800"
                       />
                     </div>
 
@@ -17057,7 +17494,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <select
                         value={logCategory}
                         onChange={(e) => { setLogCategory(e.target.value); setLogPage(1); }}
-                        className="w-full bg-white border border-slate-205 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
+                        className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
                       >
                         <option value="All">Tất cả quy trình ({uniqueLogCategories.length})</option>
                         {uniqueLogCategories.map((cat) => (
@@ -17072,7 +17509,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <select
                         value={logAssignee}
                         onChange={(e) => { setLogAssignee(e.target.value); setLogPage(1); }}
-                        className="w-full bg-white border border-slate-205 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
+                        className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
                       >
                         <option value="All">Tất cả phụ trách ({uniqueLogAssignees.length})</option>
                         {uniqueLogAssignees.map((name) => (
@@ -17087,7 +17524,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <select
                         value={logStatus}
                         onChange={(e) => { setLogStatus(e.target.value); setLogPage(1); }}
-                        className="w-full bg-white border border-slate-205 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
+                        className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
                       >
                         <option value="All">Tất cả tiến độ hiệu suất</option>
                         <option value="Completed">Hoàn thành (100%+)</option>
@@ -17102,7 +17539,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <select
                         value={logDateFilter}
                         onChange={(e) => { setLogDateFilter(e.target.value); setLogPage(1); }}
-                        className="w-full bg-white border border-slate-205 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500 font-mono"
+                        className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500 font-mono"
                       >
                         <option value="All">Tất cả ngày ({uniqueLogDates.length})</option>
                         {uniqueLogDates.map((d) => (
@@ -17117,7 +17554,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <select
                         value={logMonthFilter}
                         onChange={(e) => { setLogMonthFilter(e.target.value === 'All' ? 'All' : Number(e.target.value)); setLogPage(1); }}
-                        className="w-full bg-white border border-slate-205 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
+                        className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
                       >
                         <option value="All">Tất cả tháng</option>
                         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((m) => (
@@ -17132,7 +17569,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <select
                         value={logYearFilter}
                         onChange={(e) => { setLogYearFilter(e.target.value === 'All' ? 'All' : Number(e.target.value)); setLogPage(1); }}
-                        className="w-full bg-white border border-slate-205 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
+                        className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
                       >
                         <option value="All">Tất cả năm</option>
                         {[2025, 2026, 2027].map((y) => (
@@ -17150,9 +17587,9 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 <div className="space-y-6">
                   {filteredDailyLogs.length === 0 ? (
                     <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-400 font-medium shadow-xs">
-                      <AlertCircle className="w-10 h-10 text-slate-350 mx-auto mb-2.5" />
+                      <AlertCircle className="w-10 h-10 text-slate-300 mx-auto mb-2.5" />
                       <p className="text-sm font-extrabold text-slate-700">Không tìm thấy báo cáo ngày nào phù hợp bộ lọc.</p>
-                      <p className="text-xs text-slate-450 mt-1">Hãy thử xóa bộ lọc tìm kiếm để nạp đầy đủ dữ liệu gốc.</p>
+                      <p className="text-xs text-slate-500 mt-1">Hãy thử xóa bộ lọc tìm kiếm để nạp đầy đủ dữ liệu gốc.</p>
                     </div>
                   ) : (
                     dailyLogCalendarGroups.map(({ dateKey, logsInDate, logCount, completedCount, dateAvg, weekLabel, friendlyDate }) => {
@@ -17188,16 +17625,85 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                     style={{ width: `${dateAvg}%` }}
                                   />
                                 </div>
-                                <span className="text-[10px] font-black font-mono text-slate-755">{dateAvg}%</span>
+                                <span className="text-[10px] font-black font-mono text-slate-700">{dateAvg}%</span>
                               </div>
 
-                              <div className="px-2.5 py-0.5 bg-slate-205/60 rounded-md text-slate-600 text-[10px] font-bold border border-slate-250">
+                              <div className="px-2.5 py-0.5 bg-slate-200/60 rounded-md text-slate-600 text-[10px] font-bold border border-slate-300">
                                 Đạt mục tiêu: <span className="text-emerald-700 font-black">{completedCount}</span>/{logCount}
                               </div>
                             </div>
                           </div>
 
-                          <div className="overflow-x-auto">
+                          {/* Mobile Cards for Daily Logs Calendar View (<768px) */}
+                          <div className="md:hidden divide-y divide-slate-200">
+                            {logsInDate.map((log, index) => {
+                              if (!log) return null;
+                              const percentNum = log.statusPercent ? (parseInt(typeof log.statusPercent === 'string' ? log.statusPercent.replace('%', '') : String(log.statusPercent)) || 0) : 0;
+                              const isDone = percentNum >= 100;
+                              const isDelay = percentNum === 0;
+                              return (
+                                <div key={`m_cal_${log.stt}_${index}`} className="p-3 bg-white space-y-2">
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      <span className="font-mono text-xs font-extrabold text-slate-400">#{index + 1}</span>
+                                      <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-bold">
+                                        {log.category || 'IQC'}
+                                      </span>
+                                    </div>
+                                    <span className={`px-2 py-0.5 rounded text-xs font-extrabold shrink-0 ${isDone ? 'bg-emerald-100 text-emerald-800' : isDelay ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}`}>
+                                      {log.statusPercent || '0%'}
+                                    </span>
+                                  </div>
+                                  <p className="text-sm font-bold text-slate-900 leading-snug">{log.content}</p>
+                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                                    <span>Chỉ tiêu: <strong className="font-mono text-slate-800">{log.target || '1'} {log.unit || 'Lượt'}</strong></span>
+                                    <span>Thực tế: <strong className="font-mono text-indigo-700">{log.result || '-'}</strong></span>
+                                    <span>Phụ trách: <strong className="text-slate-800">{getLastName(log.assignee) || 'QC'}</strong></span>
+                                  </div>
+                                  {log.note && (
+                                    <p className="text-xs text-slate-500 italic bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100">
+                                      {log.note}
+                                    </p>
+                                  )}
+                                  <div className="flex items-center gap-2 pt-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleOpenEditModal('daily_log', log)}
+                                      className="flex-1 min-h-[40px] px-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                                    >
+                                      <Pencil className="w-3.5 h-3.5" /> Sửa
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (!isUserAuthorized()) {
+                                          alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+                                          return;
+                                        }
+                                        if (window.confirm('⚠️ Bạn có chắc chắn muốn xóa đầu việc báo cáo ngày này?')) {
+                                          const updated = dailyLogs.filter(dl => Number(dl.stt) !== Number(log.stt));
+                                          if (log.id) trackDeletedId('dk_daily_logs', log.id);
+                                          trackDeletedId('dk_daily_logs', String(log.stt));
+                                          setDailyLogs(updated);
+                                          safeStorage.setItem('dk_daily_logs', JSON.stringify(updated));
+                                          safeStorage.setItem('dk_daily_logs_is_dirty', 'true');
+                                          if (localDirtyKeys.current) localDirtyKeys.current.add('dk_daily_logs');
+                                          syncToServer('dk_daily_logs', updated);
+                                        }
+                                      }}
+                                      className="min-w-[44px] min-h-[40px] px-3 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center cursor-pointer"
+                                      title="Xóa đầu việc"
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </button>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          {/* Desktop Table (>=768px) */}
+                          <div className="hidden md:block overflow-x-auto">
                             <table className="w-full text-left text-xs min-w-[650px] lg:min-w-full table-auto">
                               <thead>
                                 <tr className="bg-slate-100/30 text-slate-500 font-extrabold text-[9px] uppercase tracking-wider border-b border-slate-200 select-none">
@@ -17206,13 +17712,13 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                   <th className="p-2 w-[35%] min-w-[150px] border-b border-slate-200">Nội dung & Mục tiêu Chi tiết</th>
                                   <th className="p-2 w-[8%] min-w-[50px] text-center border-b border-slate-200 whitespace-nowrap">Chỉ tiêu / ĐVT</th>
                                   <th className="p-2 w-[8%] min-w-[50px] text-center border-b border-slate-200 whitespace-nowrap font-sans">Thực tế đạt</th>
-                                  <th className="p-2 w-[10%] min-w-[55px] text-center border-b border-slate-205 whitespace-nowrap font-sans">Tiến độ (%)</th>
+                                  <th className="p-2 w-[10%] min-w-[55px] text-center border-b border-slate-200 whitespace-nowrap font-sans">Tiến độ (%)</th>
                                   <th className="p-2 w-[10%] min-w-[60px] border-b border-slate-200">Phụ trách</th>
                                   <th className="p-2 w-[11%] min-w-[80px] border-b border-slate-200">Ý kiến / Ghi chú</th>
                                   <th className="p-2 text-center w-[3%] min-w-[45px] border-b border-slate-200 whitespace-nowrap font-sans">Thao tác</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-slate-150">
+                              <tbody className="divide-y divide-slate-200">
                                 {logsInDate.map((log, index) => {
                                   if (!log) return null;
                                   const percentNum = log.statusPercent ? (parseInt(typeof log.statusPercent === 'string' ? log.statusPercent.replace('%', '') : String(log.statusPercent)) || 0) : 0;
@@ -17225,10 +17731,10 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                     if (cat === 'PQC') return { bg: 'bg-amber-50 text-amber-700 border-amber-200', label: '2. PQC - Ráp / Thử' };
                                     if (cat === 'OQC') return { bg: 'bg-emerald-50 text-emerald-700 border-emerald-200', label: '3. OQC - Xuất xưởng' };
                                     if (cat === 'SQC/QA') return { bg: 'bg-indigo-50 text-indigo-700 border-indigo-200', label: '4. SQC/QA - Đối tác' };
-                                    if (cat === 'Phát triển sản phẩm') return { bg: 'bg-pink-50 text-pink-700 border-pink-205', label: '5. PTSP - Thiết kế Mẫu' };
+                                    if (cat === 'Phát triển sản phẩm') return { bg: 'bg-pink-50 text-pink-700 border-pink-200', label: '5. PTSP - Thiết kế Mẫu' };
                                     if (cat === 'Huấn luyện / Đào tạo') return { bg: 'bg-purple-50 text-purple-700 border-purple-200', label: '6. Đào tạo nội bộ' };
                                     if (cat === 'Cải tiến hiện trường') return { bg: 'bg-slate-50 text-slate-700 border-slate-200', label: '7. Cải tiến - 5S-6S' };
-                                    if (cat === 'Khách hàng/Bảo hành') return { bg: 'bg-rose-50 text-rose-750 border-rose-205', label: '8. Khách hàng/Bảo hành' };
+                                    if (cat === 'Khách hàng/Bảo hành') return { bg: 'bg-rose-50 text-rose-700 border-rose-200', label: '8. Khách hàng/Bảo hành' };
                                     return { bg: 'bg-slate-50 text-slate-600 border-slate-200', label: cat };
                                   })();
 
@@ -17248,7 +17754,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                           {log.content}
                                         </p>
                                       </td>
-                                      <td className="p-2 text-center font-mono font-bold text-slate-750 whitespace-nowrap text-[11px]">
+                                      <td className="p-2 text-center font-mono font-bold text-slate-700 whitespace-nowrap text-[11px]">
                                         {log.target || '1'} {log.unit || 'Lượt'}
                                       </td>
                                       <td className="p-2 text-center font-mono font-bold text-slate-800 whitespace-nowrap text-[11px]">
@@ -17256,7 +17762,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                       </td>
                                       <td className="p-2 whitespace-nowrap">
                                         <div className="flex flex-col gap-1 w-16">
-                                          <span className={`text-[10px] font-black ${isDone ? 'text-emerald-700' : isDelay ? 'text-rose-605' : 'text-amber-700'}`}>
+                                          <span className={`text-[10px] font-black ${isDone ? 'text-emerald-700' : isDelay ? 'text-rose-600' : 'text-amber-700'}`}>
                                             {log.statusPercent || '0%'}
                                           </span>
                                           <div className="w-full bg-slate-100 h-1 rounded overflow-hidden mt-0.5">
@@ -17267,7 +17773,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                           </div>
                                         </div>
                                       </td>
-                                      <td className="p-2 font-bold text-slate-650 text-[10px] uppercase leading-tight">
+                                      <td className="p-2 font-bold text-slate-600 text-[10px] uppercase leading-tight">
                                         {getLastName(log.assignee) || 'QC'}
                                       </td>
                                       <td className="p-2 text-slate-500 italic font-sans text-[11px] leading-snug">
@@ -17301,7 +17807,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                                 syncToServer('dk_daily_logs', updated);
                                               }
                                             }}
-                                            className="p-1 px-1.5 text-rose-600 hover:text-rose-955 bg-rose-50 hover:bg-rose-100 rounded border border-rose-200 cursor-pointer transition-all flex items-center justify-center"
+                                            className="p-1 px-1.5 text-rose-600 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 rounded border border-rose-200 cursor-pointer transition-all flex items-center justify-center"
                                             title="Xóa đầu việc"
                                           >
                                             <Trash2 className="w-3.5 h-3.5" />
@@ -17381,7 +17887,80 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               ) : (
                 /* MASTER SPREADSHEET ONE-TABLE UNIFIED WORKSPACE */
                 <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden select-text">
-                  <div className="overflow-x-auto">
+                  {/* Mobile Stacked Cards (<768px) */}
+                  <div className="md:hidden divide-y divide-slate-200">
+                    {paginatedDailyLogs.length === 0 ? (
+                      <div className="p-8 text-center text-slate-400 font-medium">
+                        <AlertCircle className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+                        <p className="text-sm font-extrabold text-slate-700">Không tìm thấy báo cáo nào khớp bộ lọc hành động.</p>
+                      </div>
+                    ) : (
+                      paginatedDailyLogs.map((log, index) => {
+                        if (!log) return null;
+                        const logicalStt = (logPage - 1) * logLimit + index + 1;
+                        const percentNum = log.statusPercent ? (parseInt(typeof log.statusPercent === 'string' ? log.statusPercent.replace('%', '') : String(log.statusPercent)) || 0) : 0;
+                        const isDone = percentNum >= 100;
+                        const isDelay = percentNum === 0;
+                        return (
+                          <div key={`m_tbl_${log.stt}_${index}`} className="p-3 bg-white space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="font-mono text-xs font-extrabold text-slate-400">#{logicalStt}</span>
+                                <span className="font-mono text-xs font-bold text-slate-700">{log.date}</span>
+                                <span className="px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold">{log.week}</span>
+                                <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-bold">{log.category || 'IQC'}</span>
+                              </div>
+                              <span className={`px-2 py-0.5 rounded text-xs font-extrabold shrink-0 ${isDone ? 'bg-emerald-100 text-emerald-800' : isDelay ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}`}>
+                                {log.statusPercent || '0%'}
+                              </span>
+                            </div>
+                            <p className="text-sm font-bold text-slate-900 leading-snug">{log.content}</p>
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                              <span>Chỉ tiêu: <strong className="font-mono text-slate-800">{log.target || '1'} {log.unit || 'Lượt'}</strong></span>
+                              <span>Thực tế: <strong className="font-mono text-indigo-700">{log.result || '-'}</strong></span>
+                              <span>Phụ trách: <strong className="text-slate-800">{getLastName(log.assignee) || 'QC'}</strong></span>
+                            </div>
+                            {log.note && <p className="text-xs text-slate-500 italic bg-slate-50 rounded-lg px-2.5 py-1.5">{log.note}</p>}
+                            <div className="flex items-center gap-2 pt-1">
+                              <button
+                                type="button"
+                                onClick={() => handleOpenEditModal('daily_log', log)}
+                                className="flex-1 min-h-[40px] px-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                              >
+                                <Pencil className="w-3.5 h-3.5" /> Sửa
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (!isUserAuthorized()) {
+                                    alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+                                    return;
+                                  }
+                                  if (window.confirm('⚠️ Bạn có chắc chắn muốn xóa đầu việc báo cáo ngày này?')) {
+                                    const updated = dailyLogs.filter(dl => Number(dl.stt) !== Number(log.stt));
+                                    if (log.id) trackDeletedId('dk_daily_logs', log.id);
+                                    trackDeletedId('dk_daily_logs', String(log.stt));
+                                    setDailyLogs(updated);
+                                    safeStorage.setItem('dk_daily_logs', JSON.stringify(updated));
+                                    safeStorage.setItem('dk_daily_logs_is_dirty', 'true');
+                                    if (localDirtyKeys.current) localDirtyKeys.current.add('dk_daily_logs');
+                                    syncToServer('dk_daily_logs', updated);
+                                  }
+                                }}
+                                className="min-w-[44px] min-h-[40px] px-3 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center cursor-pointer"
+                                title="Xóa đầu việc"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  {/* Desktop Table (>=768px) */}
+                  <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left text-xs min-w-[700px] lg:min-w-full table-auto">
                       <thead>
                         <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold text-[9px] uppercase tracking-wider select-none">
@@ -17397,7 +17976,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           <th className="p-2 text-center w-[3%] min-w-[45px] border-b border-slate-200 whitespace-nowrap">Thao tác</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-150">
+                      <tbody className="divide-y divide-slate-200">
                         {paginatedDailyLogs.length === 0 ? (
                           <tr>
                             <td colSpan={10} className="p-12 text-center text-slate-400 font-medium">
@@ -17419,10 +17998,10 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               if (cat === 'PQC') return { bg: 'bg-amber-50 text-amber-700 border-amber-200', label: '2. PQC - Ráp / Thử' };
                               if (cat === 'OQC') return { bg: 'bg-emerald-50 text-emerald-700 border-emerald-200', label: '3. OQC - Xuất xưởng' };
                               if (cat === 'SQC/QA') return { bg: 'bg-indigo-50 text-indigo-700 border-indigo-200', label: '4. SQC/QA - Đối tác' };
-                              if (cat === 'Phát triển sản phẩm') return { bg: 'bg-pink-50 text-pink-700 border-pink-205', label: '5. PTSP - Thiết kế Mẫu' };
+                              if (cat === 'Phát triển sản phẩm') return { bg: 'bg-pink-50 text-pink-700 border-pink-200', label: '5. PTSP - Thiết kế Mẫu' };
                               if (cat === 'Huấn luyện / Đào tạo') return { bg: 'bg-purple-50 text-purple-700 border-purple-200', label: '6. Đào tạo nội bộ' };
                               if (cat === 'Cải tiến hiện trường') return { bg: 'bg-slate-50 text-slate-700 border-slate-200', label: '7. Cải tiến - 5S-6S' };
-                              if (cat === 'Khách hàng/Bảo hành') return { bg: 'bg-rose-50 text-rose-750 border-rose-205', label: '8. Khách hàng/Bảo hành' };
+                              if (cat === 'Khách hàng/Bảo hành') return { bg: 'bg-rose-50 text-rose-700 border-rose-200', label: '8. Khách hàng/Bảo hành' };
                               return { bg: 'bg-slate-50 text-slate-600 border-slate-200', label: cat };
                             })();
 
@@ -17444,13 +18023,13 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                         type="text"
                                         value={log.date || ''}
                                         onChange={(e) => handleUpdateDailyLogField(log.stt, 'date', e.target.value)}
-                                        className="w-16 bg-slate-50 border border-slate-205 hover:border-slate-350 focus:bg-white text-xs p-1 rounded text-slate-800 text-center font-semibold focus:outline-none"
+                                        className="w-16 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:bg-white text-xs p-1 rounded text-slate-800 text-center font-semibold focus:outline-none"
                                         title="Nhập DD/MM"
                                       />
                                       <select
                                         value={log.week || 'T1'}
                                         onChange={(e) => handleUpdateDailyLogField(log.stt, 'week', e.target.value)}
-                                        className="w-16 block mt-1 bg-slate-50 border border-slate-205 hover:border-slate-350 focus:bg-white text-[9px] p-0.5 font-extrabold text-slate-600 uppercase rounded cursor-pointer"
+                                        className="w-16 block mt-1 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:bg-white text-[9px] p-0.5 font-extrabold text-slate-600 uppercase rounded cursor-pointer"
                                       >
                                         <option value="T1">T1</option>
                                         <option value="T2">T2</option>
@@ -17461,8 +18040,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                     </>
                                   ) : (
                                     <div className="flex flex-col gap-1 items-start pl-1 select-none whitespace-nowrap">
-                                      <span className="font-extrabold text-slate-755 text-xs tracking-tight">{log.date}</span>
-                                      <span className="px-1.5 py-0.5 bg-indigo-50 border border-indigo-150 text-indigo-755 text-[9px] font-black uppercase rounded font-mono">{log.week}</span>
+                                      <span className="font-extrabold text-slate-700 text-xs tracking-tight">{log.date}</span>
+                                      <span className="px-1.5 py-0.5 bg-indigo-50 border border-indigo-150 text-indigo-700 text-[9px] font-black uppercase rounded font-mono">{log.week}</span>
                                     </div>
                                   )}
                                 </td>
@@ -17497,7 +18076,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                     <textarea
                                       value={log.content || ''}
                                       onChange={(e) => handleUpdateDailyLogField(log.stt, 'content', e.target.value)}
-                                      className="w-full bg-slate-50 border border-slate-250 hover:border-slate-350 focus:bg-white text-xs p-1.5 rounded text-slate-800 font-medium font-sans leading-normal resize-none focus:outline-none focus:ring-1 focus:ring-indigo-550"
+                                      className="w-full bg-slate-50 border border-slate-300 hover:border-slate-300 focus:bg-white text-xs p-1.5 rounded text-slate-800 font-medium font-sans leading-normal resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500"
                                       rows={2}
                                       placeholder="Nội dung công việc..."
                                     />
@@ -17516,7 +18095,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                         type="text"
                                         value={log.target || ''}
                                         onChange={(e) => handleUpdateDailyLogField(log.stt, 'target', e.target.value)}
-                                        className="w-10 bg-slate-50 border border-slate-205 hover:border-slate-350 focus:bg-white text-xs p-1 rounded font-mono font-bold text-slate-700 text-center focus:outline-none"
+                                        className="w-10 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:bg-white text-xs p-1 rounded font-mono font-bold text-slate-700 text-center focus:outline-none"
                                         placeholder="Mục tiêu"
                                         title="Chỉ tiêu định lượng"
                                       />
@@ -17524,7 +18103,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                         type="text"
                                         value={log.unit || ''}
                                         onChange={(e) => handleUpdateDailyLogField(log.stt, 'unit', e.target.value)}
-                                        className="w-12 bg-slate-50 border border-slate-205 hover:border-slate-350 focus:bg-white text-[10px] p-1 rounded font-sans text-slate-500 text-center focus:outline-none"
+                                        className="w-12 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:bg-white text-[10px] p-1 rounded font-sans text-slate-500 text-center focus:outline-none"
                                         placeholder="ĐVT"
                                         title="Đơn vị tính"
                                       />
@@ -17543,12 +18122,12 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                       type="text"
                                       value={log.result || ''}
                                       onChange={(e) => handleUpdateDailyLogField(log.stt, 'result', e.target.value)}
-                                      className="w-14 bg-slate-50 border border-slate-205 hover:border-slate-350 focus:bg-white text-xs p-1 font-bold rounded text-slate-800 text-center font-mono focus:outline-none"
+                                      className="w-14 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:bg-white text-xs p-1 font-bold rounded text-slate-800 text-center font-mono focus:outline-none"
                                       placeholder="Thực tế"
                                       title="Nhập kết quả thực tế đạt được"
                                     />
                                   ) : (
-                                    <span className={`font-mono font-black text-xs py-1 px-2 rounded border whitespace-nowrap ${isDone ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-amber-100 text-amber-850 border-amber-205'}`}>
+                                    <span className={`font-mono font-black text-xs py-1 px-2 rounded border whitespace-nowrap ${isDone ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-amber-100 text-amber-800 border-amber-200'}`}>
                                       {log.result || '-'}
                                     </span>
                                   )}
@@ -17560,7 +18139,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                     <select
                                       value={log.statusPercent || '0%'}
                                       onChange={(e) => handleUpdateDailyLogField(log.stt, 'statusPercent', e.target.value)}
-                                      className={`w-full bg-slate-50 border border-slate-205 hover:border-slate-350 focus:bg-white text-[11px] p-1 font-mono font-bold rounded cursor-pointer ${isDone ? 'text-green-800' : isDelay ? 'text-red-800' : 'text-amber-800'}`}
+                                      className={`w-full bg-slate-50 border border-slate-200 hover:border-slate-300 focus:bg-white text-[11px] p-1 font-mono font-bold rounded cursor-pointer ${isDone ? 'text-green-800' : isDelay ? 'text-red-800' : 'text-amber-800'}`}
                                       title="Nhấp để sửa tiến độ"
                                     >
                                       <option value="100%">100% (Xong)</option>
@@ -17602,7 +18181,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                     <select
                                       value={log.assignee || 'All'}
                                       onChange={(e) => handleUpdateDailyLogField(log.stt, 'assignee', e.target.value)}
-                                      className="w-full bg-slate-50 border border-slate-205 hover:border-slate-350 focus:bg-white text-[10px] uppercase font-black p-1 rounded cursor-pointer text-slate-700"
+                                      className="w-full bg-slate-50 border border-slate-200 hover:border-slate-300 focus:bg-white text-[10px] uppercase font-black p-1 rounded cursor-pointer text-slate-700"
                                     >
                                       {staff.map(s => (
                                         <option key={s.id} value={s.name}>{getLastName(s.name)}</option>
@@ -17614,7 +18193,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                       <div className="w-5 h-5 rounded-full bg-indigo-50 border border-indigo-150 flex items-center justify-center text-[8px] font-black text-indigo-700 uppercase shrink-0">
                                         {log.assignee ? log.assignee.split(' ').pop()?.substring(0, 2) : 'QC'}
                                       </div>
-                                      <span className="font-bold text-slate-655 text-[10px] uppercase tracking-normal">
+                                      <span className="font-bold text-slate-600 text-[10px] uppercase tracking-normal">
                                         {getLastName(log.assignee) || 'Unassigned'}
                                       </span>
                                     </div>
@@ -17628,7 +18207,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                       type="text"
                                       value={log.note || ''}
                                       onChange={(e) => handleUpdateDailyLogField(log.stt, 'note', e.target.value)}
-                                      className="w-full bg-slate-50 border border-slate-205 hover:border-slate-350 focus:bg-white text-xs p-1 rounded text-slate-700 font-medium focus:outline-none"
+                                      className="w-full bg-slate-50 border border-slate-200 hover:border-slate-300 focus:bg-white text-xs p-1 rounded text-slate-700 font-medium focus:outline-none"
                                       placeholder="Ghi chú..."
                                     />
                                   ) : (
@@ -17668,7 +18247,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                           syncToServer('dk_daily_logs', updated);
                                         }
                                       }}
-                                      className="p-1 px-1.5 text-rose-600 hover:text-rose-955 bg-rose-50 hover:bg-rose-100 rounded border border-rose-200 cursor-pointer transition-all flex items-center justify-center"
+                                      className="p-1 px-1.5 text-rose-600 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 rounded border border-rose-200 cursor-pointer transition-all flex items-center justify-center"
                                       title="Xóa đầu việc"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" />
@@ -17765,7 +18344,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
             const overviewNode = (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
                   <div
                     onClick={() => { switchTab('quality_inspection_records'); setQcMainSubTab('oqc'); }}
                     className="bg-white rounded-2xl border-2 border-slate-300 hover:border-blue-500 p-4 shadow-sm cursor-pointer transition"
@@ -17900,21 +18479,21 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   onToast={triggerToast}
                 />
                 {showAddWeekTaskModal && (
-                  <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-                    <div className="bg-white rounded-xl border shadow-lg max-w-lg w-full p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150">
-                      <div className="flex justify-between items-center border-b pb-2">
+                  <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+                    <div className="bg-white rounded-t-2xl sm:rounded-2xl border shadow-lg max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                      <div className="px-5 py-3.5 flex justify-between items-center border-b shrink-0">
                         <h3 className="font-bold text-slate-800 text-sm uppercase text-indigo-700 flex items-center gap-1.5">
                           <Plus className="w-4 h-4 shadow-sm" /> LẬP KẾ HOẠCH BỔ SUNG QUẢN TRỊ CHẤT LƯỢNG
                         </h3>
                         <button
                           onClick={() => setShowAddWeekTaskModal(false)}
-                          className="text-slate-400 hover:text-slate-600 font-extrabold text-sm"
+                          className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-slate-600 font-extrabold text-sm cursor-pointer"
                         >
                           ✕
                         </button>
                       </div>
 
-                      <form onSubmit={handleAddNewWeeklyTask} className="space-y-4 text-xs">
+                      <form onSubmit={handleAddNewWeeklyTask} className="flex-1 overflow-y-auto touch-scroll p-5 space-y-4 text-xs">
                         <div>
                           <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Nhóm quy trình kiểm toán</label>
                           <select
@@ -17990,7 +18569,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             <select
                               value={newWeekTaskMonth}
                               onChange={(e) => setNewWeekTaskMonth(Number(e.target.value))}
-                              className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-705 font-bold cursor-pointer"
+                              className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-700 font-bold cursor-pointer"
                             >
                               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => (
                                 <option key={m} value={m}>Tháng {m}</option>
@@ -18002,7 +18581,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             <select
                               value={newWeekTaskDate}
                               onChange={(e) => setNewWeekTaskDate(e.target.value)}
-                              className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-705 font-bold cursor-pointer"
+                              className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-700 font-bold cursor-pointer"
                             >
                               {newWeekTaskMonthDates.map(d => {
                                 const parts = d.split('/');
@@ -18027,7 +18606,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           />
                         </div>
 
-                        <div className="flex justify-end gap-2 border-t pt-3.5">
+                        <div className="sticky bottom-0 -mx-5 px-5 pt-3 pb-safe sm:pb-0 bg-white flex justify-end gap-2 border-t border-slate-200">
                           <button
                             type="button"
                             onClick={() => setShowAddWeekTaskModal(false)}
@@ -18180,21 +18759,21 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 <div className="space-y-4">
                   {/* Summary widgets */}
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                    <div className="bg-white p-4.5 rounded-xl border border-slate-205 shadow-sm">
+                    <div className="bg-white p-4.5 rounded-xl border border-slate-200 shadow-sm">
                       <span className="text-[10px] font-bold text-slate-400 block uppercase">Tổng lô hàng nhập kiểm</span>
                       <span className="text-xl font-black text-slate-800 font-mono mt-1 block">{filteredIqcRecords.length} phiếu</span>
                     </div>
-                    <div className="bg-white p-4.5 rounded-xl border border-slate-205 shadow-sm">
+                    <div className="bg-white p-4.5 rounded-xl border border-slate-200 shadow-sm">
                       <span className="text-[10px] font-bold text-slate-400 block uppercase">Linh kiện có lỗi</span>
                       <span className="text-xl font-black text-red-500 font-mono mt-1 block">
                         {filteredIqcRecords.filter(r => r.result === 'Lỗi').length} lô hàng
                       </span>
                     </div>
-                    <div className="bg-white p-4.5 rounded-xl border border-slate-205 shadow-sm">
+                    <div className="bg-white p-4.5 rounded-xl border border-slate-200 shadow-sm">
                       <span className="text-[10px] font-bold text-slate-400 block uppercase">Nhân sự phụ trách kiểm IQC</span>
                       <span className="text-xs font-bold text-emerald-700 mt-1.5 block">Đ.A.Hùng, H.K.Việt, H.V.Phấn, N.X.Thao</span>
                     </div>
-                    <div className="bg-white p-4.5 rounded-xl border border-slate-205 shadow-sm">
+                    <div className="bg-white p-4.5 rounded-xl border border-slate-200 shadow-sm">
                       <span className="text-[10px] font-bold text-slate-400 block uppercase">Tỷ lệ PPM khuyết tật trần</span>
                       <span className="text-xl font-black text-amber-600 font-mono mt-1 block">
                         {filteredIqcRecords.length > 0 ? Math.round((filteredIqcRecords.filter(r => r.result === 'Lỗi').length / filteredIqcRecords.length) * 100) : 0}% số lô kiểm
@@ -18287,21 +18866,21 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 <div className="space-y-4">
                   {/* Summary widgets */}
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                    <div className="bg-white p-4.5 rounded-xl border border-slate-205 shadow-sm space-y-1">
+                    <div className="bg-white p-4.5 rounded-xl border border-slate-200 shadow-sm space-y-1">
                       <span className="text-[10px] font-bold text-slate-400 block uppercase">Số sự cố lắp ráp ghi nhận</span>
                       <span className="text-xl font-black text-slate-800 font-mono block">{filteredPqcRecords.length} vụ việc</span>
                     </div>
-                    <div className="bg-white p-4.5 rounded-xl border border-slate-205 shadow-sm space-y-1">
+                    <div className="bg-white p-4.5 rounded-xl border border-slate-200 shadow-sm space-y-1">
                       <span className="text-[10px] font-bold text-slate-400 block uppercase">Chưa khắc phục xong</span>
                       <span className="text-xl font-black text-red-500 font-mono block">
                         {filteredPqcRecords.filter(r => r.status === 'Đang cải tiến').length} công đoạn
                       </span>
                     </div>
-                    <div className="bg-white p-4.5 rounded-xl border border-slate-205 shadow-sm space-y-1">
+                    <div className="bg-white p-4.5 rounded-xl border border-slate-200 shadow-sm space-y-1">
                       <span className="text-[10px] font-bold text-slate-400 block uppercase">Cộng tác chỉ đạo / Đứng đầu</span>
                       <span className="text-xs font-bold text-indigo-700 block mt-2">Nguyễn Xuân Thao (Trưởng phòng QLCL)</span>
                     </div>
-                    <div className="bg-white p-4.5 rounded-xl border border-slate-205 shadow-sm space-y-1">
+                    <div className="bg-white p-4.5 rounded-xl border border-slate-200 shadow-sm space-y-1">
                       <span className="text-[10px] font-bold text-slate-400 block uppercase">Hiệu suất cải tiến PQC</span>
                       <span className="text-xl font-black text-emerald-600 font-mono block">
                         {filteredPqcRecords.length > 0 ? Math.round((filteredPqcRecords.filter(r => r.status === 'Đạt hoàn toàn' || r.status === 'Đã cải tiến').length / filteredPqcRecords.length) * 100) : 0}% thành công
@@ -18387,23 +18966,23 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     const passRate = oqcRecords.length > 0 ? Number(((passedCount / oqcRecords.length) * 100).toFixed(1)) : 100.0;
                     return (
                       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                        <div className="bg-white p-4.5 rounded-xl border border-slate-205 shadow-sm space-y-1">
+                        <div className="bg-white p-4.5 rounded-xl border border-slate-200 shadow-sm space-y-1">
                           <span className="text-[10px] font-bold text-slate-400 block uppercase font-sans">Tổng xe lấy mẫu KCS</span>
                           <span className="text-xl font-black text-slate-800 font-mono block">{oqcRecords.length} chiếc</span>
                         </div>
-                        <div className="bg-white p-4.5 rounded-xl border border-slate-205 shadow-sm space-y-1">
+                        <div className="bg-white p-4.5 rounded-xl border border-slate-200 shadow-sm space-y-1">
                           <span className="text-[10px] font-bold text-slate-400 block uppercase font-sans">Xe nghiệm thu đạt</span>
                           <span className="text-xl font-black text-emerald-600 font-mono block">
                             {passedCount} chiếc
                           </span>
                         </div>
-                        <div className="bg-white p-4.5 rounded-xl border border-slate-205 shadow-sm space-y-1">
+                        <div className="bg-white p-4.5 rounded-xl border border-slate-200 shadow-sm space-y-1">
                           <span className="text-[10px] font-bold text-slate-400 block uppercase font-sans">Xe phát hiện khuyết điểm</span>
                           <span className="text-xl font-black text-red-500 font-mono block">
                             {failedCount} chiếc
                           </span>
                         </div>
-                        <div className="bg-white p-4.5 rounded-xl border border-slate-205 shadow-sm space-y-1">
+                        <div className="bg-white p-4.5 rounded-xl border border-slate-200 shadow-sm space-y-1">
                           <span className="text-[10px] font-bold text-slate-400 block uppercase font-sans">Tỷ lệ First Time Right tự động</span>
                           <span className="text-xl font-black text-blue-600 font-mono block">
                             {passRate}% đạt 100%
@@ -18539,7 +19118,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             <button
                               key={p}
                               onClick={() => setReportPeriod(p)}
-                              className={`px-2.5 py-1 text-[11px] font-bold rounded-full border transition ${reportPeriod === p ? 'bg-indigo-600 text-white border-transparent' : 'bg-white text-slate-650 hover:bg-slate-50'}`}
+                              className={`px-2.5 py-1 text-[11px] font-bold rounded-full border transition ${reportPeriod === p ? 'bg-indigo-600 text-white border-transparent' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
                             >
                               {p === 'All' ? 'Tất cả các tuần' : p}
                             </button>
@@ -18554,7 +19133,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             <button
                               key={p}
                               onClick={() => setReportPeriod(p)}
-                              className={`px-2.5 py-1 text-[11px] font-bold rounded-full border transition ${reportPeriod === p ? 'bg-indigo-600 text-white border-transparent' : 'bg-white text-slate-650 hover:bg-slate-50'}`}
+                              className={`px-2.5 py-1 text-[11px] font-bold rounded-full border transition ${reportPeriod === p ? 'bg-indigo-600 text-white border-transparent' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
                             >
                               {p === 'All' ? 'Tất cả tháng tích lũy' : p}
                             </button>
@@ -18569,7 +19148,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             <button
                               key={p}
                               onClick={() => setReportPeriod(p)}
-                              className={`px-2.5 py-1 text-[11px] font-bold rounded-full border transition ${reportPeriod === p ? 'bg-indigo-600 text-white border-transparent' : 'bg-white text-slate-650 hover:bg-slate-50'}`}
+                              className={`px-2.5 py-1 text-[11px] font-bold rounded-full border transition ${reportPeriod === p ? 'bg-indigo-600 text-white border-transparent' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
                             >
                               {p === 'All' ? 'Tất cả Quý tích lũy' : p}
                             </button>
@@ -18584,7 +19163,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             <button
                               key={p}
                               onClick={() => setReportPeriod(p)}
-                              className={`px-2.5 py-1 text-[11px] font-bold rounded-full border transition ${reportPeriod === p ? 'bg-indigo-600 text-white border-transparent' : 'bg-white text-slate-650 hover:bg-slate-50'}`}
+                              className={`px-2.5 py-1 text-[11px] font-bold rounded-full border transition ${reportPeriod === p ? 'bg-indigo-600 text-white border-transparent' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
                             >
                               {p === 'All' ? 'Tất cả các năm' : p}
                             </button>
@@ -18719,7 +19298,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
                             <div className="flex justify-between items-center">
                               <h3 className="font-extrabold text-slate-800 text-xs uppercase flex items-center gap-1">
-                                <Clock className="w-4 h-4 text-indigo-505" />
+                                <Clock className="w-4 h-4 text-indigo-500" />
                                 PQC - Công đoạn Lắp ráp
                               </h3>
                               <span className="text-[10px] bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full font-bold">
@@ -19422,7 +20001,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               </div>
 
               {/* Quality Rank & PPM Rules summary grid */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4">
                 <div className="p-4 bg-white rounded-2xl border-2 border-slate-300 hover:border-blue-500 shadow-sm text-center transition">
                   <span className="block text-xs font-extrabold text-emerald-700 uppercase">Hạng A (Rất tốt)</span>
                   <span className="block text-xl font-black font-mono text-emerald-700 mt-1">&lt; 500 PPM</span>
@@ -19443,11 +20022,54 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
               {/* Suppliers rank list table */}
               <div className="bg-white border-2 border-slate-300 rounded-2xl shadow-sm overflow-hidden" id="suppliers_ppm_table">
-                <div className="px-4 py-3 bg-slate-100 border-b-2 border-slate-300 flex justify-between items-center">
+                <div className="px-4 py-3 bg-slate-100 border-b-2 border-slate-300 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1">
                   <span className="text-xs font-extrabold text-slate-800 uppercase">Bảng tính PPM và xếp hạng các nhà cung ứng linh kiện</span>
                   <span className="text-xs text-slate-500 italic">PPM = (Số lỗi phát hiện / Tổng số linh kiện nhập) x 1,000,000</span>
                 </div>
-                <div className="overflow-x-auto">
+                {/* Mobile Cards (<768px) */}
+                <div className="md:hidden divide-y divide-slate-200">
+                  {computedSuppliers.map((sup, idx) => {
+                    const statusColor =
+                      sup.QualityRating === 'A' ? 'bg-green-100 text-green-800 border-green-200' :
+                        sup.QualityRating === 'B' ? 'bg-blue-100 text-blue-800 border-blue-200' :
+                          sup.QualityRating === 'C' ? 'bg-amber-100 text-amber-800 border-amber-200' :
+                            'bg-red-100 text-red-800 border-red-200';
+                    const nameToMatch = sup.name || sup.SupplierName || '';
+                    return (
+                      <div key={`m_sup_${sup.id || sup.SupplierID || idx}`} className="p-3 bg-white space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="font-extrabold text-slate-900 text-sm leading-snug">{nameToMatch}</div>
+                            <div className="font-mono text-xs text-indigo-700">{sup.id || sup.SupplierID} • {sup.ComponentType || 'Phụ tùng'}</div>
+                          </div>
+                          <span className={`px-2 py-0.5 rounded-md text-xs font-extrabold border shrink-0 ${statusColor}`}>
+                            Hạng {sup.QualityRating || 'A'}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1.5 text-center text-xs bg-slate-50 p-2 rounded-xl border border-slate-200">
+                          <div>
+                            <div className="text-[11px] text-slate-500">Tổng nhập</div>
+                            <div className="font-mono font-bold text-slate-800">{(sup.totalParts || 0).toLocaleString()}</div>
+                          </div>
+                          <div>
+                            <div className="text-[11px] text-slate-500">Lỗi</div>
+                            <div className="font-mono font-bold text-rose-600">{(sup.faultyParts || 0).toLocaleString()}</div>
+                          </div>
+                          <div>
+                            <div className="text-[11px] text-slate-500">PPM</div>
+                            <div className="font-mono font-extrabold text-indigo-700">{(sup.PPM || 0).toLocaleString()}</div>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+                          <span className="truncate">{sup.defectTypes && sup.defectTypes.length > 0 ? sup.defectTypes[0] : 'Đạt chất lượng'}</span>
+                          <span className="font-mono shrink-0">{sup.LastAuditDate || '15/05/2026'}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                {/* Desktop Table (>=768px) */}
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left font-sans">
                     <thead className="text-xs font-extrabold text-slate-700 uppercase bg-slate-100 border-b-2 border-slate-300">
                       <tr>
@@ -19462,7 +20084,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         <th className="p-3 text-center">Trạng thái</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-150 bg-white">
+                    <tbody className="divide-y divide-slate-200 bg-white">
                       {computedSuppliers.map((sup, idx) => {
                         const statusColor =
                           sup.QualityRating === 'A' ? 'bg-green-100 text-green-800 border-green-200' :
@@ -19496,7 +20118,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                         const el = document.getElementById('supplier_sqc_section');
                                         if (el) el.scrollIntoView({ behavior: 'smooth' });
                                       }}
-                                      className="mt-1 flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-250 rounded px-1.5 py-0.5 text-[8.5px] font-black transition cursor-pointer max-w-fit"
+                                      className="mt-1 flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded px-1.5 py-0.5 text-[8.5px] font-black transition cursor-pointer max-w-fit"
                                       title="Bấm để xem các nhật trình SQC thực tế bên dưới"
                                     >
                                       <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
@@ -19613,8 +20235,53 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   </div>
                 </div>
 
-                {/* SQC Logs Table */}
-                <div className="overflow-x-auto">
+                {/* SQC Logs Mobile Cards (<768px) */}
+                <div className="md:hidden divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+                  {(() => {
+                    const sqcLogs = dailyLogs.filter(log => {
+                      const isSqc = log.category === 'SQC/QA' || log.category?.toUpperCase().includes('SQC');
+                      if (!isSqc) return false;
+                      if (!sqcLogSearch) return true;
+                      const searchLower = sqcLogSearch.toLowerCase();
+                      return (
+                        log.content?.toLowerCase().includes(searchLower) ||
+                        log.note?.toLowerCase().includes(searchLower) ||
+                        log.executor?.toLowerCase().includes(searchLower) ||
+                        log.cooperator?.toLowerCase().includes(searchLower) ||
+                        log.project?.toLowerCase().includes(searchLower)
+                      );
+                    });
+                    if (sqcLogs.length === 0) {
+                      return (
+                        <div className="p-6 text-center text-slate-400 text-sm">
+                          Không tìm thấy hoạt động SQC nào phù hợp với bộ lọc.
+                        </div>
+                      );
+                    }
+                    return sqcLogs.map((log, idx) => {
+                      const isCompleted = log.statusPercent === '100%';
+                      return (
+                        <div key={`m_sqc_${log.id || idx}`} className="p-3 bg-white space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-extrabold text-xs text-indigo-700 truncate">{log.project || 'Bộ phận SQC/QA'}</span>
+                            <span className={`px-2 py-0.5 rounded text-xs font-bold shrink-0 ${isCompleted ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-800'}`}>
+                              {log.statusPercent || '0%'}
+                            </span>
+                          </div>
+                          <p className="text-sm font-bold text-slate-900 leading-snug">{log.content}</p>
+                          {log.note && <p className="text-xs text-slate-500 italic">{log.note}</p>}
+                          <div className="flex items-center justify-between text-xs text-slate-600 pt-1">
+                            <span>{getLastName(log.executor || log.assignee || '') || 'QC'}</span>
+                            <span className="font-mono">{log.date || 'Hằng ngày'}</span>
+                          </div>
+                        </div>
+                      );
+                    });
+                  })()}
+                </div>
+
+                {/* SQC Logs Table (Desktop >=768px) */}
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full border-collapse text-xs text-left">
                     <thead>
                       <tr className="bg-slate-100 border-b border-slate-200 text-[#0213b0] uppercase text-[9px] font-black tracking-wider">
@@ -20583,7 +21250,100 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         </button>
                       </div>
                     </div>
-                    <div className="overflow-x-auto">
+                    {/* Mobile Stacked Cards (<768px) — Bảng 1: Lỗi thị trường */}
+                    <div className="md:hidden divide-y divide-slate-200">
+                      {customerDefects.length === 0 ? (
+                        <div className="p-6 text-center text-slate-400 italic text-sm">
+                          Không tìm thấy sự cố lỗi thị trường nào khớp với tiêu chuẩn tìm kiếm.
+                        </div>
+                      ) : (
+                        customerDefects.map((d) => {
+                          const currentDesc = (d.description || '').trim().toLowerCase();
+                          const totalWithSameDesc = currentDesc
+                            ? defects.filter(x => (x.description || '').trim().toLowerCase() === currentDesc).length
+                            : 0;
+                          const isRepetitiveWarning = totalWithSameDesc >= 3;
+                          const isRedAlert = redAlertDefects.some(rad => rad.id === d.id);
+                          return (
+                            <div
+                              key={`m_def1_${d.id}`}
+                              onClick={() => {
+                                setSelectedDefectForReport(d);
+                                setShowDefectReportModal(true);
+                                setIsEditingDefectReport(false);
+                              }}
+                              className={`p-3 space-y-2 cursor-pointer ${isRedAlert ? 'bg-red-50/50' : 'bg-white'}`}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <span className="font-extrabold text-sm text-slate-900">{d.model}</span>
+                                    <span className="font-mono text-xs text-slate-500">{d.id}</span>
+                                    {d.severity && (
+                                      <span className={`px-1.5 py-0.5 rounded text-xs font-extrabold ${d.severity === 'A' || d.severity === 'Cao' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}`}>
+                                        {d.severity}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-xs text-slate-600 mt-0.5">
+                                    <strong>{d.dealer}</strong> • {d.defectDate}
+                                  </div>
+                                </div>
+                                <span className={`px-2 py-0.5 rounded text-xs font-bold shrink-0 ${d.status === 'Đã xử lý' ? 'bg-emerald-100 text-emerald-800' : d.status === 'Đang xử lý' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-700'}`}>
+                                  {d.status || 'Chưa xử lý'}
+                                </span>
+                              </div>
+                              <div>
+                                <div className="font-bold text-sm text-slate-900">{d.type}</div>
+                                <p className="text-xs text-slate-600 leading-relaxed mt-0.5">{d.description}</p>
+                                {isRepetitiveWarning && (
+                                  <span className="inline-block mt-1 font-extrabold text-red-600 bg-red-100 px-2 py-0.5 rounded text-xs">
+                                    Lỗi lặp lại ({totalWithSameDesc} lần)
+                                  </span>
+                                )}
+                              </div>
+                              {(d.rootCause || d.correctiveAction || d.correction) && (
+                                <div className="text-xs text-slate-600 bg-slate-50 rounded-lg p-2 border border-slate-100 space-y-0.5">
+                                  {d.rootCause && <p><strong>NN:</strong> {d.rootCause}</p>}
+                                  {(d.correctiveAction || d.correction) && <p><strong>Xử lý:</strong> {d.correctiveAction || d.correction}</p>}
+                                </div>
+                              )}
+                              <div className="flex items-center gap-2 pt-1" onClick={(e) => e.stopPropagation()}>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedDefectForReport(d);
+                                    setShowDefectReportModal(true);
+                                    setIsEditingDefectReport(false);
+                                  }}
+                                  className="flex-1 min-h-[40px] rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
+                                >
+                                  <FileText className="w-3.5 h-3.5" /> Biên bản
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEditModal('defect', d)}
+                                  className="flex-1 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
+                                >
+                                  <Pencil className="w-3.5 h-3.5" /> Sửa
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteItem('defect', d.id)}
+                                  className="min-w-[44px] min-h-[40px] rounded-lg bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center cursor-pointer"
+                                  title="Xóa"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    {/* Desktop Table (>=768px) */}
+                    <div className="hidden md:block overflow-x-auto">
                       <table className="w-full text-left font-sans text-xs border-collapse border border-slate-300">
                         <thead className="text-[8px] sm:text-[10px] font-bold text-slate-700 uppercase bg-slate-100 border-b border-slate-300">
                           <tr>
@@ -20628,7 +21388,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                   className={`cursor-pointer transition-all duration-150 ${bgRow}`}
                                 >
                                   <td className="p-1.5 sm:p-3 border border-slate-300 w-[10%]">
-                                    <span className="font-extrabold text-slate-850 text-[10px] sm:text-[11px] block">{d.model}</span>
+                                    <span className="font-extrabold text-slate-900 text-[10px] sm:text-[11px] block">{d.model}</span>
                                     <span className="text-[8px] sm:text-[9px] text-slate-400 font-mono">{d.id}</span>
                                   </td>
                                   <td className="p-1.5 sm:p-3 border border-slate-300 w-[18%] text-[10px] sm:text-[12px]">
@@ -20816,7 +21576,69 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         <Plus className="w-4 h-4" />
                       </button>
                     </div>
-                    <div className="overflow-x-auto">
+                    {/* Mobile Stacked Cards (<768px) — Bảng 2: Đề xuất cải tiến */}
+                    <div className="md:hidden divide-y divide-slate-200">
+                      {improvementSuggestions.length === 0 ? (
+                        <div className="p-6 text-center text-slate-400 italic text-sm">
+                          Không tìm thấy đề xuất cải tiến nào khớp với tiêu chuẩn tìm kiếm.
+                        </div>
+                      ) : (
+                        improvementSuggestions.map((d) => (
+                          <div
+                            key={`m_def2_${d.id}`}
+                            onClick={() => {
+                              setSelectedDefectForReport(d);
+                              setShowDefectReportModal(true);
+                              setIsEditingDefectReport(false);
+                            }}
+                            className="p-3 bg-white space-y-2 cursor-pointer"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="font-extrabold text-sm text-slate-900">{d.model} <span className="font-mono text-xs font-normal text-slate-500">{d.id}</span></div>
+                                <div className="text-xs text-slate-600">{d.dealer} • {d.defectDate}</div>
+                              </div>
+                              <span className={`px-2 py-0.5 rounded text-xs font-bold shrink-0 ${d.status === 'Đã xử lý' ? 'bg-emerald-100 text-emerald-800' : d.status === 'Đang xử lý' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-700'}`}>
+                                {d.status || 'Chưa xử lý'}
+                              </span>
+                            </div>
+                            <div className="text-sm font-bold text-slate-800">{d.type}</div>
+                            <p className="text-xs text-slate-600 leading-relaxed">{d.description}</p>
+                            <div className="flex items-center gap-2 pt-1" onClick={(e) => e.stopPropagation()}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedDefectForImprovementAction(d);
+                                  setShowAddImprovementActionModal(true);
+                                }}
+                                className="flex-1 min-h-[40px] rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center cursor-pointer"
+                              >
+                                Hành động ECO
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleOpenEditModal('defect', d)}
+                                className="min-w-[44px] min-h-[40px] rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center justify-center cursor-pointer"
+                                title="Sửa"
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteItem('defect', d.id)}
+                                className="min-w-[44px] min-h-[40px] rounded-lg bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center cursor-pointer"
+                                title="Xóa"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    {/* Desktop Table (>=768px) */}
+                    <div className="hidden md:block overflow-x-auto">
                       <table className="w-full text-left font-sans text-xs border-collapse border border-slate-300">
                         <thead className="text-[8px] sm:text-[10px] font-bold text-slate-700 uppercase bg-slate-100 border-b border-slate-300">
                           <tr>
@@ -20854,7 +21676,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                   className={`cursor-pointer transition-all duration-150 ${bgRow}`}
                                 >
                                   <td className="p-1.5 sm:p-3 border border-slate-300 w-[10%]">
-                                    <span className="font-extrabold text-slate-850 text-[10px] sm:text-[11px] block">{d.model}</span>
+                                    <span className="font-extrabold text-slate-900 text-[10px] sm:text-[11px] block">{d.model}</span>
                                     <span className="text-[8px] sm:text-[9px] text-slate-400 font-mono">{d.id}</span>
                                   </td>
                                   <td className="p-1.5 sm:p-3 border border-slate-300 w-[18%] text-[10px] sm:text-[12px]">
@@ -21002,7 +21824,51 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <span className="text-xs font-extrabold text-slate-600 uppercase flex items-center gap-1.5">📊 Hồ sơ nghiên cứu rủi ro FMEA hiện có</span>
                       <span className="text-[10px] text-slate-400">{"Định mức dập đỏ: RPN > 200 => Rủi ro cao ưu tiên CAPA khẩn"}</span>
                     </div>
-                    <div className="overflow-x-auto">
+                    {/* Mobile Stacked Cards (<768px) — FMEA */}
+                    <div className="md:hidden divide-y divide-slate-200">
+                      {fmea.map((f) => (
+                        <div key={`m_fmea_${f.id}`} className={`p-3 space-y-2 ${f.riskLevel === 'Cao' ? 'bg-red-50/40' : 'bg-white'}`}>
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <span className="font-mono font-bold text-xs text-indigo-700">{f.id}</span>
+                              <div className="font-extrabold text-sm text-slate-900">{f.processStep}</div>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <span className="font-mono font-extrabold text-xs px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                RPN {f.rpn}
+                              </span>
+                              <span className={`px-2 py-0.5 text-xs font-extrabold rounded uppercase ${f.riskLevel === 'Cao' ? 'bg-red-600 text-white' : f.riskLevel === 'Trung bình' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}`}>
+                                {f.riskLevel}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="text-sm font-bold text-slate-800">{f.potentialFailureMode}</div>
+                          <div className="text-xs text-slate-600">
+                            S: <strong className="font-mono">{f.severity}</strong> • O: <strong className="font-mono">{f.occurrence}</strong> • D: <strong className="font-mono">{f.detection}</strong>
+                          </div>
+                          <div className="flex items-center gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditModal('fmea', f)}
+                              className="flex-1 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
+                            >
+                              <Pencil className="w-3.5 h-3.5" /> Sửa
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteItem('fmea', f.id)}
+                              className="min-w-[44px] min-h-[40px] rounded-lg bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center cursor-pointer"
+                              title="Xóa"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Desktop Table (>=768px) */}
+                    <div className="hidden md:block overflow-x-auto">
                       <table className="w-full text-left font-sans text-xs">
                         <thead className="text-[10px] font-bold text-slate-400 uppercase bg-slate-50 border-b border-slate-100">
                           <tr>
@@ -21035,7 +21901,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               <td className="p-3 text-center font-mono font-extrabold text-sm text-indigo-700">{f.rpn}</td>
                               <td className="p-3">
                                 <span className={`px-2 py-0.5 text-[10px] font-black rounded uppercase ${f.riskLevel === 'Cao' ? 'bg-red-600 text-white animate-pulse' :
-                                  f.riskLevel === 'Trung bình' ? 'bg-amber-100 text-amber-700 font-bold' : 'bg-slate-150 text-slate-500 font-normal'
+                                  f.riskLevel === 'Trung bình' ? 'bg-amber-100 text-amber-700 font-bold' : 'bg-slate-100 text-slate-500 font-normal'
                                   }`}>
                                   {f.riskLevel}
                                 </span>
@@ -21083,7 +21949,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteItem('fmea', f.id)}
-                                    className="p-1 hover:bg-slate-100 text-slate-600 hover:text-red-650 rounded transition cursor-pointer"
+                                    className="p-1 hover:bg-slate-100 text-slate-600 hover:text-red-600 rounded transition cursor-pointer"
                                     title="Xóa rủi ro FMEA"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
@@ -21821,7 +22687,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                     <button
                                       type="button"
                                       onClick={() => handleDeleteItem('copq', item.id)}
-                                      className="p-1 hover:bg-slate-100 text-slate-600 hover:text-red-650 rounded transition cursor-pointer"
+                                      className="p-1 hover:bg-slate-100 text-slate-600 hover:text-red-600 rounded transition cursor-pointer"
                                       title="Xóa bản ghi"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" />
@@ -21876,8 +22742,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
                 {/* Popup chi tiết các bản ghi khi bấm vào cột/nhóm biểu đồ */}
                 {copqDrilldown && (
-                  <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
-                    <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-5xl max-h-[88vh] flex flex-col overflow-hidden">
+                  <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+                    <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl w-full max-w-5xl max-h-[92dvh] flex flex-col overflow-hidden">
                       <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
                         <div>
                           <h3 className="text-sm sm:text-base font-black text-slate-900">{copqDrilldown.title}</h3>
@@ -22127,7 +22993,84 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   <span className="text-xs font-extrabold text-slate-800 uppercase flex items-center gap-1">Báo cáo hiệu lực thay đổi ECO kỹ thuật ({filteredEcos.length})</span>
                   <span className="text-[11px] text-slate-500">{"Rule: Nếu lỗi cùng loại vẫn xuất hiện từ 3 lần sau ngày ECO áp dụng dứt điểm => Báo cáo 'Hiệu lực thay đổi chưa đạt'"}</span>
                 </div>
-                <div className="overflow-x-auto font-sans text-xs">
+                {/* Mobile Stacked Cards (<768px) — ECO Performance */}
+                <div className="md:hidden divide-y divide-slate-200">
+                  {filteredEcos.length === 0 ? (
+                    <div className="p-6 text-center text-slate-400 italic text-sm">
+                      Không tìm thấy hồ sơ thay đổi kỹ thuật (ECO) nào khớp với bộ lọc hiện tại.
+                    </div>
+                  ) : (
+                    filteredEcos.map((eco) => {
+                      const isIneffective = eco.isIneffective || eco.id === 'ECO-2601';
+                      return (
+                        <div key={`m_eco_${eco.id}`} className={`p-3 space-y-2 ${isIneffective ? 'bg-red-50/40' : 'bg-white'}`}>
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="font-extrabold text-sm text-slate-900">{eco.id}</span>
+                                <span className="font-mono text-xs text-slate-500">{eco.ecrId}</span>
+                                <span className="font-extrabold text-xs text-indigo-700">{eco.model}</span>
+                              </div>
+                              <div className="text-xs font-bold text-slate-800 mt-0.5">{eco.component}</div>
+                            </div>
+                            <span className={`px-2 py-0.5 rounded text-xs font-bold shrink-0 ${eco.status === 'Đã áp dụng' ? 'bg-green-100 text-green-700' : eco.status === 'Chưa xử lý' ? 'bg-yellow-100 text-amber-700' : eco.status === 'Đang thử nghiệm' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}`}>
+                              {eco.status}
+                            </span>
+                          </div>
+                          {eco.content && <p className="text-xs text-slate-600 line-clamp-2">{eco.content}</p>}
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-500">
+                            <span>Đề đạt: <strong className="text-slate-700">{getLastName(eco.proposer || '')}</strong></span>
+                            <span>Áp dụng: <strong className="font-mono text-slate-700">{eco.applyDate}</strong></span>
+                          </div>
+                          <div className="flex items-center gap-1.5 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowAuditEcoModal(eco);
+                                setEcoAuditNotes(eco.auditNotes || '');
+                                setEcoAuditChecklist(eco.auditChecklist || {
+                                  riskAssessed: true,
+                                  toolingDone: eco.status === 'Đã áp dụng' || eco.status === 'Đang thử nghiệm',
+                                  sopCreated: eco.status === 'Đã áp dụng',
+                                  iqcTestDone: eco.status === 'Đã áp dụng'
+                                });
+                              }}
+                              className="min-w-[40px] min-h-[40px] rounded-lg bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center cursor-pointer"
+                              title="Đánh giá hiệu quả lắp ráp ECO"
+                            >
+                              <ShieldCheck className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setViewDetailModal({ type: 'eco', data: eco })}
+                              className="flex-1 min-h-[40px] rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5" /> Chi tiết
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditModal('eco', eco)}
+                              className="flex-1 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
+                            >
+                              <Pencil className="w-3.5 h-3.5" /> Sửa
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteItem('eco', eco.id)}
+                              className="min-w-[40px] min-h-[40px] rounded-lg bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center cursor-pointer"
+                              title="Xóa ECO"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* Desktop Table (>=768px) */}
+                <div className="hidden md:block overflow-x-auto font-sans text-xs">
                   <table className="w-full text-left font-sans">
                     <thead className="text-xs font-extrabold text-slate-700 uppercase bg-slate-100 border-b-2 border-slate-300">
                       <tr>
@@ -22156,7 +23099,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           return (
                             <tr key={eco.id} className={`hover:bg-slate-50 ${isIneffective ? 'bg-red-50/25' : ''}`}>
                               <td className="p-3">
-                                <span className="font-extrabold text-slate-850 block">{eco.id}</span>
+                                <span className="font-extrabold text-slate-900 block">{eco.id}</span>
                                 <span className="text-[10px] text-slate-400 font-mono block">Dựa trên {eco.ecrId}</span>
                                 <span className={`inline-block px-1.5 py-0.5 rounded-[4px] text-[8.5px] font-bold uppercase mt-1 ${['Cải tiến dây chuyền', 'Cải tiến máy móc thiết bị', 'Cải tiến quy trình', 'Cải tiến khác'].includes(eco.category)
                                   ? 'bg-amber-100 text-amber-800 border border-amber-200'
@@ -22167,7 +23110,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               </td>
                               <td className="p-3 font-extrabold text-indigo-700 text-sm">{eco.model}</td>
                               <td className="p-3 max-w-xs">
-                                <span className="block text-[11px] text-slate-850 font-bold">{eco.component}</span>
+                                <span className="block text-[11px] text-slate-900 font-bold">{eco.component}</span>
                                 <p className="text-[10px] text-slate-400 font-normal mt-0.5 max-h-12 overflow-hidden truncate whitespace-normal" title={eco.content}>{eco.content}</p>
                               </td>
                               <td className="p-3 max-w-xs font-normal text-slate-500 italic">{eco.rootCause}</td>
@@ -22177,8 +23120,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               </td>
                               <td className="p-3 text-center font-mono text-[11px]">{eco.applyDate}</td>
                               <td className="p-3 text-center">
-                                <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${eco.status === 'Đã áp dụng' ? 'bg-green-150 text-green-700' :
-                                  eco.status === 'Chưa xử lý' ? 'bg-yellow-105 text-amber-700' :
+                                <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${eco.status === 'Đã áp dụng' ? 'bg-green-100 text-green-700' :
+                                  eco.status === 'Chưa xử lý' ? 'bg-yellow-100 text-amber-700' :
                                     eco.status === 'Đang thử nghiệm' ? 'bg-blue-50 text-blue-700 border border-blue-100' : 'bg-slate-100 text-slate-500'
                                   }`}>
                                   {eco.status}
@@ -22251,7 +23194,54 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     <Plus className="w-3.5 h-3.5" /> Tạo hành động cải tiến mới
                   </button>
                 </div>
-                <div className="overflow-x-auto">
+                {/* Mobile Stacked Cards (<768px) — Hành động Cải tiến (ECO) */}
+                <div className="md:hidden divide-y divide-slate-200">
+                  {filteredImprovementActions.length === 0 ? (
+                    <div className="p-6 text-center text-slate-400 italic text-sm">
+                      Chưa có hành động cải tiến nào được khai báo.
+                    </div>
+                  ) : (
+                    filteredImprovementActions.map((act) => (
+                      <div key={`m_act_${act.id}`} className="p-3 bg-white space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="font-extrabold text-sm text-slate-900">{act.model}</div>
+                            <div className="font-mono text-xs text-slate-500">{act.id}{act.defectId ? ` • ${act.defectId}` : ''}</div>
+                          </div>
+                          <span className={`px-2 py-0.5 rounded text-xs font-bold shrink-0 ${act.status === 'Đã hoàn thành' ? 'bg-green-100 text-green-700' : act.status === 'Đang thực hiện' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600'}`}>
+                            {act.status}
+                          </span>
+                        </div>
+                        <p className="text-sm font-semibold text-slate-800 leading-snug">{act.content}</p>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-500">
+                          {act.supplierName && <span>NCC: <strong className="text-slate-700">{act.supplierName}</strong></span>}
+                          <span>Phụ trách: <strong className="text-indigo-700">{getLastName(act.assignee || '')}</strong></span>
+                          {act.dueDate && <span>Hạn: <strong className="font-mono text-slate-700">{act.dueDate}</strong></span>}
+                        </div>
+                        <div className="flex items-center gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditModal('improvement_action', act)}
+                            className="flex-1 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5" /> Sửa
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteItem('improvement_action', act.id)}
+                            className="min-w-[44px] min-h-[40px] rounded-lg bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center cursor-pointer"
+                            title="Xóa"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Desktop Table (>=768px) */}
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left font-sans text-xs">
                     <thead className="text-xs font-extrabold text-slate-700 uppercase bg-slate-100 border-b-2 border-slate-300">
                       <tr>
@@ -22276,13 +23266,13 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         filteredImprovementActions.map((act) => (
                           <tr key={act.id} className="hover:bg-slate-50 transition-all duration-150">
                             <td className="p-3">
-                              <span className="font-extrabold text-slate-850 text-[12px] block">{act.model}</span>
+                              <span className="font-extrabold text-slate-900 text-[12px] block">{act.model}</span>
                               <span className="text-[10px] text-slate-400 font-mono font-bold">{act.id}</span>
                             </td>
                             <td className="p-3 max-w-xs">
                               {act.defectId ? (
                                 <div className="space-y-1">
-                                  <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-50 text-amber-850 border border-amber-200">
+                                  <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
                                     🔗 {act.defectId}
                                   </span>
                                   <p className="text-[11px] text-slate-500 font-normal line-clamp-2" title={act.linkedContent}>
@@ -22293,7 +23283,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                 <span className="text-slate-400 italic font-normal">Khai báo độc lập</span>
                               )}
                             </td>
-                            <td className="p-3 max-w-sm text-[11px] text-slate-850 font-medium">
+                            <td className="p-3 max-w-sm text-[11px] text-slate-900 font-medium">
                               {act.content}
                             </td>
                             <td className="p-3 text-slate-600 font-semibold">
@@ -22389,7 +23379,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
                 <div className="flex items-center gap-2">
                   <span className="flex h-2.5 w-2.5 relative">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-405 opacity-75"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                   </span>
                   <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 font-sans">ĐÃ ĐỒNG BỘ CƠ SỞ DỮ LIỆU</span>
@@ -22476,14 +23466,14 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               {/* MAIN ASSISTANT INTERFACE */}
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[650px]" id="thao_personal_assistant_panel">
                 {/* Header bar */}
-                <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-950 p-4 border-b border-slate-750 text-white flex justify-between items-center select-none">
+                <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-950 p-4 border-b border-slate-700 text-white flex justify-between items-center select-none">
                   <div className="flex items-center gap-2.5">
                     <div className="p-1.5 bg-emerald-500/15 rounded-lg border border-emerald-500/30">
                       <User className="w-4 h-4 text-emerald-400" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="font-extrabold text-xs uppercase tracking-wider text-emerald-250">Trợ Lý Riêng của Anh Thao</h3>
+                        <h3 className="font-extrabold text-xs uppercase tracking-wider text-emerald-200">Trợ Lý Riêng của Anh Thao</h3>
                         <span className="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded font-sans uppercase font-bold">Chỉ nhận lệnh</span>
                       </div>
                       <p className="text-[10px] text-slate-400">Tự động kết nối, tổng hợp và thực thi thao tác trực tiếp trên dữ liệu QMS của nhà máy</p>
@@ -22502,7 +23492,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         ]);
                       }
                     }}
-                    className="text-[10px] text-slate-350 hover:text-white bg-slate-850 hover:bg-slate-800 border border-slate-700/50 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer font-bold animate-transition"
+                    className="text-[10px] text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-800 border border-slate-700/50 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer font-bold animate-transition"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Xóa hội thoại
                   </button>
@@ -22515,20 +23505,20 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       key={idx}
                       className={`flex gap-3.5 max-w-[85%] ${msg.role === 'user' ? 'ml-auto flex-row-reverse' : 'mr-auto'}`}
                     >
-                      <div className={`w-8.5 h-8.5 rounded-full shrink-0 flex items-center justify-center text-[10px] font-mono font-extrabold shadow-sm ${msg.role === 'user' ? 'bg-emerald-700 text-white' : 'bg-slate-900 border border-slate-850 text-emerald-400'}`}>
+                      <div className={`w-8.5 h-8.5 rounded-full shrink-0 flex items-center justify-center text-[10px] font-mono font-extrabold shadow-sm ${msg.role === 'user' ? 'bg-emerald-700 text-white' : 'bg-slate-900 border border-slate-800 text-emerald-400'}`}>
                         {msg.role === 'user' ? 'T' : 'AI'}
                       </div>
 
                       <div className="space-y-1.5">
                         <div className={`p-4 rounded-2xl text-[11px] leading-relaxed whitespace-pre-wrap font-sans text-left shadow-xs ${msg.role === 'user'
-                          ? 'bg-emerald-750 text-white rounded-tr-none'
+                          ? 'bg-emerald-700 text-white rounded-tr-none'
                           : 'bg-white text-slate-800 border border-slate-200 rounded-tl-none'
                           }`}>
                           {msg.text}
 
                           {/* Render System Action Confirmation Badge inside message */}
                           {msg.systemConfirmation && (
-                            <div className="mt-3 p-3 bg-emerald-50 border border-emerald-200 text-emerald-850 rounded-xl text-[10px] flex items-center gap-2 font-semibold shadow-2xs">
+                            <div className="mt-3 p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-[10px] flex items-center gap-2 font-semibold shadow-2xs">
                               <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                               <span>{msg.systemConfirmation}</span>
                             </div>
@@ -22685,12 +23675,24 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 </div>
               </div>
 
+              {/* Mobile Toggle for Master Add Form (<lg) */}
+              <div className="lg:hidden">
+                <button
+                  type="button"
+                  onClick={() => setShowMasterAddForm(prev => !prev)}
+                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-blue-600 text-white font-extrabold text-sm shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>{showMasterAddForm ? 'Ẩn biểu mẫu thêm mới' : `Thêm mới ${masterSubTab === 'staff' ? 'Nhân sự' : masterSubTab === 'supplier' ? 'Nhà cung cấp' : 'Đại lý / Khách hàng'}`}</span>
+                </button>
+              </div>
+
               {/* RENDER DYNAMIC DIRECTORY SUBTAB CONTENT */}
               {masterSubTab === 'staff' && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in" id="master_staff_sub">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6 animate-fade-in" id="master_staff_sub">
 
                   {/* Addition Form Card */}
-                  <div className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm h-fit">
+                  <div className={`${showMasterAddForm ? 'block' : 'hidden lg:block'} bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm h-fit`}>
                     <h3 className="font-extrabold text-slate-900 text-sm uppercase tracking-tight mb-4 border-b border-slate-200 pb-2 flex items-center gap-2">
                       <Plus className="w-4 h-4 text-blue-600" /> Thêm Nhân Sự Mới
                     </h3>
@@ -22757,7 +23759,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             value={newStaffName}
                             onChange={(e) => setNewStaffName(e.target.value)}
                             placeholder="Ví dụ: Nguyễn Văn A"
-                            className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 font-bold focus:bg-white text-xs"
+                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold focus:bg-white text-xs"
                             required
                           />
                         </div>
@@ -22768,7 +23770,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             value={newStaffRole}
                             onChange={(e) => setNewStaffRole(e.target.value)}
                             placeholder="Phụ trách kiểm tra / Tổ trưởng KCS"
-                            className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 focus:bg-white text-xs"
+                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 focus:bg-white text-xs"
                             required
                           />
                         </div>
@@ -22779,7 +23781,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             value={newStaffEmail}
                             onChange={(e) => setNewStaffEmail(e.target.value)}
                             placeholder="name@dkbike.vn"
-                            className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 font-mono focus:bg-white text-xs"
+                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-mono focus:bg-white text-xs"
                             required
                           />
                         </div>
@@ -22788,7 +23790,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           <select
                             value={newStaffPermission}
                             onChange={(e) => setNewStaffPermission(e.target.value as 'view' | 'edit')}
-                            className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 font-bold focus:bg-white text-xs"
+                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold focus:bg-white text-xs"
                           >
                             <option value="view">Chỉ xem dữ liệu (View-only)</option>
                             <option value="edit">Biên tập & Quản lý (Full Edit)</option>
@@ -22812,20 +23814,20 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {staff.map((member) => (
-                        <div key={member.id} className="p-3.5 rounded-lg border border-slate-150 bg-slate-50/50 hover:bg-slate-50 transition flex items-start gap-3 relative group">
+                        <div key={member.id} className="p-3.5 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition flex items-start gap-3 relative group">
                           <div className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center font-bold text-indigo-700 text-xs shrink-0 mt-0.5 shadow-xs">
                             {member.name.split(' ').slice(-1)[0]?.[0] || 'ST'}
                           </div>
                           <div className="min-w-0 flex-1 pr-6">
-                            <h4 className="font-extrabold text-slate-850 text-xs truncate">{member.name}</h4>
+                            <h4 className="font-extrabold text-slate-900 text-xs truncate">{member.name}</h4>
                             <p className="text-[10px] text-indigo-600 font-bold mt-0.5">{member.role}</p>
                             <p className="text-[10px] text-slate-400 font-mono mt-0.5 truncate">{member.email}</p>
                             <div className="flex items-center gap-1.5 mt-2 flex-wrap">
                               <span className="px-1.5 py-0.5 bg-slate-200/60 rounded text-[9px] font-mono text-slate-500 font-bold">{member.id}</span>
                               {member.permission === 'edit' ? (
-                                <span className="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-250 rounded text-[9px] font-bold select-none">Biên tập</span>
+                                <span className="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded text-[9px] font-bold select-none">Biên tập</span>
                               ) : (
-                                <span className="px-1.5 py-0.5 bg-amber-50 text-amber-700 border border-amber-250 rounded text-[9px] font-bold select-none">Chỉ xem</span>
+                                <span className="px-1.5 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded text-[9px] font-bold select-none">Chỉ xem</span>
                               )}
                             </div>
                           </div>
@@ -22840,7 +23842,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               </button>
                               <button
                                 onClick={() => handleDeleteItem('staff', member.id)}
-                                className="text-rose-600 hover:text-rose-850 p-1 bg-white hover:bg-rose-50 rounded border border-slate-200 shadow-2xs cursor-pointer"
+                                className="text-rose-600 hover:text-rose-800 p-1 bg-white hover:bg-rose-50 rounded border border-slate-200 shadow-2xs cursor-pointer"
                                 title="Xóa nhân sự"
                               >
                                 <Trash2 className="w-3 h-3" />
@@ -22856,10 +23858,10 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               )}
 
               {masterSubTab === 'supplier' && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in" id="master_supplier_sub">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6 animate-fade-in" id="master_supplier_sub">
 
                   {/* Addition Form Card */}
-                  <div className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm h-fit">
+                  <div className={`${showMasterAddForm ? 'block' : 'hidden lg:block'} bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm h-fit`}>
                     <div className="flex justify-between items-center border-b border-slate-200 pb-2 mb-4">
                       <h3 className="font-extrabold text-slate-900 text-sm uppercase tracking-tight flex items-center gap-2">
                         <Plus className="w-4 h-4 text-blue-600" /> {isBulkSupplierMode ? "Nhập NCC Hàng Loạt" : "Thêm Nhà Cung Cấp Mới"}
@@ -22877,7 +23879,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         <div className="bg-indigo-50/70 border border-indigo-200 rounded-lg p-2.5 text-[11px] leading-relaxed text-indigo-900 font-sans">
                           <p className="font-extrabold text-xs mb-1 uppercase tracking-wider flex items-center gap-1 text-indigo-700">📌 Hướng dẫn nhập dữ liệu:</p>
                           Nhập mỗi nhà cung cấp trên một dòng theo một trong hai định dạng sau:<br />
-                          1. <strong className="text-slate-850 font-mono text-indigo-950">Tên NCC | Địa chỉ NCC | SĐT</strong> (Được khuyến nghị)<br />
+                          1. <strong className="text-slate-900 font-mono text-indigo-950">Tên NCC | Địa chỉ NCC | SĐT</strong> (Được khuyến nghị)<br />
                           2. <strong className="text-slate-800 font-mono">Tên NCC | Linh kiện cung cấp | Hạng (A/B/C/D)</strong> (Mặc định xếp hạng B nếu dùng mẫu 1)
                           <div className="mt-2 text-[10px] bg-white p-1.5 rounded border border-indigo-100 font-mono text-slate-600">
                             Công ty Nhựa Thái Dương | KCN Đồng Văn, Hà Nam | 02431234567<br />
@@ -22892,7 +23894,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             onChange={(e) => setBulkSupplierInput(e.target.value)}
                             placeholder="Nhập hoặc dán danh sách tại đây (ngăn cách bằng dấu sọc đứng | hoặc phím Tab)..."
                             rows={8}
-                            className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 font-mono focus:bg-white text-xs leading-normal"
+                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-mono focus:bg-white text-xs leading-normal"
                             required
                           />
                         </div>
@@ -22950,7 +23952,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             value={newSupName}
                             onChange={(e) => setNewSupName(e.target.value)}
                             placeholder="Ví dụ: Công ty Nhựa Thái Dương"
-                            className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 font-bold focus:bg-white text-xs"
+                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold focus:bg-white text-xs"
                             required
                           />
                         </div>
@@ -22961,7 +23963,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             value={newSupAddress}
                             onChange={(e) => setNewSupAddress(e.target.value)}
                             placeholder="Ví dụ: KCN Đồng Văn, Hà Nam"
-                            className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 focus:bg-white text-xs font-medium"
+                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 focus:bg-white text-xs font-medium"
                           />
                         </div>
                         <div>
@@ -22971,7 +23973,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             value={newSupPhone}
                             onChange={(e) => setNewSupPhone(e.target.value)}
                             placeholder="Ví dụ: 02431234567"
-                            className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 focus:bg-white text-xs font-mono"
+                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 focus:bg-white text-xs font-mono"
                           />
                         </div>
                         <div>
@@ -22981,7 +23983,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             value={newSupComponent}
                             onChange={(e) => setNewSupComponent(e.target.value)}
                             placeholder="Sườn xe / IC Điều tốc / Ắc quy"
-                            className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 focus:bg-white text-xs"
+                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 focus:bg-white text-xs"
                             required
                           />
                         </div>
@@ -22990,7 +23992,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           <select
                             value={newSupRating}
                             onChange={(e) => setNewSupRating(e.target.value as any)}
-                            className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 text-xs text-slate-850"
+                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 text-xs text-slate-900"
                           >
                             <option value="A">Hạng A (Rất tốt, &lt;500 PPM)</option>
                             <option value="B">Hạng B (Tốt, &lt;2000 PPM)</option>
@@ -23016,10 +24018,10 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     </h3>
                     <div className="space-y-3">
                       {computedSuppliers.map((s) => (
-                        <div key={s.id} className="p-3.5 rounded-xl border border-slate-150 bg-slate-50/40 hover:bg-slate-50/80 transition flex flex-col sm:flex-row justify-between sm:items-center gap-3 relative group">
+                        <div key={s.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/40 hover:bg-slate-50/80 transition flex flex-col sm:flex-row justify-between sm:items-center gap-3 relative group">
                           <div>
                             <span className="text-[9px] bg-indigo-150 text-indigo-800 border border-indigo-200 px-1.5 py-0.2 rounded font-mono font-bold uppercase">{s.id}</span>
-                            <h4 className="font-extrabold text-slate-850 text-xs mt-1 block">{s.name || s.SupplierName}</h4>
+                            <h4 className="font-extrabold text-slate-900 text-xs mt-1 block">{s.name || s.SupplierName}</h4>
                             <div className="space-y-0.5 mt-0.5">
                               <p className="text-[10px] text-slate-500">Linh kiện cung ứng: <strong className="text-indigo-600 font-semibold">{s.ComponentType || "Không xác định"}</strong></p>
                               {s.address && <p className="text-[10px] text-slate-500 flex items-center gap-1">📍 Địa chỉ: <span className="text-slate-700 font-medium">{s.address}</span></p>}
@@ -23049,7 +24051,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               </button>
                               <button
                                 onClick={() => handleDeleteItem('supplier', s.id || '')}
-                                className="text-rose-600 hover:text-rose-850 p-1.5 bg-white hover:bg-rose-50 rounded border border-slate-200 shadow-2xs cursor-pointer"
+                                className="text-rose-600 hover:text-rose-800 p-1.5 bg-white hover:bg-rose-50 rounded border border-slate-200 shadow-2xs cursor-pointer"
                                 title="Xóa nhà cung ứng"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -23065,10 +24067,10 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               )}
 
               {masterSubTab === 'dealer' && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in" id="master_dealer_sub">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6 animate-fade-in" id="master_dealer_sub">
 
                   {/* Addition Form Card */}
-                  <div className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm h-fit">
+                  <div className={`${showMasterAddForm ? 'block' : 'hidden lg:block'} bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm h-fit`}>
                     <div className="flex justify-between items-center border-b border-slate-200 pb-2 mb-4">
                       <h3 className="font-extrabold text-slate-900 text-sm uppercase tracking-tight flex items-center gap-2">
                         <Plus className="w-4 h-4 text-blue-600" /> {isBulkDealerMode ? "Nhập Đại Lý Hàng Loạt" : "Thêm Đại Lý / Khách Hàng"}
@@ -23086,7 +24088,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         <div className="bg-indigo-50/70 border border-indigo-200 rounded-lg p-2.5 text-[11px] leading-relaxed text-indigo-900 font-sans">
                           <p className="font-extrabold text-xs mb-1 uppercase tracking-wider flex items-center gap-1 text-indigo-700">📌 Hướng dẫn nhập dữ liệu:</p>
                           Nhập mỗi Đại lý / Khách hàng trên một dòng theo một trong hai định dạng sau:<br />
-                          1. <strong className="text-slate-850 font-mono text-indigo-950">Tên Khách hàng | Địa chỉ Khách hàng | SĐT</strong> (Được khuyến nghị)<br />
+                          1. <strong className="text-slate-900 font-mono text-indigo-950">Tên Khách hàng | Địa chỉ Khách hàng | SĐT</strong> (Được khuyến nghị)<br />
                           2. <strong className="text-slate-800 font-mono">Tên đại lý | Số điện thoại | Địa chỉ</strong>
                           <div className="mt-2 text-[10px] bg-white p-1.5 rounded border border-indigo-100 font-mono text-slate-600">
                             Nguyễn Văn A | 123 Đường Láng, Hà Nội | 0987654321<br />
@@ -23101,7 +24103,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             onChange={(e) => setBulkDealerInput(e.target.value)}
                             placeholder="Nhập hoặc dán danh sách tại đây (ngăn cách bằng dấu sọc đứng | hoặc phím Tab)..."
                             rows={8}
-                            className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 font-mono focus:bg-white text-xs leading-normal"
+                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-mono focus:bg-white text-xs leading-normal"
                             required
                           />
                         </div>
@@ -23158,7 +24160,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             value={newDealerName}
                             onChange={(e) => setNewDealerName(e.target.value)}
                             placeholder="Ví dụ: Đại lý Hà Nội"
-                            className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 font-bold focus:bg-white text-xs"
+                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold focus:bg-white text-xs"
                             required
                           />
                         </div>
@@ -23169,7 +24171,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             value={newDealerPhone}
                             onChange={(e) => setNewDealerPhone(e.target.value)}
                             placeholder="Nhập số điện thoại"
-                            className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 focus:bg-white text-xs"
+                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 focus:bg-white text-xs"
                           />
                         </div>
                         <div>
@@ -23179,7 +24181,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             onChange={(e) => setNewDealerAddress(e.target.value)}
                             placeholder="Nhập địa chỉ"
                             rows={2}
-                            className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 focus:bg-white text-xs"
+                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 focus:bg-white text-xs"
                           />
                         </div>
                         <button
@@ -23236,12 +24238,12 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {dealers.map((d) => (
-                          <div key={d.id} className="p-3.5 rounded-lg border border-slate-150 bg-slate-50/50 hover:bg-slate-50 transition flex items-start gap-3 relative group">
+                          <div key={d.id} className="p-3.5 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition flex items-start gap-3 relative group">
                             <div className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center font-bold text-indigo-700 text-xs shrink-0 mt-0.5 shadow-xs">
                               {d.name.split(' ').slice(-1)[0]?.[0] || 'DL'}
                             </div>
                             <div className="min-w-0 flex-1 pr-6">
-                              <h4 className="font-extrabold text-slate-850 text-xs truncate">{d.name}</h4>
+                              <h4 className="font-extrabold text-slate-900 text-xs truncate">{d.name}</h4>
                               {d.phone && <p className="text-[10px] text-indigo-600 font-bold mt-0.5">SĐT: {d.phone}</p>}
                               {d.address && <p className="text-[10px] text-slate-500 mt-0.5 truncate" title={d.address}>Địa chỉ: {d.address}</p>}
                               <span className="inline-block mt-2 px-2 py-0.5 bg-slate-200/60 rounded text-[9px] font-mono text-slate-500 font-bold">{d.id}</span>
@@ -23256,7 +24258,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               </button>
                               <button
                                 onClick={() => handleDeleteItem('dealer', d.id)}
-                                className="text-rose-600 hover:text-rose-850 p-1 bg-white hover:bg-rose-50 rounded border border-slate-200 shadow-2xs cursor-pointer"
+                                className="text-rose-600 hover:text-rose-800 p-1 bg-white hover:bg-rose-50 rounded border border-slate-200 shadow-2xs cursor-pointer"
                                 title="Xóa đại lý"
                               >
                                 <Trash2 className="w-3 h-3" />
@@ -23277,8 +24279,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
         </main>
       </div>
 
-      {/* Footer Status Bar from Professional Polish */}
-      <footer className="h-8 bg-white border-t border-slate-200 px-6 flex items-center justify-between text-[10px] font-medium text-slate-500 shrink-0 uppercase tracking-widest" id="app_footer">
+      {/* Footer Status Bar from Professional Polish (Desktop) */}
+      <footer className="hidden md:flex h-8 bg-white border-t border-slate-200 px-6 items-center justify-between text-[10px] font-medium text-slate-500 shrink-0 uppercase tracking-widest" id="app_footer">
         <div>DK Việt Nhật Quality AI v4.0.2</div>
         <div className="flex items-center gap-4">
           <span>Hệ thống: Bình thường (ISO 9001:2015)</span>
@@ -23287,11 +24289,85 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
         </div>
       </footer>
 
+      {/* Sticky Mobile Bottom Navigation (<768px) */}
+      <nav
+        aria-label="Điều hướng nhanh trên điện thoại"
+        className="md:hidden shrink-0 border-t border-slate-200 bg-white/95 backdrop-blur z-30 pb-safe-nav shadow-[0_-2px_10px_rgba(15,23,42,0.06)]"
+        id="mobile_bottom_nav"
+      >
+        <div className="grid grid-cols-5 min-h-[56px]">
+          <button
+            type="button"
+            onClick={() => handleTabChange('dashboard')}
+            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${activeTab === 'dashboard' || activeTab === 'weekly_reports' || activeTab === 'monthly_reports' || activeTab === 'gmail'
+              ? 'text-indigo-700'
+              : 'text-slate-500'
+              }`}
+          >
+            <BarChart className="w-5 h-5" />
+            <span className="truncate">Báo cáo</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleTabChange('quality_inspection_records')}
+            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${activeTab === 'quality_inspection_records'
+              ? 'text-indigo-700'
+              : 'text-slate-500'
+              }`}
+          >
+            <Wrench className="w-5 h-5" />
+            <span className="truncate">IQC-OQC</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleTabChange('daily_logs')}
+            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${activeTab === 'daily_logs'
+              ? 'text-indigo-700'
+              : 'text-slate-500'
+              }`}
+          >
+            <Clock className="w-5 h-5" />
+            <span className="truncate">Việc ngày</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleTabChange('defects')}
+            className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${activeTab === 'defects'
+              ? 'text-indigo-700'
+              : 'text-slate-500'
+              }`}
+          >
+            <div className="relative">
+              <Car className="w-5 h-5" />
+              {redAlertDefects.length > 0 && (
+                <span className="absolute -top-0.5 -right-1.5 w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-white" />
+              )}
+            </div>
+            <span className="truncate">Phản ánh</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowSidebar((prev) => !prev)}
+            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${showSidebar
+              ? 'text-indigo-700'
+              : 'text-slate-500'
+              }`}
+          >
+            <Menu className="w-5 h-5" />
+            <span className="truncate">Menu</span>
+          </button>
+        </div>
+      </nav>
+
       {/* GLOBAL RESOURCE EDIT MODAL */}
       {globalEditModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="global_edit_modal_root">
-          <div className="bg-white rounded-2xl w-full max-w-xl shadow-2xl border border-slate-200 overflow-hidden font-sans">
-            <div className="bg-slate-900 p-4 text-white flex justify-between items-center">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="global_edit_modal_root">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-xl max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans">
+            <div className="bg-slate-900 p-4 text-white flex justify-between items-center shrink-0">
               <div>
                 <span className="text-[10px] font-black tracking-widest text-indigo-400 uppercase font-mono">Bảng Điều Chỉnh Bản Ghi QMS</span>
                 <h3 className="text-sm font-bold text-slate-100 mt-0.5">
@@ -23610,7 +24686,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <select
                         value={globalEditModal.data.category || 'IQC - Kiểm Nhập Linh Kiện Đầu Vào'}
                         onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, category: e.target.value } })}
-                        className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 font-bold font-semibold text-xs text-slate-700 cursor-pointer"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold font-semibold text-xs text-slate-700 cursor-pointer"
                       >
                         <option value="SQC - Kiểm Soát Nhà Cung Cấp">SQC - Kiểm Soát Nhà Cung Cấp</option>
                         <option value="IQC - Kiểm Nhập Linh Kiện Đầu Vào">IQC - Kiểm Nhập Linh Kiện Đầu Vào</option>
@@ -23626,7 +24702,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         type="text"
                         value={globalEditModal.data.assignee || ''}
                         onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, assignee: e.target.value } })}
-                        className="w-full bg-slate-50 border border-slate-205 rounded p-2 text-slate-800 text-xs"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 text-xs"
                       />
                     </div>
                   </div>
@@ -23720,7 +24796,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     <span className="text-[10px] text-indigo-700 font-black tracking-wider uppercase block mb-1.5">Ảnh minh chứng sự cố (Tối đa 2-3 ảnh)</span>
                     <div className="flex flex-wrap gap-2 items-center">
                       {(globalEditModal.data.images || []).map((img: string, idx: number) => (
-                        <div key={idx} className="relative w-16 h-16 border border-slate-250 rounded-lg overflow-hidden bg-slate-100 shadow-sm group">
+                        <div key={idx} className="relative w-16 h-16 border border-slate-300 rounded-lg overflow-hidden bg-slate-100 shadow-sm group">
                           <img src={img} className="w-full h-full object-cover" referrerPolicy="no-referrer" alt={`Ảnh minh chứng ${idx + 1}`} />
                           <button
                             type="button"
@@ -24012,7 +25088,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           Toggle tất cả
                         </span>
                       </label>
-                      <div className="grid grid-cols-2 gap-2 bg-white p-2 border border-slate-150 rounded max-h-28 overflow-y-auto shadow-inner">
+                      <div className="grid grid-cols-2 gap-2 bg-white p-2 border border-slate-200 rounded max-h-28 overflow-y-auto shadow-inner">
                         {models.map(m => {
                           const selectedList = globalEditModal.data.modelName ? globalEditModal.data.modelName.split(',').map((x: string) => x.trim()).filter(Boolean) : [];
                           const isChecked = selectedList.includes(m.name);
@@ -24222,7 +25298,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                 data: { ...globalEditModal.data, images: updatedImages, imageUrl: updatedImages[0] || '' }
                               });
                             }}
-                            className="absolute top-0.5 right-0.5 bg-red-650 text-white rounded-full p-0.5 opacity-90 hover:opacity-100 cursor-pointer shadow"
+                            className="absolute top-0.5 right-0.5 bg-red-600 text-white rounded-full p-0.5 opacity-90 hover:opacity-100 cursor-pointer shadow"
                           >
                             <X className="w-2.5 h-2.5" />
                           </button>
@@ -24230,41 +25306,74 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       ))}
 
                       {(!globalEditModal.data.images || globalEditModal.data.images.length < 3) && (
-                        <label className="w-12 h-12 border border-dashed border-indigo-300 hover:border-indigo-500 rounded-lg flex flex-col items-center justify-center bg-indigo-50/20 hover:bg-indigo-50 cursor-pointer transition-all">
-                          <Upload className="w-3.5 h-3.5 text-indigo-500" />
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={async (e) => {
-                              const files = e.target.files;
-                              if (!files) return;
-                              const currentImages = globalEditModal.data.images || [];
-                              const fileList = Array.from(files) as File[];
-                              if (currentImages.length + fileList.length > 3) {
-                                alert('Bạn chỉ được upload tối đa 3 ảnh!');
-                                return;
-                              }
-                              const updatedImages = [...currentImages];
-                              for (const file of fileList) {
-                                if (file.type.startsWith('image/')) {
-                                  try {
-                                    const uploadedUrl = await uploadQmsImage(file, 'capa', 'capa');
-                                    if (uploadedUrl) {
-                                      updatedImages.push(uploadedUrl);
-                                    }
-                                  } catch (err) {
-                                    alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setAppCameraConfig({
+                                title: 'Chụp ảnh hồ sơ CAPA',
+                                multiple: true,
+                                onFiles: async (files) => {
+                                  const existing = globalEditModal.data.images || [];
+                                  const slice = files.slice(0, Math.max(0, 3 - existing.length));
+                                  const uploaded: string[] = [];
+                                  for (const file of slice) {
+                                    try {
+                                      const url = await uploadQmsImage(file, 'capa', 'capa');
+                                      if (url) uploaded.push(url);
+                                    } catch { }
+                                  }
+                                  if (uploaded.length > 0) {
+                                    setGlobalEditModal(prev => {
+                                      if (!prev) return prev;
+                                      const next = [...(prev.data.images || []), ...uploaded].slice(0, 3);
+                                      return { ...prev, data: { ...prev.data, images: next, imageUrl: next[0] } };
+                                    });
                                   }
                                 }
-                              }
-                              setGlobalEditModal({
-                                ...globalEditModal,
-                                data: { ...globalEditModal.data, images: updatedImages, imageUrl: updatedImages[0] }
-                              });
-                            }}
-                          />
-                        </label>
+                              })
+                            }
+                            className="min-h-[44px] px-2.5 border border-dashed border-emerald-400 hover:border-emerald-600 rounded-lg inline-flex items-center justify-center gap-1 bg-emerald-50/60 hover:bg-emerald-50 text-emerald-700 text-xs font-bold cursor-pointer transition-all"
+                            title="Chụp ảnh bằng camera"
+                          >
+                            <Camera className="w-4 h-4" /> Chụp
+                          </button>
+                          <label className="min-h-[44px] px-2.5 border border-dashed border-indigo-300 hover:border-indigo-500 rounded-lg inline-flex items-center justify-center gap-1 bg-indigo-50/20 hover:bg-indigo-50 text-indigo-600 text-xs font-bold cursor-pointer transition-all">
+                            <Upload className="w-3.5 h-3.5 text-indigo-500" /> Chọn
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const files = e.target.files;
+                                if (!files) return;
+                                const currentImages = globalEditModal.data.images || [];
+                                const fileList = Array.from(files) as File[];
+                                if (currentImages.length + fileList.length > 3) {
+                                  alert('Bạn chỉ được upload tối đa 3 ảnh!');
+                                  return;
+                                }
+                                const updatedImages = [...currentImages];
+                                for (const file of fileList) {
+                                  if (file.type.startsWith('image/')) {
+                                    try {
+                                      const uploadedUrl = await uploadQmsImage(file, 'capa', 'capa');
+                                      if (uploadedUrl) {
+                                        updatedImages.push(uploadedUrl);
+                                      }
+                                    } catch (err) {
+                                      alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                                    }
+                                  }
+                                }
+                                setGlobalEditModal({
+                                  ...globalEditModal,
+                                  data: { ...globalEditModal.data, images: updatedImages, imageUrl: updatedImages[0] }
+                                });
+                              }}
+                            />
+                          </label>
+                        </>
                       )}
                     </div>
                   </div>
@@ -24385,7 +25494,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <select
                         value={globalEditModal.data.riskLevel || 'Cao'}
                         onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, riskLevel: e.target.value as any } })}
-                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 font-black uppercase text-red-650"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 font-black uppercase text-red-600"
                       >
                         <option value="Cao">Cao (HIGH RISK)</option>
                         <option value="Trung bình">Trung bình (MEDIUM)</option>
@@ -24528,7 +25637,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <select
                         value={globalEditModal.data.status || 'Đúng hạn'}
                         onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, status: e.target.value as any } })}
-                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-820 font-bold"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold"
                       >
                         <option value="Đúng hạn">Đúng hạn</option>
                         <option value="Chậm tiến độ">Chậm tiến độ</option>
@@ -24537,7 +25646,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   </div>
 
                   {/* Image Sample Selection for edit */}
-                  <div className="border border-slate-150 rounded-xl p-3 bg-slate-50/50 space-y-2 text-xs font-semibold">
+                  <div className="border border-slate-200 rounded-xl p-3 bg-slate-50/50 space-y-2 text-xs font-semibold">
                     <label className="block text-[10px] text-slate-500 uppercase font-bold">Hình ảnh mẫu xe máy điện</label>
 
                     {/* Preview Selected Image */}
@@ -24572,7 +25681,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         {/* Native File Upload */}
                         <div className="flex items-center gap-2">
                           <label
-                            className="px-2.5 py-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-350 rounded text-[9px] font-bold cursor-pointer transition shadow-xs flex items-center gap-1 font-sans"
+                            className="px-2.5 py-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded text-[9px] font-bold cursor-pointer transition shadow-xs flex items-center gap-1 font-sans"
                           >
                             <Upload className="w-3 h-3 text-slate-500" /> Tải ảnh lên
                             <input
@@ -24620,7 +25729,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <select
                         value={globalEditModal.data.feedbackType || 'Lỗi xe từ khách hàng'}
                         onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, feedbackType: e.target.value } })}
-                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-820 font-bold"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold"
                         required
                       >
                         <option value="Lỗi xe từ khách hàng">Lỗi xe từ khách hàng</option>
@@ -24651,7 +25760,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               });
                             }}
                             onFocus={() => setIsEditDefectModelDropdownOpen(true)}
-                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 pr-8 text-slate-850 font-bold focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 pr-8 text-slate-900 font-bold focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
                             required
                           />
                           {editDefectModelSearch ? (
@@ -24765,7 +25874,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               }
                             }}
                             onFocus={() => setIsEditDefectDealerDropdownOpen(true)}
-                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 pr-8 text-slate-850 font-bold focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                            className="w-full bg-slate-50 border border-slate-200 rounded p-2 pr-8 text-slate-900 font-bold focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
                             required
                           />
                           {editDefectDealerSearch ? (
@@ -24846,7 +25955,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         value={globalEditModal.data.type || ''}
                         onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, type: e.target.value } })}
                         placeholder={globalEditModal.data.feedbackType === 'Đề xuất cải tiến' ? "Ví dụ: Cải tiến yếm xe, Cải tiến hệ thống sạc..." : "Mất phanh / Chập IC điều tốc / Xước gạt"}
-                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900"
                         required
                       />
                     </div>
@@ -24861,7 +25970,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           value={globalEditModal.data.chassisNo || ''}
                           onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, chassisNo: e.target.value } })}
                           placeholder="VN9DK808G22.."
-                          className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850"
+                          className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900"
                           required
                         />
                       </div>
@@ -24872,7 +25981,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           value={globalEditModal.data.engineNo || ''}
                           onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, engineNo: e.target.value } })}
                           placeholder="M110X4492S.."
-                          className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850"
+                          className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900"
                           required
                         />
                       </div>
@@ -24885,7 +25994,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <select
                         value={globalEditModal.data.severity || 'A'}
                         onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, severity: e.target.value } })}
-                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-820 font-bold"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold"
                       >
                         <option value="A">Nguy cấp</option>
                         <option value="B">Nặng</option>
@@ -24898,7 +26007,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <select
                         value={globalEditModal.data.status || 'Chưa xử lý'}
                         onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, status: e.target.value } })}
-                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-820 font-bold"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold"
                       >
                         <option value="Chưa xử lý">Chưa xử lý</option>
                         <option value="Đang xử lý">Đang xử lý</option>
@@ -24915,7 +26024,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           type="date"
                           value={globalEditModal.data.defectDate || ''}
                           onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, defectDate: e.target.value } })}
-                          className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-bold"
+                          className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-bold"
                         />
                       </div>
                     </div>
@@ -24927,7 +26036,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           type="text"
                           value={globalEditModal.data.saleDate || ''}
                           onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, saleDate: e.target.value } })}
-                          className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850"
+                          className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900"
                         />
                       </div>
                       <div>
@@ -24936,7 +26045,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           type="text"
                           value={globalEditModal.data.defectDate || ''}
                           onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, defectDate: e.target.value } })}
-                          className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850"
+                          className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900"
                         />
                       </div>
                     </div>
@@ -24992,7 +26101,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       type="date"
                       value={globalEditModal.data.targetDate || ''}
                       onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, targetDate: e.target.value } })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-mono font-bold"
+                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-mono font-bold"
                     />
                   </div>
 
@@ -25122,7 +26231,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                 }
                               });
                             }}
-                            className="absolute top-0.5 right-0.5 bg-red-650 text-white rounded-full p-0.5 opacity-90 hover:opacity-100 cursor-pointer shadow"
+                            className="absolute top-0.5 right-0.5 bg-red-600 text-white rounded-full p-0.5 opacity-90 hover:opacity-100 cursor-pointer shadow"
                           >
                             <X className="w-2.5 h-2.5" />
                           </button>
@@ -25130,45 +26239,80 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       ))}
 
                       {(globalEditModal.data.images || []).length < 3 && (
-                        <label className="w-12 h-12 border border-dashed border-indigo-300 hover:border-indigo-500 rounded-lg flex flex-col items-center justify-center bg-indigo-50/20 hover:bg-indigo-50 cursor-pointer transition-all">
-                          <Upload className="w-3.5 h-3.5 text-indigo-500" />
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={async (e) => {
-                              const files = e.target.files;
-                              if (!files) return;
-                              const fileList = Array.from(files) as File[];
-                              if ((globalEditModal.data.images || []).length + fileList.length > 3) {
-                                alert('Chỉ quản lý tối đa 3 ảnh minh họa!');
-                                return;
-                              }
-                              for (const file of fileList) {
-                                if (file.type.startsWith('image/')) {
-                                  try {
-                                    const uploadedUrl = await uploadQmsImage(file, 'defects', 'defect');
-                                    if (uploadedUrl) {
-                                      setGlobalEditModal(prev => {
-                                        if (!prev) return prev;
-                                        const currentImages = prev.data.images || [];
-                                        return {
-                                          ...prev,
-                                          data: {
-                                            ...prev.data,
-                                            images: [...currentImages, uploadedUrl]
-                                          }
-                                        };
-                                      });
-                                    }
-                                  } catch (err) {
-                                    alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setAppCameraConfig({
+                                title: 'Chụp ảnh phản ánh thị trường',
+                                multiple: true,
+                                onFiles: async (files) => {
+                                  const existing = globalEditModal.data.images || [];
+                                  const slice = files.slice(0, Math.max(0, 3 - existing.length));
+                                  for (const file of slice) {
+                                    try {
+                                      const uploadedUrl = await uploadQmsImage(file, 'defects', 'defect');
+                                      if (uploadedUrl) {
+                                        setGlobalEditModal(prev => {
+                                          if (!prev) return prev;
+                                          const currentImages = prev.data.images || [];
+                                          if (currentImages.length >= 3) return prev;
+                                          return {
+                                            ...prev,
+                                            data: { ...prev.data, images: [...currentImages, uploadedUrl] }
+                                          };
+                                        });
+                                      }
+                                    } catch { }
                                   }
                                 }
-                              }
-                            }}
-                          />
-                        </label>
+                              })
+                            }
+                            className="min-h-[44px] px-2.5 border border-dashed border-emerald-400 hover:border-emerald-600 rounded-lg inline-flex items-center justify-center gap-1 bg-emerald-50/60 hover:bg-emerald-50 text-emerald-700 text-xs font-bold cursor-pointer transition-all"
+                            title="Chụp ảnh bằng camera"
+                          >
+                            <Camera className="w-4 h-4" /> Chụp
+                          </button>
+                          <label className="min-h-[44px] px-2.5 border border-dashed border-indigo-300 hover:border-indigo-500 rounded-lg inline-flex items-center justify-center gap-1 bg-indigo-50/20 hover:bg-indigo-50 text-indigo-600 text-xs font-bold cursor-pointer transition-all">
+                            <Upload className="w-3.5 h-3.5 text-indigo-500" /> Chọn
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const files = e.target.files;
+                                if (!files) return;
+                                const fileList = Array.from(files) as File[];
+                                if ((globalEditModal.data.images || []).length + fileList.length > 3) {
+                                  alert('Chỉ quản lý tối đa 3 ảnh minh họa!');
+                                  return;
+                                }
+                                for (const file of fileList) {
+                                  if (file.type.startsWith('image/')) {
+                                    try {
+                                      const uploadedUrl = await uploadQmsImage(file, 'defects', 'defect');
+                                      if (uploadedUrl) {
+                                        setGlobalEditModal(prev => {
+                                          if (!prev) return prev;
+                                          const currentImages = prev.data.images || [];
+                                          return {
+                                            ...prev,
+                                            data: {
+                                              ...prev.data,
+                                              images: [...currentImages, uploadedUrl]
+                                            }
+                                          };
+                                        });
+                                      }
+                                    } catch (err) {
+                                      alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                                    }
+                                  }
+                                }
+                              }}
+                            />
+                          </label>
+                        </>
                       )}
                     </div>
                   </div>
@@ -25189,7 +26333,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     />
                   </div>
 
-                  <div className="border border-slate-150 rounded-xl p-3 bg-slate-50/50 space-y-3">
+                  <div className="border border-slate-200 rounded-xl p-3 bg-slate-50/50 space-y-3">
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Chọn Model từ Master (Chọn nhanh)</label>
@@ -25288,7 +26432,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         type="text"
                         value={globalEditModal.data.proposer || 'Nguyễn Xuân Thao'}
                         onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, proposer: e.target.value } })}
-                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900"
                       />
                     </div>
                     <div>
@@ -25308,7 +26452,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <select
                         value={globalEditModal.data.category || 'Thiết kế'}
                         onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, category: e.target.value } })}
-                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-820 font-bold"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold"
                       >
                         <option value="Thiết kế">Thiết kế (ECO)</option>
                         <option value="Vật liệu">Vật liệu (ECO)</option>
@@ -25335,7 +26479,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <select
                         value={globalEditModal.data.status || 'Đề xuất'}
                         onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, status: e.target.value } })}
-                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-820 font-bold"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold"
                       >
                         <option value="Đề xuất">Đề xuất</option>
                         <option value="Đang thử nghiệm">Đang thử nghiệm</option>
@@ -25350,7 +26494,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     {globalEditModal.data.imageUrl ? (
                       <div className="relative border border-slate-200 rounded-xl p-3 bg-slate-50 flex items-center justify-between gap-3 animate-fade-in">
                         <div className="flex items-center gap-2">
-                          <img src={globalEditModal.data.imageUrl} alt="ECO drawing preview" className="w-12 h-12 object-cover rounded border border-slate-350 shadow-xs" referrerPolicy="no-referrer" />
+                          <img src={globalEditModal.data.imageUrl} alt="ECO drawing preview" className="w-12 h-12 object-cover rounded border border-slate-300 shadow-xs" referrerPolicy="no-referrer" />
                           <div>
                             <span className="text-[10px] text-emerald-700 font-extrabold block">✓ Đã đính kèm ảnh bản vẽ cải tiến</span>
                             <span className="text-[9px] text-slate-400 font-medium">Bấm "Xóa" để chọn ảnh khác</span>
@@ -25796,7 +26940,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                   }
                                 });
                               }}
-                              className="text-[10px] bg-white border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 text-slate-705 hover:text-indigo-700 px-2 py-0.5 rounded font-medium transition text-left truncate max-w-[200px]"
+                              className="text-[10px] bg-white border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 px-2 py-0.5 rounded font-medium transition text-left truncate max-w-[200px]"
                               title={`${t.content} (${t.category}) - ${t.unit}`}
                             >
                               {t.content}
@@ -25977,7 +27121,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     <select
                       value={globalEditModal.data.statusPercent || '100%'}
                       onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, statusPercent: e.target.value } })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-bold cursor-pointer"
+                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-bold cursor-pointer"
                     >
                       <option value="100%">Hoàn thành tuyệt đối (100%)</option>
                       <option value="50%">Đang xử lý dở dang (50%)</option>
@@ -26155,24 +27299,24 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       type="text"
                       value={globalEditModal.data.ecoResult || ''}
                       onChange={e => setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, ecoResult: e.target.value } })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-855"
+                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800"
                       placeholder="Chi tiết kết quả cải tiến..."
                     />
                   </div>
                 </div>
               )}
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+              <div className="sticky bottom-0 -mx-6 px-6 py-3 pb-safe sm:pb-3 bg-white flex justify-end gap-3 border-t border-slate-200 z-10">
                 <button
                   type="button"
                   onClick={() => setGlobalEditModal(null)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold transition cursor-pointer text-slate-705"
+                  className="min-h-[44px] sm:min-h-0 px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold transition cursor-pointer text-slate-700"
                 >
                   Đóng/Hủy
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold shadow-md transition cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold shadow-md transition cursor-pointer"
                 >
                   Lưu Thay Đổi (Save ✓)
                 </button>
@@ -26184,8 +27328,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* MODAL: EDIT MODEL ISSUE (MODEL QUALITY HISTORY) */}
       {editingModelIssue && (
-        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="edit_model_issue_modal">
-          <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
+        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="edit_model_issue_modal">
+          <div className="bg-white rounded-t-2xl sm:rounded-3xl w-full max-w-lg max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
             <div className="bg-gradient-to-r from-slate-900 to-indigo-950 p-5 text-white flex justify-between items-center">
               <div className="flex items-center gap-3">
                 <div className="bg-indigo-600/30 p-2 rounded-lg border border-indigo-500/20">
@@ -26329,8 +27473,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
         ];
 
         return (
-          <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in animate-duration-150" id="system_calendar_modal">
-            <div className="bg-white rounded-3xl w-full max-w-sm shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs flex flex-col">
+          <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in animate-duration-150" id="system_calendar_modal">
+            <div className="bg-white rounded-t-2xl sm:rounded-3xl w-full max-w-sm max-h-[92dvh] shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs flex flex-col">
               {/* Header */}
               <div className="bg-gradient-to-r from-slate-900 to-indigo-950 p-5 text-white flex justify-between items-center shrink-0">
                 <div className="flex items-center gap-3">
@@ -26344,7 +27488,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 </div>
                 <button
                   onClick={() => setShowSystemCalendar(false)}
-                  className="text-slate-400 hover:text-white bg-slate-850 p-1.5 rounded-full cursor-pointer transition"
+                  className="text-slate-400 hover:text-white bg-slate-800 p-1.5 rounded-full cursor-pointer transition"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -26402,7 +27546,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         key={idx}
                         className={`aspect-square flex flex-col items-center justify-center rounded-xl transition-all relative ${item.isCurrentMonth
                           ? 'text-slate-800 font-bold'
-                          : 'text-slate-350 font-normal bg-slate-50/50'
+                          : 'text-slate-300 font-normal bg-slate-50/50'
                           } ${activeToday
                             ? 'bg-indigo-600 text-white font-black shadow-md ring-2 ring-indigo-300 ring-offset-1 scale-105 z-10'
                             : 'hover:bg-slate-50 cursor-pointer'
@@ -26452,8 +27596,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* MODAL: CLOUD SYNC CONTROL CENTER & DIAGNOSTICS */}
       {showSyncErrorModal && (
-        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="cloud_sync_modal">
-          <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
+        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="cloud_sync_modal">
+          <div className="bg-white rounded-t-2xl sm:rounded-3xl w-full max-w-2xl max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
             <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-5 text-white flex justify-between items-center border-b border-indigo-900/50">
               <div className="flex items-center gap-3">
                 <div className="bg-indigo-600/30 p-2.5 rounded-xl border border-indigo-500/30 text-indigo-400">
@@ -26784,12 +27928,12 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* MODAL: ACCOUNT IDENTITY & AUTHORIZATION GATE */}
       {showIdentityModal && (
-        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="identity_modal">
-          <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
-            <div className="bg-gradient-to-r from-slate-900 to-indigo-950 p-5 text-white flex justify-between items-center">
+        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="identity_modal">
+          <div className="bg-white rounded-t-2xl sm:rounded-3xl w-full max-w-lg max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
+            <div className="bg-gradient-to-r from-slate-900 to-indigo-950 p-5 text-white flex justify-between items-center shrink-0">
               <div className="flex items-center gap-3">
                 <div className="bg-indigo-600/30 p-2 rounded-lg border border-indigo-500/20">
-                  <User className="w-5 h-5 text-indigo-350" />
+                  <User className="w-5 h-5 text-indigo-300" />
                 </div>
                 <div>
                   <span className="text-[10px] font-black tracking-widest uppercase font-mono text-indigo-300">CỐNG BẢO MẬT QMS</span>
@@ -26804,9 +27948,9 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               </button>
             </div>
 
-            <div className="p-6 space-y-5">
+            <div className="p-5 sm:p-6 pb-safe sm:pb-6 space-y-5 flex-1 overflow-y-auto touch-scroll">
               {/* Account Card Profile */}
-              <div className="bg-slate-50 border border-slate-150 p-5 rounded-2xl space-y-4">
+              <div className="bg-slate-50 border border-slate-200 p-5 rounded-2xl space-y-4">
                 <div className="flex items-center gap-4 bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
                   {firebaseUser?.photoURL ? (
                     <img
@@ -26869,7 +28013,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   Hệ thống đã triển khai chế độ bảo mật nghiêm ngặt. Chế độ mô phỏng / đăng nhập tự do đã bị <strong>Khóa Hoàn Toàn</strong>. Chỉ chấp nhận phiên tương tác và ghi nhận dữ liệu nếu được xác thực thật bởi Google Auth (`auth.currentUser`).
                 </p>
                 <select
-                  className="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-[11px] outline-none cursor-not-allowed font-sans text-slate-450"
+                  className="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-[11px] outline-none cursor-not-allowed font-sans text-slate-500"
                   disabled
                   value=""
                 >
@@ -26909,7 +28053,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       }
                     }
                   }}
-                  className="px-4 py-2 hover:bg-rose-50 border border-rose-250 hover:border-rose-350 rounded-xl font-bold cursor-pointer text-rose-600 font-sans transition"
+                  className="px-4 py-2 hover:bg-rose-50 border border-rose-200 hover:border-rose-300 rounded-xl font-bold cursor-pointer text-rose-600 font-sans transition"
                 >
                   Đăng xuất Google Auth
                 </button>
@@ -26928,8 +28072,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* MODAL: MARKET CRITICAL HAZARD WARNS (4 CẢNH BÁO NGUY HIỂM THỊ TRƯỜNG) */}
       {showRedAlertModal && (
-        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200" id="red_alert_modal">
-          <div className="bg-white rounded-2xl w-full max-w-4xl shadow-2xl border border-red-200 overflow-hidden font-sans text-xs flex flex-col max-h-[85vh]">
+        <div className="fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-200" id="red_alert_modal">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-4xl shadow-2xl border border-red-200 overflow-hidden font-sans text-xs flex flex-col max-h-[92dvh]">
             <div className="bg-gradient-to-r from-red-700 via-rose-800 to-red-900 p-5 text-white flex justify-between items-center shrink-0">
               <div className="flex items-center gap-3">
                 <div className="bg-red-500/20 p-2 rounded-lg border border-red-400/30 animate-pulse">
@@ -26953,7 +28097,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 ⚠️ Hệ thống cảnh báo sớm phát hiện <b>{redAlertDefects.length}</b> sự cố chất lượng báo về từ đại lý ngoài thị trường có tính chất nguy hại cấp độ cao <b>(Mất phanh, chập cháy, nứt gãy sườn khung gầm, mất kiểm soát động cơ)</b>. Ban Giám Đốc cần rà soát và thông qua các chiến dịch triệu hồi sửa đổi kỹ thuật khẩn cấp:
               </p>
 
-              <div className="bg-red-50/40 rounded-xl border border-red-150 p-4 font-semibold text-red-800 flex items-start gap-2.5">
+              <div className="bg-red-50/40 rounded-xl border border-red-200 p-4 font-semibold text-red-800 flex items-start gap-2.5">
                 <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                 <div className="text-[11px] leading-relaxed">
                   <b>Khuyến nghị quy trình CAPA:</b> Kích hoạt chế độ kiểm tra lỗi chặn đầu dòng sản phẩm, liên hệ ngay với nhà cung cấp chi tiết phụ kiện gốc dính lỗi (Shin-Etsu / Việt Nhật Precision) để đóng băng định vị dập mẫu, đình chỉ sản xuất cục bộ lô hàng liên đới.
@@ -27034,7 +28178,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                     }, 150);
                                   }}
-                                  className="w-full max-w-[80px] px-2 py-1 bg-slate-50 hover:bg-slate-100 text-slate-650 border border-slate-200 rounded font-bold cursor-pointer text-[10px] transition"
+                                  className="w-full max-w-[80px] px-2 py-1 bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 rounded font-bold cursor-pointer text-[10px] transition"
                                   title="Chuyển tới bản ghi sườn dòng lỗi sườn để biên sửa hoặc liên kết CAPA"
                                 >
                                   Bản ghi 🚗
@@ -27054,7 +28198,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               <button
                 type="button"
                 onClick={() => setShowRedAlertModal(false)}
-                className="px-4 py-2 bg-white hover:bg-slate-100 border border-slate-250 rounded-lg font-bold transition cursor-pointer text-slate-705"
+                className="px-4 py-2 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg font-bold transition cursor-pointer text-slate-700"
               >
                 Đóng (Close)
               </button>
@@ -27079,8 +28223,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* MODAL: ADD SQC DAILY LOG */}
       {showAddSqcLogModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="add_sqc_log_modal">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="add_sqc_log_modal">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
             <div className="bg-[#0213b0] p-4 text-white flex justify-between items-center">
               <div>
                 <span className="text-[10px] font-black tracking-widest uppercase font-mono">Báo cáo ngày SQC</span>
@@ -27099,7 +28243,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               )}
 
               {sqcPrefilledCapa && (
-                <div className="bg-gradient-to-r from-sky-50 to-indigo-55/40 p-3 rounded-xl border border-sky-200 text-xs text-indigo-950 flex items-start gap-2.5 shadow-2xs">
+                <div className="bg-gradient-to-r from-sky-50 to-indigo-50/40 p-3 rounded-xl border border-sky-200 text-xs text-indigo-950 flex items-start gap-2.5 shadow-2xs">
                   <span className="text-lg">🛡️</span>
                   <div>
                     <p className="font-black text-indigo-900 text-xs">Liên kết với CAPA #{sqcPrefilledCapa.id || sqcPrefilledCapa.CAPAID}</p>
@@ -27120,7 +28264,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     type="text"
                     name="date"
                     defaultValue={new Date().toLocaleDateString('vi-VN')}
-                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-755 font-bold"
+                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-700 font-bold"
                     placeholder="DD/MM/YYYY"
                     required
                   />
@@ -27288,8 +28432,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* MODAL: ADD NEW PTSP PROJECT */}
       {showAddPtspModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="add_ptsp_modal">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="add_ptsp_modal">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
             <div className="bg-[#0213b0] p-4 text-white flex justify-between items-center">
               <div>
                 <span className="text-[10px] font-black tracking-widest uppercase font-mono">Quản lý dự án PTSP</span>
@@ -27329,29 +28473,29 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 </div>
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Tên dòng xe / Model mới</label>
-                  <input type="text" name="name" placeholder="Ví dụ: DKBike Roma Lite v2" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                  <input type="text" name="name" placeholder="Ví dụ: DKBike Roma Lite v2" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Chủ trì dự án (PM/Lead)</label>
-                  <input type="text" name="pm" placeholder="Lê Hoàng Linh" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                  <input type="text" name="pm" placeholder="Lê Hoàng Linh" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
                 </div>
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Ngày bắt đầu dự án</label>
-                  <input type="date" name="startDate" defaultValue={getLocalYmd()} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                  <input type="date" name="startDate" defaultValue={getLocalYmd()} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Ngày mục tiêu hoàn thành (SOP)</label>
-                  <input type="date" name="targetSopDate" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                  <input type="date" name="targetSopDate" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
                 </div>
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Loại hình sản phẩm</label>
-                  <select name="type" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-820 font-bold">
+                  <select name="type" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold">
                     <option value="Dự án mới">Dự án mới</option>
                     <option value="Dự án cải tiến">Dự án cải tiến</option>
                     <option value="Thử nghiệm">Thử nghiệm</option>
@@ -27363,7 +28507,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Trạng thái tiến độ ban đầu</label>
-                  <select name="status" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-820 font-bold">
+                  <select name="status" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold">
                     <option value="Đúng hạn">Đúng hạn</option>
                     <option value="Chậm tiến độ">Chậm tiến độ</option>
                   </select>
@@ -27373,31 +28517,31 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Nhiệm vụ thiết kế treo</label>
-                  <input type="number" name="openTasksCount" defaultValue="4" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                  <input type="number" name="openTasksCount" defaultValue="4" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
                 </div>
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Mức độ hoàn thành (%)</label>
-                  <input type="number" name="progress" min="0" max="100" defaultValue="15" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                  <input type="number" name="progress" min="0" max="100" defaultValue="15" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Tài liệu đạt (%)</label>
-                  <input type="number" name="actualDocRate" value={newPtspActualDocRate} onChange={e => setNewPtspActualDocRate(Number(e.target.value))} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                  <input type="number" name="actualDocRate" value={newPtspActualDocRate} onChange={e => setNewPtspActualDocRate(Number(e.target.value))} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
                 </div>
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Tài liệu tiêu chuẩn (%)</label>
-                  <input type="number" name="targetDocRate" value={newPtspTargetDocRate} onChange={e => setNewPtspTargetDocRate(Number(e.target.value))} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                  <input type="number" name="targetDocRate" value={newPtspTargetDocRate} onChange={e => setNewPtspTargetDocRate(Number(e.target.value))} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
                 </div>
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Giai đoạn hiện tại</label>
-                  <input type="text" name="stage" value={newPtspStage} onChange={e => setNewPtspStage(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                  <input type="text" name="stage" value={newPtspStage} onChange={e => setNewPtspStage(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
                 </div>
               </div>
 
               {/* Image Sample Selection */}
-              <div className="border border-slate-150 rounded-xl p-3 bg-slate-50/50 space-y-2">
+              <div className="border border-slate-200 rounded-xl p-3 bg-slate-50/50 space-y-2">
                 <label className="block text-[10px] text-slate-500 uppercase font-bold">Hình ảnh mẫu xe máy điện</label>
 
                 {/* Preview Selected Image */}
@@ -27432,7 +28576,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     {/* Native File Upload */}
                     <div className="flex items-center gap-2">
                       <label
-                        className="px-2.5 py-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-350 rounded text-[9px] font-bold cursor-pointer transition shadow-xs flex items-center gap-1 font-sans"
+                        className="px-2.5 py-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded text-[9px] font-bold cursor-pointer transition shadow-xs flex items-center gap-1 font-sans"
                       >
                         <Upload className="w-3 h-3 text-slate-500" /> Tải ảnh lên
                         <input
@@ -27462,7 +28606,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
               <div>
                 <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Các thách thức kỹ thuật / rủi ro</label>
-                <textarea name="risksDescription" rows={3} placeholder="Ví dụ: Đo sụt áp khi dốc dốc nhẹ chưa ổn định cơ cấu bảo vệ BMS." className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 resize-none" />
+                <textarea name="risksDescription" rows={3} placeholder="Ví dụ: Đo sụt áp khi dốc dốc nhẹ chưa ổn định cơ cấu bảo vệ BMS." className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 resize-none" />
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
@@ -27476,8 +28620,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* MODAL: ADD ECO CHANGE */}
       {showAddEcoModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="add_eco_modal">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="add_eco_modal">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
             <div className="bg-[#0213b0] p-4 text-white flex justify-between items-center">
               <div>
                 <span className="text-[10px] font-black tracking-widest uppercase font-mono flex items-center gap-1.5/2">
@@ -27521,7 +28665,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     value={addEcoId}
                     onChange={(e) => setAddEcoId(e.target.value)}
                     placeholder="ECO-2605"
-                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-bold font-mono"
+                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-bold font-mono"
                     required
                   />
                 </div>
@@ -27533,13 +28677,13 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     value={addEcoEcrId}
                     onChange={(e) => setAddEcoEcrId(e.target.value)}
                     placeholder="ECR-443"
-                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-bold font-mono"
+                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-bold font-mono"
                     required
                   />
                 </div>
               </div>
 
-              <div className="border border-slate-150 rounded-xl p-3 bg-slate-50/50 space-y-3">
+              <div className="border border-slate-200 rounded-xl p-3 bg-slate-50/50 space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Chọn Model từ Master (Droplist)</label>
@@ -27552,7 +28696,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           setAddEcoModelName(val);
                         }
                       }}
-                      className="w-full bg-white border border-slate-200 rounded p-2 text-slate-825 text-xs font-bold"
+                      className="w-full bg-white border border-slate-200 rounded p-2 text-slate-800 text-xs font-bold"
                     >
                       <option value="">-- Chọn Model Xe từ Master --</option>
                       {models.map((m) => (
@@ -27568,7 +28712,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       value={addEcoModelName}
                       onChange={(e) => setAddEcoModelName(e.target.value)}
                       placeholder="DK Roma SX / Phân xưởng Chế tạo ráp"
-                      className="w-full bg-white border border-slate-200 rounded p-2 text-slate-850 font-bold"
+                      className="w-full bg-white border border-slate-200 rounded p-2 text-slate-900 font-bold"
                       required
                     />
                   </div>
@@ -27577,13 +28721,13 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
               <div>
                 <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Bộ phận tác động / Linh kiện từ /lk</label>
-                <input type="text" name="component" list="dk_bom_parts_master_list" placeholder="Chọn từ danh mục /lk hoặc nhập bộ phận tác động..." className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                <input type="text" name="component" list="dk_bom_parts_master_list" placeholder="Chọn từ danh mục /lk hoặc nhập bộ phận tác động..." className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Danh mục phân loại thay thế / Cải tiến</label>
-                  <select name="category" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-820 font-bold">
+                  <select name="category" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold">
                     <option value="Thiết kế">Thiết kế (ECO)</option>
                     <option value="Vật liệu">Vật liệu (ECO)</option>
                     <option value="Nhà cung cấp">Nhà cung cấp (ECO)</option>
@@ -27597,7 +28741,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 </div>
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Trạng thái đổi ban đầu</label>
-                  <select name="status" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-820 font-bold">
+                  <select name="status" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold">
                     <option value="Đề xuất">Đề xuất</option>
                     <option value="Đang thử nghiệm">Đang thử nghiệm</option>
                     <option value="Đã áp dụng">Đã áp dụng</option>
@@ -27609,27 +28753,27 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Người đề xuất</label>
-                  <input type="text" name="proposer" defaultValue="Nguyễn Xuân Thao" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                  <input type="text" name="proposer" defaultValue="Nguyễn Xuân Thao" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
                 </div>
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Người phê duyệt</label>
-                  <input type="text" name="approver" defaultValue="Hồ Sỹ Liêm" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                  <input type="text" name="approver" defaultValue="Hồ Sỹ Liêm" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
                 </div>
               </div>
 
               <div>
                 <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Ngày áp dụng / Thực thi dự kiến</label>
-                <input type="text" name="applyDate" defaultValue={new Date().toLocaleDateString('vi-VN')} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                <input type="text" name="applyDate" defaultValue={new Date().toLocaleDateString('vi-VN')} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
               </div>
 
               <div>
                 <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Chi tiết hiệu chỉnh vẽ sườn / Nội dung cải tiến</label>
-                <textarea name="content" rows={2} placeholder="Thay khuôn giắc phích kết nối giắc sạc ắc quy chống lỏng phích, hoặc Hiệu chuẩn bộ đồ gá xiết lực bánh trước..." className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                <textarea name="content" rows={2} placeholder="Thay khuôn giắc phích kết nối giắc sạc ắc quy chống lỏng phích, hoặc Hiệu chuẩn bộ đồ gá xiết lực bánh trước..." className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
               </div>
 
               <div>
                 <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Mục đích thay đổi / Khó khăn gốc rễ thúc đẩy cải tiến (Root Cause)</label>
-                <textarea name="rootCause" rows={2} placeholder="Sự cố hỏng phích sạc nóng tiếp xúc bốc khói khét hoặc Giảm tải mỏi cho công nhân lắp ráp gối..." className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" />
+                <textarea name="rootCause" rows={2} placeholder="Sự cố hỏng phích sạc nóng tiếp xúc bốc khói khét hoặc Giảm tải mỏi cho công nhân lắp ráp gối..." className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" />
               </div>
 
               <div>
@@ -27637,7 +28781,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 {ecoImageUrl ? (
                   <div className="relative border border-slate-200 rounded-xl p-3 bg-slate-50 flex items-center justify-between gap-3 animate-in fade-in duration-200">
                     <div className="flex items-center gap-2">
-                      <img src={ecoImageUrl} alt="ECO drawing preview" className="w-12 h-12 object-cover rounded border border-slate-350 shadow-xs" />
+                      <img src={ecoImageUrl} alt="ECO drawing preview" className="w-12 h-12 object-cover rounded border border-slate-300 shadow-xs" />
                       <div>
                         <span className="text-[10px] text-emerald-700 font-extrabold block">✓ Đã đính kèm ảnh bản vẽ cải tiến</span>
                         <span className="text-[9px] text-slate-400 font-medium">Bấm "Xóa" để chọn ảnh khác</span>
@@ -27707,9 +28851,9 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 )}
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
-                <button type="button" onClick={() => setShowAddEcoModal(false)} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded text-slate-700 font-bold transition">Hủy bỏ</button>
-                <button type="submit" className="px-5 py-2 bg-[#0213b0] hover:bg-blue-800 text-white rounded font-bold shadow-md transition">Xác nhận Khởi tạo đề xuất</button>
+              <div className="sticky bottom-0 -mx-6 px-6 py-3 pb-safe sm:pb-3 bg-white flex justify-end gap-3 border-t border-slate-200 z-10">
+                <button type="button" onClick={() => setShowAddEcoModal(false)} className="min-h-[44px] sm:min-h-0 px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700 font-bold transition cursor-pointer">Hủy bỏ</button>
+                <button type="submit" className="min-h-[44px] sm:min-h-0 px-5 py-2 bg-[#0213b0] hover:bg-blue-800 text-white rounded-lg font-bold shadow-md transition cursor-pointer">Xác nhận Khởi tạo đề xuất</button>
               </div>
             </form>
           </div>
@@ -27718,8 +28862,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* MODAL: UNIFIED BULK IMPORT (NCC & KHÁCH HÀNG) */}
       {showBulkImportModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="unified_bulk_import_modal">
-          <div className="bg-white rounded-2xl w-full max-w-xl shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="unified_bulk_import_modal">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-xl max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
             <div className="bg-emerald-700 p-4 text-white flex justify-between items-center">
               <div>
                 <span className="text-[10px] font-black tracking-widest uppercase font-mono">Nhập liệu danh mục hàng loạt</span>
@@ -27760,7 +28904,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 </p>
                 {bulkImportType === 'supplier' ? (
                   <>
-                    <strong className="text-slate-850 font-mono text-indigo-950">Tên NCC | Địa chỉ NCC | SĐT</strong>
+                    <strong className="text-slate-900 font-mono text-indigo-950">Tên NCC | Địa chỉ NCC | SĐT</strong>
                     <div className="mt-1.5 text-[10px] bg-white p-1.5 rounded border border-indigo-100 font-mono text-slate-600">
                       Công ty Nhựa Thái Dương | KCN Đồng Văn, Hà Nam | 02431234567<br />
                       Công ty Việt Nhật | Phụ tùng sườn xe | A
@@ -27768,7 +28912,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   </>
                 ) : (
                   <>
-                    <strong className="text-slate-850 font-mono text-indigo-950">Tên Khách hàng | Địa chỉ Khách hàng | SĐT</strong>
+                    <strong className="text-slate-900 font-mono text-indigo-950">Tên Khách hàng | Địa chỉ Khách hàng | SĐT</strong>
                     <div className="mt-1.5 text-[10px] bg-white p-1.5 rounded border border-indigo-100 font-mono text-slate-600">
                       Nguyễn Văn A | 123 Đường Láng, Hà Nội | 0987654321<br />
                       Đại lý Hải Phòng | 0912345678 | 456 Lê Hồng Phong, Hải Phòng
@@ -27787,7 +28931,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   onChange={(e) => setBulkImportText(e.target.value)}
                   placeholder="Dán văn bản có định dạng sọc đứng '|' hoặc tab tại đây..."
                   rows={8}
-                  className="w-full bg-slate-50 border border-slate-205 rounded p-2.5 text-slate-800 font-mono focus:bg-white text-xs leading-normal focus:ring-1 focus:ring-emerald-500 focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200 rounded p-2.5 text-slate-800 font-mono focus:bg-white text-xs leading-normal focus:ring-1 focus:ring-emerald-500 focus:outline-none"
                   required
                 />
               </div>
@@ -27814,8 +28958,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* MODAL: ADD IMPROVEMENT ACTION */}
       {showAddImprovementActionModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="add_improvement_action_modal">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="add_improvement_action_modal">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
             <div className="bg-[#0213b0] p-4 text-white flex justify-between items-center">
               <div>
                 <span className="text-[10px] font-black tracking-widest uppercase font-mono">Hành động cải tiến ECO</span>
@@ -27929,7 +29073,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       name="linkedDefectId"
                       value={selectedDefectIdInModal}
                       onChange={(e) => setSelectedDefectIdInModal(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-250 rounded p-2 text-slate-800 font-bold"
+                      className="w-full bg-slate-50 border border-slate-300 rounded p-2 text-slate-800 font-bold"
                     >
                       <option value="">-- Khai báo độc lập (Không liên kết) --</option>
                       {defects.map(d => (
@@ -27947,7 +29091,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     type="text"
                     name="model"
                     defaultValue={selectedDefectIdInModal ? defects.find(x => x.id === selectedDefectIdInModal)?.model : 'DK Roma SX'}
-                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-855 font-bold"
+                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold"
                     placeholder="Nhập tên model xe nếu không liên kết..."
                   />
                 </div>
@@ -27971,7 +29115,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
               <div>
                 <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Hành động cải tiến</label>
-                <textarea name="content" rows={3} placeholder="Mô tả chi tiết hành động cải tiến cần triển khai..." className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                <textarea name="content" rows={3} placeholder="Mô tả chi tiết hành động cải tiến cần triển khai..." className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -27991,7 +29135,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 </div>
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Thời hạn hoàn thành</label>
-                  <input type="date" name="targetDate" defaultValue={getLocalYmd()} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-mono font-bold" required />
+                  <input type="date" name="targetDate" defaultValue={getLocalYmd()} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-mono font-bold" required />
                 </div>
               </div>
 
@@ -28007,14 +29151,14 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 </div>
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Người phối hợp</label>
-                  <input type="text" name="cooperator" placeholder="Tên người phối hợp..." className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" />
+                  <input type="text" name="cooperator" placeholder="Tên người phối hợp..." className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Trạng thái ban đầu</label>
-                  <select name="status" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-820 font-bold">
+                  <select name="status" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold">
                     <option value="Chưa thực hiện">Chưa thực hiện</option>
                     <option value="Đang thực hiện">Đang thực hiện</option>
                     <option value="Đã hoàn thành">Đã hoàn thành</option>
@@ -28022,13 +29166,13 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 </div>
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Ngày áp dụng thực tế (nếu có)</label>
-                  <input type="date" name="applyDate" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-mono" />
+                  <input type="date" name="applyDate" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-mono" />
                 </div>
               </div>
 
               <div>
                 <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Kết quả ECO dự kiến/thực tế</label>
-                <input type="text" name="ecoResult" placeholder="Ví dụ: Đã ban hành quyết định thay đổi bản vẽ thiết kế gá gá xoay" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" />
+                <input type="text" name="ecoResult" placeholder="Ví dụ: Đã ban hành quyết định thay đổi bản vẽ thiết kế gá gá xoay" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" />
               </div>
 
               <div className="pt-3 border-t flex justify-end gap-2.5">
@@ -28068,8 +29212,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
           { num: 8, name: "Sau bán hàng (Theo dõi phản ứng thị trường)" }
         ];
         return (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="ptsp_task_modal">
-            <div className="bg-white rounded-2xl w-full max-w-xl shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
+          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="ptsp_task_modal">
+            <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-xl max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
               <div className="bg-[#0213b0] p-4 text-white flex justify-between items-center">
                 <div>
                   <span className="text-[10px] font-black tracking-widest uppercase font-mono flex items-center gap-1.5">
@@ -28168,7 +29312,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     name="name"
                     placeholder="Nhập tên đầu việc (ví dụ: Lập kế hoạch chất lượng, Thử nghiệm lắp mẫu...)"
                     defaultValue={editingPtspTask?.name ?? ""}
-                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-bold"
+                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-bold"
                     required
                   />
                 </div>
@@ -28180,7 +29324,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     rows={2}
                     placeholder="Nhập yêu cầu kỹ thuật chi tiết, tiêu chuẩn nghiệm thu..."
                     defaultValue={editingPtspTask?.description ?? ""}
-                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850"
+                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900"
                   />
                 </div>
 
@@ -28191,7 +29335,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       type="text"
                       name="executor"
                       defaultValue={editingPtspTask?.executor ?? "Phòng QLCL DKBike"}
-                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850"
+                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900"
                       required
                     />
                   </div>
@@ -28201,7 +29345,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       type="text"
                       name="cooperator"
                       defaultValue={editingPtspTask?.cooperator ?? "Phòng R&D DKBike"}
-                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850"
+                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900"
                     />
                   </div>
                 </div>
@@ -28213,7 +29357,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       type="date"
                       name="startDate"
                       defaultValue={editingPtspTask?.startDate ?? getLocalYmd()}
-                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-mono"
+                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-mono"
                       required
                     />
                   </div>
@@ -28223,7 +29367,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       type="date"
                       name="endDate"
                       defaultValue={editingPtspTask?.endDate ?? getLocalYmd(new Date(Date.now() + 5 * 24 * 60 * 60 * 1000))}
-                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-mono"
+                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-mono"
                       required
                     />
                   </div>
@@ -28235,7 +29379,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       min="0"
                       max="100"
                       defaultValue={editingPtspTask?.progress ?? 0}
-                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-mono font-bold"
+                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-mono font-bold"
                       required
                     />
                   </div>
@@ -28249,7 +29393,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       name="unit"
                       placeholder="Biên bản, Bộ khung..."
                       defaultValue={editingPtspTask?.unit ?? "Biên bản"}
-                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850"
+                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900"
                       required
                     />
                   </div>
@@ -28260,7 +29404,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       name="target"
                       placeholder="Ví dụ: 100% đạt chuẩn, Được TGĐ phê duyệt..."
                       defaultValue={editingPtspTask?.target ?? "100% đạt chuẩn"}
-                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-bold"
+                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-bold"
                       required
                     />
                   </div>
@@ -28274,7 +29418,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       name="link"
                       placeholder="https://drive.google.com/..."
                       defaultValue={editingPtspTask?.link ?? ""}
-                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-mono text-[11px]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-mono text-[11px]"
                     />
                   </div>
                   <div>
@@ -28297,7 +29441,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     rows={2}
                     placeholder="Ví dụ: Đã ký biên bản nghiệm thu đạt chuẩn..."
                     defaultValue={editingPtspTask?.result ?? ""}
-                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-bold text-slate-800"
+                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-bold text-slate-800"
                   />
                 </div>
 
@@ -28338,8 +29482,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
           { num: 8, name: "Sau bán hàng (Theo dõi phản ứng thị trường)" }
         ];
         return (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="ptsp_task_view_modal">
-            <div className="bg-white rounded-2xl w-full max-w-xl shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
+          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="ptsp_task_view_modal">
+            <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-xl max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
               <div className="bg-[#0b1c9c] p-4 text-white flex justify-between items-center">
                 <div>
                   <span className="text-[10px] font-black tracking-widest uppercase font-mono flex items-center gap-1.5">
@@ -28494,7 +29638,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-750 p-2 rounded flex items-center justify-center cursor-pointer"
+                          className="bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-700 p-2 rounded flex items-center justify-center cursor-pointer"
                           title="Mở tài liệu trong tab mới"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -28557,8 +29701,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* MODAL: UPDATE ECO RESULT */}
       {showUpdateEcoModal && selectedActionForEcoUpdate && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="update_eco_modal">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="update_eco_modal">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
             <div className="bg-[#0213b0] p-4 text-white flex justify-between items-center">
               <div>
                 <span className="text-[10px] font-black tracking-widest uppercase font-mono">Cập nhật Kết quả ECO</span>
@@ -28605,7 +29749,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             >
               <div>
                 <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Nội dung hành động (Xem lại)</label>
-                <div className="w-full bg-slate-50 border border-slate-200 rounded p-2.5 font-normal text-slate-650 italic col-span-2">
+                <div className="w-full bg-slate-50 border border-slate-200 rounded p-2.5 font-normal text-slate-600 italic col-span-2">
                   {selectedActionForEcoUpdate.content}
                 </div>
               </div>
@@ -28613,7 +29757,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Trạng thái hoàn thành</label>
-                  <select name="status" defaultValue={selectedActionForEcoUpdate.status} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-820 font-bold">
+                  <select name="status" defaultValue={selectedActionForEcoUpdate.status} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold">
                     <option value="Chưa thực hiện">Chưa thực hiện</option>
                     <option value="Đang thực hiện">Đang thực hiện</option>
                     <option value="Đã hoàn thành">Đã hoàn thành</option>
@@ -28625,7 +29769,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     type="date"
                     name="applyDate"
                     defaultValue={selectedActionForEcoUpdate.applyDate ? selectedActionForEcoUpdate.applyDate.split('/').reverse().join('-') : ''}
-                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-mono font-bold"
+                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-mono font-bold"
                   />
                 </div>
               </div>
@@ -28637,7 +29781,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   rows={3}
                   defaultValue={selectedActionForEcoUpdate.ecoResult}
                   placeholder="Ví dụ: Đã ban hành quyết định thay đổi bản vẽ thiết kế gá gá xoay mã ECO-2602..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850"
+                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900"
                 />
               </div>
 
@@ -28666,8 +29810,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* MODAL: BULK IMPORT CUSTOMER FEEDBACK / MARKET DEFECTS */}
       {showBulkImportDefectsModal && (
-        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="bulk_import_defects_modal">
-          <div className="bg-white rounded-3xl w-full max-w-5xl shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs max-h-[92vh] flex flex-col">
+        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="bulk_import_defects_modal">
+          <div className="bg-white rounded-t-2xl sm:rounded-3xl w-full max-w-5xl shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs max-h-[92dvh] flex flex-col">
             <div className="bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 p-5 text-white flex justify-between items-center shrink-0">
               <div className="flex items-center gap-3">
                 <div className="bg-emerald-500/20 p-2.5 rounded-xl border border-emerald-400/30 text-emerald-300">
@@ -28924,8 +30068,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* MODAL: ADD MARKET DEFECT */}
       {showAddDefectModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="add_defect_modal">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="add_defect_modal">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
             <div className="bg-[#0213b0] p-4 text-white flex justify-between items-center">
               <div>
                 <span className="text-[10px] font-black tracking-widest uppercase font-mono">Quản lý Lỗi Thị Trường</span>
@@ -28997,7 +30141,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     name="feedbackType"
                     value={addDefectFeedbackType}
                     onChange={(e) => setAddDefectFeedbackType(e.target.value as any)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-820 font-bold text-[11px]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold text-[11px]"
                     required
                   >
                     <option value="Lỗi xe từ khách hàng">Lỗi xe từ khách hàng</option>
@@ -29035,7 +30179,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           }
                         }}
                         onFocus={() => setIsDefectModelDropdownOpen(true)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 pr-8 text-slate-850 font-bold focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 pr-8 text-slate-900 font-bold focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
                         required
                       />
                       {defectModelSearch ? (
@@ -29123,7 +30267,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           }
                         }}
                         onFocus={() => setIsDefectDealerDropdownOpen(true)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 pr-8 text-slate-850 font-bold focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 pr-8 text-slate-900 font-bold focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
                         required
                       />
                       {defectDealerSearch ? (
@@ -29183,7 +30327,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 </div>
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Phân loại loại lỗi hại</label>
-                  <input type="text" name="type" placeholder="Mất phanh / Chập IC điều tốc / Xước gạt" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                  <input type="text" name="type" placeholder="Mất phanh / Chập IC điều tốc / Xước gạt" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
                 </div>
               </div>
 
@@ -29191,11 +30335,11 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Số Số Khung (VIN No)</label>
-                    <input type="text" name="chassisNo" placeholder="VN9DK808G22.." className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                    <input type="text" name="chassisNo" placeholder="VN9DK808G22.." className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
                   </div>
                   <div>
                     <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Số Số Máy (Engine No)</label>
-                    <input type="text" name="engineNo" placeholder="M110X4492S.." className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                    <input type="text" name="engineNo" placeholder="M110X4492S.." className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
                   </div>
                 </div>
               ) : (
@@ -29208,7 +30352,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Sức nguy hại (Severity)</label>
-                  <select name="severity" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-820 font-bold">
+                  <select name="severity" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold">
                     <option value="A">Nguy cấp</option>
                     <option value="B">Nặng</option>
                     <option value="C">Vừa phải</option>
@@ -29217,7 +30361,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 </div>
                 <div>
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Trạng thái xử lý lỗi</label>
-                  <select name="status" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-820 font-bold">
+                  <select name="status" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold">
                     <option value="Chưa xử lý">Chưa xử lý</option>
                     <option value="Đang xử lý">Đang xử lý</option>
                     <option value="Đã xử lý">Đã xử lý</option>
@@ -29229,11 +30373,11 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Ngày mua xe</label>
-                    <input type="text" name="saleDate" defaultValue="12/03/2026" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                    <input type="text" name="saleDate" defaultValue="12/03/2026" className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
                   </div>
                   <div>
                     <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Ngày phát hiện lỗi</label>
-                    <input type="text" name="defectDate" defaultValue={new Date().toLocaleDateString('vi-VN')} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850" required />
+                    <input type="text" name="defectDate" defaultValue={new Date().toLocaleDateString('vi-VN')} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900" required />
                   </div>
                 </div>
               ) : (
@@ -29271,7 +30415,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
               <div>
                 <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Cam kết hạn chót hoàn thành (Target Date)</label>
-                <input type="date" name="targetDate" defaultValue={getLocalYmd()} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-mono font-bold" />
+                <input type="date" name="targetDate" defaultValue={getLocalYmd()} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-mono font-bold" />
               </div>
 
               <div>
@@ -29304,7 +30448,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <button
                         type="button"
                         onClick={() => setDefectImages(defectImages.filter((_, i) => i !== idx))}
-                        className="absolute top-0.5 right-0.5 bg-red-650 text-white rounded-full p-0.5 opacity-90 hover:opacity-100 cursor-pointer shadow"
+                        className="absolute top-0.5 right-0.5 bg-red-600 text-white rounded-full p-0.5 opacity-90 hover:opacity-100 cursor-pointer shadow"
                       >
                         <X className="w-2.5 h-2.5" />
                       </button>
@@ -29312,42 +30456,68 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   ))}
 
                   {defectImages.length < 3 && (
-                    <label className="w-12 h-12 border border-dashed border-indigo-300 hover:border-indigo-500 rounded-lg flex flex-col items-center justify-center bg-indigo-50/20 hover:bg-indigo-50 cursor-pointer transition-all">
-                      <Upload className="w-3.5 h-3.5 text-indigo-500" />
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={async (e) => {
-                          const files = e.target.files;
-                          if (!files) return;
-                          const fileList = Array.from(files) as File[];
-                          if (defectImages.length + fileList.length > 3) {
-                            alert('Chỉ quản lý tối đa 3 ảnh minh họa!');
-                            return;
-                          }
-                          for (const file of fileList) {
-                            if (file.type.startsWith('image/')) {
-                              try {
-                                const uploadedUrl = await uploadQmsImage(file, 'defects', 'defect');
-                                if (uploadedUrl) {
-                                  setDefectImages(prev => [...prev, uploadedUrl]);
-                                }
-                              } catch (err) {
-                                alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setAppCameraConfig({
+                            title: 'Chụp ảnh lỗi thị trường',
+                            multiple: true,
+                            onFiles: async (files) => {
+                              const slice = files.slice(0, Math.max(0, 3 - defectImages.length));
+                              for (const file of slice) {
+                                try {
+                                  const uploadedUrl = await uploadQmsImage(file, 'defects', 'defect');
+                                  if (uploadedUrl) {
+                                    setDefectImages(prev => prev.length < 3 ? [...prev, uploadedUrl] : prev);
+                                  }
+                                } catch { }
                               }
                             }
-                          }
-                        }}
-                      />
-                    </label>
+                          })
+                        }
+                        className="min-h-[44px] px-2.5 border border-dashed border-emerald-400 hover:border-emerald-600 rounded-lg inline-flex items-center justify-center gap-1 bg-emerald-50/60 hover:bg-emerald-50 text-emerald-700 text-xs font-bold cursor-pointer transition-all"
+                        title="Chụp ảnh trực tiếp"
+                      >
+                        <Camera className="w-4 h-4" /> Chụp
+                      </button>
+                      <label className="min-h-[44px] px-2.5 border border-dashed border-indigo-300 hover:border-indigo-500 rounded-lg inline-flex items-center justify-center gap-1 bg-indigo-50/20 hover:bg-indigo-50 text-indigo-600 text-xs font-bold cursor-pointer transition-all">
+                        <Upload className="w-3.5 h-3.5 text-indigo-500" /> Chọn
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const files = e.target.files;
+                            if (!files) return;
+                            const fileList = Array.from(files) as File[];
+                            if (defectImages.length + fileList.length > 3) {
+                              alert('Chỉ quản lý tối đa 3 ảnh minh họa!');
+                              return;
+                            }
+                            for (const file of fileList) {
+                              if (file.type.startsWith('image/')) {
+                                try {
+                                  const uploadedUrl = await uploadQmsImage(file, 'defects', 'defect');
+                                  if (uploadedUrl) {
+                                    setDefectImages(prev => [...prev, uploadedUrl]);
+                                  }
+                                } catch (err) {
+                                  alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                                }
+                              }
+                            }
+                          }}
+                        />
+                      </label>
+                    </>
                   )}
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
-                <button type="button" onClick={() => setShowAddDefectModal(false)} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded text-slate-700 font-bold transition">Hủy bỏ</button>
-                <button type="submit" className="px-5 py-2 bg-[#0213b0] hover:bg-blue-800 text-white rounded font-bold shadow-md transition">Khai báo sự cố Lỗi</button>
+              <div className="sticky bottom-0 -mx-6 px-6 py-3 pb-safe sm:pb-3 bg-white flex justify-end gap-3 border-t border-slate-200 z-10">
+                <button type="button" onClick={() => setShowAddDefectModal(false)} className="min-h-[44px] sm:min-h-0 px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700 font-bold transition cursor-pointer">Hủy bỏ</button>
+                <button type="submit" className="min-h-[44px] sm:min-h-0 px-5 py-2 bg-[#0213b0] hover:bg-blue-800 text-white rounded-lg font-bold shadow-md transition cursor-pointer">Khai báo sự cố Lỗi</button>
               </div>
             </form>
           </div>
@@ -29356,8 +30526,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* MODAL: ADD IMPROVEMENT SUGGESTION (BẢNG 2) */}
       {showAddImprovementModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="add_improvement_modal">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="add_improvement_modal">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
             <div className="bg-emerald-700 p-4 text-white flex justify-between items-center">
               <div>
                 <span className="text-[10px] font-black tracking-widest uppercase font-mono">Công ty TNHH Xe điện DK Việt Nhật</span>
@@ -29446,7 +30616,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         }
                       }}
                       onFocus={() => setIsImprovementModelDropdownOpen(true)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 pr-8 text-slate-850 font-bold focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                      className="w-full bg-slate-50 border border-slate-200 rounded p-2 pr-8 text-slate-900 font-bold focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
                       required
                     />
                     {improvementModelSearch ? (
@@ -29523,7 +30693,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           }
                         }}
                         onFocus={() => setIsImprovementDealerDropdownOpen(true)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 pr-8 text-slate-850 font-bold focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded p-2 pr-8 text-slate-900 font-bold focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
                         required
                       />
                       {improvementDealerSearch ? (
@@ -29585,7 +30755,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1">Trạng thái xử lý</label>
                   <select
                     name="status"
-                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-820 font-bold text-[11px]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-800 font-bold text-[11px]"
                     required
                   >
                     <option value="Chưa xử lý">Chưa xử lý</option>
@@ -29709,7 +30879,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <button
                         type="button"
                         onClick={() => setImprovementImages(improvementImages.filter((_, i) => i !== idx))}
-                        className="absolute top-0.5 right-0.5 bg-red-650 text-white rounded-full p-0.5 opacity-90 hover:opacity-100 cursor-pointer shadow"
+                        className="absolute top-0.5 right-0.5 bg-red-600 text-white rounded-full p-0.5 opacity-90 hover:opacity-100 cursor-pointer shadow"
                       >
                         <X className="w-2.5 h-2.5" />
                       </button>
@@ -29717,42 +30887,68 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   ))}
 
                   {improvementImages.length < 3 && (
-                    <label className="w-12 h-12 border border-dashed border-emerald-300 hover:border-emerald-500 rounded-lg flex flex-col items-center justify-center bg-emerald-50/20 hover:bg-emerald-50 cursor-pointer transition-all">
-                      <Upload className="w-3.5 h-3.5 text-emerald-500" />
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={async (e) => {
-                          const files = e.target.files;
-                          if (!files) return;
-                          const fileList = Array.from(files) as File[];
-                          if (improvementImages.length + fileList.length > 3) {
-                            alert('Chỉ quản lý tối đa 3 ảnh minh họa!');
-                            return;
-                          }
-                          for (const file of fileList) {
-                            if (file.type.startsWith('image/')) {
-                              try {
-                                const uploadedUrl = await uploadQmsImage(file, 'improvements', 'imp');
-                                if (uploadedUrl) {
-                                  setImprovementImages(prev => [...prev, uploadedUrl]);
-                                }
-                              } catch (err) {
-                                alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setAppCameraConfig({
+                            title: 'Chụp ảnh đề xuất cải tiến',
+                            multiple: true,
+                            onFiles: async (files) => {
+                              const slice = files.slice(0, Math.max(0, 3 - improvementImages.length));
+                              for (const file of slice) {
+                                try {
+                                  const uploadedUrl = await uploadQmsImage(file, 'improvements', 'imp');
+                                  if (uploadedUrl) {
+                                    setImprovementImages(prev => prev.length < 3 ? [...prev, uploadedUrl] : prev);
+                                  }
+                                } catch { }
                               }
                             }
-                          }
-                        }}
-                      />
-                    </label>
+                          })
+                        }
+                        className="min-h-[44px] px-2.5 border border-dashed border-emerald-400 hover:border-emerald-600 rounded-lg inline-flex items-center justify-center gap-1 bg-emerald-50/60 hover:bg-emerald-50 text-emerald-700 text-xs font-bold cursor-pointer transition-all"
+                        title="Chụp ảnh trực tiếp"
+                      >
+                        <Camera className="w-4 h-4" /> Chụp
+                      </button>
+                      <label className="min-h-[44px] px-2.5 border border-dashed border-emerald-300 hover:border-emerald-500 rounded-lg inline-flex items-center justify-center gap-1 bg-emerald-50/20 hover:bg-emerald-50 text-emerald-700 text-xs font-bold cursor-pointer transition-all">
+                        <Upload className="w-3.5 h-3.5 text-emerald-500" /> Chọn
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const files = e.target.files;
+                            if (!files) return;
+                            const fileList = Array.from(files) as File[];
+                            if (improvementImages.length + fileList.length > 3) {
+                              alert('Chỉ quản lý tối đa 3 ảnh minh họa!');
+                              return;
+                            }
+                            for (const file of fileList) {
+                              if (file.type.startsWith('image/')) {
+                                try {
+                                  const uploadedUrl = await uploadQmsImage(file, 'improvements', 'imp');
+                                  if (uploadedUrl) {
+                                    setImprovementImages(prev => [...prev, uploadedUrl]);
+                                  }
+                                } catch (err) {
+                                  alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                                }
+                              }
+                            }
+                          }}
+                        />
+                      </label>
+                    </>
                   )}
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
-                <button type="button" onClick={() => setShowAddImprovementModal(false)} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded text-slate-700 font-bold transition">Hủy bỏ</button>
-                <button type="submit" className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-bold shadow-md transition">Khai báo Đề xuất</button>
+              <div className="sticky bottom-0 -mx-6 px-6 py-3 pb-safe sm:pb-3 bg-white flex justify-end gap-3 border-t border-slate-200 z-10">
+                <button type="button" onClick={() => setShowAddImprovementModal(false)} className="min-h-[44px] sm:min-h-0 px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700 font-bold transition cursor-pointer">Hủy bỏ</button>
+                <button type="submit" className="min-h-[44px] sm:min-h-0 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shadow-md transition cursor-pointer">Khai báo Đề xuất</button>
               </div>
             </form>
           </div>
@@ -29761,8 +30957,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* EVALUATION MODAL: SUPPLIER AUDIT EVALUATION */}
       {showAuditSupplierModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="supplier_audit_modal">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="supplier_audit_modal">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
             <div className="bg-amber-600 p-4 text-white flex justify-between items-center">
               <div>
                 <span className="text-[10px] font-black tracking-widest uppercase font-mono">Đánh giá Shopfloor & Audit sườn xưởng</span>
@@ -29839,7 +31035,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   </div>
                   <div>
                     <span className="text-[10px] text-slate-400 block uppercase font-bold text-right">Xếp hạng đề xuất</span>
-                    <span className={`px-2 py-0.5 rounded text-xs font-black uppercase inline-block mt-0.5 ${((supplierAuditScore.qms + supplierAuditScore.process + supplierAuditScore.equipment + supplierAuditScore.material) / 4) >= 85 ? 'bg-green-150 text-green-700' :
+                    <span className={`px-2 py-0.5 rounded text-xs font-black uppercase inline-block mt-0.5 ${((supplierAuditScore.qms + supplierAuditScore.process + supplierAuditScore.equipment + supplierAuditScore.material) / 4) >= 85 ? 'bg-green-100 text-green-700' :
                       ((supplierAuditScore.qms + supplierAuditScore.process + supplierAuditScore.equipment + supplierAuditScore.material) / 4) >= 70 ? 'bg-blue-100 text-blue-700' :
                         ((supplierAuditScore.qms + supplierAuditScore.process + supplierAuditScore.equipment + supplierAuditScore.material) / 4) >= 50 ? 'bg-orange-100 text-orange-700' : 'bg-red-500 text-white animate-pulse'
                       }`}>
@@ -29859,7 +31055,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   value={supplierAuditNotes}
                   onChange={e => setSupplierAuditNotes(e.target.value)}
                   placeholder="Hệ thống gá lắp tự động mài cốt có sai lệch nhỏ gây hở 0.5mm nhưng vẫn trong sai số chấp nhận được. Nhà cung cấp đã ký cam kết khắc phục."
-                  rows={2} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 text-xs font-medium"
+                  rows={2} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 text-xs font-medium"
                 />
               </div>
 
@@ -29895,8 +31091,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* EVALUATION MODAL: PTSP PROJECT QUALITY GATE EVALUATION */}
       {showAuditPtspModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="ptsp_audit_modal">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="ptsp_audit_modal">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
             <div className="bg-amber-600 p-4 text-white flex justify-between items-center">
               <div>
                 <span className="text-[10px] font-black tracking-widest uppercase font-mono">Xác thực rào chắn Cổng chất lượng PTSP</span>
@@ -29977,7 +31173,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   value={ptspAuditNotes}
                   onChange={e => setPtspAuditNotes(e.target.value)}
                   placeholder="Mẫu chạy thử sườn cơ cấu dập mượt, kiểm tra điện tản nhiệt ổn. Cần gấp rút nộp hồ sơ lên Cục Đăng kiểm chất lượng để đóng cổng số 4."
-                  rows={2} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-medium text-xs"
+                  rows={2} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-medium text-xs"
                 />
               </div>
 
@@ -30016,8 +31212,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* EVALUATION MODAL: ECO VERIFICATION CHECKLIST */}
       {showAuditEcoModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="eco_audit_modal">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="eco_audit_modal">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
             <div className="bg-amber-600 p-4 text-white flex justify-between items-center">
               <div>
                 <span className="text-[10px] font-black tracking-widest uppercase font-mono">Bảng đánh giá rà soát sườn hiệu năng ECO</span>
@@ -30098,7 +31294,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   value={ecoAuditNotes}
                   onChange={e => setEcoAuditNotes(e.target.value)}
                   placeholder="Khuôn ráp sườn trục thép sau của sườn xe đã cập nhật khuôn mới từ ngày 15/05. Các lô gá sườn đều qua kiểm chuẩn IQC 100% mẫu dập."
-                  rows={2} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-850 font-medium text-xs"
+                  rows={2} className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-900 font-medium text-xs"
                 />
               </div>
 
@@ -30141,8 +31337,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* GLOBAL DYNAMIC VIEW DETAIL MODAL */}
       {viewDetailModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="global_detail_modal_container">
-          <div className="bg-white rounded-2xl w-full max-w-2xl shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in" id="global_detail_modal_container">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-2xl max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs">
             {/* Modal Header */}
             <div className="bg-slate-900 p-4 text-white flex justify-between items-center bg-gradient-to-r from-slate-900 to-indigo-950">
               <div>
@@ -30295,7 +31491,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         {viewDetailModal.data.proposedSolution && (
                           <div className="bg-white p-2.5 rounded border col-span-2 border-emerald-200 bg-emerald-50/10">
                             <span className="text-[9px] text-emerald-700 block font-bold uppercase">Hành động Khắc phục (Corrective Action - CA)</span>
-                            <p className="text-xs font-semibold text-emerald-920 mt-1">{viewDetailModal.data.proposedSolution}</p>
+                            <p className="text-xs font-semibold text-emerald-900 mt-1">{viewDetailModal.data.proposedSolution}</p>
                           </div>
                         )}
                       </div>
@@ -30327,7 +31523,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 <div className="space-y-4 animate-fade-in" id="view_capa_detail_content">
 
                   {/* Email-like Premium Design Banner */}
-                  <div className="bg-gradient-to-r from-red-650 to-red-800 p-5 rounded-xl text-white text-center shadow-md relative overflow-hidden">
+                  <div className="bg-gradient-to-r from-red-600 to-red-800 p-5 rounded-xl text-white text-center shadow-md relative overflow-hidden">
                     <span className="text-[9px] font-black text-rose-200 uppercase tracking-widest block font-mono">
                       🚨 DKBIKE QMS CENTRAL ALERTS ENGINE
                     </span>
@@ -30383,7 +31579,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         <div className="w-2/3">
                           <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${(viewDetailModal.data.status === 'Đóng' || viewDetailModal.data.status === 'Đã đóng' || viewDetailModal.data.Status === 'Đã đóng')
                             ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                            : 'bg-rose-100 text-rose-850 border border-rose-200'
+                            : 'bg-rose-100 text-rose-800 border border-rose-200'
                             }`}>
                             {viewDetailModal.data.status || viewDetailModal.data.Status || 'Mở'}
                           </span>
@@ -30466,7 +31662,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       <span className="text-[10px] text-slate-400 block font-bold">Xếp hạng NCC (Rating)</span>
                       <span className={`inline-block mt-1 px-2 py-0.5 text-[9.5px] font-black rounded uppercase ${viewDetailModal.data.rating === 'A' ? 'bg-emerald-600 text-white' :
                         viewDetailModal.data.rating === 'B' ? 'bg-blue-600 text-white' :
-                          viewDetailModal.data.rating === 'C' ? 'bg-amber-500 text-white' : 'bg-red-650 text-white'
+                          viewDetailModal.data.rating === 'C' ? 'bg-amber-500 text-white' : 'bg-red-600 text-white'
                         }`}>
                         Hạng {viewDetailModal.data.rating || 'B'}
                       </span>
@@ -30534,13 +31730,13 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     </div>
                     <div className="bg-slate-50 p-2.5 rounded-lg border">
                       <span className="text-[10px] text-slate-400 block font-bold">Mức độ nguy hại</span>
-                      <span className={`inline-block mt-1 px-3 py-0.5 text-[10.5px] font-black rounded uppercase ${viewDetailModal.data.severity === 'A' || viewDetailModal.data.severity === 'CRITICAL' ? 'bg-red-650 text-white animate-pulse' : 'bg-amber-500 text-white'}`}>
+                      <span className={`inline-block mt-1 px-3 py-0.5 text-[10.5px] font-black rounded uppercase ${viewDetailModal.data.severity === 'A' || viewDetailModal.data.severity === 'CRITICAL' ? 'bg-red-600 text-white animate-pulse' : 'bg-amber-500 text-white'}`}>
                         Cấp {viewDetailModal.data.severity || 'A'}
                       </span>
                     </div>
                     <div className="bg-slate-50 p-2.5 rounded-lg border">
                       <span className="text-[10px] text-slate-400 block font-bold">Trạng thái xử lý</span>
-                      <p className="text-xs font-extrabold h-4 mt-1.5 text-indigo-750">{viewDetailModal.data.status || 'Chưa xử lý'}</p>
+                      <p className="text-xs font-extrabold h-4 mt-1.5 text-indigo-700">{viewDetailModal.data.status || 'Chưa xử lý'}</p>
                     </div>
                     <div className="bg-slate-50 p-2.5 rounded-lg border">
                       <span className="text-[10px] text-slate-400 block font-bold">Hạn hoàn thành</span>
@@ -30551,7 +31747,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   {viewDetailModal.data.locationOfOrigin && (
                     <div className="bg-slate-50 p-2.5 rounded-lg border">
                       <span className="text-[10px] text-slate-400 block font-bold uppercase">Nơi phát sinh sự cố</span>
-                      <p className="text-xs text-rose-750 font-black mt-1">📍 {viewDetailModal.data.locationOfOrigin}</p>
+                      <p className="text-xs text-rose-700 font-black mt-1">📍 {viewDetailModal.data.locationOfOrigin}</p>
                     </div>
                   )}
 
@@ -30657,15 +31853,15 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           <div className="grid grid-cols-2 gap-2 text-xs">
                             <div className="bg-slate-50 p-2.5 rounded-lg border">
                               <span className="text-[10px] text-slate-400 block font-bold">Dòng xe ảnh hưởng</span>
-                              <p className="text-xs font-black text-slate-850 mt-1">{viewDetailModal.data.model || viewDetailModal.data.affectedModel || 'Chưa rõ dòng xe'}</p>
+                              <p className="text-xs font-black text-slate-900 mt-1">{viewDetailModal.data.model || viewDetailModal.data.affectedModel || 'Chưa rõ dòng xe'}</p>
                             </div>
                             <div className="bg-slate-50 p-2.5 rounded-lg border">
                               <span className="text-[10px] text-slate-400 block font-bold">Hạng mục / Cấu kiện thay</span>
-                              <p className="text-xs font-bold text-slate-850 mt-1">{viewDetailModal.data.component || 'Nội dung kỹ thuật'}</p>
+                              <p className="text-xs font-bold text-slate-900 mt-1">{viewDetailModal.data.component || 'Nội dung kỹ thuật'}</p>
                             </div>
                             <div className="bg-slate-50 p-2.5 rounded-lg border">
                               <span className="text-[10px] text-slate-400 block font-bold">Phân hệ danh mục</span>
-                              <p className="text-xs font-bold text-slate-850 mt-1">{viewDetailModal.data.category || 'Thiết kế'}</p>
+                              <p className="text-xs font-bold text-slate-900 mt-1">{viewDetailModal.data.category || 'Thiết kế'}</p>
                             </div>
                             <div className="bg-slate-50 p-2.5 rounded-lg border">
                               <span className="text-[10px] text-slate-400 block font-bold">Trạng thái triển khai</span>
@@ -30699,7 +31895,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           </div>
 
                           {viewDetailModal.data.rootCause && (
-                            <div className="bg-rose-50/30 p-3 rounded-lg border border-rose-150">
+                            <div className="bg-rose-50/30 p-3 rounded-lg border border-rose-200">
                               <span className="text-[10px] text-red-600 block font-bold uppercase">Lý do thay đổi & Nguyên nhân gốc rễ (Root Cause)</span>
                               <p className="text-xs text-red-950 font-medium mt-1 leading-relaxed whitespace-pre-line">{viewDetailModal.data.rootCause}</p>
                             </div>
@@ -30733,7 +31929,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                 </div>
                                 <div>
                                   <span className="text-[11px] font-bold text-slate-500 block">Chưa có ảnh bản thiết kế đính kèm ECO này</span>
-                                  <p className="text-[10px] text-slate-450 mt-1 max-w-[280px] mx-auto">Vui lòng nhấp vào nút chỉnh sửa nhanh bên dưới để tải lên bản vẽ cấu kiện hỗ trợ đối chiếu thông tin khi rà lỗi.</p>
+                                  <p className="text-[10px] text-slate-500 mt-1 max-w-[280px] mx-auto">Vui lòng nhấp vào nút chỉnh sửa nhanh bên dưới để tải lên bản vẽ cấu kiện hỗ trợ đối chiếu thông tin khi rà lỗi.</p>
                                 </div>
                               </div>
                             )}
@@ -30760,7 +31956,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               alert("Lỗi khi sao chép văn bản!");
                             });
                           }}
-                          className="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-750 rounded font-bold transition flex items-center gap-1 border border-indigo-200 cursor-pointer"
+                          className="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded font-bold transition flex items-center gap-1 border border-indigo-200 cursor-pointer"
                         >
                           📋 Sao chép bản Zalo/Email
                         </button>
@@ -30816,7 +32012,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               alert("⚠️ Trình duyệt chặn mở cửa sổ mới. Anh vui lòng bật quyền popup hoặc xem trực tiếp trên ứng dụng.");
                             }
                           }}
-                          className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-705 rounded font-bold transition flex items-center gap-1 border border-slate-300 cursor-pointer"
+                          className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-bold transition flex items-center gap-1 border border-slate-300 cursor-pointer"
                         >
                           🖨️ In văn bản (A4)
                         </button>
@@ -30834,7 +32030,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             link.click();
                             URL.revokeObjectURL(url);
                           }}
-                          className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-750 rounded font-bold transition flex items-center gap-1 border border-emerald-200 cursor-pointer"
+                          className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded font-bold transition flex items-center gap-1 border border-emerald-200 cursor-pointer"
                         >
                           💾 Tải file văn bản (.txt)
                         </button>
@@ -30857,7 +32053,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             <span className="font-bold text-[10.5px] uppercase block tracking-tight text-slate-900 leading-snug">
                               CÔNG TY TNHH XE ĐIỆN DK VIỆT NHẬT
                             </span>
-                            <span className="font-extrabold text-[10px] block uppercase text-indigo-750 mt-0.5 tracking-wider font-sans">
+                            <span className="font-extrabold text-[10px] block uppercase text-indigo-700 mt-0.5 tracking-wider font-sans">
                               PHÒNG QUẢN LÝ CHẤT LƯỢNG (QLCL)
                             </span>
                             <div className="text-[9px] text-slate-500 mt-1 space-y-0.5 leading-normal font-sans font-medium">
@@ -30887,7 +32083,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           <h2 className="text-sm sm:text-base font-black uppercase text-slate-900 tracking-wider">
                             THÔNG BÁO
                           </h2>
-                          <p className="font-bold text-xs sm:text-sm text-slate-850 leading-snug max-w-[500px] mx-auto">
+                          <p className="font-bold text-xs sm:text-sm text-slate-900 leading-snug max-w-[500px] mx-auto">
                             V/v: Điều chỉnh & Cải tiến kỹ thuật sản phẩm dòng xe {viewDetailModal.data.model || 'DKBike'}
                           </p>
                           <p className="italic text-[10.5px] text-slate-500 font-sans">
@@ -30970,7 +32166,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           </div>
 
                           {viewDetailModal.data.rootCause && (
-                            <div className="bg-rose-50/30 p-3.5 rounded border border-rose-150">
+                            <div className="bg-rose-50/30 p-3.5 rounded border border-rose-200">
                               <span className="font-bold text-[11px] block uppercase text-red-700 mb-1.5">
                                 II. NGUYÊN NHÂN GỐC RỄ & LÝ DO ĐIỀU CHỈNH:
                               </span>
@@ -31130,7 +32326,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   <div className="grid grid-cols-2 gap-3 text-xs">
                     <div className="bg-slate-50 p-3 rounded-lg border">
                       <span className="text-[10px] text-slate-400 block font-bold uppercase">Thiệt hại quy tiền mặt</span>
-                      <p className="text-base font-black text-red-650 mt-1 font-mono">{viewDetailModal.data.costAmount || viewDetailModal.data.amount || 0} Triệu VNĐ</p>
+                      <p className="text-base font-black text-red-600 mt-1 font-mono">{viewDetailModal.data.costAmount || viewDetailModal.data.amount || 0} Triệu VNĐ</p>
                     </div>
                     <div className="bg-slate-50 p-3 rounded-lg border">
                       <span className="text-[10px] text-slate-400 block font-bold uppercase">Chiều hướng hao hụt</span>
@@ -31153,7 +32349,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   </div>
                   <div className="bg-slate-50 p-3 rounded-lg border">
                     <span className="text-[10px] text-slate-400 block font-bold">Lý do ban hành & Mục hành động</span>
-                    <p className="text-xs text-slate-705 leading-relaxed font-semibold mt-1">{viewDetailModal.data.desc || viewDetailModal.data.details}</p>
+                    <p className="text-xs text-slate-700 leading-relaxed font-semibold mt-1">{viewDetailModal.data.desc || viewDetailModal.data.details}</p>
                   </div>
                 </div>
               )}
@@ -31162,7 +32358,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               {viewDetailModal.type === 'staff' && (
                 <div className="space-y-3">
                   <div className="bg-slate-900 p-4 rounded-xl text-white">
-                    <span className="text-[9px] font-black text-indigo-350 block uppercase">Danh mục Quản lý chất lượng</span>
+                    <span className="text-[9px] font-black text-indigo-300 block uppercase">Danh mục Quản lý chất lượng</span>
                     <p className="text-sm font-extrabold mt-1">{viewDetailModal.data.name}</p>
                   </div>
                   <div className="grid grid-cols-2 gap-3 text-xs">
@@ -31208,7 +32404,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   <div className="grid grid-cols-3 gap-3 text-xs">
                     <div className="bg-slate-50 p-2.5 rounded-lg border">
                       <span className="text-[10px] text-slate-400 block font-bold uppercase">Nhóm việc</span>
-                      <p className="text-xs font-extrabold text-slate-850 mt-1">{viewDetailModal.data.category}</p>
+                      <p className="text-xs font-extrabold text-slate-900 mt-1">{viewDetailModal.data.category}</p>
                     </div>
                     <div className="bg-slate-50 p-2.5 rounded-lg border">
                       <span className="text-[10px] text-slate-400 block font-bold uppercase">Tiến trình đạt</span>
@@ -31216,7 +32412,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     </div>
                     <div className="bg-slate-50 p-2.5 rounded-lg border">
                       <span className="text-[10px] text-slate-400 block font-bold uppercase">Người thực hiện</span>
-                      <p className="text-xs font-extrabold text-slate-850 mt-1">{viewDetailModal.data.assignee}</p>
+                      <p className="text-xs font-extrabold text-slate-900 mt-1">{viewDetailModal.data.assignee}</p>
                     </div>
                   </div>
                   <div className="bg-slate-50 p-3 rounded-lg border">
@@ -31256,11 +32452,11 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   <div className="grid grid-cols-2 gap-3 text-xs">
                     <div className="bg-red-50/40 p-3 rounded-lg border border-red-100">
                       <span className="text-[10px] text-red-700 font-bold block uppercase">Cơ chế lỗi tiềm tàng (Failure Mode)</span>
-                      <p className="text-xs font-bold text-red-955 mt-1">{viewDetailModal.data.potentialFailureMode}</p>
+                      <p className="text-xs font-bold text-red-950 mt-1">{viewDetailModal.data.potentialFailureMode}</p>
                     </div>
                     <div className="bg-slate-50 p-3 rounded-lg border">
                       <span className="text-[10px] text-slate-400 font-bold block uppercase">Tác nhân gây lỗi (Potential Cause)</span>
-                      <p className="text-xs font-bold text-slate-850 mt-1">{viewDetailModal.data.potentialCause}</p>
+                      <p className="text-xs font-bold text-slate-900 mt-1">{viewDetailModal.data.potentialCause}</p>
                     </div>
                   </div>
                   <div className="grid grid-cols-4 gap-3 text-center">
@@ -31278,7 +32474,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     </div>
                     <div className="bg-yellow-50 p-2 rounded border border-yellow-200">
                       <span className="text-[10px] text-yellow-700 block uppercase font-black">RPN Score</span>
-                      <p className="text-lg font-black text-yellow-850 mt-0.5">{viewDetailModal.data.rpn || 1}</p>
+                      <p className="text-lg font-black text-yellow-800 mt-0.5">{viewDetailModal.data.rpn || 1}</p>
                     </div>
                   </div>
                   <div className="bg-slate-50 p-3 rounded-lg border">
@@ -31293,7 +32489,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   <div className="bg-slate-50 p-3 rounded-lg border flex justify-between items-center">
                     <div>
                       <span className="text-[10px] text-slate-400 block uppercase font-bold">Mức rủi ro hệ số</span>
-                      <span className={`inline-block mt-1 px-3 py-0.5 text-xs font-black rounded uppercase ${viewDetailModal.data.riskLevel === 'Cao' ? 'bg-red-650 text-white animate-pulse' : 'bg-slate-450 text-slate-500'}`}>
+                      <span className={`inline-block mt-1 px-3 py-0.5 text-xs font-black rounded uppercase ${viewDetailModal.data.riskLevel === 'Cao' ? 'bg-red-600 text-white animate-pulse' : 'bg-slate-400 text-slate-500'}`}>
                         {viewDetailModal.data.riskLevel || 'Thấp'}
                       </span>
                     </div>
@@ -31578,7 +32774,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     onClick={() => {
                       setIsEditingEcoDocument(false);
                     }}
-                    className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-705 font-bold rounded-lg cursor-pointer text-xs"
+                    className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg cursor-pointer text-xs"
                   >
                     Hủy chỉnh sửa
                   </button>
@@ -31629,7 +32825,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       setViewDetailModal(null);
                       setIsEditingEcoDocument(false);
                     }}
-                    className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-705 font-bold rounded-lg cursor-pointer text-xs"
+                    className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg cursor-pointer text-xs"
                   >
                     Đóng
                   </button>
@@ -31642,10 +32838,10 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* MODAL: ADD PLAN TARGET TO PLAN */}
       {showAddPlanTargetModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-100">
-          <div className="bg-white rounded-xl border shadow-lg max-w-lg w-full p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150 text-xs">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-100">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border shadow-lg max-w-lg w-full max-h-[92dvh] overflow-y-auto touch-scroll p-5 sm:p-6 pb-safe sm:pb-6 space-y-4 animate-in fade-in zoom-in-95 duration-150 text-xs">
             <div className="flex justify-between items-center border-b pb-2">
-              <h3 className="font-bold text-slate-805 text-sm uppercase text-indigo-700 flex items-center gap-1.5">
+              <h3 className="font-bold text-slate-800 text-sm uppercase text-indigo-700 flex items-center gap-1.5">
                 <Plus className="w-4 h-4 shadow-sm text-indigo-700" /> THÊM CHỈ TIÊU CHẤT LƯỢNG CHUYÊN MÔN
               </h3>
               <button
@@ -31658,11 +32854,11 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
             <form onSubmit={handleAddPlanTarget} className="space-y-4">
               <div>
-                <label className="block text-[10px] font-bold text-slate-505 mb-1 uppercase tracking-wide">Nhóm Quy Trình</label>
+                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Nhóm Quy Trình</label>
                 <select
                   value={newPlanTargetCat}
                   onChange={(e) => setNewPlanTargetCat(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-705 font-semibold"
+                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-slate-700 font-semibold"
                 >
                   <option value="IQC">Kiểm soát linh kiện (IQC)</option>
                   <option value="PQC">Kiểm soát quá trình sản xuất (PQC)</option>
@@ -31676,7 +32872,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-505 mb-1 uppercase tracking-wide">Nội Dung Chỉ Tiêu Cụ Thể</label>
+                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Nội Dung Chỉ Tiêu Cụ Thể</label>
                 <input
                   type="text"
                   value={newPlanTargetContent}
@@ -31689,7 +32885,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-505 mb-1 uppercase tracking-wide">Chỉ tiêu Cam kết</label>
+                  <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Chỉ tiêu Cam kết</label>
                   <input
                     type="text"
                     value={newPlanTargetValue}
@@ -31700,7 +32896,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-505 mb-1 uppercase tracking-wide">Đơn vị đo lường</label>
+                  <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Đơn vị đo lường</label>
                   <input
                     type="text"
                     value={newPlanTargetUnit}
@@ -31714,7 +32910,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-505 mb-1 uppercase tracking-wide">Nhân sự Chịu Trách Nhiệm</label>
+                  <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Nhân sự Chịu Trách Nhiệm</label>
                   <input
                     type="text"
                     list="planTargetAssigneeList"
@@ -31731,7 +32927,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   </datalist>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-505 mb-1 uppercase tracking-wide">Nhân sự Đồng phối hợp</label>
+                  <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Nhân sự Đồng phối hợp</label>
                   <input
                     type="text"
                     value={newPlanTargetCollab}
@@ -31743,7 +32939,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-505 mb-1 uppercase tracking-wide">Giải Thích Kỹ Thuật / Điều Kiện Biên</label>
+                <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Giải Thích Kỹ Thuật / Điều Kiện Biên</label>
                 <textarea
                   value={newPlanTargetExpl}
                   onChange={(e) => setNewPlanTargetExpl(e.target.value)}
@@ -31775,8 +32971,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* MODAL: HIGH-FIDELITY CAPA REPORT EXPORTER & SIGNATURE FORM (Word / Print / Excel) */}
       {showCapaDocModal && selectedCapaForDoc && (
-        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl border shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 text-xs text-slate-800">
+        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-200">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border shadow-2xl max-w-4xl w-full max-h-[92dvh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 text-xs text-slate-800">
 
             {/* Modal Actions Bar */}
             <div className="bg-slate-900 px-6 py-4 border-b border-slate-800 text-white flex justify-between items-center shrink-0">
@@ -31817,10 +33013,10 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
                 {/* Main Formal Title */}
                 <div className="text-center my-6">
-                  <h2 className="text-base font-black text-slate-905 uppercase tracking-wide border-b pb-2 max-w-max mx-auto border-slate-300">
+                  <h2 className="text-base font-black text-slate-900 uppercase tracking-wide border-b pb-2 max-w-max mx-auto border-slate-300">
                     BIÊN BẢN BAN HÀNH & GIÁM SÁT HÀNH ĐỘNG KHẮC PHỤC PHÒNG NGỪA
                   </h2>
-                  <p className="text-[10px] italic text-slate-450 mt-1 uppercase font-semibold font-mono tracking-widest">(Corrective Action & Preventive Action - CAPA REPORT)</p>
+                  <p className="text-[10px] italic text-slate-500 mt-1 uppercase font-semibold font-mono tracking-widest">(Corrective Action & Preventive Action - CAPA REPORT)</p>
                 </div>
 
                 {/* ISO Meta Grid Statement */}
@@ -31878,7 +33074,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   <h3 className="text-teal-900 font-extrabold uppercase border-b border-teal-200 pb-1 text-[11px] mb-2 font-sans flex items-center gap-1.5">
                     🔒 IV. BIỆN PHÁP PHÒNG NGỪA HỆ THỐNG DIỆN RỘNG (PREVENTIVE ACTION - PA)
                   </h3>
-                  <div className="border border-teal-150 bg-teal-50/20 p-3 rounded-lg leading-relaxed text-[11px] font-sans">
+                  <div className="border border-teal-200 bg-teal-50/20 p-3 rounded-lg leading-relaxed text-[11px] font-sans">
                     <p className="font-medium text-teal-950">{selectedCapaForDoc.PreventiveAction || 'Quy chuẩn hóa cách gá khớp cải tiến tại trạm IQC/PQC.'}</p>
                   </div>
                 </div>
@@ -32236,7 +33432,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     setShowCapaDocModal(false);
                     setSelectedCapaForDoc(null);
                   }}
-                  className="px-4 py-2 bg-slate-200 hover:bg-slate-350 text-slate-705 font-bold rounded-lg cursor-pointer text-xs"
+                  className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-lg cursor-pointer text-xs"
                 >
                   Đóng
                 </button>
@@ -32250,8 +33446,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
       {/* MODAL: HIGH-FIDELITY MARKET DEFECTS REPORT */}
       {showDefectReportModal && selectedDefectForReport && (
-        <div className="fixed inset-0 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 z-50 animate-fade-in print:p-0 print:bg-white print:static">
-          <div className="bg-white rounded-3xl w-full max-w-5xl shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs max-h-[94vh] flex flex-col print:max-h-none print:shadow-none print:border-none print:rounded-none">
+        <div className="fixed inset-0 bg-slate-900/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-6 z-50 animate-fade-in print:p-0 print:bg-white print:static">
+          <div className="bg-white rounded-t-2xl sm:rounded-3xl w-full max-w-5xl shadow-2xl border border-slate-200 overflow-hidden font-sans text-xs max-h-[94dvh] flex flex-col print:max-h-none print:shadow-none print:border-none print:rounded-none">
             {/* Header Bar */}
             <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-5 text-white flex justify-between items-center shrink-0 print:hidden">
               <div className="flex items-center gap-3">
@@ -32759,6 +33955,26 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
           </div>
         </div>
       )}
+      {/* SHARED MOBILE CAMERA CAPTURE MODAL */}
+      <CameraCaptureModal
+        open={Boolean(appCameraConfig)}
+        title={appCameraConfig?.title || 'Chụp ảnh minh chứng'}
+        multiple={Boolean(appCameraConfig?.multiple)}
+        saving={appCameraSaving}
+        onClose={() => {
+          if (!appCameraSaving) setAppCameraConfig(null);
+        }}
+        onConfirmFiles={async (shots) => {
+          if (!appCameraConfig) return;
+          setAppCameraSaving(true);
+          try {
+            await appCameraConfig.onFiles(shots.map((s) => s.file));
+            setAppCameraConfig(null);
+          } finally {
+            setAppCameraSaving(false);
+          }
+        }}
+      />
     </div>
   );
 };

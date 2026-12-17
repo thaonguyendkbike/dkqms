@@ -272,23 +272,23 @@ export default function IqcBulkExcelDetailModal({
 
   return (
     <div
-      className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5"
+      className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-white rounded-2xl shadow-2xl max-w-6xl w-full flex flex-col max-h-[90vh] border border-slate-200 overflow-hidden">
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-w-6xl w-full flex flex-col max-h-[92dvh] border border-slate-200 overflow-hidden">
         {/* Header */}
-        <div className="bg-[#0f172a] px-5 py-3.5 text-white flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="bg-emerald-600 p-2 rounded-lg text-white">
+        <div className="bg-[#0f172a] px-4 sm:px-5 py-3.5 text-white flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="bg-emerald-600 p-2 rounded-lg text-white shrink-0">
               <FileSpreadsheet className="w-5 h-5" />
             </div>
-            <div>
-              <div className="text-[10px] font-bold text-emerald-300 uppercase tracking-widest font-mono">
-                DKBike QLCL • Nạp Hàng Loạt Chi Tiết Linh Kiện IQC
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold text-emerald-300 uppercase tracking-wider font-mono truncate">
+                DKBike QLCL • Nạp Hàng Loạt Chi Tiết IQC
               </div>
-              <h3 className="text-sm font-extrabold text-white">
+              <h3 className="text-sm font-extrabold text-white leading-snug">
                 Nhập 1 lần toàn bộ Chi tiết Phiếu mua hàng từ Excel Ecount
               </h3>
             </div>
@@ -296,14 +296,14 @@ export default function IqcBulkExcelDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-white bg-slate-800 p-1.5 rounded-full cursor-pointer transition"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-300 hover:text-white bg-slate-800 p-1.5 rounded-full cursor-pointer transition shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Input Mode Tabs & Dropzone */}
-        <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-200 space-y-3 shrink-0">
+        <div className="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 space-y-2.5 shrink-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex rounded-lg bg-slate-200/80 p-0.5 text-xs font-bold">
               <button
@@ -373,7 +373,7 @@ export default function IqcBulkExcelDetailModal({
               value={pasteText}
               onChange={(e) => handleParsePasteText(e.target.value)}
               placeholder="Mở file Excel Ecount → Ctrl+A → Ctrl+C → bấm vào đây và Ctrl+V (hệ thống tự phân tích ngay)..."
-              className="w-full h-24 text-[11px] font-mono bg-white border border-indigo-200 rounded-xl p-2.5 focus:outline-none focus:border-indigo-500"
+              className="w-full h-24 text-base sm:text-sm font-mono bg-white border border-indigo-200 rounded-xl p-2.5 focus:outline-none focus:border-indigo-500"
             />
           )}
 
@@ -450,13 +450,13 @@ export default function IqcBulkExcelDetailModal({
                   </label>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
                   {(['all', 'matched', 'new', 'has_items'] as const).map((m) => (
                     <button
                       key={m}
                       type="button"
                       onClick={() => setFilterMode(m)}
-                      className={`px-2 py-1 rounded-md text-[10px] font-bold cursor-pointer border transition ${
+                      className={`min-h-[36px] sm:min-h-0 px-2.5 py-1.5 sm:py-1 rounded-md text-xs sm:text-[11px] font-bold cursor-pointer border transition ${
                         filterMode === m
                           ? 'bg-slate-800 text-white border-slate-800'
                           : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
@@ -465,21 +465,72 @@ export default function IqcBulkExcelDetailModal({
                       {m === 'all' ? 'Tất cả' : m === 'matched' ? 'Đã khớp' : m === 'new' ? 'Phiếu mới' : 'Đã có chi tiết'}
                     </button>
                   ))}
-                  <div className="relative">
-                    <Search className="w-3 h-3 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2" />
+                  <div className="relative w-full sm:w-48">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={searchKeyword}
                       onChange={(e) => setSearchKeyword(e.target.value)}
                       placeholder="Tìm PNK, NCC, mã hàng..."
-                      className="pl-6 pr-2 py-1 text-[11px] bg-white border border-slate-200 rounded-md w-44 focus:outline-none focus:border-indigo-500"
+                      className="w-full pl-8 pr-2.5 py-2 sm:py-1 text-base sm:text-sm bg-white border border-slate-200 rounded-lg sm:rounded-md focus:outline-none focus:border-indigo-500"
                     />
                   </div>
                 </div>
               </div>
 
-              {/* Preview Table */}
-              <div className="border border-slate-200 rounded-xl overflow-hidden">
+              {/* Mobile Preview Cards (<768px) */}
+              <div className="md:hidden space-y-2.5">
+                {visibleEntries.map((entry, idx) => {
+                  const v = entry.voucher;
+                  const badge = MATCH_BADGE[entry.matchReason];
+                  const isSkipped =
+                    (Boolean(entry.matchedRecordId) && entry.alreadyHasItems && !overwriteExistingItems) ||
+                    (!entry.matchedRecordId && !createNewIfUnmatched);
+                  return (
+                    <div
+                      key={`m-${v.voucherKey}-${idx}`}
+                      className={`rounded-xl border p-3 space-y-1.5 ${isSkipped ? 'opacity-55 bg-slate-50 border-slate-200' : 'bg-white border-slate-200'}`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-mono text-xs font-bold text-slate-400">#{idx + 1}</span>
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-xs font-bold ${badge.cls}`}>
+                            {entry.matchedRecordId ? <CheckCircle2 className="w-3 h-3" /> : <PlusCircle className="w-3 h-3" />}
+                            {badge.label}
+                          </span>
+                        </div>
+                        <span className="font-mono text-xs font-bold text-slate-700 shrink-0">{v.date || '--'}</span>
+                      </div>
+                      <div className="text-sm font-bold text-slate-900">{v.supplierName || '—'}</div>
+                      <div className="text-xs text-slate-700 line-clamp-2">{v.content || '—'}</div>
+                      <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 text-xs font-mono">
+                        <span className="font-bold text-indigo-700">{v.items.length} dòng LK</span>
+                        <span>•</span>
+                        <span className="font-bold text-slate-800">SL: {v.totalQty.toLocaleString('vi-VN')}</span>
+                        <span>•</span>
+                        <span className="font-bold text-emerald-700">Mẫu: {v.checkedQty.toLocaleString('vi-VN')}</span>
+                      </div>
+                      {entry.alreadyHasItems && (
+                        <div className="text-xs font-bold text-amber-700">
+                          {overwriteExistingItems ? 'Sẽ ghi đè chi tiết cũ' : 'Đã có chi tiết (giữ nguyên)'}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                {filteredEntries.length > 120 && !showAllRows && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllRows(true)}
+                    className="w-full min-h-[42px] rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-indigo-700 cursor-pointer"
+                  >
+                    Đang hiện 120/{filteredEntries.length} phiếu — Bấm để xem toàn bộ
+                  </button>
+                )}
+              </div>
+
+              {/* Desktop Preview Table */}
+              <div className="hidden md:block border border-slate-200 rounded-xl overflow-hidden">
                 <div className="overflow-x-auto max-h-[38vh]">
                   <table className="w-full text-left border-collapse text-[11px]">
                     <thead className="bg-slate-100 text-slate-600 text-[10px] uppercase sticky top-0 z-10">
@@ -562,17 +613,17 @@ export default function IqcBulkExcelDetailModal({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
-          <div className="text-[11px] text-slate-500">
+        <div className="px-4 sm:px-5 py-3 bg-white sm:bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
+          <div className="text-xs text-slate-500">
             {parseResult
               ? `An toàn: mặc định KHÔNG ghi đè các phiếu đã kiểm có chi tiết & ảnh lỗi.`
               : 'Mẹo: bên Ecount vào Kiểm kê I → Mua hàng → Tình hình mua hàng → xuất Excel rồi kéo thả vào đây.'}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer transition"
+              className="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm sm:text-xs font-bold cursor-pointer transition"
             >
               Đóng
             </button>
@@ -580,10 +631,10 @@ export default function IqcBulkExcelDetailModal({
               type="button"
               disabled={!parseResult || stats.willApplyTotal === 0}
               onClick={handleApply}
-              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-extrabold cursor-pointer transition flex items-center gap-1.5 shadow-sm"
+              className="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm sm:text-xs font-extrabold cursor-pointer transition flex items-center justify-center gap-1.5 shadow-sm"
             >
-              <CheckCircle2 className="w-4 h-4" />
-              Áp dụng nạp chi tiết ({stats.willApplyTotal} phiếu)
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>Áp dụng ({stats.willApplyTotal})</span>
             </button>
           </div>
         </div>

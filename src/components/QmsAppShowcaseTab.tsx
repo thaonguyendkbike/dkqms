@@ -322,22 +322,22 @@ export default function QmsAppShowcaseTab({ readOnly = false }: { readOnly?: boo
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:flex-none w-full sm:w-64">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm tên phân hệ, tính năng..."
-              className="pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-800 w-60 focus:outline-hidden focus:border-indigo-500"
+              className="pl-8 pr-3 py-2 sm:py-1.5 rounded-lg border border-slate-300 text-base sm:text-sm text-slate-800 w-full focus:outline-hidden focus:border-indigo-500"
             />
           </div>
           {!readOnly && hasCustomEdits && (
             <button
               type="button"
               onClick={handleResetDefault}
-              className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
+              className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
               title="Khôi phục mô tả mặc định"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -416,7 +416,7 @@ export default function QmsAppShowcaseTab({ readOnly = false }: { readOnly?: boo
                   <button
                     type="button"
                     onClick={() => openDetail(item)}
-                    className="flex-1 py-1.5 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="flex-1 min-h-[40px] sm:min-h-0 py-1.5 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>Xem chi tiết</span>
@@ -425,7 +425,7 @@ export default function QmsAppShowcaseTab({ readOnly = false }: { readOnly?: boo
                     <button
                       type="button"
                       onClick={() => openEdit(item)}
-                      className="py-1.5 px-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      className="min-h-[40px] sm:min-h-0 py-1.5 px-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
                       title="Thêm ảnh chụp & chỉnh sửa mô tả"
                     >
                       <Pencil className="w-3.5 h-3.5" />
@@ -441,23 +441,23 @@ export default function QmsAppShowcaseTab({ readOnly = false }: { readOnly?: boo
 
       {/* Modal Xem chi tiết */}
       {detailItem && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-5xl max-h-[92vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 sticky top-0 bg-white z-10">
-              <div>
-                <h3 className="text-base font-extrabold text-slate-900">{detailItem.title}</h3>
-                <p className="text-xs font-semibold text-indigo-700">{detailItem.subtitle}</p>
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl w-full max-w-5xl max-h-[92dvh] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-white shrink-0">
+              <div className="min-w-0 pr-2">
+                <h3 className="text-base font-extrabold text-slate-900 truncate">{detailItem.title}</h3>
+                <p className="text-xs font-semibold text-indigo-700 truncate">{detailItem.subtitle}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setDetailItem(null)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-5 space-y-4">
+            <div className="p-4 sm:p-5 space-y-4 flex-1 overflow-y-auto">
               {detailItem.images.length > 0 ? (
                 <div className="space-y-2">
                   <div className="h-[55vh] max-h-[540px] rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden">
@@ -511,12 +511,12 @@ export default function QmsAppShowcaseTab({ readOnly = false }: { readOnly?: boo
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-2 px-5 py-3 border-t border-slate-200 bg-slate-50 sticky bottom-0">
+            <div className="flex items-center justify-end gap-2 px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-200 bg-white sm:bg-slate-50 shrink-0">
               {!readOnly && (
                 <button
                   type="button"
                   onClick={() => openEdit(detailItem)}
-                  className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[40px] sm:min-h-0 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   <span>Chỉnh sửa / Thêm ảnh</span>
@@ -525,7 +525,7 @@ export default function QmsAppShowcaseTab({ readOnly = false }: { readOnly?: boo
               <button
                 type="button"
                 onClick={() => setDetailItem(null)}
-                className="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
               >
                 Đóng
               </button>
@@ -536,25 +536,25 @@ export default function QmsAppShowcaseTab({ readOnly = false }: { readOnly?: boo
 
       {/* Modal Chỉnh sửa & Tải ảnh chụp màn hình */}
       {editingItem && !readOnly && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
           <form
             onSubmit={handleSaveEdit}
-            className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+            className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[92dvh] flex flex-col overflow-hidden"
           >
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 sticky top-0 bg-white z-10">
-              <h3 className="text-base font-extrabold text-slate-900">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-white shrink-0">
+              <h3 className="text-base font-extrabold text-slate-900 truncate pr-2">
                 Chỉnh sửa giới thiệu: {editingItem.title}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingItem(null)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-5 space-y-4 text-xs">
+            <div className="p-4 sm:p-5 space-y-4 text-xs flex-1 overflow-y-auto">
               {/* Ảnh chụp giới thiệu */}
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -589,7 +589,7 @@ export default function QmsAppShowcaseTab({ readOnly = false }: { readOnly?: boo
                     value={imageUrlInput}
                     onChange={(e) => setImageUrlInput(e.target.value)}
                     placeholder="Hoặc dán link ảnh gốc (https://... hoặc /docs/...)"
-                    className="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
+                    className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
                   />
                   <button
                     type="button"
@@ -600,7 +600,7 @@ export default function QmsAppShowcaseTab({ readOnly = false }: { readOnly?: boo
                       setEditingItem({ ...editingItem, images: [...editingItem.images, u] });
                       setImageUrlInput('');
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold disabled:opacity-40 cursor-pointer"
+                    className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold disabled:opacity-40 cursor-pointer shrink-0"
                   >
                     Thêm link
                   </button>
@@ -638,7 +638,7 @@ export default function QmsAppShowcaseTab({ readOnly = false }: { readOnly?: boo
                     required
                     value={editingItem.title}
                     onChange={(e) => setEditingItem({ ...editingItem, title: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -647,7 +647,7 @@ export default function QmsAppShowcaseTab({ readOnly = false }: { readOnly?: boo
                     type="text"
                     value={editingItem.subtitle}
                     onChange={(e) => setEditingItem({ ...editingItem, subtitle: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
                   />
                 </div>
               </div>
@@ -658,7 +658,7 @@ export default function QmsAppShowcaseTab({ readOnly = false }: { readOnly?: boo
                   rows={4}
                   value={editingItem.description}
                   onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
                 />
               </div>
 
@@ -668,22 +668,22 @@ export default function QmsAppShowcaseTab({ readOnly = false }: { readOnly?: boo
                   rows={3}
                   value={highlightsText}
                   onChange={(e) => setHighlightsText(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 px-5 py-3 border-t border-slate-200 bg-slate-50">
+            <div className="flex items-center justify-end gap-2 px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-200 bg-white sm:bg-slate-50 shrink-0">
               <button
                 type="button"
                 onClick={() => setEditingItem(null)}
-                className="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold cursor-pointer"
               >
                 Hủy
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold flex items-center gap-1.5 cursor-pointer"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Lưu thay đổi</span>

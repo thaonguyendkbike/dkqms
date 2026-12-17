@@ -3,6 +3,8 @@ import * as XLSX from 'xlsx';
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ClipboardPaste,
   Download,
   FileSpreadsheet,
@@ -242,6 +244,7 @@ export default function CopqSpreadsheetEntry({ onSaveBatch, exportList = [] }: C
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [pasteText, setPasteText] = useState('');
   const [importNotice, setImportNotice] = useState<string | null>(null);
+  const [expandedMobileRows, setExpandedMobileRows] = useState<Record<string, boolean>>({});
 
   const applyDefaultsToAllRows = () => {
     setRows((prev) =>
@@ -484,11 +487,11 @@ export default function CopqSpreadsheetEntry({ onSaveBatch, exportList = [] }: C
       {/* Giá trị mặc định áp dụng nhanh */}
       <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-end gap-3 text-xs">
         <div>
-          <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Năm mặc định</label>
+          <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Năm mặc định</label>
           <select
             value={defaultYear}
             onChange={(e) => setDefaultYear(Number(e.target.value))}
-            className="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800"
+            className="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 text-base sm:text-sm"
           >
             {[2025, 2026, 2027].map((y) => (
               <option key={y} value={y}>{y}</option>
@@ -496,35 +499,35 @@ export default function CopqSpreadsheetEntry({ onSaveBatch, exportList = [] }: C
           </select>
         </div>
         <div>
-          <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Tháng mặc định</label>
+          <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Tháng mặc định</label>
           <select
             value={defaultMonth}
             onChange={(e) => setDefaultMonth(Number(e.target.value))}
-            className="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800"
+            className="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 text-base sm:text-sm"
           >
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((m) => (
               <option key={m} value={m}>Tháng {m}</option>
             ))}
           </select>
         </div>
-        <div>
-          <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nguồn gốc mặc định</label>
+        <div className="flex-1 sm:flex-none min-w-[140px]">
+          <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Nguồn gốc mặc định</label>
           <select
             value={defaultOrigin}
             onChange={(e) => setDefaultOrigin(e.target.value)}
-            className="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800"
+            className="w-full sm:w-auto bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 text-base sm:text-sm"
           >
             {ORIGIN_OPTIONS.map((o) => (
               <option key={o} value={o}>{o}</option>
             ))}
           </select>
         </div>
-        <div>
-          <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nhóm phân loại mặc định</label>
+        <div className="flex-1 sm:flex-none min-w-[140px]">
+          <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Nhóm phân loại mặc định</label>
           <select
             value={defaultCategory}
             onChange={(e) => setDefaultCategory(e.target.value)}
-            className="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800"
+            className="w-full sm:w-auto bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 text-base sm:text-sm"
           >
             {CATEGORY_OPTIONS.map((c) => (
               <option key={c} value={c}>{c}</option>
@@ -534,7 +537,7 @@ export default function CopqSpreadsheetEntry({ onSaveBatch, exportList = [] }: C
         <button
           type="button"
           onClick={applyDefaultsToAllRows}
-          className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold cursor-pointer"
+          className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold cursor-pointer"
         >
           Áp dụng cho tất cả dòng
         </button>
@@ -551,7 +554,7 @@ export default function CopqSpreadsheetEntry({ onSaveBatch, exportList = [] }: C
             value={pasteText}
             onChange={(e) => setPasteText(e.target.value)}
             placeholder={'Kệ sách\t\tCái\t1\t950,000\t950,000\nSơn TOA đen\tSửa xe, linh kiện\tHộp\t4\t130,000\t520,000'}
-            className="w-full p-2.5 rounded-lg border border-indigo-300 bg-white font-mono text-[11px] focus:outline-hidden focus:border-indigo-500"
+            className="w-full p-2.5 rounded-lg border border-indigo-300 bg-white font-mono text-base sm:text-xs focus:outline-hidden focus:border-indigo-500"
           />
           <div className="flex items-center justify-end gap-2">
             <button
@@ -585,8 +588,228 @@ export default function CopqSpreadsheetEntry({ onSaveBatch, exportList = [] }: C
         </div>
       )}
 
-      {/* Bảng nhập liệu dạng cột-hàng */}
-      <div className="overflow-x-auto border border-slate-200 rounded-xl">
+      {/* Mobile Stacked Card Editor (<768px) */}
+      <div className="md:hidden space-y-2.5">
+        {rows.map((r, idx) => {
+          const st = rowStatuses[idx];
+          const isExpanded = Boolean(expandedMobileRows[r.rowKey]);
+          return (
+            <div
+              key={`m-${r.rowKey}`}
+              className={`rounded-xl border p-3 space-y-2.5 ${
+                st.hasAnyInput && st.warnings.length > 0
+                  ? 'border-amber-300 bg-amber-50/40'
+                  : 'border-slate-200 bg-white'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="px-2 py-0.5 rounded-md bg-slate-900 text-white text-xs font-extrabold">
+                    Dòng #{idx + 1}
+                  </span>
+                  {!st.hasAnyInput ? (
+                    <span className="text-xs text-slate-400 font-semibold">Trống</span>
+                  ) : st.warnings.length === 0 ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Hợp lệ
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate max-w-[140px]">{st.warnings.join(', ')}</span>
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeRow(r.rowKey)}
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                  title="Xóa dòng"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1">Nội dung / Hạng mục *</label>
+                <input
+                  type="text"
+                  value={r.details}
+                  onChange={(e) => updateRow(r.rowKey, { details: e.target.value })}
+                  placeholder="VD: Sơn TOA đen..."
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm font-bold text-slate-900 focus:outline-hidden focus:border-indigo-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 mb-1">Số lượng *</label>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="any"
+                    value={r.quantity}
+                    onChange={(e) => updateRow(r.rowKey, { quantity: e.target.value })}
+                    placeholder="0"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm font-mono font-bold text-right focus:outline-hidden focus:border-indigo-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 mb-1">ĐVT *</label>
+                  <input
+                    type="text"
+                    value={r.unit}
+                    onChange={(e) => updateRow(r.rowKey, { unit: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm font-semibold text-center focus:outline-hidden focus:border-indigo-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 mb-1">Đơn giá (VND) *</label>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="any"
+                    value={r.unitPrice}
+                    onChange={(e) => updateRow(r.rowKey, { unitPrice: e.target.value })}
+                    placeholder="0"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm font-mono font-bold text-right focus:outline-hidden focus:border-indigo-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 mb-1">Thành tiền</label>
+                  <div className="w-full min-h-[42px] px-3 py-2 rounded-lg border border-indigo-200 bg-indigo-50/70 font-mono font-black text-right text-[#0213b0] flex items-center justify-end text-sm">
+                    {st.total.toLocaleString('vi-VN')} đ
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setExpandedMobileRows((prev) => ({ ...prev, [r.rowKey]: !prev[r.rowKey] }))
+                }
+                className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-between cursor-pointer"
+              >
+                <span>
+                  Phân loại: {r.category} • TK {r.accountingCode} (T{r.month}/{r.year})
+                </span>
+                {isExpanded ? <ChevronUp className="w-4 h-4 shrink-0" /> : <ChevronDown className="w-4 h-4 shrink-0" />}
+              </button>
+
+              {isExpanded && (
+                <div className="space-y-2.5 pt-1 border-t border-slate-100">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Mô tả (nếu có)</label>
+                    <input
+                      type="text"
+                      value={r.description}
+                      onChange={(e) => updateRow(r.rowKey, { description: e.target.value })}
+                      placeholder="Sửa xe, linh kiện..."
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm text-slate-700"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 mb-1">Năm</label>
+                      <select
+                        value={r.year}
+                        onChange={(e) => updateRow(r.rowKey, { year: Number(e.target.value) })}
+                        className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm font-semibold"
+                      >
+                        {[2025, 2026, 2027].map((y) => (
+                          <option key={y} value={y}>{y}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 mb-1">Tháng</label>
+                      <select
+                        value={r.month}
+                        onChange={(e) => updateRow(r.rowKey, { month: Number(e.target.value) })}
+                        className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm font-semibold"
+                      >
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((m) => (
+                          <option key={m} value={m}>Tháng {m}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Nguồn gốc</label>
+                    <select
+                      value={r.costOrigin}
+                      onChange={(e) => updateRow(r.rowKey, { costOrigin: e.target.value })}
+                      className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm font-semibold"
+                    >
+                      {ORIGIN_OPTIONS.map((o) => (
+                        <option key={o} value={o}>{o}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Nhóm COPQ</label>
+                    <select
+                      value={r.category}
+                      onChange={(e) => {
+                        const nextCat = e.target.value;
+                        updateRow(r.rowKey, {
+                          category: nextCat,
+                          accountingCode: suggestAccountingCode(nextCat, r.details, r.description, r.costOrigin)
+                        });
+                      }}
+                      className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm font-semibold"
+                    >
+                      {CATEGORY_OPTIONS.map((c) => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">TK Kế toán</label>
+                    <select
+                      value={r.accountingCode}
+                      onChange={(e) => updateRow(r.rowKey, { accountingCode: e.target.value })}
+                      className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm font-mono font-bold text-indigo-800"
+                    >
+                      {ACCOUNTING_OPTIONS.map((a) => (
+                        <option key={a.code} value={a.code}>{a.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Ghi chú</label>
+                    <input
+                      type="text"
+                      value={r.notes}
+                      onChange={(e) => updateRow(r.rowKey, { notes: e.target.value })}
+                      placeholder="Ghi chú..."
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() =>
+            setRows((prev) => [
+              ...prev,
+              createEmptyRow({ year: defaultYear, month: defaultMonth, costOrigin: defaultOrigin, category: defaultCategory })
+            ])
+          }
+          className="w-full min-h-[44px] py-2.5 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Thêm dòng chi phí mới</span>
+        </button>
+      </div>
+
+      {/* Bảng nhập liệu dạng cột-hàng (Desktop) */}
+      <div className="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
         <table className="w-full border-collapse text-xs">
           <thead>
             <tr className="bg-slate-900 text-white text-[11px]">
@@ -802,25 +1025,25 @@ export default function CopqSpreadsheetEntry({ onSaveBatch, exportList = [] }: C
 
       {/* Modal Giải thích Nguồn gốc & Nhóm phân loại COPQ */}
       {showHelpModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 sticky top-0 bg-white z-10">
-              <div className="flex items-center gap-2">
-                <HelpCircle className="w-5 h-5 text-amber-600" />
-                <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-xl w-full max-w-3xl max-h-[92dvh] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-white shrink-0">
+              <div className="flex items-center gap-2 min-w-0 pr-2">
+                <HelpCircle className="w-5 h-5 text-amber-600 shrink-0" />
+                <h3 className="text-sm sm:text-base font-extrabold text-slate-900 truncate">
                   Giải thích thuật ngữ: Nguồn gốc & Nhóm phân loại COPQ
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowHelpModal(false)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-5 space-y-5 text-xs text-slate-700">
+            <div className="p-4 sm:p-5 space-y-5 text-xs text-slate-700 flex-1 overflow-y-auto">
               <div className="space-y-2">
                 <h4 className="font-black text-slate-900 uppercase text-[11px] bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-lg">
                   1. Nguồn gốc chi phí (Trả lời câu hỏi: Chi phí phát sinh DO ĐÂU / CHO AI?)
@@ -890,11 +1113,11 @@ export default function CopqSpreadsheetEntry({ onSaveBatch, exportList = [] }: C
               </div>
             </div>
 
-            <div className="flex justify-end px-5 py-3 border-t border-slate-200 bg-slate-50">
+            <div className="flex justify-end px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-200 bg-white sm:bg-slate-50 shrink-0">
               <button
                 type="button"
                 onClick={() => setShowHelpModal(false)}
-                className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer"
               >
                 Đã hiểu
               </button>

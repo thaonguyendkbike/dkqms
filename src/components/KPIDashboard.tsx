@@ -313,6 +313,8 @@ export default function KPIDashboard({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [expandedActionKpiId, setExpandedActionKpiId] = useState<string | null>(null);
   const [showExportMenu, setShowExportMenu] = useState<boolean>(false);
+  const [showMobileDataStrip, setShowMobileDataStrip] = useState<boolean>(false);
+  const [mobileExpandedStaffKey, setMobileExpandedStaffKey] = useState<string | null>(null);
 
   // Drill-down modal state for inspecting source records transferred from other modules
   const [drilldownModal, setDrilldownModal] = useState<{
@@ -3791,7 +3793,7 @@ export default function KPIDashboard({
               <select
                 value={selectedMonth}
                 onChange={e => setSelectedMonth(Number(e.target.value))}
-                className="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-extrabold text-slate-800 focus:outline-none focus:border-blue-600"
+                className="px-3 py-2 sm:py-1.5 bg-white border border-slate-300 rounded-lg text-base sm:text-xs font-extrabold text-slate-800 focus:outline-none focus:border-blue-600"
               >
                 {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
                   <option key={m} value={m}>
@@ -3805,7 +3807,7 @@ export default function KPIDashboard({
               <select
                 value={selectedQuarter}
                 onChange={e => setSelectedQuarter(Number(e.target.value))}
-                className="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-extrabold text-slate-800 focus:outline-none focus:border-blue-600"
+                className="px-3 py-2 sm:py-1.5 bg-white border border-slate-300 rounded-lg text-base sm:text-xs font-extrabold text-slate-800 focus:outline-none focus:border-blue-600"
               >
                 <option value={1}>Quý 1 (T01 - T03)</option>
                 <option value={2}>Quý 2 (T04 - T06)</option>
@@ -3817,7 +3819,7 @@ export default function KPIDashboard({
             <select
               value={selectedYear}
               onChange={e => setSelectedYear(Number(e.target.value))}
-              className="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-extrabold text-slate-800 focus:outline-none focus:border-blue-600"
+              className="px-3 py-2 sm:py-1.5 bg-white border border-slate-300 rounded-lg text-base sm:text-xs font-extrabold text-slate-800 focus:outline-none focus:border-blue-600"
             >
               {[2024, 2025, 2026, 2027, 2028].map(y => (
                 <option key={y} value={y}>
@@ -3830,18 +3832,18 @@ export default function KPIDashboard({
               <button
                 type="button"
                 onClick={() => setShowExportMenu(prev => !prev)}
-                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 Xuất KPI
                 <ChevronDown className="w-3.5 h-3.5" />
               </button>
               {showExportMenu && (
-                <div className="absolute right-0 mt-1.5 w-48 bg-white rounded-xl shadow-lg border-2 border-slate-300 py-1.5 z-30">
+                <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-52 bg-white rounded-xl shadow-lg border-2 border-slate-300 py-1.5 z-30">
                   <button
                     type="button"
                     onClick={handleExportExcel}
-                    className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2 cursor-pointer"
+                    className="w-full px-3.5 py-2.5 sm:py-2 text-left text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2 cursor-pointer"
                   >
                     <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
                     Xuất Excel (.xlsx 4 Sheet)
@@ -3849,7 +3851,7 @@ export default function KPIDashboard({
                   <button
                     type="button"
                     onClick={handlePrintKpiReport}
-                    className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2 cursor-pointer"
+                    className="w-full px-3.5 py-2.5 sm:py-2 text-left text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2 cursor-pointer"
                   >
                     <Printer className="w-4 h-4 text-blue-600" />
                     In / Xuất PDF Báo cáo
@@ -3985,16 +3987,26 @@ export default function KPIDashboard({
             10-MODULE LIVE DATA TRANSFER STRIP (BẢNG ĐỐI SOÁT NGUỒN DỮ LIỆU TỰ ĐỘNG)
         ===================================================================== */}
         <div className="mt-4 pt-4 border-t border-slate-200">
-          <div className="flex items-center justify-between gap-2 mb-2.5">
-            <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5 text-blue-600" />
-              ĐỐI SOÁT DỮ LIỆU TỰ ĐỘNG TRUYỀN VỀ TỪ 10 PHÂN HỆ TRONG KỲ {periodInfo.label.toUpperCase()} (BẤM ĐỂ XEM BẢN GHI GỐC):
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+              <Database className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+              <span>ĐỐI SOÁT 10 PHÂN HỆ ({periodInfo.label.toUpperCase()})</span>
             </div>
-            <span className="text-[11px] font-bold text-slate-500">
-              {moduleTransferCards.filter(m => m.hasData).length}/10 phân hệ có phát sinh bản ghi
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-slate-500">
+                {moduleTransferCards.filter(m => m.hasData).length}/10 phân hệ có dữ liệu
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowMobileDataStrip(prev => !prev)}
+                className="md:hidden min-h-[36px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-extrabold text-slate-700 cursor-pointer flex items-center gap-1"
+              >
+                <span>{showMobileDataStrip ? 'Thu gọn' : 'Xem 10 nguồn'}</span>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showMobileDataStrip ? 'rotate-180' : ''}`} />
+              </button>
+            </div>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 xl:grid-cols-10 gap-2">
+          <div className={`${showMobileDataStrip ? 'grid' : 'hidden md:grid'} grid-cols-2 sm:grid-cols-3 md:grid-cols-5 xl:grid-cols-10 gap-2`}>
             {moduleTransferCards.map(card => (
               <button
                 key={card.id}
@@ -4162,14 +4174,14 @@ export default function KPIDashboard({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-              <div className="relative flex-1 min-w-[220px] max-w-md">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <div className="relative flex-1 min-w-[200px] max-w-md">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder="Tìm mã (QT01, QC05, DK01...), tên chỉ số hoặc người phụ trách..."
-                  className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:border-blue-600"
+                  className="w-full pl-9 pr-3 py-2 sm:py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-base sm:text-xs font-semibold focus:outline-none focus:border-blue-600"
                 />
               </div>
 
@@ -4231,7 +4243,150 @@ export default function KPIDashboard({
                   </div>
                 </div>
 
-                <div className="overflow-x-auto">
+                {/* Mobile KPI Card View (<768px) */}
+                <div className="md:hidden divide-y divide-slate-200">
+                  {groupList.map(item => {
+                    const isActionOpen = expandedActionKpiId === item.id;
+                    const isCore2027 = /^(QT|QA|QC|DK|KT)\d{2}$/.test(item.id);
+                    return (
+                      <div key={item.id} className="p-4 space-y-2.5 bg-white">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-mono font-black text-blue-700 text-sm">{item.id}</span>
+                            {item.sourceType === 'manual' ? (
+                              <span className="px-2 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">
+                                Nhập tay
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded-full text-xs font-black bg-blue-100 text-blue-900 border border-blue-300">
+                                Tự động
+                              </span>
+                            )}
+                            <span className="text-xs font-bold text-slate-500">• {item.weight}%</span>
+                          </div>
+                          <span
+                            className={`shrink-0 px-2.5 py-0.5 rounded-full text-xs font-black uppercase border ${
+                              item.effectiveStatus === 'Đạt'
+                                ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                                : item.effectiveStatus === 'Theo dõi'
+                                ? 'bg-amber-100 text-amber-900 border-amber-300'
+                                : item.effectiveStatus === 'Đang cải tiến'
+                                ? 'bg-sky-100 text-sky-900 border-sky-300'
+                                : item.effectiveStatus === 'Chờ dữ liệu'
+                                ? 'bg-slate-200 text-slate-700 border-slate-300'
+                                : 'bg-rose-100 text-rose-900 border-rose-300'
+                            }`}
+                          >
+                            {item.effectiveStatus}
+                          </span>
+                        </div>
+
+                        <div>
+                          <div className="font-black text-slate-950 text-sm leading-snug">{item.indicator}</div>
+                          <div className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                            {item.formula || item.definition}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
+                          <div>
+                            <div className="text-xs font-bold text-slate-500">Mục tiêu</div>
+                            <div className="font-mono font-extrabold text-xs text-slate-900 mt-0.5">{item.effectiveTarget}</div>
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold text-slate-500">Thực tế</div>
+                            <button
+                              type="button"
+                              onClick={() => openEditDeptKpiModal(item)}
+                              className="mt-0.5 px-2 py-0.5 rounded bg-white border border-blue-300 font-mono font-black text-xs text-blue-800 cursor-pointer"
+                            >
+                              {item.effectiveActual}
+                            </button>
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold text-slate-500">Điểm</div>
+                            <div className="font-mono font-black text-xs text-blue-800 mt-0.5">
+                              {item.isWaitingData ? 'Chờ DL' : `${item.achievedPoints}/${item.weight}`}
+                            </div>
+                          </div>
+                        </div>
+
+                        {item.actionPlan && item.actionPlan.length > 0 && (
+                          <div>
+                            <button
+                              type="button"
+                              onClick={() => setExpandedActionKpiId(isActionOpen ? null : item.id)}
+                              className="min-h-[36px] px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-extrabold cursor-pointer"
+                            >
+                              {isActionOpen ? 'Ẩn phương án thực hiện ▴' : `Phương án thực hiện (${item.actionPlan.length} bước) ▾`}
+                            </button>
+                            {isActionOpen && (
+                              <div className="mt-2 p-3 rounded-xl bg-slate-50 border border-slate-300 space-y-1.5 text-xs text-slate-800">
+                                {item.actionPlan.map((step, sIdx) => (
+                                  <div key={sIdx} className="leading-relaxed">
+                                    <span className="font-black text-blue-700">{sIdx + 1}.</span> {step}
+                                  </div>
+                                ))}
+                                {item.dataSource && (
+                                  <div className="pt-1.5 mt-1.5 border-t border-slate-200 text-xs text-slate-600">
+                                    <strong>Nguồn đo 2027:</strong> {item.dataSource}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                          <span className="text-slate-600 font-semibold">
+                            Phụ trách: <strong className="text-slate-900">{item.owner || 'Phòng QLCL'}</strong>
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            {item.autoMetric && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setDrilldownModal({
+                                    title: `${item.id}: ${item.indicator}`,
+                                    subtitle: item.evidenceText,
+                                    targetTab: item.autoMetric!.targetTab,
+                                    targetTabLabel: item.autoMetric!.targetTabLabel,
+                                    summaryBadge: item.effectiveActual,
+                                    rows: item.autoMetric!.sourceRecords
+                                  })
+                                }
+                                className="min-h-[40px] px-3 py-1.5 rounded-lg bg-blue-100 text-blue-800 border border-blue-300 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                              >
+                                <Layers className="w-3.5 h-3.5" /> Đối soát
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => openEditDeptKpiModal(item)}
+                              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-slate-100 text-slate-800 border border-slate-300 cursor-pointer"
+                              title="Cập nhật kết quả kỳ / Sửa chỉ tiêu"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                            {!isCore2027 && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteDeptKpi(item.id)}
+                                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-rose-100 text-rose-700 border border-rose-300 cursor-pointer"
+                                title="Xóa chỉ tiêu tùy chỉnh"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop Table View (>=768px) */}
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-sm min-w-[1060px]">
                     <thead>
                       <tr className="bg-slate-100 border-b-2 border-slate-300 text-slate-800 font-black text-xs uppercase tracking-wider">
@@ -4452,7 +4607,53 @@ export default function KPIDashboard({
               </span>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile Pillars Card View (<768px) */}
+            <div className="md:hidden divide-y divide-slate-200">
+              {STRATEGIC_PILLARS_2027.map(pillar => {
+                const linkedKpis = resolvedDeptKpis.filter(k => pillar.kpiCodes.includes(k.id));
+                return (
+                  <div key={pillar.id} className="p-4 space-y-2.5 bg-white">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-mono font-black text-blue-700 text-sm">{pillar.kpiCodes.join(' & ')}</div>
+                        <div className="text-xs font-bold text-slate-500">{pillar.parentCode}</div>
+                      </div>
+                      <span className="shrink-0 px-2.5 py-0.5 rounded-lg bg-blue-50 border border-blue-200 font-mono font-black text-sm text-blue-900">
+                        {pillar.weight}%
+                      </span>
+                    </div>
+                    <div className="font-black text-slate-950 text-sm">{pillar.title}</div>
+                    <div className="text-xs text-slate-700 leading-relaxed">{pillar.scoringRule}</div>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                        <div className="text-slate-500 font-bold">Nền 2026</div>
+                        <div className="font-mono font-bold text-slate-800 mt-0.5">{pillar.baseline2026}</div>
+                      </div>
+                      <div className="p-2 rounded-lg bg-emerald-50/70 border border-emerald-200">
+                        <div className="text-emerald-700 font-bold">Mục tiêu 2027</div>
+                        <div className="font-mono font-black text-emerald-800 mt-0.5">{pillar.target2027}</div>
+                        <div className="text-xs font-semibold text-blue-700">{pillar.deltaText}</div>
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <div className="text-xs font-bold text-slate-600">Thực tế kỳ {periodInfo.label}:</div>
+                      {linkedKpis.map(lk => (
+                        <div key={lk.id} className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+                          <span className="font-mono font-black text-blue-700">{lk.id}</span>
+                          <span className="font-mono font-bold text-slate-900">{lk.effectiveActual}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="text-xs text-slate-600 pt-1 border-t border-slate-100">
+                      Chủ trì: <strong className="text-slate-900">{pillar.owner}</strong>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table View (>=768px) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-sm min-w-[980px]">
                 <thead>
                   <tr className="bg-slate-100 border-b-2 border-slate-300 text-slate-800 font-black text-xs uppercase tracking-wider">
@@ -4604,7 +4805,364 @@ export default function KPIDashboard({
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile Staff Ranking Cards (<768px) — Inline Expansion directly beneath tapped card */}
+            <div className="md:hidden space-y-2.5">
+              {staffEvaluationsComputed.map((item, idx) => {
+                const isMobileOpen = mobileExpandedStaffKey === item.staffKey;
+                const ds = item.dailyStats;
+                return (
+                  <div
+                    key={item.staffKey}
+                    className={`rounded-2xl border-2 transition overflow-hidden ${
+                      isMobileOpen ? 'border-indigo-500 bg-indigo-50/20' : 'border-slate-200 bg-white'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedStaffKey(item.staffKey);
+                        setMobileExpandedStaffKey(prev => (prev === item.staffKey ? null : item.staffKey));
+                      }}
+                      className="w-full text-left p-3.5 space-y-2.5 cursor-pointer"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2.5 min-w-0">
+                          <span
+                            className={`shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-black ${
+                              idx === 0
+                                ? 'bg-amber-400 text-slate-950'
+                                : idx === 1
+                                ? 'bg-slate-300 text-slate-950'
+                                : idx === 2
+                                ? 'bg-amber-700/20 text-amber-950'
+                                : 'bg-slate-200 text-slate-800'
+                            }`}
+                          >
+                            {idx + 1}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="font-black text-slate-950 text-sm leading-snug">{item.profile.staffName}</div>
+                            <div className="text-xs text-slate-600 mt-0.5">{item.profile.roleTitle}</div>
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="font-mono font-black text-lg text-indigo-900 leading-none">{item.totalScore100}đ</div>
+                          <span
+                            className={`inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-black uppercase border ${
+                              item.rating === 'Xuất sắc'
+                                ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                                : item.rating === 'Tốt'
+                                ? 'bg-indigo-100 text-indigo-900 border-indigo-300'
+                                : item.rating === 'Khá'
+                                ? 'bg-sky-100 text-sky-900 border-sky-300'
+                                : item.rating === 'Trung bình'
+                                ? 'bg-amber-100 text-amber-900 border-amber-300'
+                                : item.rating === 'Chờ dữ liệu'
+                                ? 'bg-slate-200 text-slate-700 border-slate-300'
+                                : 'bg-rose-100 text-rose-900 border-rose-300'
+                            }`}
+                          >
+                            {item.rating}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-1.5 text-center text-xs">
+                        <div className="p-1.5 rounded-lg bg-indigo-50/70 border border-indigo-200">
+                          <div className="text-indigo-700 font-bold">Nghiệp vụ</div>
+                          <div className="font-mono font-black text-indigo-900">{item.roleScore50}/50</div>
+                        </div>
+                        <div className="p-1.5 rounded-lg bg-sky-50/70 border border-sky-200">
+                          <div className="text-sky-700 font-bold">BC ngày</div>
+                          <div className="font-mono font-black text-sky-900">{item.dailyScore30}/30</div>
+                        </div>
+                        <div className="p-1.5 rounded-lg bg-amber-50/70 border border-amber-200">
+                          <div className="text-amber-700 font-bold">Trưởng P</div>
+                          <div className="font-mono font-black text-amber-900">{item.managerScore20}/20</div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 text-xs pt-1 border-t border-slate-100">
+                        <span className="font-mono font-bold text-slate-600">{item.profile.bmDocCode} • {ds.totalTasks} việc</span>
+                        <span className="font-extrabold text-indigo-700">
+                          {isMobileOpen ? 'Thu gọn phiếu ▴' : 'Chấm / Xem chi tiết ▾'}
+                        </span>
+                      </div>
+                    </button>
+
+                    {/* Inline Expanded Staff KPI Controls directly beneath tapped card on mobile */}
+                    {isMobileOpen && (
+                      <div className="px-3.5 pb-4 pt-3 border-t-2 border-indigo-200 bg-white space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="text-xs font-black uppercase text-indigo-900">
+                            I. Nghiệp vụ /bm ({item.roleScore50}/50đ)
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedStaffKey(item.staffKey);
+                              setShowAddStaffMetricModal(true);
+                            }}
+                            className="min-h-[38px] px-2.5 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-extrabold flex items-center gap-1 cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5" /> Thêm chỉ tiêu
+                          </button>
+                        </div>
+
+                        <div className="space-y-2.5">
+                          {item.allRoleMetrics.map((m: any) => (
+                            <div key={m.id} className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                              <input
+                                type="text"
+                                value={m.name}
+                                onChange={e => {
+                                  const val = e.target.value;
+                                  if (m.isCustom) {
+                                    updateStaffEvaluation(item.staffKey, prev => ({
+                                      ...prev,
+                                      customMetrics: (prev.customMetrics || []).map(cm =>
+                                        cm.id === m.id ? { ...cm, name: val } : cm
+                                      )
+                                    }));
+                                  } else {
+                                    updateStaffEvaluation(item.staffKey, prev => ({
+                                      ...prev,
+                                      metricOverrides: {
+                                        ...(prev.metricOverrides || {}),
+                                        [m.id]: { ...(prev.metricOverrides?.[m.id] || {}), name: val }
+                                      }
+                                    }));
+                                  }
+                                }}
+                                className="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg font-extrabold text-slate-900 text-base"
+                              />
+                              <div className="text-xs font-bold text-indigo-700">{m.bmReference}</div>
+                              <div className="grid grid-cols-2 gap-2">
+                                <div>
+                                  <label className="block text-xs font-bold text-slate-600 mb-0.5">Trọng số (đ)</label>
+                                  <input
+                                    type="number"
+                                    min={1}
+                                    max={50}
+                                    value={m.weight}
+                                    onChange={e => {
+                                      const w = Math.max(1, Math.min(50, Number(e.target.value) || 1));
+                                      if (m.isCustom) {
+                                        updateStaffEvaluation(item.staffKey, prev => ({
+                                          ...prev,
+                                          customMetrics: (prev.customMetrics || []).map(cm =>
+                                            cm.id === m.id ? { ...cm, weight: w } : cm
+                                          )
+                                        }));
+                                      } else {
+                                        updateStaffEvaluation(item.staffKey, prev => ({
+                                          ...prev,
+                                          metricOverrides: {
+                                            ...(prev.metricOverrides || {}),
+                                            [m.id]: { ...(prev.metricOverrides?.[m.id] || {}), weight: w }
+                                          }
+                                        }));
+                                      }
+                                    }}
+                                    className="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg font-mono font-bold text-base"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-xs font-bold text-slate-600 mb-0.5">% Đạt</label>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    max={100}
+                                    value={m.scorePercent}
+                                    onChange={e => {
+                                      const pct = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                                      if (m.isCustom) {
+                                        updateStaffEvaluation(item.staffKey, prev => ({
+                                          ...prev,
+                                          customMetrics: (prev.customMetrics || []).map(cm =>
+                                            cm.id === m.id ? { ...cm, scorePercent: pct } : cm
+                                          )
+                                        }));
+                                      } else {
+                                        updateStaffEvaluation(item.staffKey, prev => ({
+                                          ...prev,
+                                          metricOverrides: {
+                                            ...(prev.metricOverrides || {}),
+                                            [m.id]: { ...(prev.metricOverrides?.[m.id] || {}), scorePercent: pct }
+                                          }
+                                        }));
+                                      }
+                                    }}
+                                    className="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg font-mono font-black text-indigo-800 text-base"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-xs font-bold text-slate-600 mb-0.5">Chỉ tiêu</label>
+                                  <input
+                                    type="text"
+                                    value={m.targetText}
+                                    onChange={e => {
+                                      const val = e.target.value;
+                                      if (m.isCustom) {
+                                        updateStaffEvaluation(item.staffKey, prev => ({
+                                          ...prev,
+                                          customMetrics: (prev.customMetrics || []).map(cm =>
+                                            cm.id === m.id ? { ...cm, targetText: val } : cm
+                                          )
+                                        }));
+                                      } else {
+                                        updateStaffEvaluation(item.staffKey, prev => ({
+                                          ...prev,
+                                          metricOverrides: {
+                                            ...(prev.metricOverrides || {}),
+                                            [m.id]: { ...(prev.metricOverrides?.[m.id] || {}), targetText: val }
+                                          }
+                                        }));
+                                      }
+                                    }}
+                                    className="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg font-mono text-base"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-xs font-bold text-slate-600 mb-0.5">Thực tế</label>
+                                  <input
+                                    type="text"
+                                    value={m.actualText}
+                                    onChange={e => {
+                                      const val = e.target.value;
+                                      if (m.isCustom) {
+                                        updateStaffEvaluation(item.staffKey, prev => ({
+                                          ...prev,
+                                          customMetrics: (prev.customMetrics || []).map(cm =>
+                                            cm.id === m.id ? { ...cm, actualText: val } : cm
+                                          )
+                                        }));
+                                      } else {
+                                        updateStaffEvaluation(item.staffKey, prev => ({
+                                          ...prev,
+                                          metricOverrides: {
+                                            ...(prev.metricOverrides || {}),
+                                            [m.id]: { ...(prev.metricOverrides?.[m.id] || {}), actualText: val }
+                                          }
+                                        }));
+                                      }
+                                    }}
+                                    className="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg font-mono font-bold text-base"
+                                  />
+                                </div>
+                              </div>
+                              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200">
+                                <span className="font-mono font-black text-sm text-indigo-800">
+                                  {m.isWaitingData ? 'Chờ dữ liệu' : `Điểm: ${m.points} / ${m.weight}`}
+                                </span>
+                                <div className="flex items-center gap-1.5">
+                                  {!m.isCustom && m.hasAnyOverride && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleResetStaffMetricOverride(item.staffKey, m.id)}
+                                      className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-amber-100 text-amber-900 border border-amber-300 cursor-pointer"
+                                      title="Khôi phục mặc định"
+                                    >
+                                      <RefreshCw className="w-4 h-4" />
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setDrilldownModal({
+                                        title: `${item.profile.staffName} • ${m.name}`,
+                                        subtitle: m.evidence,
+                                        targetTab: m.targetTab || 'daily_logs',
+                                        targetTabLabel: m.targetTabLabel || 'Phân hệ gốc',
+                                        summaryBadge: m.actualText,
+                                        rows: m.sourceRows || []
+                                      })
+                                    }
+                                    className="min-h-[40px] px-3 py-1.5 rounded-lg bg-indigo-100 text-indigo-800 border border-indigo-300 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                                  >
+                                    <Layers className="w-3.5 h-3.5" /> Đối soát
+                                  </button>
+                                  {m.isCustom && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteCustomStaffMetric(item.staffKey, m.id)}
+                                      className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-rose-100 text-rose-700 border border-rose-300 cursor-pointer"
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* II & III Inline Manager Scoring on Mobile */}
+                        <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-black uppercase text-amber-950">III. Trưởng phòng đánh giá</span>
+                            <span className="font-mono text-xs font-black text-amber-900">{item.managerScore20} / 20đ</span>
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                              1. Trách nhiệm &amp; phối hợp: <strong className="font-mono text-amber-900">{item.mgrResp}/10</strong>
+                            </label>
+                            <input
+                              type="range"
+                              min={0}
+                              max={10}
+                              step={0.5}
+                              value={item.mgrResp}
+                              onChange={e =>
+                                updateStaffEvaluation(item.staffKey, prev => ({
+                                  ...prev,
+                                  managerResponsibilityScore: Number(e.target.value)
+                                }))
+                              }
+                              className="w-full h-8 accent-amber-600 cursor-pointer"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                              2. Cải tiến &amp; 5S: <strong className="font-mono text-amber-900">{item.mgrInit}/10</strong>
+                            </label>
+                            <input
+                              type="range"
+                              min={0}
+                              max={10}
+                              step={0.5}
+                              value={item.mgrInit}
+                              onChange={e =>
+                                updateStaffEvaluation(item.staffKey, prev => ({
+                                  ...prev,
+                                  managerInitiativeScore: Number(e.target.value)
+                                }))
+                              }
+                              className="w-full h-8 accent-amber-600 cursor-pointer"
+                            />
+                          </div>
+                          <textarea
+                            rows={2}
+                            value={item.managerComment}
+                            onChange={e =>
+                              updateStaffEvaluation(item.staffKey, prev => ({
+                                ...prev,
+                                managerComment: e.target.value
+                              }))
+                            }
+                            placeholder="Nhận xét của Trưởng phòng QLCL..."
+                            className="w-full px-3 py-2 bg-white border border-amber-300 rounded-lg text-base text-slate-800 focus:outline-none focus:border-amber-600"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Staff Ranking Table (>=768px) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-sm min-w-[1060px]">
                 <thead>
                   <tr className="bg-slate-100 border-b-2 border-slate-300 text-slate-800 font-black text-xs uppercase tracking-wider">
@@ -4768,9 +5326,9 @@ export default function KPIDashboard({
             </div>
           </div>
 
-          {/* Individual Staff KPI Evaluation Sheet */}
+          {/* Individual Staff KPI Evaluation Sheet (Desktop >=768px; Mobile expands inline above) */}
           {selectedStaffComputed && (
-            <div className="bg-white border-2 border-indigo-300 rounded-2xl p-5 shadow-sm space-y-5">
+            <div className="hidden md:block bg-white border-2 border-indigo-300 rounded-2xl p-5 shadow-sm space-y-5">
               <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200 pb-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-1.5">
@@ -5140,9 +5698,9 @@ export default function KPIDashboard({
                     </div>
                   </div>
 
-                  <div className="bg-white p-3 rounded-lg border border-sky-100 text-[11px] text-slate-600">
+                  <div className="bg-white p-3 rounded-lg border border-sky-100 text-xs text-slate-600">
                     <div className="font-bold text-slate-700 mb-1">Phân rã tỷ lệ hoàn thành theo khâu chuyên môn:</div>
-                    <div className="grid grid-cols-5 gap-1.5 text-center font-mono text-[10px]">
+                    <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 text-center font-mono text-xs">
                       <div className="p-1.5 rounded bg-slate-50">
                         <div className="text-slate-400">QA/SQC</div>
                         <div className="font-black text-indigo-700">
@@ -5281,13 +5839,13 @@ export default function KPIDashboard({
           MODAL: ĐỐI SOÁT BẢN GHI GỐC CẤU THÀNH CHỈ SỐ KPI TỰ ĐỘNG
       ========================================================================= */}
       {drilldownModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-2xl max-w-4xl w-full max-h-[85vh] flex flex-col animate-in zoom-in-95 duration-200">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-200 bg-slate-50 rounded-t-2xl">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-black uppercase">
-                    ĐỐI SOÁT DỮ LIỆU GỐC • {periodInfo.label}
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl border-2 border-slate-300 shadow-2xl sm:max-w-4xl w-full max-h-[92dvh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 bg-slate-50">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2 py-0.5 rounded bg-indigo-600 text-white text-xs font-black uppercase">
+                    ĐỐI SOÁT • {periodInfo.label}
                   </span>
                   <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono text-xs font-black">
                     Kết quả: {drilldownModal.summaryBadge}
@@ -5299,7 +5857,7 @@ export default function KPIDashboard({
                 <p className="text-xs text-slate-600 mt-0.5">{drilldownModal.subtitle}</p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 {onNavigateToTab && drilldownModal.targetTab && (
                   <button
                     type="button"
@@ -5308,7 +5866,7 @@ export default function KPIDashboard({
                       setDrilldownModal(null);
                       onNavigateToTab(target);
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer"
+                    className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     Mở {drilldownModal.targetTabLabel}
@@ -5317,14 +5875,14 @@ export default function KPIDashboard({
                 <button
                   type="button"
                   onClick={() => setDrilldownModal(null)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 cursor-pointer"
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-200 cursor-pointer"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
 
-            <div className="p-5 overflow-y-auto flex-1">
+            <div className="p-4 sm:p-5 overflow-y-auto flex-1">
               {drilldownModal.rows.length === 0 ? (
                 <div className="text-center py-12 bg-slate-50 rounded-xl border border-dashed border-slate-300">
                   <Clock className="w-8 h-8 text-slate-400 mx-auto mb-2" />
@@ -5336,49 +5894,75 @@ export default function KPIDashboard({
                   </p>
                 </div>
               ) : (
-                <div className="overflow-x-auto border border-slate-200 rounded-xl">
-                  <table className="w-full text-left text-xs min-w-[680px]">
-                    <thead>
-                      <tr className="bg-slate-100 border-b border-slate-200 text-slate-600 font-extrabold text-[10px] uppercase">
-                        <th className="py-2.5 px-3 w-28">Mã / Số hiệu</th>
-                        <th className="py-2.5 px-3 w-24">Ngày</th>
-                        <th className="py-2.5 px-3">Nội dung chi tiết bản ghi gốc</th>
-                        <th className="py-2.5 px-3 w-36">Người thực hiện</th>
-                        <th className="py-2.5 px-3 text-center w-36">Kết quả / Trạng thái</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 font-semibold text-slate-700">
-                      {drilldownModal.rows.map((row, idx) => (
-                        <tr key={`${row.id}-${idx}`} className="hover:bg-slate-50">
-                          <td className="py-2.5 px-3 font-mono font-bold text-indigo-700">{row.id}</td>
-                          <td className="py-2.5 px-3 font-mono text-slate-500">{row.date}</td>
-                          <td className="py-2.5 px-3 text-slate-900">{row.title}</td>
-                          <td className="py-2.5 px-3 text-slate-600">{row.actor}</td>
-                          <td className="py-2.5 px-3 text-center">
-                            <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                                row.isPass
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-rose-100 text-rose-800'
-                              }`}
-                            >
-                              {row.resultText}
-                            </span>
-                          </td>
+                <>
+                  {/* Mobile Card View (<768px) */}
+                  <div className="md:hidden space-y-2">
+                    {drilldownModal.rows.map((row, idx) => (
+                      <div key={`${row.id}-${idx}`} className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5 text-sm">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono font-bold text-indigo-700 text-xs">{row.id}</span>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-xs font-black ${
+                              row.isPass ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                            }`}
+                          >
+                            {row.resultText}
+                          </span>
+                        </div>
+                        <div className="font-semibold text-slate-900">{row.title}</div>
+                        <div className="flex items-center justify-between text-xs text-slate-500">
+                          <span>{row.actor}</span>
+                          <span className="font-mono">{row.date}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop Table View (>=768px) */}
+                  <div className="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
+                    <table className="w-full text-left text-xs min-w-[680px]">
+                      <thead>
+                        <tr className="bg-slate-100 border-b border-slate-200 text-slate-600 font-extrabold text-xs uppercase">
+                          <th className="py-2.5 px-3 w-28">Mã / Số hiệu</th>
+                          <th className="py-2.5 px-3 w-24">Ngày</th>
+                          <th className="py-2.5 px-3">Nội dung chi tiết bản ghi gốc</th>
+                          <th className="py-2.5 px-3 w-36">Người thực hiện</th>
+                          <th className="py-2.5 px-3 text-center w-36">Kết quả / Trạng thái</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 font-semibold text-slate-700">
+                        {drilldownModal.rows.map((row, idx) => (
+                          <tr key={`${row.id}-${idx}`} className="hover:bg-slate-50">
+                            <td className="py-2.5 px-3 font-mono font-bold text-indigo-700">{row.id}</td>
+                            <td className="py-2.5 px-3 font-mono text-slate-500">{row.date}</td>
+                            <td className="py-2.5 px-3 text-slate-900">{row.title}</td>
+                            <td className="py-2.5 px-3 text-slate-600">{row.actor}</td>
+                            <td className="py-2.5 px-3 text-center">
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-xs font-black ${
+                                  row.isPass
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : 'bg-rose-100 text-rose-800'
+                                }`}
+                              >
+                                {row.resultText}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </div>
 
-            <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex items-center justify-between text-xs text-slate-500">
-              <span>Hiển thị tối đa 60 bản ghi tiêu biểu trong kỳ {periodInfo.label}</span>
+            <div className="shrink-0 px-4 sm:px-5 py-3 border-t border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <span className="hidden sm:inline">Hiển thị tối đa 60 bản ghi tiêu biểu trong kỳ {periodInfo.label}</span>
               <button
                 type="button"
                 onClick={() => setDrilldownModal(null)}
-                className="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold cursor-pointer"
+                className="ml-auto min-h-[44px] sm:min-h-0 px-5 py-2 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold cursor-pointer"
               >
                 Đóng bảng đối soát
               </button>
@@ -5391,34 +5975,37 @@ export default function KPIDashboard({
           MODAL: CHỈNH SỬA CHỈ TIÊU KPI PHÒNG / CẬP NHẬT SỐ LIỆU KỲ
       ========================================================================= */}
       {editingDeptKpi && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-xl max-w-lg w-full p-5 animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <form
+            onSubmit={handleSaveDeptKpiEdit}
+            className="bg-white rounded-t-2xl sm:rounded-2xl border-2 border-slate-300 shadow-xl sm:max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200"
+          >
+            <div className="shrink-0 flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 sm:px-5 py-3.5">
               <div>
-                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">
+                <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">
                   {editingDeptKpi.id} • Kỳ {periodInfo.label}
                 </span>
                 <h3 className="text-sm font-black text-slate-900 mt-1">
-                  Cập nhật Chỉ tiêu & Kết quả KPI Phòng QLCL
+                  Cập nhật Chỉ tiêu &amp; Kết quả KPI Phòng QLCL
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingDeptKpi(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-200 cursor-pointer shrink-0"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveDeptKpiEdit} className="space-y-3.5 text-xs">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 text-xs">
               <div>
                 <label className="block font-extrabold text-slate-700 mb-1">Tên chỉ tiêu KPI</label>
                 <input
                   type="text"
                   value={editIndicatorName}
                   onChange={e => setEditIndicatorName(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold text-slate-900 focus:outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold text-slate-900 text-base sm:text-sm focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
@@ -5428,11 +6015,11 @@ export default function KPIDashboard({
                   rows={2}
                   value={editDefinitionInput}
                   onChange={e => setEditDefinitionInput(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-700 focus:outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-700 text-base sm:text-sm focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-extrabold text-slate-700 mb-1">Trọng số (%)</label>
                   <input
@@ -5441,7 +6028,7 @@ export default function KPIDashboard({
                     max={100}
                     value={editWeightInput}
                     onChange={e => setEditWeightInput(Number(e.target.value))}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono font-bold text-slate-900"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono font-bold text-slate-900 text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -5453,31 +6040,31 @@ export default function KPIDashboard({
                     value={editTargetInput}
                     onChange={e => setEditTargetInput(e.target.value)}
                     placeholder="VD: >= 95% hoặc <= 15.000.000"
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono font-bold text-slate-900"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono font-bold text-slate-900 text-base sm:text-sm"
                   />
                 </div>
               </div>
 
               {editingDeptKpi.sourceType !== 'manual' && (
                 <div className="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200 flex items-center justify-between gap-2">
-                  <div className="text-[11px] font-semibold text-indigo-950">
+                  <div className="text-xs font-semibold text-indigo-950">
                     {editActualOverrideEnabled
-                      ? 'Đang bật chế độ ghi đè tay: số Thực tế đạt kỳ này sẽ dùng giá trị bạn nhập bên dưới.'
-                      : 'Đang giữ chế độ Tự động từ App: hệ thống vẫn tự cập nhật số liệu mới và chấm Đạt/Không đạt theo Mục tiêu vừa sửa.'}
+                      ? 'Đang bật ghi đè tay: dùng giá trị bạn nhập bên dưới.'
+                      : 'Đang giữ Tự động từ App: hệ thống tự cập nhật số liệu mới.'}
                   </div>
                   <label className="inline-flex items-center gap-1.5 shrink-0 cursor-pointer font-extrabold text-indigo-800">
                     <input
                       type="checkbox"
                       checked={editActualOverrideEnabled}
                       onChange={e => setEditActualOverrideEnabled(e.target.checked)}
-                      className="w-4 h-4 accent-indigo-600 cursor-pointer"
+                      className="w-5 h-5 accent-indigo-600 cursor-pointer"
                     />
                     <span>Ghi đè tay</span>
                   </label>
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-extrabold text-slate-700 mb-1">
                     Thực tế đạt ({periodInfo.label})
@@ -5492,7 +6079,7 @@ export default function KPIDashboard({
                         ? 'Tự động lấy từ dữ liệu App'
                         : 'VD: 98.5%'
                     }
-                    className={`w-full px-3 py-2 border-2 rounded-lg font-mono font-black ${
+                    className={`w-full px-3 py-2 border-2 rounded-lg font-mono font-black text-base sm:text-sm ${
                       editingDeptKpi.sourceType !== 'manual' && !editActualOverrideEnabled
                         ? 'border-slate-200 bg-slate-100 text-slate-500 cursor-not-allowed'
                         : 'border-indigo-400 bg-indigo-50/40 text-indigo-900'
@@ -5505,7 +6092,7 @@ export default function KPIDashboard({
                     value={editStatusInput}
                     disabled={editingDeptKpi.sourceType !== 'manual' && !editActualOverrideEnabled}
                     onChange={e => setEditStatusInput(e.target.value as DetailedKPI['status'])}
-                    className={`w-full px-3 py-2 border rounded-lg font-bold ${
+                    className={`w-full px-3 py-2 border rounded-lg font-bold text-base sm:text-sm bg-white ${
                       editingDeptKpi.sourceType !== 'manual' && !editActualOverrideEnabled
                         ? 'border-slate-200 bg-slate-100 text-slate-500 cursor-not-allowed'
                         : 'border-slate-300 text-slate-800'
@@ -5526,43 +6113,43 @@ export default function KPIDashboard({
                   value={editNoteInput}
                   onChange={e => setEditNoteInput(e.target.value)}
                   placeholder="Nhập ghi chú dẫn chứng..."
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800 text-base sm:text-sm"
                 />
               </div>
+            </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-slate-200">
-                {editingDeptKpi.sourceType !== 'manual' && editingDeptKpi.isOverridden ? (
-                  <button
-                    type="button"
-                    onClick={() => handleClearPeriodOverride(editingDeptKpi.id)}
-                    className="px-3 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold flex items-center gap-1 cursor-pointer"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    Khôi phục tính tự động từ App
-                  </button>
-                ) : (
-                  <div />
-                )}
+            <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 bg-white">
+              {editingDeptKpi.sourceType !== 'manual' && editingDeptKpi.isOverridden ? (
+                <button
+                  type="button"
+                  onClick={() => handleClearPeriodOverride(editingDeptKpi.id)}
+                  className="min-h-[44px] sm:min-h-0 px-3 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  Khôi phục tự động
+                </button>
+              ) : (
+                <div />
+              )}
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setEditingDeptKpi(null)}
-                    className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
-                  >
-                    Hủy
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer"
-                  >
-                    <Check className="w-4 h-4" />
-                    Lưu & Đồng bộ
-                  </button>
-                </div>
+              <div className="flex items-center gap-2 ml-auto">
+                <button
+                  type="button"
+                  onClick={() => setEditingDeptKpi(null)}
+                  className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  className="min-h-[44px] sm:min-h-0 px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer"
+                >
+                  <Check className="w-4 h-4" />
+                  Lưu &amp; Đồng bộ
+                </button>
               </div>
-            </form>
-          </div>
+            </div>
+          </form>
         </div>
       )}
 
@@ -5570,21 +6157,24 @@ export default function KPIDashboard({
           MODAL: THÊM CHỈ TIÊU KPI PHÒNG MỚI
       ========================================================================= */}
       {showAddKpiModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-xl max-w-lg w-full p-5">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <form
+            onSubmit={handleAddCustomDeptKpi}
+            className="bg-white rounded-t-2xl sm:rounded-2xl border-2 border-slate-300 shadow-xl sm:max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden"
+          >
+            <div className="shrink-0 flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 sm:px-5 py-3.5">
               <h3 className="text-sm font-black text-slate-900">Thêm Chỉ tiêu KPI Phòng QLCL Mới</h3>
               <button
                 type="button"
                 onClick={() => setShowAddKpiModal(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-200 cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleAddCustomDeptKpi} className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-extrabold text-slate-700 mb-1">Nhóm bộ phận (2027)</label>
                   <select
@@ -5594,7 +6184,7 @@ export default function KPIDashboard({
                       setNewKpiDepartmentGroup(grp);
                       setNewKpiCategory(grp === 'QC' ? 'QC — Đầu vào' : grp);
                     }}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold bg-white text-base sm:text-sm"
                   >
                     <option value="Quản trị chung">I. Quản trị chung (10%)</option>
                     <option value="QA / QE">II. QA / QE (25%)</option>
@@ -5608,7 +6198,7 @@ export default function KPIDashboard({
                   <select
                     value={newKpiCategory}
                     onChange={e => setNewKpiCategory(e.target.value as DetailedKPI['category'])}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold bg-white text-base sm:text-sm"
                   >
                     <option value="Quản trị chung">Quản trị chung</option>
                     <option value="QA / QE">QA / QE</option>
@@ -5628,7 +6218,7 @@ export default function KPIDashboard({
                   value={newKpiOwner}
                   onChange={e => setNewKpiOwner(e.target.value)}
                   placeholder="VD: Nguyễn Xuân Thao | Trần Thế Quảng"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold text-base sm:text-sm"
                 />
               </div>
 
@@ -5640,22 +6230,22 @@ export default function KPIDashboard({
                   value={newKpiIndicator}
                   onChange={e => setNewKpiIndicator(e.target.value)}
                   placeholder="Ví dụ: Tỷ lệ hoàn thành đánh giá nội bộ ISO 9001..."
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold text-base sm:text-sm"
                 />
               </div>
 
               <div>
-                <label className="block font-extrabold text-slate-700 mb-1">Định nghĩa & Cách đo lường</label>
+                <label className="block font-extrabold text-slate-700 mb-1">Định nghĩa &amp; Cách đo lường</label>
                 <textarea
                   rows={2}
                   value={newKpiDefinition}
                   onChange={e => setNewKpiDefinition(e.target.value)}
                   placeholder="Mô tả phương pháp ghi nhận và đánh giá chỉ tiêu..."
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-base sm:text-sm"
                 />
               </div>
 
-              <div className="grid grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div>
                   <label className="block font-extrabold text-slate-700 mb-1">Trọng số (%)</label>
                   <input
@@ -5664,7 +6254,7 @@ export default function KPIDashboard({
                     max={50}
                     value={newKpiWeight}
                     onChange={e => setNewKpiWeight(Number(e.target.value))}
-                    className="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-mono font-bold"
+                    className="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-mono font-bold text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -5673,7 +6263,7 @@ export default function KPIDashboard({
                     type="text"
                     value={newKpiUnit}
                     onChange={e => setNewKpiUnit(e.target.value)}
-                    className="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-bold"
+                    className="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-bold text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -5682,7 +6272,7 @@ export default function KPIDashboard({
                     type="text"
                     value={newKpiTarget}
                     onChange={e => setNewKpiTarget(e.target.value)}
-                    className="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-mono font-bold"
+                    className="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-mono font-bold text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -5691,28 +6281,28 @@ export default function KPIDashboard({
                     type="text"
                     value={newKpiActual}
                     onChange={e => setNewKpiActual(e.target.value)}
-                    className="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-mono font-bold"
+                    className="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-mono font-bold text-base sm:text-sm"
                   />
                 </div>
               </div>
+            </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
-                <button
-                  type="button"
-                  onClick={() => setShowAddKpiModal(false)}
-                  className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold cursor-pointer"
-                >
-                  Thêm chỉ tiêu
-                </button>
-              </div>
-            </form>
-          </div>
+            <div className="shrink-0 flex justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 bg-white">
+              <button
+                type="button"
+                onClick={() => setShowAddKpiModal(false)}
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+              >
+                Hủy
+              </button>
+              <button
+                type="submit"
+                className="min-h-[44px] sm:min-h-0 px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer"
+              >
+                Thêm chỉ tiêu
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
@@ -5720,27 +6310,30 @@ export default function KPIDashboard({
           MODAL: THÊM CHỈ TIÊU NGHIỆP VỤ RIÊNG CHO NHÂN SỰ
       ========================================================================= */}
       {showAddStaffMetricModal && selectedStaffComputed && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-xl max-w-md w-full p-5">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <form
+            onSubmit={handleAddCustomStaffMetric}
+            className="bg-white rounded-t-2xl sm:rounded-2xl border-2 border-slate-300 shadow-xl sm:max-w-md w-full max-h-[92dvh] flex flex-col overflow-hidden"
+          >
+            <div className="shrink-0 flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 sm:px-5 py-3.5">
               <div>
-                <span className="text-[10px] font-black uppercase text-indigo-600">
+                <span className="text-xs font-black uppercase text-indigo-600">
                   {selectedStaffComputed.profile.staffName} • Kỳ {periodInfo.label}
                 </span>
                 <h3 className="text-sm font-black text-slate-900">
-                  Thêm Chỉ tiêu Nghiệp vụ Riêng cho Nhân sự
+                  Thêm Chỉ tiêu Nghiệp vụ Riêng
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddStaffMetricModal(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-200 cursor-pointer shrink-0"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleAddCustomStaffMetric} className="space-y-3 text-xs">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 text-xs">
               <div>
                 <label className="block font-extrabold text-slate-700 mb-1">Tên chỉ tiêu / Nhiệm vụ giao *</label>
                 <input
@@ -5749,7 +6342,7 @@ export default function KPIDashboard({
                   value={newStaffMetricName}
                   onChange={e => setNewStaffMetricName(e.target.value)}
                   placeholder="Ví dụ: Hoàn thành bộ dưỡng kiểm khung xe Roma-X..."
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold text-base sm:text-sm"
                 />
               </div>
 
@@ -5759,7 +6352,7 @@ export default function KPIDashboard({
                   type="text"
                   value={newStaffMetricBmRef}
                   onChange={e => setNewStaffMetricBmRef(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-base sm:text-sm"
                 />
               </div>
 
@@ -5772,7 +6365,7 @@ export default function KPIDashboard({
                     max={50}
                     value={newStaffMetricWeight}
                     onChange={e => setNewStaffMetricWeight(Number(e.target.value))}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono font-bold"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono font-bold text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -5783,7 +6376,7 @@ export default function KPIDashboard({
                     max={100}
                     value={newStaffMetricScorePct}
                     onChange={e => setNewStaffMetricScorePct(Number(e.target.value))}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono font-bold"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono font-bold text-base sm:text-sm"
                   />
                 </div>
               </div>
@@ -5795,7 +6388,7 @@ export default function KPIDashboard({
                     type="text"
                     value={newStaffMetricTarget}
                     onChange={e => setNewStaffMetricTarget(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono font-bold"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono font-bold text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -5804,28 +6397,28 @@ export default function KPIDashboard({
                     type="text"
                     value={newStaffMetricActual}
                     onChange={e => setNewStaffMetricActual(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono font-bold"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono font-bold text-base sm:text-sm"
                   />
                 </div>
               </div>
+            </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
-                <button
-                  type="button"
-                  onClick={() => setShowAddStaffMetricModal(false)}
-                  className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold cursor-pointer"
-                >
-                  Lưu chỉ tiêu
-                </button>
-              </div>
-            </form>
-          </div>
+            <div className="shrink-0 flex justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 bg-white">
+              <button
+                type="button"
+                onClick={() => setShowAddStaffMetricModal(false)}
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+              >
+                Hủy
+              </button>
+              <button
+                type="submit"
+                className="min-h-[44px] sm:min-h-0 px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer"
+              >
+                Lưu chỉ tiêu
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>
