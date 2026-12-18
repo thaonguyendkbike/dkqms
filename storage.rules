@@ -1,33 +1,68 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+    function isVerifiedSignedIn() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
+    }
+
+    function userEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function isAdmin() {
+      return isVerifiedSignedIn() && userEmail() == 'thaonguyendkbike@gmail.com';
+    }
+
+    // Lưu ý: Firebase Storage Rules chỉ hỗ trợ firestore.get() trên database (default),
+    // trong khi DK QMS dùng named database. Do đó khóa quyền ghi theo domain @dkbike.vn
+    // và danh sách email nhân sự QLCL đã xác thực để chặn hoàn toàn tài khoản Gmail bên ngoài.
+    function isDkbikeStaff() {
+      return isVerifiedSignedIn() && (
+        userEmail().matches('^[^@]+@dkbike\\.vn$') ||
+        userEmail() in [
+          'thaonguyendkbike@gmail.com',
+          'khacvietls@gmail.com',
+          'hoangphan250991@gmail.com',
+          'doananhhung.22031981@gmail.com',
+          'lanhxuanhai1990@gmail.com',
+          'diemnguyenls@gmail.com',
+          'ngutrenbanphim@gmail.com',
+          'dkbike.mkt@gmail.com',
+          'hieno0o92@gmail.com',
+          'tranquangls1308@gmail.com'
+        ]
+      );
+    }
+
+    function isValidImageUpload() {
+      return request.resource != null
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
     match /dk_bom_images/{allPaths=**} {
-      // Giữ quyền đọc ảnh cho đường dẫn /lk không cần đăng nhập Google
-      allow read: if true;
-      // Chỉ tài khoản đã đăng nhập mới được ghi/xóa; giới hạn ảnh < 2MB
-      allow write: if request.auth != null
-                   && request.auth.token.email != null
-                   && (
-                     request.resource == null ||
-                     (
-                       request.resource.size < 2 * 1024 * 1024 &&
-                       request.resource.contentType.matches('image/.*')
-                     )
-                   );
+      // Giữ quyền xem trực tiếp ảnh cho /lk, chặn liệt kê thư mục (list) và chặn ghi đè (update)
+      allow get: if true;
+      allow list: if false;
+      allow create: if isDkbikeStaff() && isValidImageUpload();
+      allow update: if false;
+      allow delete: if isDkbikeStaff();
     }
 
     match /dk_qms_images/{allPaths=**} {
-      // Ảnh nghiệp vụ QMS (CAPA, ECO, Phản ánh KH, IQC/PQC/OQC, Thiết bị...) chất lượng cao chuẩn /lk
-      allow read: if true;
-      allow write: if request.auth != null
-                   && request.auth.token.email != null
-                   && (
-                     request.resource == null ||
-                     (
-                       request.resource.size < 2 * 1024 * 1024 &&
-                       request.resource.contentType.matches('image/.*')
-                     )
-                   );
+      // Link getDownloadURL có token vẫn hiển thị bình thường trên web/in ấn; chặn list, chặn ghi đè, chỉ Admin được xóa
+      allow get: if isVerifiedSignedIn();
+      allow list: if false;
+      allow create: if isDkbikeStaff() && isValidImageUpload();
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Mặc định từ chối mọi đường dẫn khác
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }

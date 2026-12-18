@@ -22,6 +22,109 @@ async function startServer() {
   // Middleware to parse incoming JSON bodies
   app.use(express.json({ limit: "50mb" }));
 
+  // Bảo vệ API: chỉ chấp nhận Origin tin cậy (DKBike / localhost) và chặn truy cập từ xa không có Bearer token
+  const isTrustedOrigin = (origin?: string): boolean => {
+    if (!origin) return true;
+    try {
+      const u = new URL(origin);
+      const host = u.hostname.toLowerCase();
+      return (
+        host === "localhost" ||
+        host === "127.0.0.1" ||
+        host === "dkqms.cloud" ||
+        host === "www.dkqms.cloud" ||
+        host.endsWith(".web.app") ||
+        host.endsWith(".firebaseapp.com")
+      );
+    } catch {
+      return false;
+    }
+  };
+
+  const isLoopbackRequest = (req: express.Request): boolean => {
+    const ip = String(req.socket?.remoteAddress || req.ip || "").trim();
+    return ip === "127.0.0.1" || ip === "::1" || ip === "::ffff:127.0.0.1";
+  };
+
+  let firebaseApiKeyCache: string | null = null;
+  const getFirebaseWebApiKey = (): string => {
+    if (firebaseApiKeyCache !== null) return firebaseApiKeyCache;
+    try {
+      const cfgPath = path.resolve(process.cwd(), "firebase-applet-config.json");
+      if (fs.existsSync(cfgPath)) {
+        const parsed = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+        firebaseApiKeyCache = String(parsed?.apiKey || "");
+        return firebaseApiKeyCache;
+      }
+    } catch {
+      // Ignore config parse failure
+    }
+    firebaseApiKeyCache = "";
+    return "";
+  };
+
+  const verifyFirebaseIdToken = async (idToken: string): Promise<boolean> => {
+    const apiKey = getFirebaseWebApiKey();
+    if (!apiKey || !idToken) return false;
+    try {
+      const resp = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken })
+        }
+      );
+      if (!resp.ok) return false;
+      const data: any = await resp.json();
+      const user = Array.isArray(data?.users) ? data.users[0] : null;
+      return Boolean(user && user.email && user.emailVerified);
+    } catch {
+      return false;
+    }
+  };
+
+  const geminiRateBuckets = new Map<string, { count: number; resetAt: number }>();
+  const requireTrustedApiCaller: express.RequestHandler = async (req, res, next) => {
+    if (req.method === "OPTIONS" || req.path === "/health") {
+      return next();
+    }
+
+    const origin = typeof req.headers.origin === "string" ? req.headers.origin : undefined;
+    if (origin && !isTrustedOrigin(origin)) {
+      return res.status(403).json({ error: "Origin không được phép truy cập API DK QMS." });
+    }
+
+    // Chống spam quota Gemini (tối đa 30 lượt/phút/IP)
+    if (req.path === "/gemini") {
+      const ipKey = String(req.socket?.remoteAddress || req.ip || "unknown");
+      const now = Date.now();
+      const bucket = geminiRateBuckets.get(ipKey);
+      if (!bucket || now > bucket.resetAt) {
+        geminiRateBuckets.set(ipKey, { count: 1, resetAt: now + 60_000 });
+      } else if (bucket.count >= 30) {
+        return res.status(429).json({ error: "Quá giới hạn tần suất gọi AI (30 lượt/phút). Vui lòng thử lại sau." });
+      } else {
+        bucket.count += 1;
+      }
+    }
+
+    // Cho phép chạy cục bộ (localhost) phục vụ dev/sync máy tính cá nhân của anh Thao
+    if (isLoopbackRequest(req)) {
+      return next();
+    }
+
+    // Truy cập từ xa bắt buộc có Firebase ID Token hợp lệ
+    const authHeader = String(req.headers.authorization || "");
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    if (!token || !(await verifyFirebaseIdToken(token))) {
+      return res.status(401).json({ error: "Yêu cầu xác thực tài khoản DK QMS hợp lệ để gọi API này." });
+    }
+    return next();
+  };
+
+  app.use("/api", requireTrustedApiCaller);
+
   // HTTP Request Diagnostic Logging
   app.use((req, res, next) => {
     // Only log page hits, API calls, and non-asset requests to avoid console noise
@@ -421,9 +524,13 @@ Kính đề xuất anh Thao chỉ đạo tổ chức triển khai khẩn cấp c
   const larkTokenCache = new Map<string, { token: string; expiresAt: number }>();
 
   app.use("/api/lark", (req, res, next) => {
-    res.setHeader("Access-Control-Allow-Origin", "*");
+    const origin = typeof req.headers.origin === "string" ? req.headers.origin : "";
+    if (origin && isTrustedOrigin(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
+    }
     res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
     res.setHeader("Access-Control-Allow-Private-Network", "true");
     if (req.method === "OPTIONS") {
       return res.status(204).end();
