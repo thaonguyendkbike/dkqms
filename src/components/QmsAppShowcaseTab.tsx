@@ -1,3 +1,4 @@
+import { showQmsToast } from '../utils/qmsToast';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Camera,
@@ -283,7 +284,7 @@ export default function QmsAppShowcaseTab({ readOnly = false }: { readOnly?: boo
       }
       setEditingItem({ ...editingItem, images: nextImages });
     } catch {
-      alert('Không thể xử lý ảnh. Vui lòng chọn ảnh khác.');
+      showQmsToast('Không thể xử lý ảnh. Vui lòng chọn ảnh khác.');
     } finally {
       setCompressing(false);
       e.target.value = '';

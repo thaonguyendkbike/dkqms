@@ -1,3 +1,4 @@
+import { showQmsToast } from '../utils/qmsToast';
 import React, { useState, useMemo, useEffect } from 'react';
 import XLSXStyle from 'xlsx-js-style';
 import {
@@ -471,19 +472,19 @@ export default function PqcProcessLogPanel({
   const handleSaveForm = (e: React.FormEvent) => {
     e.preventDefault();
     if (!fLsx.trim() || !fModel.trim()) {
-      alert('Vui lòng nhập Mã LSX và Dòng xe (Model)!');
+      showQmsToast('Vui lòng nhập Mã LSX và Dòng xe (Model)!');
       return;
     }
     if (!resolvedStageText) {
-      alert('Vui lòng chọn Trạm công đoạn hoặc nhập tên công đoạn ngoài lưu đồ!');
+      showQmsToast('Vui lòng chọn Trạm công đoạn hoặc nhập tên công đoạn ngoài lưu đồ!');
       return;
     }
     if (fResult === 'Không đạt' && !fFindings.trim()) {
-      alert('Vui lòng mô tả ngắn gọn lỗi phát hiện!');
+      showQmsToast('Vui lòng mô tả ngắn gọn lỗi phát hiện!');
       return;
     }
     if (fResult === 'Không đạt' && !fRootCause.trim()) {
-      alert('Vui lòng điền Nguyên nhân gốc (theo chuẩn QA03)!');
+      showQmsToast('Vui lòng điền Nguyên nhân gốc (theo chuẩn QA03)!');
       return;
     }
 
@@ -580,7 +581,7 @@ export default function PqcProcessLogPanel({
     safeStorage.setItem('dk_capas', JSON.stringify(updated));
     safeStorage.setItem('dk_capas_is_dirty', 'true');
     (window as any).syncToServer?.('dk_capas', updated);
-    alert(`Đã tạo hồ sơ ${nextId} từ PQC ${r.id}!`);
+    showQmsToast(`Đã tạo hồ sơ ${nextId} từ PQC ${r.id}!`);
   };
 
   // Export Excel (.xlsx 2 sheets)

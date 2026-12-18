@@ -1,3 +1,4 @@
+import { showQmsToast } from '../utils/qmsToast';
 import React, { useState, useEffect, FormEvent, useMemo, useCallback, useRef } from 'react';
 import {
   getLocalYmd,
@@ -2573,7 +2574,7 @@ export default function QualityInspectionRecords({
       (window as any).syncToServer('dk_capas', updatedCapas);
     }
 
-    alert(`Đã lưu Đánh giá và Ban hành Thành công Hồ sơ CAPA ${nextCapaId}!\n- Sai lỗi: ${selectedDashboardDefect.name}\n- Dòng xe: ${selectedDashboardDefect.modelName}\n- Phụ trách xử lý: "${draftOwner}"\n- Dữ liệu đã được ghi thêm vào phân hệ Quản lý CAPA và đồng bộ lên CSDL.`);
+    showQmsToast(`Đã lưu Đánh giá và Ban hành Thành công Hồ sơ CAPA ${nextCapaId}!\n- Sai lỗi: ${selectedDashboardDefect.name}\n- Dòng xe: ${selectedDashboardDefect.modelName}\n- Phụ trách xử lý: "${draftOwner}"\n- Dữ liệu đã được ghi thêm vào phân hệ Quản lý CAPA và đồng bộ lên CSDL.`);
     setSelectedDashboardDefect(null);
   };
   const [iqcSearch, setIqcSearch] = useState('');
@@ -2778,7 +2779,7 @@ export default function QualityInspectionRecords({
 
     persistSupplierAudits(updated);
     setEditingSupplierAudit(null);
-    alert('Đã cập nhật chỉ thị giám sát thành công!');
+    showQmsToast('Đã cập nhật chỉ thị giám sát thành công!');
 
     const found = updated.find(a => a.id === editingSupplierAudit.id);
     if (found && selectedSupplierAuditForDetail?.id === editingSupplierAudit.id) {
@@ -3490,14 +3491,14 @@ export default function QualityInspectionRecords({
       return { ...rec, date: fix.dateDmy };
     });
     saveIqcRecords(updated);
-    alert(`Đã tự động khôi phục ngày chuẩn DD/MM/YYYY cho ${count} phiếu IQC và đồng bộ lên Cloud!`);
+    showQmsToast(`Đã tự động khôi phục ngày chuẩn DD/MM/YYYY cho ${count} phiếu IQC và đồng bộ lên Cloud!`);
   };
 
   const handleBulkAssignIqcDate = () => {
     if (selectedIqcIds.length === 0) return;
     const parsed = parseFlexibleDate(iqcBulkDateInput);
     if (!parsed) {
-      alert('Vui lòng chọn ngày hợp lệ trước khi bấm Gán ngày hàng loạt!');
+      showQmsToast('Vui lòng chọn ngày hợp lệ trước khi bấm Gán ngày hàng loạt!');
       return;
     }
     const targetDmy = getLocalDmy(parsed);
@@ -3508,7 +3509,7 @@ export default function QualityInspectionRecords({
     const updated = iqcRecords.map((rec) => (selectedSet.has(rec.id) ? { ...rec, date: targetDmy } : rec));
     saveIqcRecords(updated);
     setSelectedIqcIds([]);
-    alert(`Đã cập nhật ngày ${targetDmy} cho ${selectedSet.size} phiếu IQC!`);
+    showQmsToast(`Đã cập nhật ngày ${targetDmy} cho ${selectedSet.size} phiếu IQC!`);
   };
 
   const iqcDuplicateMissingPnkEntries = useMemo(
@@ -5165,11 +5166,11 @@ export default function QualityInspectionRecords({
           if (uploadedUrl) {
             setImageUrl(uploadedUrl);
           } else {
-            alert('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
+            showQmsToast('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
           }
         } catch (err) {
           console.error("[QC Image Upload Error]:", err);
-          alert('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
+          showQmsToast('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
         }
       }
     };
@@ -5218,11 +5219,11 @@ export default function QualityInspectionRecords({
   const handleCreateSupplierAuditRequest = (e: FormEvent) => {
     e.preventDefault();
     if (!newAuditComponentName.trim()) {
-      alert('Vui lòng nhập tên linh kiện cần giám sát!');
+      showQmsToast('Vui lòng nhập tên linh kiện cần giám sát!');
       return;
     }
     if (!newAuditSpec.trim()) {
-      alert('Vui lòng nhập chỉ tiêu / thông số kỹ thuật yêu cầu!');
+      showQmsToast('Vui lòng nhập chỉ tiêu / thông số kỹ thuật yêu cầu!');
       return;
     }
     const today = getLocalYmd();
@@ -5302,7 +5303,7 @@ export default function QualityInspectionRecords({
   const handleAddIqcRecord = (e: FormEvent) => {
     e.preventDefault();
     if (!newIqcContent.trim()) {
-      alert('Vui lòng nhập nội dung phiếu nhập kiểm!');
+      showQmsToast('Vui lòng nhập nội dung phiếu nhập kiểm!');
       return;
     }
     const targetId = newIqcSupplierId || '';
@@ -5344,7 +5345,7 @@ export default function QualityInspectionRecords({
     setNewIqcDefectDetail('');
     setNewIqcImageUrl('');
     setNewIqcImageUrls([]);
-    alert('Thêm bản ghi kiểm nhập IQC thành công!');
+    showQmsToast('Thêm bản ghi kiểm nhập IQC thành công!');
   };
 
   const parsePastedEcountText = (text: string): EcountRow[] => {
@@ -5458,7 +5459,7 @@ export default function QualityInspectionRecords({
   const handleSyncEcountToIqc = (targetRows: EcountRow[]) => {
     const selected = targetRows.filter(r => r.checked);
     if (selected.length === 0) {
-      alert("Vui lòng chọn ít nhất một lô hàng (đánh dấu tích chọn bên trái) để đồng bộ!");
+      showQmsToast("Vui lòng chọn ít nhất một lô hàng (đánh dấu tích chọn bên trái) để đồng bộ!");
       return;
     }
 
@@ -5503,7 +5504,7 @@ export default function QualityInspectionRecords({
     setEcountPasteText('');
     setEcountPasteRows([]);
 
-    alert(`🎉 Đã đồng bộ thành công ${newRecords.length} phiếu kiểm nhập IQC từ Ecount.com vào kho dữ liệu quy trình!`);
+    showQmsToast(`🎉 Đã đồng bộ thành công ${newRecords.length} phiếu kiểm nhập IQC từ Ecount.com vào kho dữ liệu quy trình!`);
   };
 
   const handleImportIqcSubmit = (e: FormEvent) => {
@@ -5593,7 +5594,7 @@ export default function QualityInspectionRecords({
       saveIqcRecords([...parsedRecords, ...iqcRecords]);
       setIqcImportText('');
       setShowImportIqcModal(false);
-      alert(`Nhập thành công ${parsedRecords.length} phiếu IQC nhập kiểm đầu vào! (Bỏ qua: ${skippedCount} dòng)`);
+      showQmsToast(`Nhập thành công ${parsedRecords.length} phiếu IQC nhập kiểm đầu vào! (Bỏ qua: ${skippedCount} dòng)`);
     } catch (err: any) {
       setIqcImportError(`Lỗi phân rã dữ liệu: ${err.message || err}`);
     }
@@ -5649,7 +5650,7 @@ export default function QualityInspectionRecords({
   saveIqcRecords(iqcRecords.map(r => r.id === updated.id ? updated : r));
   setShowEditIqcModal(false);
   setEditingIqcRecord(null);
-  alert('Cập nhật phiếu nhập kiểm IQC thành công!');
+  showQmsToast('Cập nhật phiếu nhập kiểm IQC thành công!');
 };
 
 const handleDeleteIqcClick = (id: string) => {
@@ -5657,7 +5658,7 @@ const handleDeleteIqcClick = (id: string) => {
     trackDeletedId('dk_iqc_records', id);
     const updated = iqcRecords.filter(r => r.id !== id);
     saveIqcRecords(updated);
-    alert('Đã xóa phiếu kiểm nhập IQC thành công! Hệ thống đang đồng bộ tự động lên Cloud...');
+    showQmsToast('Đã xóa phiếu kiểm nhập IQC thành công! Hệ thống đang đồng bộ tự động lên Cloud...');
   }
 };
 
@@ -5670,7 +5671,7 @@ const handleSaveEditPqc = (e: FormEvent) => {
   e.preventDefault();
   if (!editingPqcRecord) return;
   if (!editingPqcRecord.findings.trim()) {
-    alert('Vui lòng nhập nội dung đánh giá vấn đề công đoạn!');
+    showQmsToast('Vui lòng nhập nội dung đánh giá vấn đề công đoạn!');
     return;
   }
 
@@ -5682,7 +5683,7 @@ const handleSaveEditPqc = (e: FormEvent) => {
   savePqcRecords(pqcRecords.map(r => r.id === editingPqcRecord.id ? updated : r));
   setShowEditPqcModal(false);
   setEditingPqcRecord(null);
-  alert('Cập nhật bản ghi kiểm soát công đoạn PQC thành công!');
+  showQmsToast('Cập nhật bản ghi kiểm soát công đoạn PQC thành công!');
 };
 
 const handleDeletePqcClick = (id: string) => {
@@ -5690,7 +5691,7 @@ const handleDeletePqcClick = (id: string) => {
     trackDeletedId('dk_pqc_records', id);
     const updated = pqcRecords.filter(r => r.id !== id);
     savePqcRecords(updated);
-    alert('Đã xóa bản ghi PQC thành công! Hệ thống đang đồng bộ tự động lên Cloud...');
+    showQmsToast('Đã xóa bản ghi PQC thành công! Hệ thống đang đồng bộ tự động lên Cloud...');
   }
 };
 
@@ -5718,13 +5719,13 @@ const handleDeleteOqcClick = (id: string) => {
     }
     trackDeletedIdsBatch('dk_oqc_records', collectOqcDeleteIds(removed, [id]));
     saveOqcRecordsOptimized(updated, true);
-    alert('Đã xóa bản ghi OQC thành công! Hệ thống đang đồng bộ tự động lên Cloud...');
+    showQmsToast('Đã xóa bản ghi OQC thành công! Hệ thống đang đồng bộ tự động lên Cloud...');
   }
 };
 
 const handleBulkDeleteIqc = () => {
   if (selectedIqcIds.length === 0) {
-    alert('Vui lòng chọn ít nhất một phiếu IQC để xóa!');
+    showQmsToast('Vui lòng chọn ít nhất một phiếu IQC để xóa!');
     return;
   }
   if (window.confirm(`Bạn có chắc chắn muốn xóa hàng loạt ${selectedIqcIds.length} phiếu IQC đã chọn không?`)) {
@@ -5732,13 +5733,13 @@ const handleBulkDeleteIqc = () => {
     const updated = iqcRecords.filter(r => !selectedIqcIds.includes(r.id));
     saveIqcRecords(updated);
     setSelectedIqcIds([]);
-    alert(`Đã xóa thành công ${selectedIqcIds.length} phiếu IQC! Hệ thống đang đồng bộ tự động lên Cloud...`);
+    showQmsToast(`Đã xóa thành công ${selectedIqcIds.length} phiếu IQC! Hệ thống đang đồng bộ tự động lên Cloud...`);
   }
 };
 
 const handleBulkDeleteOqc = () => {
   if (selectedOqcIds.length === 0) {
-    alert('Vui lòng chọn ít nhất một bản ghi OQC để xóa!');
+    showQmsToast('Vui lòng chọn ít nhất một bản ghi OQC để xóa!');
     return;
   }
   if (window.confirm(`Bạn có chắc chắn muốn xóa hàng loạt ${selectedOqcIds.length} bản ghi OQC đã chọn không?`)) {
@@ -5755,7 +5756,7 @@ const handleBulkDeleteOqc = () => {
     trackDeletedIdsBatch('dk_oqc_records', collectOqcDeleteIds(removed, selectedOqcIds));
     saveOqcRecordsOptimized(updated, true);
     setSelectedOqcIds([]);
-    alert(`Đã xóa thành công ${selectedOqcIds.length} bản ghi OQC! Hệ thống đang đồng bộ tự động lên Cloud...`);
+    showQmsToast(`Đã xóa thành công ${selectedOqcIds.length} bản ghi OQC! Hệ thống đang đồng bộ tự động lên Cloud...`);
   }
 };
 
@@ -5806,7 +5807,7 @@ const handleExportIqcCSV = () => {
 const handleAddPqcRecord = (e: FormEvent) => {
   e.preventDefault();
   if (!newPqcFindings.trim()) {
-    alert('Vui lòng nhập nội dung đánh giá vấn đề công đoạn!');
+    showQmsToast('Vui lòng nhập nội dung đánh giá vấn đề công đoạn!');
     return;
   }
   const newRecord: PQCRecord = {
@@ -5827,7 +5828,7 @@ const handleAddPqcRecord = (e: FormEvent) => {
   setNewPqcQty(100);
   setNewPqcImageUrl('');
   setNewPqcImageUrls([]);
-  alert('Thêm bản ghi kiểm soát công đoạn PQC thành công!');
+  showQmsToast('Thêm bản ghi kiểm soát công đoạn PQC thành công!');
 };
 
 const handleExportPqcCSV = () => {
@@ -5856,7 +5857,7 @@ const handleExportPqcCSV = () => {
 const handleAddOqcRecord = (e: FormEvent) => {
   e.preventDefault();
   if (!newOqcSerialNo.trim()) {
-    alert('Vui lòng nhập số Sêri!');
+    showQmsToast('Vui lòng nhập số Sêri!');
     return;
   }
 
@@ -5946,7 +5947,7 @@ const handleAddOqcRecord = (e: FormEvent) => {
   setNewOqcImageUrl('');
   setNewOqcEvaluation('');
   setNewOqcTreatment('');
-  alert('Thêm bản ghi kiểm định KCS thành phẩm OQC thành công!');
+  showQmsToast('Thêm bản ghi kiểm định KCS thành phẩm OQC thành công!');
 };
 
 const handleStartEditOqc = (record: OQCRecord, groupIds: string[]) => {
@@ -5998,14 +5999,14 @@ const handleStartEditOqc = (record: OQCRecord, groupIds: string[]) => {
     setShowEditOqcModal(false);
     setEditingOqcRecord(null);
     setEditingOqcGroupIds([]);
-    alert('Cập nhật thông tin KCS thành công (đã giữ nguyên ngày kiểm tra gốc)!');
+    showQmsToast('Cập nhật thông tin KCS thành công (đã giữ nguyên ngày kiểm tra gốc)!');
   };
 
   const handleClearAllOqcData = () => {
     commitPendingOqcOverrides(false);
     const totalCount = latestOqcRecordsRef.current.length;
     if (totalCount === 0) {
-      alert('ℹ️ Cơ sở dữ liệu KCS hiện đang trống, không có bản ghi nào để xóa.');
+      showQmsToast('ℹ️ Cơ sở dữ liệu KCS hiện đang trống, không có bản ghi nào để xóa.');
       setShowImportOqcModal(true);
       return;
     }
@@ -6026,7 +6027,7 @@ const handleStartEditOqc = (record: OQCRecord, groupIds: string[]) => {
     );
     saveOqcRecordsOptimized([], true);
 
-    alert(`✓ Đã xóa sạch toàn bộ ${totalCount.toLocaleString('vi-VN')} xe KCS cũ thành công!\n\nHệ thống sẽ tự động mở cửa sổ 'Dán Excel KCS' để anh Thao nạp bộ dữ liệu mới.`);
+    showQmsToast(`✓ Đã xóa sạch toàn bộ ${totalCount.toLocaleString('vi-VN')} xe KCS cũ thành công!\n\nHệ thống sẽ tự động mở cửa sổ 'Dán Excel KCS' để anh Thao nạp bộ dữ liệu mới.`);
     setOqcImportReplaceAll(false);
     setShowImportOqcModal(true);
   };
@@ -6365,16 +6366,16 @@ const handleStartEditOqc = (record: OQCRecord, groupIds: string[]) => {
   setMissingLsxList([]);
 
   if (isReplaceAll) {
-    alert(`🎉 NẠP MỚI TOÀN BỘ KCS THÀNH CÔNG!\n\nĐã thay thế toàn bộ CSDL bằng ${finalParsed.length} xe vừa nạp:\n• Số xe ĐẠT: ${finalPassedCount} xe\n• Số xe LỖI: ${finalFailedCount} xe\n\n(Dữ liệu đã tự động lưu an toàn và đồng bộ lên Cloud Firebase)`);
+    showQmsToast(`🎉 NẠP MỚI TOÀN BỘ KCS THÀNH CÔNG!\n\nĐã thay thế toàn bộ CSDL bằng ${finalParsed.length} xe vừa nạp:\n• Số xe ĐẠT: ${finalPassedCount} xe\n• Số xe LỖI: ${finalFailedCount} xe\n\n(Dữ liệu đã tự động lưu an toàn và đồng bộ lên Cloud Firebase)`);
   } else {
-    alert(`🎉 Nhập KCS & Ghi đè thành công!\n\nChi tiết file Excel vừa nạp (${finalParsed.length} xe):\n• Số xe ĐẠT: ${finalPassedCount} xe\n• Số xe LỖI: ${finalFailedCount} xe\n\nĐối chiếu theo Số Sêri:\n• Đã ghi đè cập nhật: ${updatedCount} xe\n• Thêm mới: ${addedCount} xe\n\n(Dữ liệu đã tự động lưu an toàn và đồng bộ lên Cloud Firebase)`);
+    showQmsToast(`🎉 Nhập KCS & Ghi đè thành công!\n\nChi tiết file Excel vừa nạp (${finalParsed.length} xe):\n• Số xe ĐẠT: ${finalPassedCount} xe\n• Số xe LỖI: ${finalFailedCount} xe\n\nĐối chiếu theo Số Sêri:\n• Đã ghi đè cập nhật: ${updatedCount} xe\n• Thêm mới: ${addedCount} xe\n\n(Dữ liệu đã tự động lưu an toàn và đồng bộ lên Cloud Firebase)`);
   }
 };
 
 const handleApplyBatchLsx = () => {
   const trimmed = quickLsxBatchInput.trim();
   if (!trimmed) {
-    alert('⚠️ Vui lòng nhập mã LSX (ví dụ: 26-178) để áp dụng cho tất cả các xe đang thiếu!');
+    showQmsToast('⚠️ Vui lòng nhập mã LSX (ví dụ: 26-178) để áp dụng cho tất cả các xe đang thiếu!');
     return;
   }
   setMissingLsxList(prev => prev.map(item => ({ ...item, lsx: trimmed })));
@@ -6901,7 +6902,7 @@ const handleExportOqcCSV = () => {
     }
 
     if (!targetRecords || targetRecords.length === 0) {
-      alert("Không có bản ghi OQC nào để xuất dữ liệu!");
+      showQmsToast("Không có bản ghi OQC nào để xuất dữ liệu!");
       return;
     }
 
@@ -7205,7 +7206,7 @@ const handleExportOqcCSV = () => {
 const handleCaptureOqcDashboard = async () => {
   const el = document.getElementById('oqc-dashboard-capture-area');
   if (!el) {
-    alert('Không tìm thấy vùng báo cáo để chụp hình!');
+    showQmsToast('Không tìm thấy vùng báo cáo để chụp hình!');
     return;
   }
 
@@ -7230,7 +7231,7 @@ const handleCaptureOqcDashboard = async () => {
 
     if (!blob) {
       setIsCapturingOqc(false);
-      alert('Không thể tạo file ảnh từ báo cáo!');
+      showQmsToast('Không thể tạo file ảnh từ báo cáo!');
       return;
     }
 
@@ -7248,7 +7249,7 @@ const handleCaptureOqcDashboard = async () => {
     setIsCapturingOqc(false);
 
     if (copiedToClipboard) {
-      alert('📸 ĐÃ CHỤP TOÀN BỘ BÁO CÁO & SAO CHÉP VÀO CLIPBOARD!\n\nAnh Thao chỉ cần nhấn phím Ctrl + V (hoặc Dán) trực tiếp vào Zalo, Chat, Word, hoặc Slide báo cáo.');
+      showQmsToast('📸 ĐÃ CHỤP TOÀN BỘ BÁO CÁO & SAO CHÉP VÀO CLIPBOARD!\n\nAnh Thao chỉ cần nhấn phím Ctrl + V (hoặc Dán) trực tiếp vào Zalo, Chat, Word, hoặc Slide báo cáo.');
     } else {
       // Tự động tải ảnh PNG về máy nếu trình duyệt giới hạn quyền ghi Clipboard
       const link = document.createElement('a');
@@ -7258,12 +7259,12 @@ const handleCaptureOqcDashboard = async () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      alert('📸 ĐÃ CHỤP ẢNH TOÀN BỘ BÁO CÁO THÀNH CÔNG!\n\nẢnh đã được tải về máy của anh Thao (do trình duyệt đang hạn chế tự động dán ảnh vào Clipboard).');
+      showQmsToast('📸 ĐÃ CHỤP ẢNH TOÀN BỘ BÁO CÁO THÀNH CÔNG!\n\nẢnh đã được tải về máy của anh Thao (do trình duyệt đang hạn chế tự động dán ảnh vào Clipboard).');
     }
   } catch (err: any) {
     setIsCapturingOqc(false);
     console.error('Lỗi khi chụp ảnh báo cáo:', err);
-    alert('Có lỗi xảy ra khi chụp ảnh báo cáo: ' + (err?.message || err));
+    showQmsToast('Có lỗi xảy ra khi chụp ảnh báo cáo: ' + (err?.message || err));
   }
 };
 
@@ -7484,7 +7485,7 @@ const handleExportOqcDashboardExcel = () => {
     XLSXStyle.writeFile(wb, filename);
   } catch (err: any) {
     console.error("Lỗi xuất Excel Báo Cáo Dashboard OQC:", err);
-    alert("Đã xảy ra lỗi khi tạo file Excel Báo Cáo Dashboard. Vui lòng thử lại!");
+    showQmsToast("Đã xảy ra lỗi khi tạo file Excel Báo Cáo Dashboard. Vui lòng thử lại!");
   }
 };
 
@@ -7885,7 +7886,7 @@ const handleSaveStagedScans = () => {
     const count = stagedScans.length;
     setStagedScans([]);
     setShowScanColorChangeModal(false);
-    alert(`🎉 Đã quét & lưu thành công ${count} xe chuyển đổi vào hệ thống KCS!\n\n(Dữ liệu đã tự động cập nhật vào OQC và đẩy lên Cloud an toàn)`);
+    showQmsToast(`🎉 Đã quét & lưu thành công ${count} xe chuyển đổi vào hệ thống KCS!\n\n(Dữ liệu đã tự động cập nhật vào OQC và đẩy lên Cloud an toàn)`);
   } catch (err: any) {
     setScanError(`Lỗi khi lưu dữ liệu: ${err.message || err}`);
   }
@@ -8001,7 +8002,7 @@ const handleSaveEditColorChange = (e: FormEvent) => {
 
   setShowEditColorChangeModal(false);
   setEditingColorChangeRecord(null);
-  alert(`✓ Đã cập nhật thành công thông tin chuyển đổi cho xe [${cleanSerial}]!`);
+  showQmsToast(`✓ Đã cập nhật thành công thông tin chuyển đổi cho xe [${cleanSerial}]!`);
 };
 
 // Revert & Delete a single color change record
@@ -8160,7 +8161,7 @@ const handleImportColorChangeSubmit = (e: FormEvent) => {
 
     setShowColorChangeModal(false);
     setColorChangeText('');
-    alert(`✓ Đã nạp & lưu thành công ${validItems.length} xe chuyển đổi!\n\n• Đổi trạng thái / Model: ${statusChangesCount} xe\n• Đổi màu sơn: ${colorChangesCount} xe\n\n(Dữ liệu đã tự động cập nhật vào OQC và đẩy lên Cloud an toàn)`);
+    showQmsToast(`✓ Đã nạp & lưu thành công ${validItems.length} xe chuyển đổi!\n\n• Đổi trạng thái / Model: ${statusChangesCount} xe\n• Đổi màu sơn: ${colorChangesCount} xe\n\n(Dữ liệu đã tự động cập nhật vào OQC và đẩy lên Cloud an toàn)`);
   } catch (err: any) {
     setColorChangeError(`Lỗi khi lưu dữ liệu: ${err.message || err}`);
   }
@@ -9116,7 +9117,7 @@ return (
                               exportIqcRecordToExcel(r);
                             } catch (err) {
                               console.error('Lỗi xuất Excel phiếu IQC:', err);
-                              alert('Không xuất được file Excel cho phiếu này.');
+                              showQmsToast('Không xuất được file Excel cho phiếu này.');
                             }
                           }}
                           className="min-h-[40px] px-2.5 py-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
@@ -9165,7 +9166,7 @@ return (
                               safeStorage.setItem('dk_capas', JSON.stringify(updated));
                               safeStorage.setItem('dk_capas_is_dirty', 'true');
                               (window as any).syncToServer?.('dk_capas', updated);
-                              alert(`Đã tạo nhanh hồ sơ ${nextId} từ phiếu IQC ${r.id} và đồng bộ lên Cloud!`);
+                              showQmsToast(`Đã tạo nhanh hồ sơ ${nextId} từ phiếu IQC ${r.id} và đồng bộ lên Cloud!`);
                             }}
                             className="min-h-[40px] px-2.5 py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold cursor-pointer"
                           >
@@ -9379,7 +9380,7 @@ return (
                                     safeStorage.setItem('dk_capas', JSON.stringify(updated));
                                     safeStorage.setItem('dk_capas_is_dirty', 'true');
                                     (window as any).syncToServer?.('dk_capas', updated);
-                                    alert(`Đã tạo nhanh hồ sơ ${nextId} từ phiếu IQC ${r.id} và đồng bộ lên Cloud!`);
+                                    showQmsToast(`Đã tạo nhanh hồ sơ ${nextId} từ phiếu IQC ${r.id} và đồng bộ lên Cloud!`);
                                   }}
                                   className="px-1 py-0.5 text-[9px] font-extrabold text-amber-800 bg-amber-50 hover:bg-amber-100 rounded border border-amber-200 cursor-pointer"
                                   title="Tạo nhanh hồ sơ CAPA / SCAR từ phiếu IQC lỗi này"
@@ -9394,7 +9395,7 @@ return (
                                     exportIqcRecordToExcel(r);
                                   } catch (err) {
                                     console.error('Lỗi xuất Excel phiếu IQC:', err);
-                                    alert('Không xuất được file Excel cho phiếu này.');
+                                    showQmsToast('Không xuất được file Excel cho phiếu này.');
                                   }
                                 }}
                                 className="text-sky-600 hover:text-sky-800 p-0.5 cursor-pointer"
@@ -9692,7 +9693,7 @@ return (
             // Bấm lại lần 2 khi xe đang ĐẠT -> trở về trạng thái Chưa kiểm tra
             if (currentStatus === 'Đạt') {
               if (isKcsDateTimeLocked(record)) {
-                alert('Xe này đã hoàn thành kiểm tra từ ngày trước và đã khóa, không thể hủy trạng thái!');
+                showQmsToast('Xe này đã hoàn thành kiểm tra từ ngày trước và đã khóa, không thể hủy trạng thái!');
                 return;
               }
               const override: Partial<OQCRecord> = {
@@ -9766,7 +9767,7 @@ return (
             // Bấm lại lần 2 khi xe đang LỖI -> trở về trạng thái Chưa kiểm tra
             if (currentStatus === 'Lỗi') {
               if (isKcsDateTimeLocked(record)) {
-                alert('Xe này đã hoàn thành kiểm tra từ ngày trước và đã khóa, không thể hủy trạng thái!');
+                showQmsToast('Xe này đã hoàn thành kiểm tra từ ngày trước và đã khóa, không thể hủy trạng thái!');
                 return;
               }
               const override: Partial<OQCRecord> = {
@@ -9864,7 +9865,7 @@ return (
 
           const handleBatchPassAllPending = () => {
             if (pendingLsxCars === 0) {
-              alert(isAllLsx ? 'Tất cả xe trong danh sách lọc đều đã được kiểm tra!' : `Tất cả xe trong LSX ${kcsSelectedLsx} đều đã được kiểm tra!`);
+              showQmsToast(isAllLsx ? 'Tất cả xe trong danh sách lọc đều đã được kiểm tra!' : `Tất cả xe trong LSX ${kcsSelectedLsx} đều đã được kiểm tra!`);
               return;
             }
             const confirmMsg = isAllLsx
@@ -10012,7 +10013,7 @@ return (
                     type="button"
                     onClick={() => {
                       flushOqcSaveToCloud();
-                      alert("✓ Đã kích hoạt đẩy toàn bộ dữ liệu KCS mới nhất lên Cloud Firestore thành công!");
+                      showQmsToast("✓ Đã kích hoạt đẩy toàn bộ dữ liệu KCS mới nhất lên Cloud Firestore thành công!");
                     }}
                     className={`min-h-[38px] sm:min-h-0 font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95 ${localStorage.getItem('dk_oqc_records_is_dirty') === 'true'
                         ? 'bg-amber-600 hover:bg-amber-500 text-white animate-pulse'
@@ -10205,7 +10206,7 @@ return (
                           trackDeletedIdsBatch('dk_oqc_records', idsToTrack);
                           saveOqcRecordsOptimized(updated, true);
                           setSelectedOqcIds([]);
-                          alert(`✓ Đã xóa thành công ${selectedOqcIds.length} xe KCS đã chọn!`);
+                          showQmsToast(`✓ Đã xóa thành công ${selectedOqcIds.length} xe KCS đã chọn!`);
                         }
                       }}
                       className="px-3.5 py-1.5 text-xs font-extrabold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition shadow-xs cursor-pointer flex items-center gap-1.5"
@@ -10773,7 +10774,7 @@ return (
 
           const handleExportHandoverExcelLocal = () => {
             if (filteredHandoverList.length === 0) {
-              alert('Không có bản ghi quét bàn giao nào khớp với bộ lọc để xuất Excel!');
+              showQmsToast('Không có bản ghi quét bàn giao nào khớp với bộ lọc để xuất Excel!');
               return;
             }
             const today = new Date().toLocaleDateString('vi-VN');
@@ -11088,7 +11089,7 @@ return (
             const rows = filteredHandoverList.map((item, i) => `${i + 1}\t${item.serialNo}\t${item.chassisNo || '--'}\t${item.engineNo || '--'}\t${(item.partCode && item.partCode !== 'TEM-GEN') ? item.partCode : '--'}\t${item.model}\t${getStandardColorWithPrefix(item.color, item.model, item.partCode, lookupPartCode)}\t${item.lsx}\t${item.date || ''}\t${item.scannedAt}`).join('\n');
             const text = `${headers}\n${rows}`;
             navigator.clipboard.writeText(text).then(() => {
-              alert(`Đã sao chép danh sách ${filteredHandoverList.length} xe bàn giao vào clipboard!`);
+              showQmsToast(`Đã sao chép danh sách ${filteredHandoverList.length} xe bàn giao vào clipboard!`);
             });
           };
 
@@ -11547,7 +11548,7 @@ return (
 
           const handleExportPartCodesExcel = () => {
             if (oqcPartCodes.length === 0) {
-              alert('Bảng mã quy cách hiện đang trống!');
+              showQmsToast('Bảng mã quy cách hiện đang trống!');
               return;
             }
             const today = new Date().toLocaleDateString('vi-VN');
@@ -11698,7 +11699,7 @@ return (
           const handleResetDefaultPartCodes = () => {
             if (!window.confirm(`Khôi phục lại toàn bộ ${INITIAL_OQC_PART_CODES.length} mã quy cách xe gốc từ nhà máy? Các thay đổi tùy biến trước đó sẽ được làm mới.`)) return;
             saveOqcPartCodes(INITIAL_OQC_PART_CODES);
-            alert(`Đã khôi phục thành công ${INITIAL_OQC_PART_CODES.length} mã quy cách gốc!`);
+            showQmsToast(`Đã khôi phục thành công ${INITIAL_OQC_PART_CODES.length} mã quy cách gốc!`);
           };
 
           return (
@@ -14464,11 +14465,11 @@ return (
                             if (uploadedUrl) {
                               setNewIqcImageUrls(prev => [...prev, uploadedUrl]);
                             } else {
-                              alert('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
+                              showQmsToast('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
                             }
                           } catch (err) {
                             console.error('[IQC Image Upload Error]:', err);
-                            alert('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
+                            showQmsToast('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
                           }
                         }
                         e.target.value = '';
@@ -14658,11 +14659,11 @@ return (
                             if (uploadedUrl) {
                               setNewPqcImageUrls(prev => [...prev, uploadedUrl]);
                             } else {
-                              alert('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
+                              showQmsToast('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
                             }
                           } catch (err) {
                             console.error('[PQC Image Upload Error]:', err);
-                            alert('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
+                            showQmsToast('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
                           }
                         }
                       }}
@@ -14856,11 +14857,11 @@ return (
                                 imageUrl: updatedUrls[0] || ''
                               });
                             } else {
-                              alert('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
+                              showQmsToast('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
                             }
                           } catch (err) {
                             console.error('[Edit PQC Image Upload Error]:', err);
-                            alert('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
+                            showQmsToast('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
                           }
                         }
                       }}
@@ -15379,7 +15380,7 @@ return (
                 if (!hasAnyChange) {
                   setLsxImportText('');
                   setShowImportLsxModal(false);
-                  alert(`ℹ️ Đối chiếu LSX hoàn tất:\n\n• Toàn bộ ${newRecords.length} xe dán lên đều đã có trong hệ thống và trùng khớp dữ liệu 100%.\n• Không phát sinh thay đổi nên hệ thống giữ nguyên và KHÔNG cần đẩy lên Cloud Firebase.`);
+                  showQmsToast(`ℹ️ Đối chiếu LSX hoàn tất:\n\n• Toàn bộ ${newRecords.length} xe dán lên đều đã có trong hệ thống và trùng khớp dữ liệu 100%.\n• Không phát sinh thay đổi nên hệ thống giữ nguyên và KHÔNG cần đẩy lên Cloud Firebase.`);
                   return;
                 }
 
@@ -15400,7 +15401,7 @@ return (
                 setKcsSearch('');
                 setLsxImportText('');
                 setShowImportLsxModal(false);
-                alert(`🎉 Đối chiếu & Nạp LSX ${defaultLsx} thành công!\n\nChi tiết đối chiếu:\n• Thêm mới: ${addedCount} xe\n• Cập nhật thông tin: ${updatedCount} xe\n• Giữ nguyên (trùng khớp): ${unchangedCount} xe\n\n(Dữ liệu có thay đổi đã được đồng bộ an toàn lên Cloud Firebase)`);
+                showQmsToast(`🎉 Đối chiếu & Nạp LSX ${defaultLsx} thành công!\n\nChi tiết đối chiếu:\n• Thêm mới: ${addedCount} xe\n• Cập nhật thông tin: ${updatedCount} xe\n• Giữ nguyên (trùng khớp): ${unchangedCount} xe\n\n(Dữ liệu có thay đổi đã được đồng bộ an toàn lên Cloud Firebase)`);
               } catch (err: any) {
                 setLsxImportError(`Lỗi phân tách dữ liệu LSX: ${err.message || err}`);
               }
@@ -15554,7 +15555,7 @@ return (
               setKcsSearch('');
               setNewCarSerialNo('');
               setShowAddCarToLsxModal(false);
-              alert(`Đã thêm xe số khung ${serial} vào LSX ${newRec.lsx}!`);
+              showQmsToast(`Đã thêm xe số khung ${serial} vào LSX ${newRec.lsx}!`);
             }}
             className="flex flex-col flex-1 min-h-0"
           >
@@ -15743,7 +15744,7 @@ return (
               saveHandoverList(updatedList);
               setHandoverPasteText('');
               setShowPasteHandoverModal(false);
-              alert(`Đã nạp ${newItems.length} xe vào Không Gian Báo Phẩm Bàn Giao!`);
+              showQmsToast(`Đã nạp ${newItems.length} xe vào Không Gian Báo Phẩm Bàn Giao!`);
             }}
             className="space-y-3.5 text-xs"
           >
@@ -15805,7 +15806,7 @@ return (
             onSubmit={(e) => {
               e.preventDefault();
               if (!editingHandoverItem.serialNo || !editingHandoverItem.serialNo.trim()) {
-                alert('Vui lòng nhập Số Sêri xe!');
+                showQmsToast('Vui lòng nhập Số Sêri xe!');
                 return;
               }
 
@@ -16220,7 +16221,7 @@ return (
               saveOqcPartCodes(finalList);
               setShowPastePartCodesModal(false);
               setPastePartCodesText('');
-              alert(`Đã nạp thành công ${parsedItems.length} mã quy cách vào hệ thống!`);
+              showQmsToast(`Đã nạp thành công ${parsedItems.length} mã quy cách vào hệ thống!`);
             }}
             className="space-y-3 flex-1 flex flex-col min-h-0 text-xs"
           >
@@ -17943,7 +17944,7 @@ return (
       suppliers={suppliers}
       onApplyRecords={(updatedRecords, summaryMsg) => {
         saveIqcRecords(updatedRecords);
-        alert(summaryMsg);
+        showQmsToast(summaryMsg);
       }}
     />
 
@@ -17960,7 +17961,7 @@ return (
         const remaining = iqcRecords.filter((r) => !delSet.has(r.id));
         saveIqcRecords(remaining);
         setSelectedIqcIds((prev) => prev.filter((id) => !delSet.has(id)));
-        alert(`Đã xóa ${idsToDelete.length} phiếu IQC 0 dòng bị trùng mã PNK và đồng bộ lên Cloud!`);
+        showQmsToast(`Đã xóa ${idsToDelete.length} phiếu IQC 0 dòng bị trùng mã PNK và đồng bộ lên Cloud!`);
       }}
     />
 
@@ -18368,11 +18369,11 @@ return (
                                     imageUrl: nextUrls[0] || ''
                                   });
                                 } else {
-                                  alert('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
+                                  showQmsToast('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
                                 }
                               } catch (err) {
                                 console.error('[IQC Edit Image Upload Error]:', err);
-                                alert('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
+                                showQmsToast('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
                               }
                             }
                             e.target.value = '';
@@ -18881,11 +18882,11 @@ return (
                           if (uploadedUrl) {
                             setEditAuditImageUrl(uploadedUrl);
                           } else {
-                            alert('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
+                            showQmsToast('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
                           }
                         } catch (err) {
                           console.error('[Supplier Audit Image Upload Error]:', err);
-                          alert('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
+                          showQmsToast('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
                         }
                       }
                     }}
@@ -18913,11 +18914,11 @@ return (
                             if (uploadedUrl) {
                               setEditAuditImageUrl(uploadedUrl);
                             } else {
-                              alert('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
+                              showQmsToast('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
                             }
                           } catch (err) {
                             console.error('[Supplier Audit Image Upload Error]:', err);
-                            alert('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
+                            showQmsToast('Lỗi khi tải ảnh lên Firebase Storage. Vui lòng thử ảnh khác.');
                           }
                         }
                       }}
@@ -20351,7 +20352,7 @@ return (
                   onClick={() => {
                     const link = typeof window !== 'undefined' ? `${window.location.origin}/tv` : 'https://dkqms.cloud/tv';
                     navigator.clipboard.writeText(link).then(() => {
-                      alert('✅ ĐÃ SAO CHÉP ĐƯỜNG DẪN TIVI VÀO BỘ NHỚ!\n\nLink: ' + link + '\n\nAnh Thao chỉ cần mở trình duyệt Tivi và gõ: dkqms.cloud/tv');
+                      showQmsToast('✅ ĐÃ SAO CHÉP ĐƯỜNG DẪN TIVI VÀO BỘ NHỚ!\n\nLink: ' + link + '\n\nAnh Thao chỉ cần mở trình duyệt Tivi và gõ: dkqms.cloud/tv');
                     });
                   }}
                   className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer shrink-0 active:scale-95"

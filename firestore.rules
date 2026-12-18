@@ -1,10 +1,42 @@
 rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (DK QMS - Công ty TNHH Xe điện DK Việt Nhật)
+// ===============================================================
+//
+// Active Firestore paths used by the live DK QMS application:
+//
+// 1. Collection: test-connection-placeholder
+//    Document ID: connection-check (or any docId for connectivity probe)
+//    Access: Public read-only startup connectivity check; all client writes denied.
+//
+// 2. Collection: admins
+//    Document ID: {uid} (Firebase Auth UID)
+//    Access: Admin SDK / console managed only; all client reads and writes denied.
+//    Referenced internally by isAdmin() via exists().
+//
+// 3. Collection: dk_db_sync
+//    Document ID: {key} (30+ heterogeneous QMS sync keys, chunked keys *_chunk_N, and dk_staff)
+//    Subcollection: dk_db_sync/{key}/records/{recId} (item-per-doc sync modules & BOM records)
+//    Note: dk_db_sync/dk_staff stores allowedEmails and allowedEditorEmails arrays for staff RBAC.
+//    Access: Public read only for explicitly allowlisted /lk (BOM) and /tv (OQC TV) keys;
+//            staff members can read all keys; staff editors & admins can write.
+//
+// 4. Collection: dk_backups
+//    Document ID: {backupId} (YYYY-MM-DD automated daily snapshots)
+//    Fields: schemaVersion, id, company, createdAt, createdBy, keyCount, totalRecords, oqcCount, sizeKB, counts, data
+//    Access: Staff members can read; staff editors & admins can write/rotate snapshots.
+//
+// All other paths (including removed legacy top-level collections) are denied by default.
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    
+
     // Allow anyone to read the connection check document to verify connection status
     match /test-connection-placeholder/{docId} {
       allow read: if true;
+      allow write: if false;
     }
 
     // Security Helpers
@@ -58,162 +90,12 @@ service cloud.firestore {
              key == 'dk_oqc_takt_break_minutes';
     }
 
-    function isValidId(id) {
-      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-+%]+$');
+    // Server-managed admin registry (referenced via exists() in isAdmin(); never client-accessible)
+    match /admins/{uid} {
+      allow read, write: if false;
     }
 
-    // 1. QMS Tasks Rules
-    match /dk_tasks/{taskId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    // 2. KPIs Rules
-    match /dk_kpis/{kpiId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    // 3. Staff Directory Rules
-    match /dk_staff/{staffId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isAdmin();
-    }
-
-    // 4. CAPAs Rules
-    match /dk_capas/{capaId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    // 5. Suppliers Rules
-    match /dk_suppliers/{supplierId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    // 6. Projects & Plans & Quality Audits Rules
-    match /dk_projects/{projectId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_ptsp_tasks/{taskId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_defects/{defectId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_ecos/{ecoId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_copqs/{copqId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_fmea/{fmeaId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_custom_forms/{formId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_models/{modelId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_dealers/{dealerId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_daily_logs/{logId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_equipments/{equipId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_maintenance_logs/{maintId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_equipment_incidents/{incId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_iqc_records/{recId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_pqc_records/{recId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_oqc_records/{recId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_qc_detailed_tasks/{tid} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_weekly_plans/{planId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_monthly_plans/{planId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_supplier_production_audits/{auditId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    match /dk_qms_capas/{capaId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
-    // 7. Chat Channel Rules
-    match /qms_chat_messages/{msgId} {
-      allow read: if isStaffMember();
-      allow create: if isStaffEditor();
-    }
-
-    match /qms_thao_chat_messages/{msgId} {
-      allow read: if isStaffMember();
-      allow create: if isStaffEditor();
-    }
-
-    match /qms_chat_notes/{noteId} {
-      allow read: if isStaffMember();
-      allow create, update, delete: if isStaffEditor();
-    }
-
+    // Unified QMS sync store (standard docs, chunked docs, subcollection records, and dk_staff)
     match /dk_db_sync/{key} {
       allow read: if isPublicReadKey(key) || isStaffMember();
       allow write: if isStaffEditor();
@@ -228,6 +110,11 @@ service cloud.firestore {
     match /dk_backups/{backupId} {
       allow read: if isStaffMember();
       allow write: if isStaffEditor();
+    }
+
+    // Default deny for all other paths (including removed legacy top-level collections)
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

@@ -1,3 +1,4 @@
+import { showQmsToast } from '../utils/qmsToast';
 import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -123,7 +124,7 @@ export default function PtspWorkspace({
   const updateSelectedModel = (updater: (cur: PtspModelWorkspaceRecord) => PtspModelWorkspaceRecord) => {
     if (!selectedModel) return;
     if (!canEdit) {
-      alert('Tài khoản của bạn ở chế độ Chỉ xem.');
+      showQmsToast('Tài khoản của bạn ở chế độ Chỉ xem.');
       return;
     }
     const today = new Date().toISOString().slice(0, 10);

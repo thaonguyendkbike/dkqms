@@ -1,3 +1,4 @@
+import { showQmsToast } from '../utils/qmsToast';
 import React, { useState } from 'react';
 import { ClipboardPaste, Plus, Trash2, Zap, ImagePlus, X, Layers } from 'lucide-react';
 import { IQCLineItem } from '../qualityTestData';
@@ -48,7 +49,7 @@ const IqcLineItemsEditor: React.FC<IqcLineItemsEditorProps> = ({ items, onChange
   const applyPaste = (mode: 'replace' | 'append') => {
     const parsed = parseEcountVoucherDetail(pasteText);
     if (parsed.length === 0) {
-      alert('Không nhận diện được dòng linh kiện nào. Anh vui lòng copy các dòng theo thứ tự: STT | Mã hàng | Tên mặt hàng | Đơn vị | Số lượng | Gia mua | Thành tiền | Ghi chú | Q. lý rồi dán lại.');
+      showQmsToast('Không nhận diện được dòng linh kiện nào. Anh vui lòng copy các dòng theo thứ tự: STT | Mã hàng | Tên mặt hàng | Đơn vị | Số lượng | Gia mua | Thành tiền | Ghi chú | Q. lý rồi dán lại.');
       return;
     }
     const merged = mode === 'append' ? [...items, ...parsed] : parsed;
@@ -95,7 +96,7 @@ const IqcLineItemsEditor: React.FC<IqcLineItemsEditorProps> = ({ items, onChange
   const handleLineImage = async (idx: number, file?: File) => {
     if (!file) return;
     if (totalImages >= IQC_MAX_ITEM_IMAGES_PER_RECORD) {
-      alert(`Mỗi phiếu chỉ lưu tối đa ${IQC_MAX_ITEM_IMAGES_PER_RECORD} ảnh chi tiết để tránh vượt dung lượng đồng bộ Cloud.`);
+      showQmsToast(`Mỗi phiếu chỉ lưu tối đa ${IQC_MAX_ITEM_IMAGES_PER_RECORD} ảnh chi tiết để tránh vượt dung lượng đồng bộ Cloud.`);
       return;
     }
     try {
@@ -106,7 +107,7 @@ const IqcLineItemsEditor: React.FC<IqcLineItemsEditorProps> = ({ items, onChange
       }
     } catch (err) {
       console.error('Lỗi tải ảnh dòng linh kiện IQC:', err);
-      alert('Không tải được ảnh lên Firebase Storage, vui lòng thử ảnh khác.');
+      showQmsToast('Không tải được ảnh lên Firebase Storage, vui lòng thử ảnh khác.');
     }
   };
 

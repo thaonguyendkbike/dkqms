@@ -1,3 +1,4 @@
+import { showQmsToast } from '../utils/qmsToast';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bike,
@@ -832,7 +833,7 @@ export default function QmsProductsTab({ readOnly = false }: { readOnly?: boolea
       const uploadedUrl = await uploadQmsImage(file, 'qms_products', 'product');
       setFormImage(uploadedUrl);
     } catch {
-      alert('Không thể xử lý ảnh. Vui lòng chọn ảnh khác.');
+      showQmsToast('Không thể xử lý ảnh. Vui lòng chọn ảnh khác.');
     } finally {
       setCompressing(false);
       e.target.value = '';
@@ -842,7 +843,7 @@ export default function QmsProductsTab({ readOnly = false }: { readOnly?: boolea
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName.trim()) {
-      alert('Vui lòng nhập Tên model xe.');
+      showQmsToast('Vui lòng nhập Tên model xe.');
       return;
     }
     const today = new Date().toISOString().slice(0, 10);

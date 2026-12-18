@@ -1,3 +1,4 @@
+import { showQmsToast } from '../utils/qmsToast';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   FileText,
@@ -1390,7 +1391,7 @@ export default function QmsFormsCenter({
       URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Lỗi xuất Word:', err);
-      alert('Không thể tạo file Word: ' + err);
+      showQmsToast('Không thể tạo file Word: ' + err);
     }
   };
 
@@ -1453,7 +1454,7 @@ export default function QmsFormsCenter({
       URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Lỗi xuất CSV:', err);
-      alert('Không thể tạo file CSV: ' + err);
+      showQmsToast('Không thể tạo file CSV: ' + err);
     }
   };
 

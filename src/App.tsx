@@ -4,6 +4,7 @@
  */
 
 import { useState, useMemo, memo, lazy, Suspense, useCallback, useDeferredValue, startTransition, FormEvent, useEffect, useRef, Fragment, Dispatch, SetStateAction } from 'react';
+import { showQmsToast } from './utils/qmsToast';
 import { safeStorage, safeStorage as localStorage, sanitizeFirestorePayload, restoreFirestorePayload, onSafeStorageReady, waitForSafeStoragePreload } from './safeStorage';
 import { calculateAQLSample } from './utils/aqlUtils';
 import { exportIqcRecordToExcel, getAqlGroupName } from './utils/iqcLineItems';
@@ -1355,7 +1356,7 @@ const DashboardModelDefectTracker = memo(function DashboardModelDefectTracker({
 
   const handleExportExcel = useCallback(() => {
     if (modelDefectSummaries.length === 0) {
-      alert('Hiện không có dòng xe nào phát sinh lỗi để xuất dữ liệu.');
+      showQmsToast('Hiện không có dòng xe nào phát sinh lỗi để xuất dữ liệu.');
       return;
     }
 
@@ -1689,7 +1690,7 @@ const DashboardModelDefectTracker = memo(function DashboardModelDefectTracker({
       }
     } catch (error) {
       console.error('Lỗi khi xuất file Excel:', error);
-      alert('Đã xảy ra lỗi khi xuất file Excel. Vui lòng thử lại!');
+      showQmsToast('Đã xảy ra lỗi khi xuất file Excel. Vui lòng thử lại!');
     }
   }, [modelDefectSummaries]);
 
@@ -3161,7 +3162,7 @@ export function App() {
         if (docData) {
           const assembledRes = await assembleCloudKeyData(key, docData);
           if (assembledRes.failed) {
-            alert(`Không thể tải đủ các gói dữ liệu (chunks) từ Cloud cho phân hệ '${key}'. Vui lòng thử lại khi mạng ổn định.`);
+            showQmsToast(`Không thể tải đủ các gói dữ liệu (chunks) từ Cloud cho phân hệ '${key}'. Vui lòng thử lại khi mạng ổn định.`);
             return;
           }
           if (Array.isArray(assembledRes.data)) {
@@ -3249,7 +3250,7 @@ export function App() {
         if (docData) {
           const assembledRes = await assembleCloudKeyData(key, docData);
           if (assembledRes.failed) {
-            alert(`Không thể tải đủ các gói dữ liệu (chunks) từ Cloud cho phân hệ '${key}'. Vui lòng thử lại khi mạng ổn định.`);
+            showQmsToast(`Không thể tải đủ các gói dữ liệu (chunks) từ Cloud cho phân hệ '${key}'. Vui lòng thử lại khi mạng ổn định.`);
             return;
           }
           if (Array.isArray(assembledRes.data)) {
@@ -3322,7 +3323,7 @@ export function App() {
       });
     } catch (err) {
       console.error("[Conflict Resolution Error]:", err);
-      alert("Lỗi khi xử lý xung đột dữ liệu: " + (err instanceof Error ? err.message : String(err)));
+      showQmsToast("Lỗi khi xử lý xung đột dữ liệu: " + (err instanceof Error ? err.message : String(err)));
     } finally {
       setResolvingConflicts(false);
     }
@@ -4424,7 +4425,7 @@ export function App() {
 
       const totalOpsCount = keyOpsGroups.reduce((sum, g) => sum + g.ops.length, 0);
       if (totalOpsCount === 0) {
-        alert("Tuyệt vời anh Thao! Hệ thống kiểm tra thấy toàn bộ dữ liệu cục bộ trên thiết bị này đã hoàn toàn đồng bộ và khớp 100% với đám mây. Không có bất kỳ sự khác biệt nào cần tải lên (đã tối ưu hóa giảm tải thành công toàn bộ bản ghi trùng lặp). Trình duyệt sẽ tự động làm mới để cập nhật trạng thái.");
+        showQmsToast("Tuyệt vời anh Thao! Hệ thống kiểm tra thấy toàn bộ dữ liệu cục bộ trên thiết bị này đã hoàn toàn đồng bộ và khớp 100% với đám mây. Không có bất kỳ sự khác biệt nào cần tải lên (đã tối ưu hóa giảm tải thành công toàn bộ bản ghi trùng lặp). Trình duyệt sẽ tự động làm mới để cập nhật trạng thái.");
         localKeys.forEach((key) => {
           localStorage.setItem(`${key}_is_dirty`, 'false');
           if (localDirtyKeys.current) localDirtyKeys.current.delete(key);
@@ -4546,7 +4547,7 @@ export function App() {
           statusText: `⚠️ Đẩy thành công ${succeededKeys.length}/${keyOpsGroups.length} phân hệ; lỗi tại: ${failedGroups.map(f => f.key).join(', ')}`,
           completed: false
         });
-        alert(`Kính gửi anh Thao!\n\nĐã đẩy thành công ${succeededKeys.length}/${keyOpsGroups.length} phân hệ (${committedOpsCount} gói), nhưng các phân hệ sau gặp lỗi nên VẪN ĐƯỢC GIỮ NGUYÊN TRẠNG THÁI CHỜ ĐỒNG BỘ (không xóa dữ liệu cục bộ):\n\n- ${errMsg}`);
+        showQmsToast(`Kính gửi anh Thao!\n\nĐã đẩy thành công ${succeededKeys.length}/${keyOpsGroups.length} phân hệ (${committedOpsCount} gói), nhưng các phân hệ sau gặp lỗi nên VẪN ĐƯỢC GIỮ NGUYÊN TRẠNG THÁI CHỜ ĐỒNG BỘ (không xóa dữ liệu cục bộ):\n\n- ${errMsg}`);
         return;
       }
 
@@ -4561,7 +4562,7 @@ export function App() {
         completed: true
       });
 
-      alert(`Tuyệt vời anh Thao! Hệ thống đã hoàn tất đẩy toàn bộ ${committedOpsCount} bản ghi lên Cloud Firestore mà không gặp bất kỳ lỗi nào. Trình duyệt sẽ tự động làm mới để cập nhật trạng thái đồng bộ.`);
+      showQmsToast(`Tuyệt vời anh Thao! Hệ thống đã hoàn tất đẩy toàn bộ ${committedOpsCount} bản ghi lên Cloud Firestore mà không gặp bất kỳ lỗi nào. Trình duyệt sẽ tự động làm mới để cập nhật trạng thái đồng bộ.`);
 
       setTimeout(() => {
         window.location.reload();
@@ -4588,9 +4589,9 @@ export function App() {
         statusText: `❌ Gặp lỗi trong quá trình đẩy: ${errMsg}`
       } : null);
       if (isQuota) {
-        alert(`Kính gửi anh Thao!\nHạn ngạch ghi dữ liệu Firestore của Google hiện đã đầy (50k lượt ghi/ngày). Tuy nhiên toàn bộ dữ liệu của anh đã được thiết bị này lưu trữ an toàn ngoại tuyến. Anh có thể an tâm tiếp tục làm việc hệ thống sẽ tiếp tục đẩy dữ liệu lên đám mây khi Google tự động kích hoạt reset hạn mức.`);
+        showQmsToast(`Kính gửi anh Thao!\nHạn ngạch ghi dữ liệu Firestore của Google hiện đã đầy (50k lượt ghi/ngày). Tuy nhiên toàn bộ dữ liệu của anh đã được thiết bị này lưu trữ an toàn ngoại tuyến. Anh có thể an tâm tiếp tục làm việc hệ thống sẽ tiếp tục đẩy dữ liệu lên đám mây khi Google tự động kích hoạt reset hạn mức.`);
       } else {
-        alert(`Đã có lỗi xảy ra khi cưỡng bức đẩy dữ liệu, anh Thao vui lòng kiểm tra lại kết nối mạng hoặc phân quyền tài khoản:\n\n${errMsg}`);
+        showQmsToast(`Đã có lỗi xảy ra khi cưỡng bức đẩy dữ liệu, anh Thao vui lòng kiểm tra lại kết nối mạng hoặc phân quyền tài khoản:\n\n${errMsg}`);
       }
     } finally {
       setForcingSync(false);
@@ -4614,7 +4615,7 @@ export function App() {
         window.location.reload();
       }, 500);
     } catch (err: any) {
-      alert("Lỗi khi tải lại dữ liệu từ Cloud: " + (err?.message || String(err)));
+      showQmsToast("Lỗi khi tải lại dữ liệu từ Cloud: " + (err?.message || String(err)));
       setForcingSync(false);
     }
   };
@@ -6354,17 +6355,22 @@ export function App() {
     setToastType(type);
     toastTimeoutRef.current = setTimeout(() => {
       setToastMessage(null);
-    }, 4500);
+    }, 5000);
   };
 
+  useEffect(() => {
+    const handleGlobalToast = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ message?: string; type?: 'success' | 'info' | 'error' }>).detail;
+      if (detail?.message) {
+        triggerToast(detail.message, detail.type || 'info');
+      }
+    };
+    window.addEventListener('dk_qms_toast', handleGlobalToast as EventListener);
+    return () => window.removeEventListener('dk_qms_toast', handleGlobalToast as EventListener);
+  }, []);
+
   const safeAlert = (msg: string) => {
-    const isErr = msg.includes("⚠️") || msg.toLowerCase().includes("lỗi") || msg.toLowerCase().includes("quyền hạn") || msg.toLowerCase().includes("thất bại") || msg.toLowerCase().includes("chưa được cấp quyền");
-    triggerToast(msg, isErr ? 'error' : 'success');
-    try {
-      alert(msg);
-    } catch (e) {
-      console.warn("Blocked native alert() inside sandboxed iframe:", msg);
-    }
+    showQmsToast(msg);
   };
 
   const safeConfirm = (msg: string, defaultDecision = true): boolean => {
@@ -7138,7 +7144,7 @@ export function App() {
 
   const guardAction = (callback: () => void) => {
     if (!isUserAuthorized()) {
-      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
       return;
     }
     callback();
@@ -8399,7 +8405,7 @@ export function App() {
       setBulkImportRawText('');
       setBulkImportParsedPreview([]);
 
-      alert(`Kính gửi anh Thao!\n\nHệ thống đã xử lý thành công:\n- Ghi đè (cập nhật): ${overwrittenCount} bản ghi trùng mã phản ánh\n- Thêm mới: ${newCount} bản ghi mới\n\nToàn bộ dữ liệu đã được đồng bộ chuẩn ngày tháng DD/MM/YYYY, lưu an toàn vào safeStorage và đồng bộ thời gian thực lên QMS Firestore!`);
+      showQmsToast(`Kính gửi anh Thao!\n\nHệ thống đã xử lý thành công:\n- Ghi đè (cập nhật): ${overwrittenCount} bản ghi trùng mã phản ánh\n- Thêm mới: ${newCount} bản ghi mới\n\nToàn bộ dữ liệu đã được đồng bộ chuẩn ngày tháng DD/MM/YYYY, lưu an toàn vào safeStorage và đồng bộ thời gian thực lên QMS Firestore!`);
     });
   };
 
@@ -8522,7 +8528,7 @@ export function App() {
         phone: data.phone
       };
       setSuppliers([newSup, ...suppliers]);
-      alert(`Đã hoàn tất ký kết & đăng ký Nhà Cung Cấp: ${newSup.SupplierName} (Mã số: ${finalId})`);
+      showQmsToast(`Đã hoàn tất ký kết & đăng ký Nhà Cung Cấp: ${newSup.SupplierName} (Mã số: ${finalId})`);
     });
   };
 
@@ -8556,9 +8562,9 @@ export function App() {
 
       if (fixCount > 0) {
         setSuppliers(updatedSuppliers);
-        alert(`🎉 Hệ thống đã quét và sửa đổi/hoán vị thành công ${fixCount} Nhà Cung Cấp bị nhầm lẫn thông tin Linh kiện & Địa chỉ cho anh Thao!`);
+        showQmsToast(`🎉 Hệ thống đã quét và sửa đổi/hoán vị thành công ${fixCount} Nhà Cung Cấp bị nhầm lẫn thông tin Linh kiện & Địa chỉ cho anh Thao!`);
       } else {
-        alert("🔍 Không phát hiện thấy Nhà cung cấp nào bị nhầm lẫn thông tin (trường Linh kiện chứa địa chỉ)!");
+        showQmsToast("🔍 Không phát hiện thấy Nhà cung cấp nào bị nhầm lẫn thông tin (trường Linh kiện chứa địa chỉ)!");
       }
     });
   };
@@ -8566,7 +8572,7 @@ export function App() {
   const handleBulkAddSuppliers = (e: FormEvent) => {
     e.preventDefault();
     if (!bulkSupplierInput.trim()) {
-      alert("Vui lòng nhập danh sách nhà cung cấp!");
+      showQmsToast("Vui lòng nhập danh sách nhà cung cấp!");
       return;
     }
 
@@ -8675,21 +8681,21 @@ export function App() {
       });
 
       if (addedSuppliers.length === 0) {
-        alert("⚠️ Không phát hiện dữ liệu nhà cung cấp nào hợp lệ. Định dạng mẫu: Tên Nhà Cung Cấp | Địa chỉ | SĐT");
+        showQmsToast("⚠️ Không phát hiện dữ liệu nhà cung cấp nào hợp lệ. Định dạng mẫu: Tên Nhà Cung Cấp | Địa chỉ | SĐT");
         return;
       }
 
       setSuppliers(prev => [...addedSuppliers, ...prev]);
       setBulkSupplierInput('');
       setIsBulkSupplierMode(false);
-      alert(`🎉 Đã thêm thành công hàng loạt ${addedSuppliers.length} Nhà Cung Cấp mới vào hệ thống!`);
+      showQmsToast(`🎉 Đã thêm thành công hàng loạt ${addedSuppliers.length} Nhà Cung Cấp mới vào hệ thống!`);
     });
   };
 
   const handleBulkAddDealers = (e: FormEvent) => {
     e.preventDefault();
     if (!bulkDealerInput.trim()) {
-      alert("Vui lòng nhập danh sách đại lý / khách hàng!");
+      showQmsToast("Vui lòng nhập danh sách đại lý / khách hàng!");
       return;
     }
 
@@ -8760,21 +8766,21 @@ export function App() {
       });
 
       if (addedDealers.length === 0) {
-        alert("⚠️ Không phát hiện dữ liệu khách hàng / đại lý nào hợp lệ. Định dạng mẫu: Tên Khách hàng | Địa chỉ | SĐT");
+        showQmsToast("⚠️ Không phát hiện dữ liệu khách hàng / đại lý nào hợp lệ. Định dạng mẫu: Tên Khách hàng | Địa chỉ | SĐT");
         return;
       }
 
       setDealers(prev => [...addedDealers, ...prev]);
       setBulkDealerInput('');
       setIsBulkDealerMode(false);
-      alert(`🎉 Đã thêm thành công hàng loạt ${addedDealers.length} Đại lý / Khách hàng mới vào danh bạ!`);
+      showQmsToast(`🎉 Đã thêm thành công hàng loạt ${addedDealers.length} Đại lý / Khách hàng mới vào danh bạ!`);
     });
   };
 
   const handleUnifiedBulkImportSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!bulkImportText.trim()) {
-      alert("Vui lòng nhập dữ liệu để thực hiện nhập hàng loạt!");
+      showQmsToast("Vui lòng nhập dữ liệu để thực hiện nhập hàng loạt!");
       return;
     }
 
@@ -8878,14 +8884,14 @@ export function App() {
       });
 
       if (addedSuppliers.length === 0) {
-        alert("⚠️ Không phát hiện dòng dữ liệu nào hợp lệ. Định dạng mẫu: Tên Nhà Cung Cấp | Địa chỉ | SĐT");
+        showQmsToast("⚠️ Không phát hiện dòng dữ liệu nào hợp lệ. Định dạng mẫu: Tên Nhà Cung Cấp | Địa chỉ | SĐT");
         return;
       }
 
       setSuppliers(prev => [...addedSuppliers, ...prev]);
       setBulkImportText('');
       setShowBulkImportModal(false);
-      alert(`🎉 Đã thêm thành công hàng loạt ${addedSuppliers.length} Nhà Cung Cấp mới vào hệ thống, anh Thao nhé!`);
+      showQmsToast(`🎉 Đã thêm thành công hàng loạt ${addedSuppliers.length} Nhà Cung Cấp mới vào hệ thống, anh Thao nhé!`);
     } else {
       const addedDealers: Dealer[] = [];
       let nextIdNum = dealers.length > 0 ? Math.max(...dealers.map(d => {
@@ -8945,14 +8951,14 @@ export function App() {
       });
 
       if (addedDealers.length === 0) {
-        alert("⚠️ Không phát hiện dòng dữ liệu nào hợp lệ. Định dạng mẫu: Tên Khách hàng | Địa chỉ | SĐT");
+        showQmsToast("⚠️ Không phát hiện dòng dữ liệu nào hợp lệ. Định dạng mẫu: Tên Khách hàng | Địa chỉ | SĐT");
         return;
       }
 
       setDealers(prev => [...addedDealers, ...prev]);
       setBulkImportText('');
       setShowBulkImportModal(false);
-      alert(`🎉 Đã thêm thành công hàng loạt ${addedDealers.length} Khách hàng mới vào hệ thống, anh Thao nhé!`);
+      showQmsToast(`🎉 Đã thêm thành công hàng loạt ${addedDealers.length} Khách hàng mới vào hệ thống, anh Thao nhé!`);
     }
   };
 
@@ -8975,7 +8981,7 @@ export function App() {
       const updatedProjects = [newProj, ...projects];
       setProjects(updatedProjects);
       syncToServer('dk_projects', updatedProjects);
-      alert("Thêm dự án phát triển sản phẩm thành công!");
+      showQmsToast("Thêm dự án phát triển sản phẩm thành công!");
     });
   };
 
@@ -9001,7 +9007,7 @@ export function App() {
       safeStorage.setItem('dk_ecos_is_dirty', 'true');
       syncToServer('dk_ecos', updatedEcos);
       setEcoImageUrl('');
-      alert("Thêm thay đổi thiết kế kỹ thuật ECO thành công!");
+      showQmsToast("Thêm thay đổi thiết kế kỹ thuật ECO thành công!");
     });
   };
 
@@ -9047,14 +9053,14 @@ export function App() {
 
       setDefectImageUrl('');
       setDefectImages([]);
-      alert(`Ghi nhận sự cố lỗi thị trường mới thành công với mã hồ sơ: ${generatedId}!`);
+      showQmsToast(`Ghi nhận sự cố lỗi thị trường mới thành công với mã hồ sơ: ${generatedId}!`);
     });
   };
 
   const handleCleanAllSampleData = () => {
     guardAction(() => {
       if (!isStaffAdmin()) {
-        alert("⚠️ BẢO MẬT: Chỉ anh Thao mới có quyền xóa sạch dữ liệu mẫu hoặc reset hệ thống!");
+        showQmsToast("⚠️ BẢO MẬT: Chỉ anh Thao mới có quyền xóa sạch dữ liệu mẫu hoặc reset hệ thống!");
         return;
       }
       if (window.confirm("⚠️ CẢNH BÁO CHỦ CHỐT:\nBạn có chắc chắn muốn XÓA SẠCH toàn bộ dữ liệu mẫu (dữ liệu mẫu Gemini) không?\nHành động này giúp dọn sạch hệ thống để bạn bắt đầu cập nhật dữ liệu của riêng mình.")) {
@@ -9079,7 +9085,7 @@ export function App() {
         setMaintenanceLogs([]);
         setEquipmentIncidents([]);
         setFabricationJobs([]);
-        alert("Đã xóa sạch dữ liệu mẫu thành công! Bạn có thể tự do cập nhật hệ thống dữ liệu thực tế mới.");
+        showQmsToast("Đã xóa sạch dữ liệu mẫu thành công! Bạn có thể tự do cập nhật hệ thống dữ liệu thực tế mới.");
       }
     });
   };
@@ -9170,7 +9176,7 @@ export function App() {
 
   const handleOpenEditModal = (type: 'task' | 'supplier' | 'capa' | 'ptsp' | 'defect' | 'eco' | 'copq' | 'form' | 'staff' | 'model' | 'daily_log' | 'fmea' | 'dealer' | 'improvement_action', item: any) => {
     if (type === 'staff' && !isStaffAdmin()) {
-      alert("⚠️ BẢO MẬT: Chỉ anh Thao mới có quyền Thêm/Xóa/Quản lý danh sách nhân sự của phòng!");
+      showQmsToast("⚠️ BẢO MẬT: Chỉ anh Thao mới có quyền Thêm/Xóa/Quản lý danh sách nhân sự của phòng!");
       return;
     }
     if (type === 'defect') {
@@ -9342,7 +9348,7 @@ export function App() {
           }
           case 'staff': {
             if (!isStaffAdmin()) {
-              alert("⚠️ BẢO MẬT: Chỉ anh Thao mới có quyền Thêm/Xóa/Quản lý danh sách nhân sự của phòng!");
+              showQmsToast("⚠️ BẢO MẬT: Chỉ anh Thao mới có quyền Thêm/Xóa/Quản lý danh sách nhân sự của phòng!");
               return;
             }
             const updated = staff.filter(s => s.id !== id);
@@ -9354,7 +9360,7 @@ export function App() {
             break;
           }
           case 'model': {
-            alert('Danh mục Dòng xe hiện được quản lý tập trung tại Bảng mã xe OQC (Kiểm tra chất lượng → OQC → Bảng mã xe).');
+            showQmsToast('Danh mục Dòng xe hiện được quản lý tập trung tại Bảng mã xe OQC (Kiểm tra chất lượng → OQC → Bảng mã xe).');
             break;
           }
           case 'dealer': {
@@ -9364,7 +9370,7 @@ export function App() {
             break;
           }
         }
-        alert("Đã xóa bản ghi thành công!");
+        showQmsToast("Đã xóa bản ghi thành công!");
       }
     });
   };
@@ -11780,7 +11786,7 @@ Tập hợp số liệu gốc:
   // FMEA Dynamic insertion
   const handleCalculateFMEA = () => {
     if (!fmeaStep || !fmeaMode) {
-      alert('Vui lòng nhập tên công đoạn và trạng thái lỗi tiềm ẩn!');
+      showQmsToast('Vui lòng nhập tên công đoạn và trạng thái lỗi tiềm ẩn!');
       return;
     }
     const rpnVal = fmeaSev * fmeaOcc * fmeaDet;
@@ -11812,7 +11818,7 @@ Tập hợp số liệu gốc:
     setFmeaAction('');
 
     // Switch tab to market_fmea so the user can see their added item immediately
-    alert('Thêm phân tích rủi ro FMEA & Tính điểm RPN thành công!');
+    showQmsToast('Thêm phân tích rủi ro FMEA & Tính điểm RPN thành công!');
   };
 
   // 1. Cập nhật tỷ lệ FTT thực tế từ nhật ký OQC/KCS
@@ -11838,7 +11844,7 @@ Tập hợp số liệu gốc:
     sourceType: 'market' | 'supplier' = 'market'
   ) => {
     if (!isUserAuthorized()) {
-      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nHãy liên hệ anh Thao để nâng cấp quyền biên tập.");
+      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nHãy liên hệ anh Thao để nâng cấp quyền biên tập.");
       return;
     }
 
@@ -11947,7 +11953,7 @@ Tập hợp số liệu gốc:
     safeStorage.setItem('dk_daily_logs', JSON.stringify(updatedDailyLogs));
     safeStorage.setItem('dk_daily_logs_is_dirty', 'true');
     syncToServer('dk_daily_logs', updatedDailyLogs);
-    alert(`🎉 [HỆ THỐNG QMS AUTOMATION - ĐỒNG BỘ THÀNH CÔNG]\n\nĐã tự động khởi tạo Hồ sơ CAPA khẩn cấp #${newCapaItem.id} và Giao việc #${newTask.id} thành công!\nSự cố rủi ro: ${type} trên Model ${model} đã được đưa vào danh sách theo dõi cải tiến.`);
+    showQmsToast(`🎉 [HỆ THỐNG QMS AUTOMATION - ĐỒNG BỘ THÀNH CÔNG]\n\nĐã tự động khởi tạo Hồ sơ CAPA khẩn cấp #${newCapaItem.id} và Giao việc #${newTask.id} thành công!\nSự cố rủi ro: ${type} trên Model ${model} đã được đưa vào danh sách theo dõi cải tiến.`);
   };
 
   // 3. AI Autopilot Executive Review: Gọi Gemini để phân tích toàn bộ Dashboard hiện tại
@@ -12007,11 +12013,11 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
   const handleAddNewTask = (e: FormEvent) => {
     e.preventDefault();
     if (!isUserAuthorized()) {
-      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
       return;
     }
     if (!taskName || !taskAssignee) {
-      alert('Vui lòng nhập đầy đủ Tên công việc và Người chịu trách nhiệm!');
+      showQmsToast('Vui lòng nhập đầy đủ Tên công việc và Người chịu trách nhiệm!');
       return;
     }
     const isCompleted = taskResult >= taskTarget;
@@ -12088,13 +12094,13 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
     setTaskImages([]);
     setShowAddTask(false);
 
-    alert(`✓ Tạo thành công nhiệm vụ #${newTask.id} và tự động đồng bộ sang Nhật kế công việc ngày của PIC: ${taskAssignee}`);
+    showQmsToast(`✓ Tạo thành công nhiệm vụ #${newTask.id} và tự động đồng bộ sang Nhật kế công việc ngày của PIC: ${taskAssignee}`);
   };
 
   // Delete Task
   const handleDeleteTask = (id: string) => {
     if (!isUserAuthorized()) {
-      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
       return;
     }
     if (confirm('Bạn chắc chắn muốn xóa đầu việc này?')) {
@@ -12212,7 +12218,7 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
     setPtspTasks(updated);
     syncToServer('dk_ptsp_tasks', updated);
 
-    alert('Cập nhật công việc quy trình phát triển thành công!');
+    showQmsToast('Cập nhật công việc quy trình phát triển thành công!');
   };
 
   const handleDeletePtspTask = (id: string) => {
@@ -12321,7 +12327,7 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
   const handleAddNewDailyLog = (e: FormEvent) => {
     e.preventDefault();
     if (!isUserAuthorized()) {
-      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
       return;
     }
     if (!newLogContent.trim()) {
@@ -12366,7 +12372,7 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
   const handleAddNewSqcDailyLog = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!isUserAuthorized()) {
-      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
       return;
     }
     const formData = new FormData(e.currentTarget);
@@ -12418,7 +12424,7 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
     setShowAddSqcLogModal(false);
 
     if (sqcPrefilledCapa) {
-      alert(`✓ Đã thiết lập & kích hoạt nhật trình Giám sát SQC thành công ròng liên kết với Hồ sơ #${sqcPrefilledCapa.id || sqcPrefilledCapa.CAPAID}!\nNCC: ${sName}\nNội dung: ${sContent}`);
+      showQmsToast(`✓ Đã thiết lập & kích hoạt nhật trình Giám sát SQC thành công ròng liên kết với Hồ sơ #${sqcPrefilledCapa.id || sqcPrefilledCapa.CAPAID}!\nNCC: ${sName}\nNội dung: ${sContent}`);
       setSqcPrefilledCapa(null);
 
       // Navigate to Suppliers & SQC tab smoothly
@@ -12432,7 +12438,7 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
 
   const handleUpdateDailyLogField = (stt: number, field: keyof DailyLogRecord, value: any) => {
     if (!isUserAuthorized()) {
-      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
       return;
     }
     const updatedDailyLogs = dailyLogs.map(dl => {
@@ -12458,7 +12464,7 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
   const handleCreateNewWeeklyPlan = (year: number, month: number, week: string) => {
     const planId = `wplan-${year}-${String(month).padStart(2, '0')}-${week}`;
     if (weeklyPlans.some(p => p.id === planId)) {
-      alert("Kế hoạch tuần này đã tồn tại!");
+      showQmsToast("Kế hoạch tuần này đã tồn tại!");
       return;
     }
 
@@ -12505,7 +12511,7 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
     };
 
     setWeeklyPlans([newPlan, ...weeklyPlans]);
-    alert(`Đã khởi tạo Kế hoạch Tuần ${week} Tháng ${month}!`);
+    showQmsToast(`Đã khởi tạo Kế hoạch Tuần ${week} Tháng ${month}!`);
   };
 
   const handleApplyExcelJunePlan = (planId: string) => {
@@ -12782,13 +12788,13 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
       }
       return p;
     }));
-    alert("Đã áp dụng thành công kế hoạch Tháng 6 - 2026 chi tiết từ Excel của Trưởng phòng Nguyễn Xuân Thao!");
+    showQmsToast("Đã áp dụng thành công kế hoạch Tháng 6 - 2026 chi tiết từ Excel của Trưởng phòng Nguyễn Xuân Thao!");
   };
 
   const handleCreateNewMonthlyPlan = (year: number, month: number) => {
     const planId = `mplan-${year}-${String(month).padStart(2, '0')}`;
     if (monthlyPlans.some(p => p.id === planId)) {
-      alert("Kế hoạch tháng đã tồn tại!");
+      showQmsToast("Kế hoạch tháng đã tồn tại!");
       return;
     }
 
@@ -13091,12 +13097,12 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
     };
 
     setMonthlyPlans([newPlan, ...monthlyPlans]);
-    alert(`Đã khởi tạo Kế hoạch Tháng ${month}!`);
+    showQmsToast(`Đã khởi tạo Kế hoạch Tháng ${month}!`);
   };
 
   const handleSubmitWeeklyPlanToDirector = (planId: string) => {
     if (!isUserAuthorized()) {
-      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
       return;
     }
     setWeeklyPlans(prev => prev.map(p => {
@@ -13109,12 +13115,12 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
       }
       return p;
     }));
-    alert("Đã trình Kế Hoạch Tuần lên Giám đốc phê duyệt thành công!");
+    showQmsToast("Đã trình Kế Hoạch Tuần lên Giám đốc phê duyệt thành công!");
   };
 
   const handleSubmitMonthlyPlanToDirector = (planId: string) => {
     if (!isUserAuthorized()) {
-      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
       return;
     }
     setMonthlyPlans(prev => prev.map(p => {
@@ -13127,17 +13133,17 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
       }
       return p;
     }));
-    alert("Đã trình Kế Hoạch Tháng lên Giám đốc phê duyệt thành công!");
+    showQmsToast("Đã trình Kế Hoạch Tháng lên Giám đốc phê duyệt thành công!");
   };
 
   const handleAddPlanTarget = (e: FormEvent) => {
     e.preventDefault();
     if (!isUserAuthorized()) {
-      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
       return;
     }
     if (!newPlanTargetContent.trim() || !newPlanTargetValue.trim()) {
-      alert("Vui lòng điền đầy đủ Nội dung và Chỉ tiêu mục tiêu!");
+      showQmsToast("Vui lòng điền đầy đủ Nội dung và Chỉ tiêu mục tiêu!");
       return;
     }
 
@@ -13173,12 +13179,12 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
     setNewPlanTargetUnit('');
     setNewPlanTargetExpl('');
     setShowAddPlanTargetModal(false);
-    alert("Thêm mục tiêu vào kế hoạch thành công!");
+    showQmsToast("Thêm mục tiêu vào kế hoạch thành công!");
   };
 
   const handleDeletePlanTarget = (planId: string, type: 'week' | 'month', targetId: string) => {
     if (!isUserAuthorized()) {
-      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
       return;
     }
     if (type === 'week') {
@@ -13200,7 +13206,7 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
 
   const handleSaveInlinePlanTarget = (planId: string, type: 'week' | 'month', targetId: string, field: keyof PlanTarget, value: any) => {
     if (!isUserAuthorized()) {
-      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
       return;
     }
     if (type === 'week') {
@@ -13226,11 +13232,11 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
   const handleAddNewWeeklyTask = (e: FormEvent) => {
     e.preventDefault();
     if (!isUserAuthorized()) {
-      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
       return;
     }
     if (!newWeekTaskContent.trim()) {
-      alert('Vui lòng nhập nội dung công việc tuần!');
+      showQmsToast('Vui lòng nhập nội dung công việc tuần!');
       return;
     }
 
@@ -13290,12 +13296,12 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
       setNewWeekTaskContent('');
       setNewWeekTaskNotes('');
       setShowAddWeekTaskModal(false);
-      alert(`Thêm việc vào Kế Hoạch Tuần thành công!\n(Hệ thống đã tự động đồng bộ thêm việc vào Kế Hoạch Ngày cho ngày ${finalDate}, ${weekVal})`);
+      showQmsToast(`Thêm việc vào Kế Hoạch Tuần thành công!\n(Hệ thống đã tự động đồng bộ thêm việc vào Kế Hoạch Ngày cho ngày ${finalDate}, ${weekVal})`);
     } else {
       setNewWeekTaskContent('');
       setNewWeekTaskNotes('');
       setShowAddWeekTaskModal(false);
-      alert(`Thêm việc vào Kế Hoạch Tuần thành công!\n(Hạng mục Phát triển sản phẩm (PTSP) không tự động liên kết sang Nhật trình báo cáo hằng ngày)`);
+      showQmsToast(`Thêm việc vào Kế Hoạch Tuần thành công!\n(Hạng mục Phát triển sản phẩm (PTSP) không tự động liên kết sang Nhật trình báo cáo hằng ngày)`);
     }
   };
 
@@ -13303,11 +13309,11 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
   const handleAddIqcRecord = (e: FormEvent) => {
     e.preventDefault();
     if (!isUserAuthorized()) {
-      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
       return;
     }
     if (!newIqcContent.trim()) {
-      alert('Vui lòng nhập nội dung phiếu nhập kiểm!');
+      showQmsToast('Vui lòng nhập nội dung phiếu nhập kiểm!');
       return;
     }
     const newRecord: IQCRecord = {
@@ -13338,7 +13344,7 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
     setNewIqcFailedQty(0);
     setNewIqcItemSummary('');
     setNewIqcDefectDetail('');
-    alert('Thêm bản ghi kiểm nhập IQC thành công!');
+    showQmsToast('Thêm bản ghi kiểm nhập IQC thành công!');
   };
 
   const handleExportIqcCSV = () => {
@@ -13369,11 +13375,11 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
   const handleAddPqcRecord = (e: FormEvent) => {
     e.preventDefault();
     if (!isUserAuthorized()) {
-      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
       return;
     }
     if (!newPqcFindings.trim()) {
-      alert('Vui lòng nhập nội dung đánh giá vấn đề công đoạn!');
+      showQmsToast('Vui lòng nhập nội dung đánh giá vấn đề công đoạn!');
       return;
     }
     const newRecord: PQCRecord = {
@@ -13395,7 +13401,7 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
     setShowAddPqcModal(false);
     setNewPqcFindings('');
     setNewPqcQty(100);
-    alert('Thêm bản ghi kiểm soát công đoạn PQC thành công!');
+    showQmsToast('Thêm bản ghi kiểm soát công đoạn PQC thành công!');
   };
 
   const handleExportPqcCSV = () => {
@@ -13424,11 +13430,11 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
   const handleAddOqcRecord = (e: FormEvent) => {
     e.preventDefault();
     if (!isUserAuthorized()) {
-      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
       return;
     }
     if (!newOqcSerialNo.trim()) {
-      alert('Vui lòng nhập số Sêri!');
+      showQmsToast('Vui lòng nhập số Sêri!');
       return;
     }
     const newRecord: OQCRecord = {
@@ -13459,13 +13465,13 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
     setNewOqcDefectDetail('');
     setNewOqcFailedCount(0);
     setNewOqcRootCause('');
-    alert('Thêm bản ghi kiểm định KCS thành phẩm OQC thành công!');
+    showQmsToast('Thêm bản ghi kiểm định KCS thành phẩm OQC thành công!');
   };
 
   const handleExportOqcCSV = () => {
     try {
       if (!oqcRecords || oqcRecords.length === 0) {
-        alert("Không có bản ghi OQC nào để xuất dữ liệu!");
+        showQmsToast("Không có bản ghi OQC nào để xuất dữ liệu!");
         return;
       }
 
@@ -14320,7 +14326,7 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
     try {
       const dataToExport = filteredMarketDefects.length > 0 ? filteredMarketDefects : defects;
       if (!dataToExport || dataToExport.length === 0) {
-        alert("Không có bản ghi phản ánh khách hàng nào để tải về.");
+        showQmsToast("Không có bản ghi phản ánh khách hàng nào để tải về.");
         return;
       }
 
@@ -14589,13 +14595,13 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
             }, 100);
           } catch (err3) {
             console.error("All export fallbacks failed:", err3);
-            alert("Lỗi xuất file Excel: " + (err3 instanceof Error ? err3.message : String(err3)));
+            showQmsToast("Lỗi xuất file Excel: " + (err3 instanceof Error ? err3.message : String(err3)));
           }
         }
       }
     } catch (globalErr) {
       console.error("Error generating Customer Feedback Excel:", globalErr);
-      alert("Lỗi tạo dữ liệu Excel: " + (globalErr instanceof Error ? globalErr.message : String(globalErr)));
+      showQmsToast("Lỗi tạo dữ liệu Excel: " + (globalErr instanceof Error ? globalErr.message : String(globalErr)));
     }
   };
 
@@ -14615,7 +14621,7 @@ Hãy xưng hô tôn trọng là "anh Thao" hoặc "anh" (tuyệt đối không g
   const handleCreateNewForm = (e: FormEvent) => {
     e.preventDefault();
     if (!formRequest) {
-      alert('Vui lòng nhập nhu cầu hoặc nội dung theo dõi!');
+      showQmsToast('Vui lòng nhập nhu cầu hoặc nội dung theo dõi!');
       return;
     }
 
@@ -14951,13 +14957,13 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         INITIAL_STAFF.some(s => s && s.email && s.email.toLowerCase().trim() === userEmailLower);
 
                       if (isAuth) {
-                        alert(`Đăng nhập Google thành công!\nXin chào anh: ${user.displayName || user.email}.\nPhiên kết nối dữ liệu của anh đã được thiết lập bảo mật.`);
+                        showQmsToast(`Đăng nhập Google thành công!\nXin chào anh: ${user.displayName || user.email}.\nPhiên kết nối dữ liệu của anh đã được thiết lập bảo mật.`);
                       } else {
-                        alert(`Đăng nhập thành công!\nTài khoản Google (${user.email}) chưa được phân quyền truy cập hệ thống nội bộ phòng QLCL.\n\nVui lòng liên hệ anh Thao (Trưởng phòng QLCL) để được cấp quyền.`);
+                        showQmsToast(`Đăng nhập thành công!\nTài khoản Google (${user.email}) chưa được phân quyền truy cập hệ thống nội bộ phòng QLCL.\n\nVui lòng liên hệ anh Thao (Trưởng phòng QLCL) để được cấp quyền.`);
                       }
                     }
                   } catch (error: any) {
-                    alert(`Lỗi đăng nhập Google: ${error.message || error}\n\nVui lòng thử lại hoặc chọn hình thức ĐĂNG NHẬP REDIRECT.`);
+                    showQmsToast(`Lỗi đăng nhập Google: ${error.message || error}\n\nVui lòng thử lại hoặc chọn hình thức ĐĂNG NHẬP REDIRECT.`);
                   }
                 }}
                 className="flex items-center justify-center gap-2 py-3 px-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold font-sans shadow-lg shadow-indigo-600/25 cursor-pointer active:scale-98 transition duration-150 text-[11px]"
@@ -14975,7 +14981,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   try {
                     await loginWithGoogleRedirect();
                   } catch (error: any) {
-                    alert(`Lỗi khởi tạo đăng nhập Redirect: ${error.message || error}`);
+                    showQmsToast(`Lỗi khởi tạo đăng nhập Redirect: ${error.message || error}`);
                   }
                 }}
                 className="flex items-center justify-center gap-2 py-3 px-4 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl font-bold font-sans shadow-md cursor-pointer active:scale-98 transition duration-150 text-[11px]"
@@ -15092,14 +15098,14 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         const userEmailLower = (firebaseUser.email || '').toLowerCase().trim();
                         const matched = cleaned.some(s => s && s.email && s.email.toLowerCase().trim() === userEmailLower);
                         if (!matched) {
-                          alert(`Đã làm mới danh sách từ Cloud nhưng email ${firebaseUser.email} vẫn chưa được gán trong danh sách nhân sự. Anh Thao vui lòng kiểm tra lại email đã lưu/đồng bộ trên máy chủ chưa nhé.`);
+                          showQmsToast(`Đã làm mới danh sách từ Cloud nhưng email ${firebaseUser.email} vẫn chưa được gán trong danh sách nhân sự. Anh Thao vui lòng kiểm tra lại email đã lưu/đồng bộ trên máy chủ chưa nhé.`);
                         }
                         return;
                       }
                     }
-                    alert("Chưa tìm thấy danh sách nhân sự mới hơn trên máy chủ Cloud.");
+                    showQmsToast("Chưa tìm thấy danh sách nhân sự mới hơn trên máy chủ Cloud.");
                   } catch (error: any) {
-                    alert(`Không thể kiểm tra từ Cloud: ${error?.message || error}`);
+                    showQmsToast(`Không thể kiểm tra từ Cloud: ${error?.message || error}`);
                   }
                 }}
                 className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold font-sans shadow-lg cursor-pointer transition text-xs active:scale-98"
@@ -15126,9 +15132,9 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       localStorage.clear();
                     }
                     await signOut(auth);
-                    alert("Đã đăng xuất tài khoản Google thành công.");
+                    showQmsToast("Đã đăng xuất tài khoản Google thành công.");
                   } catch (error: any) {
-                    alert(`Lỗi đăng xuất: ${error.message || error}`);
+                    showQmsToast(`Lỗi đăng xuất: ${error.message || error}`);
                   }
                 }}
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-rose-700 hover:bg-rose-600 text-white rounded-xl font-bold font-sans shadow-lg cursor-pointer transition text-xs md:text-sm active:scale-98"
@@ -16068,7 +16074,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     onSubmit={(e) => {
                       e.preventDefault();
                       if (!newCapaTitle.trim()) {
-                        alert("Vui lòng mô tả chi tiết lỗi!");
+                        showQmsToast("Vui lòng mô tả chi tiết lỗi!");
                         return;
                       }
                       guardAction(() => {
@@ -16160,7 +16166,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         setCapaSupplierFilter('Tất cả');
                         setCapaModelFilter('Tất cả');
 
-                        alert(`Ban hành CAPA liên kết số ${nextId} thành công ròng! Dữ liệu được đồng bộ hóa tức thì sang CSDL QMS.`);
+                        showQmsToast(`Ban hành CAPA liên kết số ${nextId} thành công ròng! Dữ liệu được đồng bộ hóa tức thì sang CSDL QMS.`);
                       });
                     }}
                     className="bg-white border border-slate-200 p-6 rounded-2xl mb-6 space-y-6 text-xs select-none shadow-sm"
@@ -16620,7 +16626,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                           if (!files) return;
                                           const fileList = Array.from(files) as File[];
                                           if (newCapaImages.length + fileList.length > 3) {
-                                            alert('Chỉ đính kèm tối đa 3 ảnh lỗi để lưu tối ưu.');
+                                            showQmsToast('Chỉ đính kèm tối đa 3 ảnh lỗi để lưu tối ưu.');
                                             return;
                                           }
                                           for (const file of fileList) {
@@ -16636,7 +16642,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                                 }
                                               } catch (err) {
                                                 console.error("[CAPA Image Upload Error]:", err);
-                                                alert("Không thể tải ảnh đính kèm lên Firebase Storage. Vui lòng chọn tệp ảnh hợp lệ khác.");
+                                                showQmsToast("Không thể tải ảnh đính kèm lên Firebase Storage. Vui lòng chọn tệp ảnh hợp lệ khác.");
                                               }
                                             }
                                           }
@@ -17705,7 +17711,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                       type="button"
                                       onClick={() => {
                                         if (!isUserAuthorized()) {
-                                          alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+                                          showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
                                           return;
                                         }
                                         if (window.confirm('⚠️ Bạn có chắc chắn muốn xóa đầu việc báo cáo ngày này?')) {
@@ -17821,7 +17827,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                             type="button"
                                             onClick={() => {
                                               if (!isUserAuthorized()) {
-                                                alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+                                                showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
                                                 return;
                                               }
                                               if (window.confirm('⚠️ Bạn có chắc chắn muốn xóa đầu việc báo cáo ngày này?')) {
@@ -17961,7 +17967,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                 type="button"
                                 onClick={() => {
                                   if (!isUserAuthorized()) {
-                                    alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+                                    showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
                                     return;
                                   }
                                   if (window.confirm('⚠️ Bạn có chắc chắn muốn xóa đầu việc báo cáo ngày này?')) {
@@ -18261,7 +18267,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                       type="button"
                                       onClick={() => {
                                         if (!isUserAuthorized()) {
-                                          alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
+                                          showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).\n\nChỉ các thành viên được phân quyền Biên tập mới có quyền sửa đổi dữ liệu. Hãy liên hệ anh Thao để nâng cấp phân quyền của bạn.");
                                           return;
                                         }
                                         if (window.confirm('⚠️ Bạn có chắc chắn muốn xóa đầu việc báo cáo ngày này?')) {
@@ -18467,7 +18473,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   onDeleteNote={handleDeleteReportNote}
                   onUpdateDailyLog={(updatedLog) => {
                     if (!isUserAuthorized()) {
-                      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).");
+                      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).");
                       return;
                     }
                     const updated = sanitizeDailyLogs(
@@ -18485,7 +18491,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   }}
                   onUpdatePlanningTask={(updatedTask) => {
                     if (!isUserAuthorized()) {
-                      alert("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).");
+                      showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).");
                       return;
                     }
                     const updated = planningTasks.map((t) => (t.id === updatedTask.id ? updatedTask : t));
@@ -21800,11 +21806,11 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         onSubmit={(e) => {
                           e.preventDefault();
                           if (!isStaffAdmin()) {
-                            alert("⚠️ BẢO MẬT: Chỉ anh Thao mới có quyền Thêm/Xóa/Quản lý danh sách nhân sự của phòng!");
+                            showQmsToast("⚠️ BẢO MẬT: Chỉ anh Thao mới có quyền Thêm/Xóa/Quản lý danh sách nhân sự của phòng!");
                             return;
                           }
                           if (!newStaffName.trim() || !newStaffRole.trim() || !newStaffEmail.trim()) {
-                            alert("Vui lòng nhập đầy đủ thông tin!");
+                            showQmsToast("Vui lòng nhập đầy đủ thông tin!");
                             return;
                           }
                           const nextIdNum = staff.length > 0 ? Math.max(...staff.map(s => parseInt(s.id.replace('STF-', '')) || 0)) + 1 : 1;
@@ -21827,7 +21833,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           setNewStaffRole('');
                           setNewStaffEmail('');
                           setNewStaffPermission('view');
-                          alert(`Đã thêm nhân viên ${newStaffName} thành công với mã ${newId}!`);
+                          showQmsToast(`Đã thêm nhân viên ${newStaffName} thành công với mã ${newId}!`);
                         }}
                         className="space-y-3.5 text-xs text-slate-700 font-semibold"
                       >
@@ -21998,7 +22004,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         onSubmit={(e) => {
                           e.preventDefault();
                           if (!newSupName.trim() || !newSupComponent.trim()) {
-                            alert("Vui lòng nhập đầy đủ thông tin nhà cung cấp!");
+                            showQmsToast("Vui lòng nhập đầy đủ thông tin nhà cung cấp!");
                             return;
                           }
                           handleAddSupplierSubmit({
@@ -22207,7 +22213,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         onSubmit={(e) => {
                           e.preventDefault();
                           if (!newDealerName.trim()) {
-                            alert("Vui lòng nhập tên Đại lý / Khách hàng!");
+                            showQmsToast("Vui lòng nhập tên Đại lý / Khách hàng!");
                             return;
                           }
                           const nextIdNum = dealers.length > 0 ? Math.max(...dealers.map(d => {
@@ -22225,7 +22231,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           setNewDealerName('');
                           setNewDealerPhone('');
                           setNewDealerAddress('');
-                          alert(`Đã thêm đại lý ${newDealerName} thành công với mã ${newId}!`);
+                          showQmsToast(`Đã thêm đại lý ${newDealerName} thành công với mã ${newId}!`);
                         }}
                         className="space-y-3.5 text-xs text-slate-700 font-semibold"
                       >
@@ -22316,7 +22322,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         <button
                           onClick={() => {
                             setDealers(INITIAL_DEALERS);
-                            alert("Đã khôi phục danh sách đại lý mặc định!");
+                            showQmsToast("Đã khôi phục danh sách đại lý mặc định!");
                           }}
                           className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs rounded-lg transition-all shadow-md hover:scale-[1.02] cursor-pointer inline-flex items-center gap-1"
                         >
@@ -22705,7 +22711,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       break;
                     case 'staff': {
                       if (!isStaffAdmin()) {
-                        alert("⚠️ BẢO MẬT: Chỉ anh Thao mới có quyền Thêm/Xóa/Quản lý danh sách nhân sự của phòng!");
+                        showQmsToast("⚠️ BẢO MẬT: Chỉ anh Thao mới có quyền Thêm/Xóa/Quản lý danh sách nhân sự của phòng!");
                         return;
                       }
                       const cleanedMember: QualityStaff = {
@@ -22749,7 +22755,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     }
                   }
                   setGlobalEditModal(null);
-                  alert("Cập nhật dữ liệu thành công!");
+                  showQmsToast("Cập nhật dữ liệu thành công!");
                 });
               }}
               className="p-6 space-y-4 text-xs font-semibold text-slate-700 max-h-[80vh] overflow-y-auto"
@@ -22917,7 +22923,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               const currentImages = globalEditModal.data.images || [];
                               const fileList = Array.from(files) as File[];
                               if (currentImages.length + fileList.length > 3) {
-                                alert('Bạn chỉ được upload tối đa 3 ảnh!');
+                                showQmsToast('Bạn chỉ được upload tối đa 3 ảnh!');
                                 return;
                               }
 
@@ -22930,7 +22936,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                       newImages.push(uploadedUrl);
                                     }
                                   } catch (err) {
-                                    alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                                    showQmsToast('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
                                   }
                                 }
                               }
@@ -23438,7 +23444,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                 const currentImages = globalEditModal.data.images || [];
                                 const fileList = Array.from(files) as File[];
                                 if (currentImages.length + fileList.length > 3) {
-                                  alert('Bạn chỉ được upload tối đa 3 ảnh!');
+                                  showQmsToast('Bạn chỉ được upload tối đa 3 ảnh!');
                                   return;
                                 }
                                 const updatedImages = [...currentImages];
@@ -23450,7 +23456,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                         updatedImages.push(uploadedUrl);
                                       }
                                     } catch (err) {
-                                      alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                                      showQmsToast('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
                                     }
                                   }
                                 }
@@ -23617,7 +23623,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                 });
                               }
                             } catch (err) {
-                              alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                              showQmsToast('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
                             }
                           }
                         }}
@@ -23785,7 +23791,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                       setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, imageUrl: uploadedUrl } });
                                     }
                                   } catch (err) {
-                                    alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                                    showQmsToast('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
                                   }
                                 }
                               }}
@@ -24372,7 +24378,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                 if (!files) return;
                                 const fileList = Array.from(files) as File[];
                                 if ((globalEditModal.data.images || []).length + fileList.length > 3) {
-                                  alert('Chỉ quản lý tối đa 3 ảnh minh họa!');
+                                  showQmsToast('Chỉ quản lý tối đa 3 ảnh minh họa!');
                                   return;
                                 }
                                 for (const file of fileList) {
@@ -24393,7 +24399,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                         });
                                       }
                                     } catch (err) {
-                                      alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                                      showQmsToast('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
                                     }
                                   }
                                 }
@@ -24617,7 +24623,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                 setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, imageUrl: uploadedUrl } });
                               }
                             } catch (err) {
-                              alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                              showQmsToast('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
                             }
                           }
                         }}
@@ -24637,7 +24643,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                   setGlobalEditModal({ ...globalEditModal, data: { ...globalEditModal.data, imageUrl: uploadedUrl } });
                                 }
                               } catch (err) {
-                                alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                                showQmsToast('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
                               }
                             }
                           }}
@@ -25724,7 +25730,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           await loginWithGoogle();
                           handleManualSyncRetry();
                         } catch (err) {
-                          alert("Lỗi đăng nhập Google: " + (err instanceof Error ? err.message : String(err)));
+                          showQmsToast("Lỗi đăng nhập Google: " + (err instanceof Error ? err.message : String(err)));
                         }
                       }}
                       className="mt-3 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-3 rounded-lg text-[11px] transition cursor-pointer flex items-center justify-center gap-1.5"
@@ -25851,7 +25857,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         triggerToast(`Đã xuất Backup toàn hệ thống (${res.sizeMB} MB)`, 'success');
                       } catch (err: any) {
                         setBackupStatusText(`Lỗi xuất Backup: ${err?.message || String(err)}`);
-                        alert('Lỗi xuất Backup: ' + (err?.message || String(err)));
+                        showQmsToast('Lỗi xuất Backup: ' + (err?.message || String(err)));
                       } finally {
                         setBackupBusy(false);
                       }
@@ -25882,12 +25888,12 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             auth.currentUser?.email || currentUser?.email || 'QMS User',
                             (txt) => setBackupStatusText(txt)
                           );
-                          alert(`Khôi phục thành công ${res.restoredKeys} phân hệ QMS (BOM: ${res.bomModels} dòng xe, ${res.bomParts} linh kiện)!\nTrang sẽ tải lại để cập nhật toàn bộ dữ liệu mới.`);
+                          showQmsToast(`Khôi phục thành công ${res.restoredKeys} phân hệ QMS (BOM: ${res.bomModels} dòng xe, ${res.bomParts} linh kiện)!\nTrang sẽ tải lại để cập nhật toàn bộ dữ liệu mới.`);
                           window.location.reload();
                         } catch (err: any) {
                           isAuthoritativeRestoreRef.current = false;
                           setBackupStatusText(`Lỗi khôi phục: ${err?.message || String(err)}`);
-                          alert('Lỗi khôi phục file Backup: ' + (err?.message || String(err)));
+                          showQmsToast('Lỗi khôi phục file Backup: ' + (err?.message || String(err)));
                         } finally {
                           setBackupBusy(false);
                         }
@@ -25945,11 +25951,11 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                   auth.currentUser?.email || currentUser?.email || 'QMS User',
                                   (txt) => setBackupStatusText(txt)
                                 );
-                                alert(`Đã khôi phục thành công ${res.restoredKeys} phân hệ từ bản Snapshot ${snap.id}! Trang sẽ tải lại.`);
+                                showQmsToast(`Đã khôi phục thành công ${res.restoredKeys} phân hệ từ bản Snapshot ${snap.id}! Trang sẽ tải lại.`);
                                 window.location.reload();
                               } catch (err: any) {
                                 isAuthoritativeRestoreRef.current = false;
-                                alert('Lỗi khôi phục Snapshot: ' + (err?.message || String(err)));
+                                showQmsToast('Lỗi khôi phục Snapshot: ' + (err?.message || String(err)));
                               } finally {
                                 setBackupBusy(false);
                               }
@@ -26680,7 +26686,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                   setAddPtspImageUrl(uploadedUrl);
                                 }
                               } catch (err) {
-                                alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                                showQmsToast('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
                               }
                             }
                           }}
@@ -26904,7 +26910,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             setEcoImageUrl(uploadedUrl);
                           }
                         } catch (err) {
-                          alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                          showQmsToast('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
                         }
                       }
                     }}
@@ -26922,7 +26928,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               setEcoImageUrl(uploadedUrl);
                             }
                           } catch (err) {
-                            alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                            showQmsToast('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
                           }
                         }
                       }}
@@ -27100,7 +27106,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 }
 
                 if (!content.trim()) {
-                  alert('Vui lòng nhập nội dung hành động cải tiến!');
+                  showQmsToast('Vui lòng nhập nội dung hành động cải tiến!');
                   return;
                 }
 
@@ -27831,7 +27837,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
                 setShowUpdateEcoModal(false);
                 setSelectedActionForEcoUpdate(null);
-                alert(`Đã cập nhật thành công kết quả ECO cho hành động ${selectedActionForEcoUpdate.id}!`);
+                showQmsToast(`Đã cập nhật thành công kết quả ECO cho hành động ${selectedActionForEcoUpdate.id}!`);
               }}
               className="p-6 space-y-4 text-xs font-semibold text-slate-700 max-h-[85vh] overflow-y-auto"
             >
@@ -28580,7 +28586,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             if (!files) return;
                             const fileList = Array.from(files) as File[];
                             if (defectImages.length + fileList.length > 3) {
-                              alert('Chỉ quản lý tối đa 3 ảnh minh họa!');
+                              showQmsToast('Chỉ quản lý tối đa 3 ảnh minh họa!');
                               return;
                             }
                             for (const file of fileList) {
@@ -28591,7 +28597,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                     setDefectImages(prev => [...prev, uploadedUrl]);
                                   }
                                 } catch (err) {
-                                  alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                                  showQmsToast('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
                                 }
                               }
                             }
@@ -29011,7 +29017,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             if (!files) return;
                             const fileList = Array.from(files) as File[];
                             if (improvementImages.length + fileList.length > 3) {
-                              alert('Chỉ quản lý tối đa 3 ảnh minh họa!');
+                              showQmsToast('Chỉ quản lý tối đa 3 ảnh minh họa!');
                               return;
                             }
                             for (const file of fileList) {
@@ -29022,7 +29028,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                                     setImprovementImages(prev => [...prev, uploadedUrl]);
                                   }
                                 } catch (err) {
-                                  alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
+                                  showQmsToast('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác (JPG/PNG).');
                                 }
                               }
                             }
@@ -29165,7 +29171,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       LastAuditDate: new Date().toLocaleDateString('vi-VN')
                     } : sup));
                     setShowAuditSupplierModal(null);
-                    alert(`Đã cập nhật biên bản Audit thực địa sườn xưởng thành công! Kết quả: Hạng ${rate}`);
+                    showQmsToast(`Đã cập nhật biên bản Audit thực địa sườn xưởng thành công! Kết quả: Hạng ${rate}`);
                   }}
                   className="px-5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded font-bold shadow-md transition"
                 >
@@ -29286,7 +29292,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     } : proj));
 
                     setShowAuditPtspModal(null);
-                    alert(`Đã cập nhật cổng chất lượng xe điện mới thành công! Tiến độ đạt mức: ${progress}%`);
+                    showQmsToast(`Đã cập nhật cổng chất lượng xe điện mới thành công! Tiến độ đạt mức: ${progress}%`);
                   }}
                   className="px-5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded font-bold shadow-md transition"
                 >
@@ -29411,7 +29417,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     syncToServer('dk_ecos', updatedEcos);
 
                     setShowAuditEcoModal(null);
-                    alert(`Đã cập nhật rà soát hiện lực ECO thành công! Trạng thái: ${status}`);
+                    showQmsToast(`Đã cập nhật rà soát hiện lực ECO thành công! Trạng thái: ${status}`);
                   }}
                   className="px-5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded font-bold shadow-md transition"
                 >
@@ -30039,9 +30045,9 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                             const rawText = `CÔNG TY TNHH XE ĐIỆN DK VIỆT NHẬT\nPHÒNG QUẢN LÝ CHẤT LƯỢNG (QLCL)\nThương hiệu: DKBike - Slogan: Xe cho cả gia đình\n---\nCỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nĐộc lập - Tự do - Hạnh phúc\n---\nSố: ${viewDetailModal.data.id || 'ECO-2601'}/2026/TB-QLCL\nLạng Sơn, ngày ${new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()} tháng ${new Date().getMonth() + 1 < 10 ? '0' + (new Date().getMonth() + 1) : new Date().getMonth() + 1} năm 2026\n\nTHÔNG BÁO ĐIỀU CHỈNH / CẢI TIẾN KỸ THUẬT SẢN PHẨM\n(V/v: Thực thi Lệnh thay đổi kỹ thuật mã số ${viewDetailModal.data.id || 'ECO-2601'})\n\nCăn cứ Quy định Quản lý Kỹ thuật & Chất lượng của Công ty TNHH Xe điện DK Việt Nhật.\nCăn cứ đề xuất cải tiến kỹ thuật ECO mang số hiệu ${viewDetailModal.data.id || 'ECO-2601'} do ${viewDetailModal.data.proposer || 'Nguyễn Xuân Thao'} - đại diện Phòng QLCL đệ trình và đã được phê duyệt chính thức.\n\nPhòng Quản lý chất lượng xin thông báo thông tin áp dụng cải tiến chi tiết như sau:\n\n1. THÔNG TIN CHUNG:\n- Mã Lệnh ECO: ${viewDetailModal.data.id || 'ECO-2601'}\n- Dòng xe áp dụng: ${viewDetailModal.data.model || 'Tất cả các dòng xe DKBike'}\n- Phân hệ danh mục: ${viewDetailModal.data.category || 'Thiết kế (ECO)'}\n- Hạng mục / Cấu kiện điều chỉnh: ${viewDetailModal.data.component || 'Linh kiện kỹ thuật'}\n- Trạng thái triển khai: ${viewDetailModal.data.status || 'Đã áp dụng'}\n- Người đề xuất: ${viewDetailModal.data.proposer || 'Nguyễn Xuân Thao'}\n- Người phê duyệt: ${viewDetailModal.data.approver || 'Ban Giám đốc / Ban Kỹ thuật R&D'}\n- Ngày áp dụng thực tế dứt điểm: ${viewDetailModal.data.applyDate || 'Đang rà soát'}\n\n2. CHI TIẾT NỘI DUNG ĐIỀU CHỈNH & CẢI TIẾN KỸ THUẬT:\n"${viewDetailModal.data.content || 'Nội dung thay đổi thiết kế sản xuất.'}"\n\n3. LÝ DO ĐIỀU CHỈNH & NGUYÊN NHÂN GỐC RỄ (ROOT CAUSE):\n"${viewDetailModal.data.rootCause || 'Tối ưu hóa thiết kế cơ cấu, nâng cao độ bền bỉ cơ học và triệt tiêu nguy cơ phát sinh lỗi trong quá trình vận hành thực tế.'}"\n\n4. KẾT QUẢ ĐẠT ĐƯỢC / DỰ KIẾN:\n"${viewDetailModal.data.ecoResult || 'Lắp ráp thử nghiệm đạt tiêu chuẩn, hiệu lực tối ưu hóa bám sát mục tiêu chất lượng phòng QLCL.'}"\n\n5. HƯỚNG DẪN TRIỂN KHAI PHỐI HỢP:\n- Tổ IQC: Kiểm chuẩn nghiêm ngặt linh kiện đầu vào theo thông số ECO mới. Tuyệt đối loại bỏ linh kiện cũ lỗi.\n- Tổ PQC: Giám sát thao tác gá lắp ráp đồng nhất, đúng kỹ thuật trên dây chuyền.\n- Tổ OQC/KCS: Đo kiểm nghiệm thu bám sát 100% lô thành phẩm xuất xưởng đầu tiên sau thay đổi kỹ thuật.\n- Ban R&D: Cập nhật bản vẽ kỹ thuật 2D/3D liên quan vào hệ thống lưu trữ ISO.\n\nĐại diện Phòng Quản lý chất lượng kính báo các bộ phận liên quan phối hợp nghiêm túc thực hiện!\n\nĐẠI DIỆN PHÒNG QLCL\nTRƯỞNG PHÒNG QLCL\nNguyễn Xuân Thao`;
 
                             navigator.clipboard.writeText(rawText).then(() => {
-                              alert("📋 Đã sao chép văn bản thông báo thành công! Anh Thao có thể dán ngay vào Zalo, email hoặc Word.");
+                              showQmsToast("📋 Đã sao chép văn bản thông báo thành công! Anh Thao có thể dán ngay vào Zalo, email hoặc Word.");
                             }).catch(() => {
-                              alert("Lỗi khi sao chép văn bản!");
+                              showQmsToast("Lỗi khi sao chép văn bản!");
                             });
                           }}
                           className="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded font-bold transition flex items-center gap-1 border border-indigo-200 cursor-pointer"
@@ -30097,7 +30103,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                               `);
                               win.document.close();
                             } else {
-                              alert("⚠️ Trình duyệt chặn mở cửa sổ mới. Anh vui lòng bật quyền popup hoặc xem trực tiếp trên ứng dụng.");
+                              showQmsToast("⚠️ Trình duyệt chặn mở cửa sổ mới. Anh vui lòng bật quyền popup hoặc xem trực tiếp trên ứng dụng.");
                             }
                           }}
                           className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-bold transition flex items-center gap-1 border border-slate-300 cursor-pointer"
@@ -30851,7 +30857,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         data: editedEcoDoc
                       });
                       setIsEditingEcoDocument(false);
-                      alert("Kính gửi anh Thao!\n\nVăn bản thông báo cải tiến (DK QMS) đã được lưu và cập nhật thành công!");
+                      showQmsToast("Kính gửi anh Thao!\n\nVăn bản thông báo cải tiến (DK QMS) đã được lưu và cập nhật thành công!");
                     }}
                     className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg cursor-pointer transition shadow-xs border inline-flex items-center gap-1 text-xs"
                   >

@@ -1,3 +1,4 @@
+import { showQmsToast } from '../utils/qmsToast';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -1583,7 +1584,7 @@ export default function QualityPlanning({
     // Kiểm tra dòng xe bắt buộc phải thuộc danh sách master
     const isValid = masterModelNames.some(name => name.toLowerCase() === m.toLowerCase());
     if (!isValid) {
-      alert(`⚠️ Không tìm thấy dòng xe "${m}" trong Quản lý danh sách (master)! Vui lòng đăng ký dòng xe này ở phân hệ quản trị danh mục trước.`);
+      showQmsToast(`⚠️ Không tìm thấy dòng xe "${m}" trong Quản lý danh sách (master)! Vui lòng đăng ký dòng xe này ở phân hệ quản trị danh mục trước.`);
       return;
     }
 
@@ -1592,7 +1593,7 @@ export default function QualityPlanning({
 
     if (planningMode === 'weekly') {
       if (weeklyAssembly[matchedName]) {
-        alert('Model xe đã tồn tại trong kế hoạch!');
+        showQmsToast('Model xe đã tồn tại trong kế hoạch!');
         return;
       }
       setWeeklyAssembly(prev => ({
@@ -1601,7 +1602,7 @@ export default function QualityPlanning({
       }));
     } else {
       if (monthlyAssembly[matchedName]) {
-        alert('Model xe đã tồn tại trong kế hoạch!');
+        showQmsToast('Model xe đã tồn tại trong kế hoạch!');
         return;
       }
       setMonthlyAssembly(prev => ({
@@ -1659,7 +1660,7 @@ export default function QualityPlanning({
     // Kiểm tra nhà cung cấp bắt buộc phải thuộc danh sách master
     const isValid = masterSupplierNames.some(name => name.toLowerCase() === s.toLowerCase());
     if (!isValid) {
-      alert(`⚠️ Không tìm thấy nhà cung cấp "${s}" trong Quản lý danh sách (master)! Vui lòng đăng ký nhà cung cấp này ở phân hệ quản trị danh mục trước.`);
+      showQmsToast(`⚠️ Không tìm thấy nhà cung cấp "${s}" trong Quản lý danh sách (master)! Vui lòng đăng ký nhà cung cấp này ở phân hệ quản trị danh mục trước.`);
       return;
     }
 
@@ -1668,7 +1669,7 @@ export default function QualityPlanning({
 
     if (planningMode === 'weekly') {
       if (weeklySupply[matchedName]) {
-        alert('Nhà cung cấp đã tồn tại trong kế hoạch!');
+        showQmsToast('Nhà cung cấp đã tồn tại trong kế hoạch!');
         return;
       }
       setWeeklySupply(prev => ({
@@ -1677,7 +1678,7 @@ export default function QualityPlanning({
       }));
     } else {
       if (monthlySupply[matchedName]) {
-        alert('Nhà cung cấp đã tồn tại trong kế hoạch!');
+        showQmsToast('Nhà cung cấp đã tồn tại trong kế hoạch!');
         return;
       }
       setMonthlySupply(prev => ({
@@ -1733,13 +1734,13 @@ export default function QualityPlanning({
     const col = newTimelineInput.trim();
     if (planningMode === 'weekly') {
       if (weeklyTimeline.includes(col)) {
-        alert('Cột mốc thời gian này đã tồn tại!');
+        showQmsToast('Cột mốc thời gian này đã tồn tại!');
         return;
       }
       setWeeklyTimeline(prev => [...prev, col]);
     } else {
       if (monthlyTimeline.includes(col)) {
-        alert('Cột mốc thời gian này đã tồn tại!');
+        showQmsToast('Cột mốc thời gian này đã tồn tại!');
         return;
       }
       setMonthlyTimeline(prev => [...prev, col]);
@@ -2412,7 +2413,7 @@ export default function QualityPlanning({
     });
 
     if (newTasksToSync.length === 0) {
-      alert("⚠️ Không phát hiện sản lượng lắp ráp hoặc mốc bàn giao linh kiện nhà cung cấp nào hằng tuần để đồng bộ! Vui lòng điền thông số vào bảng Kế hoạch lắp ráp hoặc bảng Kế hoạch nhập hàng góc trên trước.");
+      showQmsToast("⚠️ Không phát hiện sản lượng lắp ráp hoặc mốc bàn giao linh kiện nhà cung cấp nào hằng tuần để đồng bộ! Vui lòng điền thông số vào bảng Kế hoạch lắp ráp hoặc bảng Kế hoạch nhập hàng góc trên trước.");
       return;
     }
 
@@ -2431,7 +2432,7 @@ export default function QualityPlanning({
       return [...filtered, ...stampedNew];
     });
 
-    alert(`✅ Đã cập nhật & đồng bộ thành công ${newTasksToSync.length} tác vụ chuyên môn (PQC/OQC/IQC/SQC) tự động sinh vào Bảng Phân Tác Vụ QMS của Tháng ${selectedMonth}/${selectedYear} ở bên dưới!`);
+    showQmsToast(`✅ Đã cập nhật & đồng bộ thành công ${newTasksToSync.length} tác vụ chuyên môn (PQC/OQC/IQC/SQC) tự động sinh vào Bảng Phân Tác Vụ QMS của Tháng ${selectedMonth}/${selectedYear} ở bên dưới!`);
   };
 
   const handleSyncPlansToReportsSystem = (quiet = false) => {
@@ -2550,13 +2551,13 @@ export default function QualityPlanning({
     } catch (_) { }
 
     if (targetsToPush.length === 0) {
-      if (!quiet) alert("⚠️ Không biên soạn được chỉ tiêu kiểm soát nào! Vui lòng cập nhật số lượng lắp ráp hoặc giao nhận linh kiện trước.");
+      if (!quiet) showQmsToast("⚠️ Không biên soạn được chỉ tiêu kiểm soát nào! Vui lòng cập nhật số lượng lắp ráp hoặc giao nhận linh kiện trước.");
       return;
     }
 
     if (planningMode === 'weekly') {
       if (!setWeeklyPlans || !weeklyPlans) {
-        if (!quiet) alert("⚠️ Không tìm thấy hệ thống trạng thái kế hoạch tuần toàn cục.");
+        if (!quiet) showQmsToast("⚠️ Không tìm thấy hệ thống trạng thái kế hoạch tuần toàn cục.");
         return;
       }
 
@@ -2586,10 +2587,10 @@ export default function QualityPlanning({
         };
         setWeeklyPlans([newPlan, ...weeklyPlans]);
       }
-      if (!quiet) alert(`✅ Đã đồng bộ thành công ${targetsToPush.length} chỉ tiêu tác vụ vào Kế Hoạch & BÁO CÁO TUẦN ${normWeek} - Tháng ${selectedMonth}/${selectedYear}!`);
+      if (!quiet) showQmsToast(`✅ Đã đồng bộ thành công ${targetsToPush.length} chỉ tiêu tác vụ vào Kế Hoạch & BÁO CÁO TUẦN ${normWeek} - Tháng ${selectedMonth}/${selectedYear}!`);
     } else {
       if (!setMonthlyPlans || !monthlyPlans) {
-        if (!quiet) alert("⚠️ Không tìm thấy hệ thống trạng thái kế hoạch tháng toàn cục.");
+        if (!quiet) showQmsToast("⚠️ Không tìm thấy hệ thống trạng thái kế hoạch tháng toàn cục.");
         return;
       }
 
@@ -2618,7 +2619,7 @@ export default function QualityPlanning({
         };
         setMonthlyPlans([newPlan, ...monthlyPlans]);
       }
-      if (!quiet) alert(`✅ Đã đồng bộ thành công ${targetsToPush.length} chỉ tiêu tác vụ vào Kế Hoạch & BÁO CÁO THÁNG ${selectedMonth}/${selectedYear}!`);
+      if (!quiet) showQmsToast(`✅ Đã đồng bộ thành công ${targetsToPush.length} chỉ tiêu tác vụ vào Kế Hoạch & BÁO CÁO THÁNG ${selectedMonth}/${selectedYear}!`);
     }
   };
 
@@ -4451,7 +4452,7 @@ export default function QualityPlanning({
 
   const handleAutoCarryOver = () => {
     if (prevUncompletedTasks.length === 0) {
-      alert("Không tìm thấy tác vụ dở dang nào ở Tháng trước cần chuyển tiếp!");
+      showQmsToast("Không tìm thấy tác vụ dở dang nào ở Tháng trước cần chuyển tiếp!");
       return;
     }
 
@@ -4477,7 +4478,7 @@ export default function QualityPlanning({
       return [...clonedTasks, ...filtered];
     });
 
-    alert(`Đã tự động chuyển tiếp thành công ${prevUncompletedTasks.length} tác vụ dở dang từ Báo cáo chất lượng Tháng ${prevMonth} sang Kế hoạch Tháng ${selectedMonth}!`);
+    showQmsToast(`Đã tự động chuyển tiếp thành công ${prevUncompletedTasks.length} tác vụ dở dang từ Báo cáo chất lượng Tháng ${prevMonth} sang Kế hoạch Tháng ${selectedMonth}!`);
   };
 
   // Dynamic Recommendations based on actual OQC defects
@@ -4514,7 +4515,7 @@ export default function QualityPlanning({
 
     const exists = tasks.some(t => t.title.includes(title) && t.month === selectedMonth && t.year === selectedYear);
     if (exists) {
-      alert("Khuyến nghị này đã được phân định gán lập vào Kế hoạch chất lượng tháng này!");
+      showQmsToast("Khuyến nghị này đã được phân định gán lập vào Kế hoạch chất lượng tháng này!");
       return;
     }
 
@@ -4535,7 +4536,7 @@ export default function QualityPlanning({
     };
 
     commitTasksUpdate(prev => [newTask, ...prev]);
-    alert(`Đã phân bổ kế hoạch phòng ngừa dứt điểm lỗi "${record.defectDetail}" cho dòng xe ${record.model} thành công!`);
+    showQmsToast(`Đã phân bổ kế hoạch phòng ngừa dứt điểm lỗi "${record.defectDetail}" cho dòng xe ${record.model} thành công!`);
   };
 
   // Chia mảng tác vụ theo các Section riêng biệt yêu cầu (Lọc liên thông theo kỳ được chọn + liên thông live với CSDL toàn cục)

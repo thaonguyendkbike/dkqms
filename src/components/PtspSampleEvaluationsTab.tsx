@@ -1,3 +1,4 @@
+import { showQmsToast } from '../utils/qmsToast';
 import React, { useMemo, useRef, useState } from 'react';
 import {
   Camera,
@@ -341,7 +342,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
   // --- Mở Modal Tạo mới ---
   const openCreateModal = () => {
     if (!canEdit) {
-      alert('Tài khoản của bạn ở chế độ Chỉ xem.');
+      showQmsToast('Tài khoản của bạn ở chế độ Chỉ xem.');
       return;
     }
     const today = getTodayIso();
@@ -368,7 +369,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
   // --- Mở Modal Chỉnh sửa (Đồng nhất 100%) ---
   const openEditModal = (rawRec: PtspSamplePartEvaluation) => {
     if (!canEdit) {
-      alert('Tài khoản của bạn ở chế độ Chỉ xem.');
+      showQmsToast('Tài khoản của bạn ở chế độ Chỉ xem.');
       return;
     }
     const rec = normalizePtspSampleEvaluation(rawRec);
@@ -401,7 +402,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
   // --- Nhân bản phiếu để đánh giá NCC khác cho cùng danh sách linh kiện ---
   const openCloneSheetForAnotherSupplier = (rawRec: PtspSamplePartEvaluation) => {
     if (!canEdit) {
-      alert('Tài khoản của bạn ở chế độ Chỉ xem.');
+      showQmsToast('Tài khoản của bạn ở chế độ Chỉ xem.');
       return;
     }
     const rec = normalizePtspSampleEvaluation(rawRec);
@@ -588,7 +589,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
     e.preventDefault();
     if (!canEdit) return;
     if (!formState.supplierName.trim()) {
-      alert('Vui lòng nhập tên Nhà cung cấp chào hàng.');
+      showQmsToast('Vui lòng nhập tên Nhà cung cấp chào hàng.');
       return;
     }
 
@@ -610,7 +611,7 @@ export const PtspSampleEvaluationsTab: React.FC<PtspSampleEvaluationsTabProps> =
       }));
 
     if (cleanedItems.length === 0) {
-      alert('Vui lòng nhập ít nhất 1 linh kiện mẫu trong phiếu.');
+      showQmsToast('Vui lòng nhập ít nhất 1 linh kiện mẫu trong phiếu.');
       return;
     }
 

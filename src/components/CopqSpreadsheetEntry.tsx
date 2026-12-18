@@ -1,3 +1,4 @@
+import { showQmsToast } from '../utils/qmsToast';
 import React, { useMemo, useState } from 'react';
 import XLSX from 'xlsx-js-style';
 import {
@@ -386,12 +387,12 @@ export default function CopqSpreadsheetEntry({ onSaveBatch, exportList = [] }: C
   const handleSaveAll = () => {
     const readyRows = rows.filter((_, idx) => rowStatuses[idx].hasAnyInput);
     if (readyRows.length === 0) {
-      alert('Vui lòng nhập ít nhất 1 dòng chi phí hợp lệ trước khi lưu.');
+      showQmsToast('Vui lòng nhập ít nhất 1 dòng chi phí hợp lệ trước khi lưu.');
       return;
     }
     const invalidRows = rows.filter((_, idx) => rowStatuses[idx].hasAnyInput && (!rows[idx].details.trim() || rowStatuses[idx].qty <= 0));
     if (invalidRows.length > 0) {
-      alert(`Có ${invalidRows.length} dòng chưa đủ "Nội dung/Hạng mục" hoặc "Số lượng > 0". Anh vui lòng kiểm tra lại các dòng báo vàng.`);
+      showQmsToast(`Có ${invalidRows.length} dòng chưa đủ "Nội dung/Hạng mục" hoặc "Số lượng > 0". Anh vui lòng kiểm tra lại các dòng báo vàng.`);
       return;
     }
 

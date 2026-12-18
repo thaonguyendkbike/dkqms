@@ -1,3 +1,4 @@
+import { showQmsToast } from '../utils/qmsToast';
 import React, { useMemo, useState } from 'react';
 import XLSXStyle from 'xlsx-js-style';
 import {
@@ -394,13 +395,13 @@ export default function MachineryMaintenance({
   // Compressed image handlers (< 30KB per rule #1, no uncompressed fallback)
   const handleEquipmentImageUpload = async (file: File, isEdit: boolean) => {
     if (!file || !file.type.startsWith('image/')) {
-      alert('Vui lòng chỉ tải lên các định dạng file hình ảnh!');
+      showQmsToast('Vui lòng chỉ tải lên các định dạng file hình ảnh!');
       return;
     }
     try {
       const uploadedUrl = await uploadQmsImage(file, 'equipment', 'eqp');
       if (!uploadedUrl) {
-        alert('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
+        showQmsToast('Không thể tải ảnh. Vui lòng chọn ảnh khác.');
         return;
       }
       if (isEdit) {
@@ -410,7 +411,7 @@ export default function MachineryMaintenance({
       }
     } catch (err) {
       console.error('[Machinery Image Upload Err]:', err);
-      alert('Lỗi khi tải ảnh thiết bị lên Firebase Storage. Vui lòng thử ảnh khác.');
+      showQmsToast('Lỗi khi tải ảnh thiết bị lên Firebase Storage. Vui lòng thử ảnh khác.');
     }
   };
 
@@ -440,7 +441,7 @@ export default function MachineryMaintenance({
     e.preventDefault();
     guardAction(() => {
       if (!newEq.name?.trim()) {
-        alert('Vui lòng nhập tên thiết bị / dụng cụ đo!');
+        showQmsToast('Vui lòng nhập tên thiết bị / dụng cụ đo!');
         return;
       }
       const grp = (newEq.assetGroup as AssetGroupKey) || 'measuring';
@@ -480,7 +481,7 @@ export default function MachineryMaintenance({
       setEquipments(prev => [item, ...prev]);
       setShowAddEqModal(false);
       setNewEq(createInitialNewEq());
-      alert(`Đã khai báo [${item.name}] vào Sổ cái thiết bị & tự động đồng bộ Cloud!`);
+      showQmsToast(`Đã khai báo [${item.name}] vào Sổ cái thiết bị & tự động đồng bộ Cloud!`);
     });
   };
 
@@ -489,7 +490,7 @@ export default function MachineryMaintenance({
     if (!editingEq) return;
     guardAction(() => {
       if (!editingEq.name.trim()) {
-        alert('Tên thiết bị không được để trống!');
+        showQmsToast('Tên thiết bị không được để trống!');
         return;
       }
       const grp = resolveAssetGroup(editingEq);
@@ -511,7 +512,7 @@ export default function MachineryMaintenance({
       };
       setEquipments(prev => prev.map(eq => (eq.id === updatedItem.id ? updatedItem : eq)));
       setEditingEq(null);
-      alert(`Đã cập nhật thông tin [${updatedItem.name}] thành công!`);
+      showQmsToast(`Đã cập nhật thông tin [${updatedItem.name}] thành công!`);
     });
   };
 
@@ -564,7 +565,7 @@ export default function MachineryMaintenance({
         status: 'Thành công'
       };
       setMaintenanceLogs(prev => [logItem, ...prev]);
-      alert(`✅ Đã xác nhận ĐẠT hiệu chuẩn & dán tem cho [${eq.name}]. Hạn kế tiếp: ${nextDateStr}`);
+      showQmsToast(`✅ Đã xác nhận ĐẠT hiệu chuẩn & dán tem cho [${eq.name}]. Hạn kế tiếp: ${nextDateStr}`);
     });
   };
 
@@ -628,7 +629,7 @@ export default function MachineryMaintenance({
             : item
         )
       );
-      alert(`✅ Đã khôi phục hoạt động & cập nhật tem ĐẠT cho [${eq.name}].`);
+      showQmsToast(`✅ Đã khôi phục hoạt động & cập nhật tem ĐẠT cho [${eq.name}].`);
     });
   };
 
@@ -637,7 +638,7 @@ export default function MachineryMaintenance({
     e.preventDefault();
     guardAction(() => {
       if (!newLog.equipmentId) {
-        alert('Vui lòng chọn thiết bị thực hiện!');
+        showQmsToast('Vui lòng chọn thiết bị thực hiện!');
         return;
       }
       const targetEq = equipments.find(item => item.id === newLog.equipmentId);
@@ -699,7 +700,7 @@ export default function MachineryMaintenance({
 
       setShowAddLogModal(false);
       setNewLog(createInitialNewLog());
-      alert(
+      showQmsToast(
         isCalibrationFail
           ? `⛔ Đã lưu biên bản KHÔNG ĐẠT và tự động đình chỉ sử dụng [${targetEq.name}] theo Quyền IV.3!`
           : `✅ Đã hoàn tất nghiệm thu [${targetEq.name}] & cập nhật hạn kế tiếp: ${nextDateComputed}!`
@@ -724,7 +725,7 @@ export default function MachineryMaintenance({
     e.preventDefault();
     guardAction(() => {
       if (!fabForm.title?.trim()) {
-        alert('Vui lòng nhập nội dung / tên đồ gá / linh kiện cần thực hiện!');
+        showQmsToast('Vui lòng nhập nội dung / tên đồ gá / linh kiện cần thực hiện!');
         return;
       }
       const status = (fabForm.status as FabricationRepairJob['status']) || 'Đang thực hiện';
@@ -809,7 +810,7 @@ export default function MachineryMaintenance({
     e.preventDefault();
     guardAction(() => {
       if (!newInc.equipmentId) {
-        alert('Vui lòng chọn thiết bị phát sinh sự cố!');
+        showQmsToast('Vui lòng chọn thiết bị phát sinh sự cố!');
         return;
       }
       const targetEq = equipments.find(item => item.id === newInc.equipmentId);
@@ -849,7 +850,7 @@ export default function MachineryMaintenance({
         downtimeMinutes: 0,
         reportedBy: currentUser.name
       });
-      alert(`⚠️ Đã ghi nhận sự cố của [${targetEq.name}] và chuyển trạng thái máy sang [Under Repair].`);
+      showQmsToast(`⚠️ Đã ghi nhận sự cố của [${targetEq.name}] và chuyển trạng thái máy sang [Under Repair].`);
     });
   };
 
@@ -893,7 +894,7 @@ export default function MachineryMaintenance({
       setResolveRootCause('');
       setResolveRepairAction('');
       setResolveDowntime(30);
-      alert(`✅ Đã nghiệm thu khắc phục sự cố [${showResolveIncModal.equipmentName}]!`);
+      showQmsToast(`✅ Đã nghiệm thu khắc phục sự cố [${showResolveIncModal.equipmentName}]!`);
     });
   };
 

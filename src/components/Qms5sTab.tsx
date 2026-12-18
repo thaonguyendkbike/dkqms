@@ -1,3 +1,4 @@
+import { showQmsToast } from '../utils/qmsToast';
 import React, { useMemo, useState } from 'react';
 import {
   Calendar,
@@ -277,9 +278,9 @@ export default function Qms5sTab() {
       safeStorage.setItem('dk_qms_bm_records_is_dirty', 'true');
       (window as any).syncToServer?.('dk_qms_bm_records', updated);
       setShow5sScoreModal(false);
-      alert(`Đã lưu kết quả 5S tháng ${selectedMonth} (${score}/100 điểm) lên Cloud Firestore và liên kết KPI-COM-07!`);
+      showQmsToast(`Đã lưu kết quả 5S tháng ${selectedMonth} (${score}/100 điểm) lên Cloud Firestore và liên kết KPI-COM-07!`);
     } catch (err: any) {
-      alert('Lỗi lưu kết quả 5S: ' + (err?.message || String(err)));
+      showQmsToast('Lỗi lưu kết quả 5S: ' + (err?.message || String(err)));
     }
   };
 
