@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useMemo, memo, useCallback, useDeferredValue, startTransition, FormEvent, useEffect, useRef, Fragment, Dispatch, SetStateAction } from 'react';
+import { useState, useMemo, memo, lazy, Suspense, useCallback, useDeferredValue, startTransition, FormEvent, useEffect, useRef, Fragment, Dispatch, SetStateAction } from 'react';
 import { safeStorage, safeStorage as localStorage, sanitizeFirestorePayload, restoreFirestorePayload, onSafeStorageReady, waitForSafeStoragePreload } from './safeStorage';
 import { calculateAQLSample } from './utils/aqlUtils';
 import { exportIqcRecordToExcel, getAqlGroupName } from './utils/iqcLineItems';
@@ -14,7 +14,7 @@ import {
   getMonthWeekByNumber,
   getMonthWeekDatesLabel,
 } from './utils/dateUtils';
-import { ReportsHub } from './reports/ReportsHub';
+const ReportsHub = lazy(() => import('./reports/ReportsHub').then(m => ({ default: m.ReportsHub })));
 import {
   CHUNKED_KEYS,
   SUBCOLLECTION_KEYS,
@@ -148,16 +148,16 @@ import {
   DetailedProdTask,
   DetailedQCTask
 } from './weeklyReportsData';
-import QualityInspectionRecords from './components/QualityInspectionRecords';
+const QualityInspectionRecords = lazy(() => import('./components/QualityInspectionRecords'));
 import { CameraCaptureModal } from './components/CameraCaptureModal';
 import KPIDashboard, { DEFAULT_DETAILED_KPIS } from './components/KPIDashboard';
-import MachineryMaintenance from './components/MachineryMaintenance';
-import QMSWorkflowTab from './components/QMSWorkflowTab';
+const MachineryMaintenance = lazy(() => import('./components/MachineryMaintenance'));
+const QMSWorkflowTab = lazy(() => import('./components/QMSWorkflowTab'));
 import QualityPlanning, { getInitialQmsPlanningTasks } from './components/QualityPlanning';
-import OqcTvDashboard from './components/OqcTvDashboard';
-import QmsFormsCenter from './components/QmsFormsCenter';
-import PartsBomCenter from './components/PartsBomCenter';
-import { PartEvaluationsTab } from './components/PartEvaluationsTab';
+const OqcTvDashboard = lazy(() => import('./components/OqcTvDashboard'));
+const QmsFormsCenter = lazy(() => import('./components/QmsFormsCenter'));
+const PartsBomCenter = lazy(() => import('./components/PartsBomCenter'));
+const PartEvaluationsTab = lazy(() => import('./components/PartEvaluationsTab').then(m => ({ default: m.PartEvaluationsTab })));
 import CopqSpreadsheetEntry, { ACCOUNTING_OPTIONS, exportCopqListToExcel, suggestAccountingCode } from './components/CopqSpreadsheetEntry';
 import PtspWorkspace, { DEFAULT_PTSP_MODELS } from './components/PtspWorkspace';
 import { compressBase64String, compressImageFile } from './imageCompressor';
@@ -2032,6 +2032,16 @@ const LiveSystemClock = memo(({ className }: { className?: string }) => {
   }, []);
   return <span className={className}>{formatSystemClockTime(now)}</span>;
 });
+
+// Fallback gọn nhẹ khi tải chunk phân hệ theo nhu cầu (React.lazy)
+const TabLoadingFallback = ({ label = 'Đang tải phân hệ...' }: { label?: string }) => (
+  <div className="flex items-center justify-center min-h-[240px] w-full">
+    <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 shadow-sm text-xs font-semibold text-slate-600">
+      <div className="w-4 h-4 rounded-full border-2 border-indigo-200 border-t-indigo-600 animate-spin" />
+      <span>{label}</span>
+    </div>
+  </div>
+);
 
 // Bọc React.memo cho các phân hệ lớn để không re-render khi gõ phím / chuyển tab ở phân hệ khác
 const MemoQualityInspectionRecords = memo(QualityInspectionRecords);
@@ -14677,16 +14687,18 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
     if (lkUnlocked) {
       return (
         <div className="w-full h-full min-h-screen overflow-y-auto overflow-x-hidden bg-slate-50">
-          <PartsBomCenter
-            readOnly={true}
-            isLoggedIn={false}
-            canViewPurchasePrice={false}
-            onRequestLogin={() => {
-              if (typeof window !== 'undefined') {
-                window.location.href = '/?tab=parts-bom';
-              }
-            }}
-          />
+          <Suspense fallback={<TabLoadingFallback label="Đang tải Danh mục Linh kiện & BOM..." />}>
+            <PartsBomCenter
+              readOnly={true}
+              isLoggedIn={false}
+              canViewPurchasePrice={false}
+              onRequestLogin={() => {
+                if (typeof window !== 'undefined') {
+                  window.location.href = '/?tab=parts-bom';
+                }
+              }}
+            />
+          </Suspense>
         </div>
       );
     }
@@ -14776,18 +14788,20 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
     if (bmUnlocked) {
       return (
         <div className="w-full h-full min-h-screen overflow-y-auto overflow-x-hidden bg-slate-50">
-          <QmsFormsCenter
-            readOnly={true}
-            bmRecords={qmsBmRecords}
-            onSaveBmRecord={handleSaveQmsBmRecord}
-            onDeleteBmRecord={handleDeleteQmsBmRecord}
-            onBackToApp={() => {
-              if (typeof window !== 'undefined' && window.location.pathname.includes('/bm')) {
-                window.history.pushState({}, '', '/');
-              }
-              setActiveTab('dashboard');
-            }}
-          />
+          <Suspense fallback={<TabLoadingFallback label="Đang tải Trung tâm Biểu mẫu..." />}>
+            <QmsFormsCenter
+              readOnly={true}
+              bmRecords={qmsBmRecords}
+              onSaveBmRecord={handleSaveQmsBmRecord}
+              onDeleteBmRecord={handleDeleteQmsBmRecord}
+              onBackToApp={() => {
+                if (typeof window !== 'undefined' && window.location.pathname.includes('/bm')) {
+                  window.history.pushState({}, '', '/');
+                }
+                setActiveTab('dashboard');
+              }}
+            />
+          </Suspense>
         </div>
       );
     }
@@ -15146,10 +15160,12 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
   if (isTvRoute) {
     return (
       <div className="w-full h-full min-h-screen overflow-y-auto overflow-x-hidden bg-slate-900">
-        <OqcTvDashboard
-          oqcRecords={oqcRecords}
-          oqcHandoverList={oqcHandoverList}
-        />
+        <Suspense fallback={<TabLoadingFallback label="Đang tải Màn hình OQC TV..." />}>
+          <OqcTvDashboard
+            oqcRecords={oqcRecords}
+            oqcHandoverList={oqcHandoverList}
+          />
+        </Suspense>
       </div>
     );
   }
@@ -15167,18 +15183,20 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
   if (isLkRoute) {
     return (
       <div className="w-full h-full min-h-screen overflow-y-auto overflow-x-hidden bg-slate-50">
-        <PartsBomCenter
-          readOnly={!isUserAuthorized()}
-          isLoggedIn={true}
-          canViewPurchasePrice={isUserAuthorized()}
-          currentUserName={getLoggedInMember()?.name || firebaseUser?.displayName || firebaseUser?.email || 'QLCL DKBike'}
-          onBackToApp={() => {
-            if (typeof window !== 'undefined' && window.location.pathname.includes('/lk')) {
-              window.history.pushState({}, '', '/');
-            }
-            setActiveTab('dashboard');
-          }}
-        />
+        <Suspense fallback={<TabLoadingFallback label="Đang tải Danh mục Linh kiện & BOM..." />}>
+          <PartsBomCenter
+            readOnly={!isUserAuthorized()}
+            isLoggedIn={true}
+            canViewPurchasePrice={isUserAuthorized()}
+            currentUserName={getLoggedInMember()?.name || firebaseUser?.displayName || firebaseUser?.email || 'QLCL DKBike'}
+            onBackToApp={() => {
+              if (typeof window !== 'undefined' && window.location.pathname.includes('/lk')) {
+                window.history.pushState({}, '', '/');
+              }
+              setActiveTab('dashboard');
+            }}
+          />
+        </Suspense>
       </div>
     );
   }
@@ -15196,17 +15214,19 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
   if (isBmRoute) {
     return (
       <div className="w-full h-full min-h-screen overflow-y-auto overflow-x-hidden bg-slate-50">
-        <QmsFormsCenter
-          bmRecords={qmsBmRecords}
-          onSaveBmRecord={handleSaveQmsBmRecord}
-          onDeleteBmRecord={handleDeleteQmsBmRecord}
-          onBackToApp={() => {
-            if (typeof window !== 'undefined' && window.location.pathname.includes('/bm')) {
-              window.history.pushState({}, '', '/');
-            }
-            setActiveTab('dashboard');
-          }}
-        />
+        <Suspense fallback={<TabLoadingFallback label="Đang tải Trung tâm Biểu mẫu..." />}>
+          <QmsFormsCenter
+            bmRecords={qmsBmRecords}
+            onSaveBmRecord={handleSaveQmsBmRecord}
+            onDeleteBmRecord={handleDeleteQmsBmRecord}
+            onBackToApp={() => {
+              if (typeof window !== 'undefined' && window.location.pathname.includes('/bm')) {
+                window.history.pushState({}, '', '/');
+              }
+              setActiveTab('dashboard');
+            }}
+          />
+        </Suspense>
       </div>
     );
   }
@@ -15874,38 +15894,40 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
           {/* ==================================== TAB QMS WORKFLOW ==================================== */}
           {activeTab === 'qms_workflow' && (
-            <MemoQMSWorkflowTab
-              tasks={tasks}
-              setTasks={setTasks}
-              iqcRecords={iqcRecords}
-              setIqcRecords={setIqcRecords}
-              pqcRecords={pqcRecords}
-              setPqcRecords={setPqcRecords}
-              oqcRecords={oqcRecords}
-              setOqcRecords={setOqcRecords}
-              defects={defects}
-              setDefects={setDefects}
-              ecos={ecos}
-              setEcos={setEcos}
-              dailyLogs={dailyLogs}
-              setDailyLogs={setDailyLogs}
-              suppliers={suppliers}
-              models={models}
-              staff={staff}
-              capas={capas}
-              planningTasks={planningTasks}
-              ptspModels={ptspModels}
-              ptspSampleEvaluations={ptspSampleEvaluations}
-              partEvaluations={partEvaluations}
-              equipmentIncidents={equipmentIncidents}
-              copqs={copqs}
-              oqcColorChanges={oqcColorChanges}
-              supplierProductionAudits={supplierProductionAudits}
-              onNavigateTab={(tab, qcSubTab) => {
-                if (qcSubTab) setQcMainSubTab(qcSubTab);
-                switchTab(tab as any);
-              }}
-            />
+            <Suspense fallback={<TabLoadingFallback label="Đang tải Bản đồ Quy trình QMS..." />}>
+              <MemoQMSWorkflowTab
+                tasks={tasks}
+                setTasks={setTasks}
+                iqcRecords={iqcRecords}
+                setIqcRecords={setIqcRecords}
+                pqcRecords={pqcRecords}
+                setPqcRecords={setPqcRecords}
+                oqcRecords={oqcRecords}
+                setOqcRecords={setOqcRecords}
+                defects={defects}
+                setDefects={setDefects}
+                ecos={ecos}
+                setEcos={setEcos}
+                dailyLogs={dailyLogs}
+                setDailyLogs={setDailyLogs}
+                suppliers={suppliers}
+                models={models}
+                staff={staff}
+                capas={capas}
+                planningTasks={planningTasks}
+                ptspModels={ptspModels}
+                ptspSampleEvaluations={ptspSampleEvaluations}
+                partEvaluations={partEvaluations}
+                equipmentIncidents={equipmentIncidents}
+                copqs={copqs}
+                oqcColorChanges={oqcColorChanges}
+                supplierProductionAudits={supplierProductionAudits}
+                onNavigateTab={(tab, qcSubTab) => {
+                  if (qcSubTab) setQcMainSubTab(qcSubTab);
+                  switchTab(tab as any);
+                }}
+              />
+            </Suspense>
           )}
 
           {/* ==================================== TAB 1: DASHBOARD OVERVIEW (Keep-Alive) ==================================== */}
@@ -18416,7 +18438,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
             return (
               <div className={isReportsActive ? '' : 'hidden'}>
-                <ReportsHub
+                <Suspense fallback={<TabLoadingFallback label="Đang tải Trung tâm Báo cáo..." />}>
+                  <ReportsHub
                   initialPeriodType={
                     activeTab === 'gmail'
                       ? 'day'
@@ -18478,6 +18501,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   onNavigateTab={handleNavigateFromReports}
                   onToast={triggerToast}
                 />
+                </Suspense>
                 {showAddWeekTaskModal && (
                   <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 z-50">
                     <div className="bg-white rounded-t-2xl sm:rounded-2xl border shadow-lg max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
@@ -18630,7 +18654,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
           })()}
           {(activeTab === 'quality_inspection_records' || visitedTabs.quality_inspection_records) && (
             <div className={activeTab === 'quality_inspection_records' ? '' : 'hidden'}>
-              <MemoQualityInspectionRecords
+              <Suspense fallback={<TabLoadingFallback label="Đang tải phân hệ IQC - PQC - OQC..." />}>
+                <MemoQualityInspectionRecords
                 iqcRecords={iqcRecords}
                 setIqcRecords={setIqcRecords}
                 pqcRecords={pqcRecords}
@@ -18660,6 +18685,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 initialPqcSearch={pqcSearch}
                 onClearInitialValues={handleClearQcInitialValues}
               />
+              </Suspense>
             </div>
           )}
 
@@ -21966,7 +21992,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
               )}
 
               {marketFeedbackSubTab === 'part_eval' && (
-                <MemoPartEvaluationsTab
+                <Suspense fallback={<TabLoadingFallback label="Đang tải Đánh giá Linh kiện lỗi..." />}>
+                  <MemoPartEvaluationsTab
                   evaluations={partEvaluations}
                   onSaveEvaluation={handleSavePartEvaluation}
                   onDeleteEvaluation={handleDeletePartEvaluation}
@@ -22022,6 +22049,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     });
                   }}
                 />
+                </Suspense>
               )}
             </div>
           )}
@@ -23346,21 +23374,23 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
           {/* ==================================== TAB 8: MACHINERY MAINTENANCE & EQUIPMENT (Keep-Alive) ==================================== */}
           {(activeTab === 'machinery_maintenance' || visitedTabs.machinery_maintenance) && (
             <div className={activeTab === 'machinery_maintenance' ? 'space-y-6' : 'hidden'} id="view_machinery_maintenance_content">
-              <MemoMachineryMaintenance
-                equipments={equipments}
-                setEquipments={updateEquipments}
-                maintenanceLogs={maintenanceLogs}
-                setMaintenanceLogs={updateMaintenanceLogs}
-                equipmentIncidents={equipmentIncidents}
-                setEquipmentIncidents={updateEquipmentIncidents}
-                fabricationJobs={fabricationJobs}
-                setFabricationJobs={updateFabricationJobs}
-                models={models}
-                currentUser={currentUser}
-                isUserAuthorized={isUserAuthorized}
-                guardAction={guardAction}
-                staff={staff}
-              />
+              <Suspense fallback={<TabLoadingFallback label="Đang tải Thiết bị & Hiệu chuẩn..." />}>
+                <MemoMachineryMaintenance
+                  equipments={equipments}
+                  setEquipments={updateEquipments}
+                  maintenanceLogs={maintenanceLogs}
+                  setMaintenanceLogs={updateMaintenanceLogs}
+                  equipmentIncidents={equipmentIncidents}
+                  setEquipmentIncidents={updateEquipmentIncidents}
+                  fabricationJobs={fabricationJobs}
+                  setFabricationJobs={updateFabricationJobs}
+                  models={models}
+                  currentUser={currentUser}
+                  isUserAuthorized={isUserAuthorized}
+                  guardAction={guardAction}
+                  staff={staff}
+                />
+              </Suspense>
             </div>
           )}
 
