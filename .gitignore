@@ -9,3 +9,13 @@ coverage/
 db_persistence.json
 ~$*
 
+# Prevent personal documents/backups at repo root (does not affect public/)
+/*.docx
+/*.doc
+/*.xlsx
+/*.xls
+/*.zip
+/*.csv
+/*FullBackup*.json
+
+

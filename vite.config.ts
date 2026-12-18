@@ -122,7 +122,7 @@ export default defineConfig(() => {
             'vendor-react': ['react', 'react-dom', 'lucide-react'],
             'vendor-firebase': ['firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/storage'],
             'vendor-excel': ['xlsx', 'xlsx-js-style'],
-            'vendor-docs': ['docx-preview', 'html2canvas', 'html-to-image']
+            'vendor-docs': ['docx-preview', 'html-to-image']
           }
         }
       }
