@@ -1,4 +1,3 @@
-import * as XLSX from 'xlsx';
 import XLSXStyle from 'xlsx-js-style';
 import {
   BomModelLineItem,
@@ -70,15 +69,15 @@ export async function parseEcountBomExcel(
 
   const isCsv = file.name.toLowerCase().endsWith('.csv');
   const workbook = isCsv
-    ? XLSX.read(await file.text(), { type: 'string' })
-    : XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    ? XLSXStyle.read(await file.text(), { type: 'string' })
+    : XLSXStyle.read(await file.arrayBuffer(), { type: 'array' });
   const firstSheetName = workbook.SheetNames[0];
   if (!firstSheetName) {
     throw new Error('File Excel không có sheet dữ liệu nào.');
   }
 
   const sheet = workbook.Sheets[firstSheetName];
-  const rawMatrix = XLSX.utils.sheet_to_json<any[]>(sheet, { header: 1, defval: '' });
+  const rawMatrix = XLSXStyle.utils.sheet_to_json<any[]>(sheet, { header: 1, defval: '' });
   if (!rawMatrix || rawMatrix.length === 0) {
     throw new Error('Sheet đầu tiên trong file Excel đang trống.');
   }

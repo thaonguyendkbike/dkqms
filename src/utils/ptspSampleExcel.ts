@@ -1,5 +1,4 @@
 import XLSXStyle from 'xlsx-js-style';
-import * as XLSX from 'xlsx';
 import {
   PtspSampleItemDeliveryStatus,
   PtspSampleItemResult,
@@ -792,10 +791,10 @@ export async function importPtspSampleItemsFromExcel(file: File): Promise<{
   items: PtspSamplePartLineItem[];
 }> {
   const buf = await file.arrayBuffer();
-  const wb = XLSX.read(buf, { type: 'array' });
+  const wb = XLSXStyle.read(buf, { type: 'array' });
   const firstSheetName = wb.SheetNames[0];
   const ws1 = wb.Sheets[firstSheetName];
-  const rows1 = XLSX.utils.sheet_to_json<any[]>(ws1, { header: 1, defval: '' });
+  const rows1 = XLSXStyle.utils.sheet_to_json<any[]>(ws1, { header: 1, defval: '' });
 
   // Đọc thêm Sheet "Chi tiết" (nếu có) để map cột Yêu cầu chất lượng theo tên linh kiện
   const reqMap = new Map<string, string>();
@@ -804,7 +803,7 @@ export async function importPtspSampleItemsFromExcel(file: File): Promise<{
   const detailSheetName = wb.SheetNames.find((n) => n.toLowerCase().includes('chi'));
   if (detailSheetName) {
     const wsDetail = wb.Sheets[detailSheetName];
-    const detailRows = XLSX.utils.sheet_to_json<any[]>(wsDetail, { header: 1, defval: '' });
+    const detailRows = XLSXStyle.utils.sheet_to_json<any[]>(wsDetail, { header: 1, defval: '' });
     detailRows.forEach((row) => {
       const joined = row.map((c) => String(c || '')).join(' ');
       const nccMatch = joined.match(/Nhà cung cấp\s*[:：]\s*([^\n\r]+)/i);
