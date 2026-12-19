@@ -85,6 +85,25 @@ import { db, auth } from '../firebase';
 import { doc, setDoc, getDocFromServer } from 'firebase/firestore';
 import { sanitizeFirestorePayload } from '../safeStorage';
 import { calculateAQLSample, AQLLevel, InspectionLevel, getAQLCodeLetter, CODE_LETTER_SAMPLE_SIZE, AQL_AC_RE_TABLE } from '../utils/aqlUtils';
+import ChassisLsxTraceModal from './ChassisLsxTraceModal';
+
+const OQC_ROOT_CAUSE_PRESETS = [
+  'Lỗi NCC / Linh kiện',
+  'Thao tác lắp ráp',
+  'Vận chuyển / Kho',
+  'Thiết bị / Đồ gá',
+  'Thiết kế / Thông số',
+  'Sơn / Bao gói',
+  'Khác'
+] as const;
+
+const OQC_TREATMENT_PRESETS = [
+  'Sửa tại chuyền',
+  'Thay linh kiện mới',
+  'Hạ xe sửa / Sơn dặm',
+  'Cách ly chờ MRB',
+  'Trả NCC'
+] as const;
 
 const COLOR_KEYWORDS = [
   'trắng', 'đỏ', 'đen', 'xanh', 'ghi', 'xám', 'cam', 'vàng', 'tím', 'bạc', 'hồng', 'nâu',
@@ -1513,6 +1532,10 @@ export default function QualityInspectionRecords({
   // Multi-Defect Touch Picker Modal State
   const [activeMultiDefectModalRecord, setActiveMultiDefectModalRecord] = useState<OQCRecord | null>(null);
   const [selectedModalDefects, setSelectedModalDefects] = useState<string[]>([]);
+  const [selectedModalRootCause, setSelectedModalRootCause] = useState<string>('');
+  const [selectedModalTreatment, setSelectedModalTreatment] = useState<string>('');
+  const [multiDefectRootError, setMultiDefectRootError] = useState<boolean>(false);
+  const [showChassisTraceModal, setShowChassisTraceModal] = useState<boolean>(false);
 
   // High-Performance Zero-Latency Optimistic State Overrides for KCS Station
   const [localOqcOverrides, setLocalOqcOverrides] = useState<Record<string, Partial<OQCRecord>>>({});
@@ -5566,6 +5589,10 @@ const handleAddOqcRecord = (e: FormEvent) => {
     showQmsToast('Vui lòng nhập số Sêri!');
     return;
   }
+  if (newOqcStatus === 'Lỗi' && !newOqcRootCause.trim()) {
+    showQmsToast('Vui lòng chọn hoặc nhập Nguyên nhân gốc cho xe lỗi (chỉ tiêu QA03)!', 'error');
+    return;
+  }
 
   const finalStatus = newOqcStatus;
   const stdDate = standardizeDate(newOqcDate || new Date().toLocaleDateString('vi-VN'));
@@ -5670,6 +5697,10 @@ const handleStartEditOqc = (record: OQCRecord, groupIds: string[]) => {
   const handleSaveOqcEdit = (e: FormEvent) => {
     e.preventDefault();
     if (!editingOqcRecord) return;
+    if (editOqcStatus === 'Lỗi' && !editOqcRootCause.trim()) {
+      showQmsToast('Vui lòng chọn hoặc nhập Nguyên nhân gốc cho xe lỗi (chỉ tiêu QA03)!', 'error');
+      return;
+    }
 
     commitPendingOqcOverrides(false);
     const now = new Date();
@@ -8112,6 +8143,16 @@ return (
             {supplierProductionAudits.length}
           </span>
         </button>
+        <button
+          id="subtab-btn-chassis-trace"
+          type="button"
+          onClick={() => setShowChassisTraceModal(true)}
+          className="px-3 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 bg-white text-indigo-700 hover:bg-indigo-50 border border-indigo-200"
+          title="Tra cứu nhanh lịch sử PQC - OQC - Phản ánh KH theo Số khung hoặc Lệnh SX"
+        >
+          <Search className="w-3.5 h-3.5 shrink-0" />
+          <span>Tra Số khung / LSX</span>
+        </button>
       </div>
 
       {/* Tab-specific Actions (Zero duplicates — PQC has its own compact bar inside) */}
@@ -10053,22 +10094,50 @@ return (
                               </div>
                             )}
 
-                            {/* Root Cause Quick Input (when failed or already has rootCause) */}
+                            {/* Root Cause 1-Tap Chips + Quick Input (when failed or already has rootCause) */}
                             {(isFailed || r.rootCause) && (
-                              <input
-                                type="text"
-                                defaultValue={r.rootCause || ''}
-                                key={`rc-${r.id}-${r.rootCause || ''}`}
-                                placeholder="Ghi nhanh nguyên nhân lỗi..."
-                                onBlur={e => {
-                                  const val = e.target.value.trim();
-                                  if (val !== (r.rootCause || '').trim()) {
-                                    if (r.status === 'Đạt') handleUpdateDefectNote(r, r.defectDetail || '', val);
-                                    else handleUpdateRootCause(r, val);
-                                  }
-                                }}
-                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-medium text-slate-800 focus:outline-none focus:border-blue-500"
-                              />
+                              <div className="space-y-1.5">
+                                <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
+                                  {OQC_ROOT_CAUSE_PRESETS.map((preset) => {
+                                    const active = (r.rootCause || '').trim().toLowerCase() === preset.toLowerCase();
+                                    return (
+                                      <button
+                                        key={preset}
+                                        type="button"
+                                        onClick={() => {
+                                          if (r.status === 'Đạt') handleUpdateDefectNote(r, r.defectDetail || '', preset);
+                                          else handleUpdateRootCause(r, preset);
+                                        }}
+                                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 border transition cursor-pointer active:scale-95 ${
+                                          active
+                                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                                            : 'bg-white text-slate-700 border-slate-300 hover:bg-indigo-50 hover:border-indigo-300'
+                                        }`}
+                                      >
+                                        {preset}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                                <input
+                                  type="text"
+                                  defaultValue={r.rootCause || ''}
+                                  key={`rc-${r.id}-${r.rootCause || ''}`}
+                                  placeholder="Hoặc ghi thêm nguyên nhân gốc..."
+                                  onBlur={e => {
+                                    const val = e.target.value.trim();
+                                    if (val !== (r.rootCause || '').trim()) {
+                                      if (r.status === 'Đạt') handleUpdateDefectNote(r, r.defectDetail || '', val);
+                                      else handleUpdateRootCause(r, val);
+                                    }
+                                  }}
+                                  className={`w-full px-3 py-2 bg-white border rounded-xl text-base sm:text-sm font-medium text-slate-800 focus:outline-none focus:border-blue-500 ${
+                                    isFailed && !(r.rootCause || '').trim()
+                                      ? 'border-amber-400 bg-amber-50/40'
+                                      : 'border-slate-300'
+                                  }`}
+                                />
+                              </div>
                             )}
 
                             {/* Bottom Quick Actions: 1-Tap Defect Picker + Camera + Photo Preview + Delete */}
@@ -10079,6 +10148,9 @@ return (
                                   onClick={() => {
                                     setActiveMultiDefectModalRecord(r);
                                     setSelectedModalDefects(parseDefects(r.defectDetail));
+                                    setSelectedModalRootCause(r.rootCause || '');
+                                    setSelectedModalTreatment(r.treatment || '');
+                                    setMultiDefectRootError(false);
                                   }}
                                   className="min-h-[40px] px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer active:scale-95"
                                 >
@@ -10293,6 +10365,9 @@ return (
                                       onClick={() => {
                                         setActiveMultiDefectModalRecord(r);
                                         setSelectedModalDefects(parseDefects(r.defectDetail));
+                                        setSelectedModalRootCause(r.rootCause || '');
+                                        setSelectedModalTreatment(r.treatment || '');
+                                        setMultiDefectRootError(false);
                                       }}
                                       className="px-1.5 py-1 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded border border-rose-300 text-[10.5px] font-bold transition cursor-pointer flex items-center gap-0.5 shrink-0 active:scale-95"
                                       title="Mở bảng nút chọn nhiều lỗi"
@@ -16128,13 +16203,34 @@ return (
                     />
                   </div>
                 </div>
-                <div>
-                  <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Nguyên Nhân / Hành động khắc phục tại chuyền</label>
+                <div className="space-y-1.5">
+                  <label className="block text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wide">
+                    Nguyên nhân gốc <span className="text-rose-600">*</span> (Chạm chọn nhanh 1 nút)
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {OQC_ROOT_CAUSE_PRESETS.map((preset) => {
+                      const active = newOqcRootCause.trim().toLowerCase() === preset.toLowerCase();
+                      return (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setNewOqcRootCause(preset)}
+                          className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer active:scale-95 ${
+                            active
+                              ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                              : 'bg-white text-slate-700 border-slate-300 hover:bg-indigo-50 hover:border-indigo-300'
+                          }`}
+                        >
+                          {preset}
+                        </button>
+                      );
+                    })}
+                  </div>
                   <input
                     type="text"
                     value={newOqcRootCause}
                     onChange={(e) => setNewOqcRootCause(e.target.value)}
-                    placeholder="Mô tả nguyên nhân..."
+                    placeholder="Chọn nút phía trên hoặc ghi rõ nguyên nhân gốc..."
                     className="w-full bg-white border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-semibold"
                     required
                   />
@@ -16154,13 +16250,32 @@ return (
                       <option value="Lỗi nặng (Critical) - Đình chỉ bàn giao, bắt làm lại cả cụm">Lỗi nặng (Critical) - Làm lại cả cụm</option>
                     </select>
                   </div>
-                  <div>
-                    <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Phương án xử lý kỹ thuật</label>
+                  <div className="space-y-1.5">
+                    <label className="block text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wide">Phương án xử lý kỹ thuật</label>
+                    <div className="flex flex-wrap gap-1">
+                      {OQC_TREATMENT_PRESETS.map((preset) => {
+                        const active = newOqcTreatment.trim().toLowerCase() === preset.toLowerCase();
+                        return (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() => setNewOqcTreatment(preset)}
+                            className={`px-2 py-1 rounded-md text-[11px] font-bold border transition cursor-pointer active:scale-95 ${
+                              active
+                                ? 'bg-slate-900 text-white border-slate-900'
+                                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                            }`}
+                          >
+                            {preset}
+                          </button>
+                        );
+                      })}
+                    </div>
                     <input
                       type="text"
                       value={newOqcTreatment}
                       onChange={(e) => setNewOqcTreatment(e.target.value)}
-                      placeholder="Ví dụ: Hạ xe sửa sơn, thay linh kiện mới..."
+                      placeholder="Chọn nhanh hoặc nhập hướng xử lý..."
                       className="w-full bg-white border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-semibold"
                       required
                     />
@@ -17344,14 +17459,36 @@ return (
                           required
                         />
                       </div>
-                      <div>
-                        <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Nguyên nhân khuyết điểm</label>
+                      <div className="sm:col-span-2 space-y-1.5">
+                        <label className="block text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wide">
+                          Nguyên nhân gốc <span className="text-rose-600">*</span> (Chạm chọn nhanh 1 nút)
+                        </label>
+                        <div className="flex flex-wrap gap-1.5">
+                          {OQC_ROOT_CAUSE_PRESETS.map((preset) => {
+                            const active = editOqcRootCause.trim().toLowerCase() === preset.toLowerCase();
+                            return (
+                              <button
+                                key={preset}
+                                type="button"
+                                onClick={() => setEditOqcRootCause(preset)}
+                                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer active:scale-95 ${
+                                  active
+                                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                                    : 'bg-white text-slate-700 border-slate-300 hover:bg-indigo-50 hover:border-indigo-300'
+                                }`}
+                              >
+                                {preset}
+                              </button>
+                            );
+                          })}
+                        </div>
                         <input
                           type="text"
                           value={editOqcRootCause}
                           onChange={(e) => setEditOqcRootCause(e.target.value)}
-                          placeholder="Mô tả nguyên nhân..."
+                          placeholder="Chọn nút phía trên hoặc ghi rõ nguyên nhân gốc..."
                           className="w-full bg-white border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-semibold"
+                          required
                         />
                       </div>
                     </div>
@@ -17371,13 +17508,32 @@ return (
                       </select>
                     </div>
 
-                    <div>
-                      <label className="block text-xs sm:text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Phương án xử lý kỹ thuật</label>
+                    <div className="space-y-1.5">
+                      <label className="block text-xs sm:text-[10px] font-bold text-slate-600 uppercase tracking-wide">Phương án xử lý kỹ thuật</label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {OQC_TREATMENT_PRESETS.map((preset) => {
+                          const active = editOqcTreatment.trim().toLowerCase() === preset.toLowerCase();
+                          return (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => setEditOqcTreatment(preset)}
+                              className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer active:scale-95 ${
+                                active
+                                  ? 'bg-slate-900 text-white border-slate-900'
+                                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                              }`}
+                            >
+                              {preset}
+                            </button>
+                          );
+                        })}
+                      </div>
                       <input
                         type="text"
                         value={editOqcTreatment}
                         onChange={(e) => setEditOqcTreatment(e.target.value)}
-                        placeholder="Ví dụ: Thay linh kiện mới, sơn sấy dặm sườn..."
+                        placeholder="Chọn nhanh hoặc nhập hướng xử lý..."
                         className="w-full bg-white border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-semibold"
                         required
                       />
@@ -19925,6 +20081,77 @@ return (
             </div>
           </div>
 
+          {/* 1-Tap Root Cause & Treatment (QA03 / GAP-03) */}
+          <div className={`space-y-2.5 p-3 rounded-xl border ${multiDefectRootError ? 'bg-rose-50/70 border-rose-400' : 'bg-indigo-50/40 border-indigo-200'}`}>
+            <div className="space-y-1.5">
+              <label className="text-xs font-extrabold text-slate-800 flex items-center justify-between gap-2">
+                <span>
+                  Nguyên nhân gốc <span className="text-rose-600">*</span> (Chạm 1 nút)
+                </span>
+                {multiDefectRootError && (
+                  <span className="text-[11px] font-bold text-rose-700">Bắt buộc chọn để lưu lỗi</span>
+                )}
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {OQC_ROOT_CAUSE_PRESETS.map((preset) => {
+                  const active = selectedModalRootCause.trim().toLowerCase() === preset.toLowerCase();
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => {
+                        setSelectedModalRootCause(preset);
+                        setMultiDefectRootError(false);
+                      }}
+                      className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer active:scale-95 ${
+                        active
+                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                          : 'bg-white text-slate-700 border-slate-300 hover:bg-indigo-50 hover:border-indigo-300'
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  );
+                })}
+              </div>
+              <input
+                type="text"
+                value={selectedModalRootCause}
+                onChange={(e) => {
+                  setSelectedModalRootCause(e.target.value);
+                  if (e.target.value.trim()) setMultiDefectRootError(false);
+                }}
+                placeholder="Hoặc ghi ngắn nguyên nhân khác..."
+                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-base sm:text-xs font-semibold text-slate-800 focus:outline-none focus:border-indigo-600"
+              />
+            </div>
+
+            <div className="space-y-1.5 pt-2 border-t border-indigo-200/70">
+              <label className="text-xs font-bold text-slate-700 block">
+                Hướng xử lý (Tùy chọn 1 chạm):
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {OQC_TREATMENT_PRESETS.map((preset) => {
+                  const active = selectedModalTreatment.trim().toLowerCase() === preset.toLowerCase();
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setSelectedModalTreatment(active ? '' : preset)}
+                      className={`min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer active:scale-95 ${
+                        active
+                          ? 'bg-slate-900 text-white border-slate-900'
+                          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
           {/* Categories */}
           <div className="space-y-3">
             {KCS_DEFECT_CATEGORIES.map((catGroup, gIdx) => (
@@ -19977,6 +20204,16 @@ return (
               type="button"
               onClick={() => {
                 const unique = Array.from(new Set(selectedModalDefects.filter(Boolean)));
+                const targetRec = activeMultiDefectModalRecord;
+                const isFail = unique.length > 0 || Boolean(targetRec && targetRec.status === 'Lỗi');
+                const trimmedRoot = selectedModalRootCause.trim();
+
+                if (isFail && !trimmedRoot) {
+                  setMultiDefectRootError(true);
+                  showQmsToast('Vui lòng chạm chọn 1 Nguyên nhân gốc trước khi lưu lỗi (chỉ tiêu QA03)!', 'error');
+                  return;
+                }
+
                 const updatedStr = unique.join(', ');
                 const now = new Date();
                 const nowTime = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -19985,13 +20222,14 @@ return (
                 const nowMonth = Number(dateParts[1]) || (now.getMonth() + 1);
                 const nowYear = Number(dateParts[2]) || now.getFullYear();
 
-                const targetRec = activeMultiDefectModalRecord;
                 setActiveMultiDefectModalRecord(null);
+                setMultiDefectRootError(false);
                 if (targetRec) {
-                  const isFail = unique.length > 0 || targetRec.status === 'Lỗi';
                   const override: Partial<OQCRecord> = {
                     status: isFail ? ('Lỗi' as const) : ('Đạt' as const),
                     defectDetail: updatedStr,
+                    rootCause: isFail ? trimmedRoot : '',
+                    treatment: isFail ? (selectedModalTreatment.trim() || targetRec.treatment || '') : '',
                     failedCount: isFail ? 1 : 0,
                     checkTime: nowTime,
                     date: nowDate,
@@ -20009,6 +20247,18 @@ return (
           </div>
         </div>
       </div>
+    )}
+
+    {/* QUICK CHASSIS / LSX TRACEABILITY MODAL */}
+    {showChassisTraceModal && (
+      <ChassisLsxTraceModal
+        isOpen={showChassisTraceModal}
+        onClose={() => setShowChassisTraceModal(false)}
+        oqcRecords={oqcRecords}
+        pqcRecords={pqcRecords}
+        defects={defects}
+        capas={capas}
+      />
     )}
 
     {/* ==================== MODAL HƯỚNG DẪN KẾT NỐI TIVI & DEEP LINK ==================== */}
