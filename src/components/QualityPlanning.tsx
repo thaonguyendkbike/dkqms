@@ -471,7 +471,16 @@ interface SearchableSelectProps {
   containerClassName?: string;
   focusColor?: 'indigo' | 'emerald';
   allowCustom?: boolean;
+  dropUp?: boolean;
 }
+
+const normalizeSearchVi = (str: string): string =>
+  String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .trim();
 
 function SearchableSelect({
   value,
@@ -481,10 +490,12 @@ function SearchableSelect({
   className = '',
   containerClassName = '',
   focusColor = 'indigo',
-  allowCustom = false
+  allowCustom = false,
+  dropUp = false
 }: SearchableSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [hasTyped, setHasTyped] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Sync search input with value when changed from outside or initially
@@ -493,15 +504,20 @@ function SearchableSelect({
   }, [value]);
 
   const filteredOptions = useMemo(() => {
-    if (!search || search === value) return options;
-    return options.filter(opt => opt.toLowerCase().includes(search.toLowerCase()));
-  }, [search, options, value]);
+    const q = normalizeSearchVi(search);
+    if (!q) return options;
+    if (!hasTyped && search === value && options.some(opt => opt === value)) {
+      return options;
+    }
+    return options.filter(opt => normalizeSearchVi(opt).includes(q));
+  }, [search, options, value, hasTyped]);
 
   // Handle click outside to close
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
+        setHasTyped(false);
         if (allowCustom) {
           onChange(search.trim());
         } else {
@@ -554,6 +570,7 @@ function SearchableSelect({
           onFocus={() => setIsOpen(true)}
           onChange={(e) => {
             setSearch(e.target.value);
+            setHasTyped(true);
             setIsOpen(true);
             if (allowCustom) {
               onChange(e.target.value);
@@ -565,7 +582,10 @@ function SearchableSelect({
         <button
           type="button"
           tabIndex={-1}
-          onClick={() => setIsOpen(!isOpen)}
+          onClick={() => {
+            setIsOpen(!isOpen);
+            setHasTyped(false);
+          }}
           className="px-2 py-1 text-slate-400 hover:text-slate-600 focus:outline-hidden"
         >
           <ChevronDown className={`w-4 h-4 transform transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
@@ -573,12 +593,16 @@ function SearchableSelect({
       </div>
 
       {isOpen && (
-        <div className="absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg max-h-60 overflow-y-auto font-bold text-slate-700">
+        <div
+          className={`absolute z-[80] w-full ${dropUp ? 'bottom-full mb-1' : 'mt-1'} bg-white border border-slate-300 rounded-lg shadow-xl max-h-56 overflow-y-auto font-bold text-slate-700`}
+        >
           <div className="py-1">
             <div
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
                 onChange('');
                 setSearch('');
+                setHasTyped(false);
                 setIsOpen(false);
               }}
               className="px-3 py-2 text-slate-400 hover:bg-slate-50 cursor-pointer italic font-normal"
@@ -587,15 +611,17 @@ function SearchableSelect({
             </div>
             {filteredOptions.length === 0 ? (
               <div className="px-3 py-2 text-slate-400 text-center font-normal">
-                Không tìm thấy kết quả
+                {allowCustom && search.trim() ? `Dùng tên mới: "${search.trim()}"` : 'Không tìm thấy kết quả'}
               </div>
             ) : (
               filteredOptions.map((opt) => (
                 <div
                   key={opt}
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {
                     onChange(opt);
                     setSearch(opt);
+                    setHasTyped(false);
                     setIsOpen(false);
                   }}
                   className={`px-3 py-2 cursor-pointer transition ${value === opt ? selectedOptionClass : `text-slate-700 ${hoverOptionClass}`
@@ -7300,6 +7326,7 @@ export default function QualityPlanning({
                         focusColor="indigo"
                         containerClassName="w-full"
                         allowCustom
+                        dropUp
                       />
                     </div>
 
@@ -7313,6 +7340,7 @@ export default function QualityPlanning({
                         focusColor="emerald"
                         containerClassName="w-full"
                         allowCustom
+                        dropUp
                       />
                     </div>
 
