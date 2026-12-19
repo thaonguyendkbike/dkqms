@@ -191,249 +191,6 @@ export interface EcountRow {
   defectDetail?: string;
 }
 
-export const ECOUNT_PRELOADED_DATA: EcountRow[] = [
-  {
-    date: "04/06/2026",
-    supplierCode: "NCC00912",
-    supplierName: "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
-    content: "PNK 06001 Thiên Bình nhập tay ga, tay phanh",
-    quantity: 60,
-    amountText: "760.00",
-    locationCode: "Kbhdk",
-    locationName: "BH - Kho Phụ tùng bảo hành công ty",
-    picName: "Hà Phương Th...",
-    checked: true,
-    sampleQty: 6,
-    failedQty: 0,
-    defectDetail: ""
-  },
-  {
-    date: "04/06/2026",
-    supplierCode: "DLDL00019",
-    supplierName: "ĐL XANH XANH - HỘ KINH DOANH XE ĐIỆN XANH",
-    content: "4/6 Nhập AQBH",
-    quantity: 1,
-    amountText: "",
-    locationCode: "Kbhl1",
-    locationName: "BH - Kho Phụ tùng lỗi Đại lý chuyển về",
-    picName: "Lăng Văn Trườn...",
-    checked: false,
-    sampleQty: 1,
-    failedQty: 0,
-    defectDetail: ""
-  },
-  {
-    date: "03/06/2026",
-    supplierCode: "NV049",
-    supplierName: "Đinh Văn Long",
-    content: "PNK 06005 Đinh Văn Long _ đổi trạng thái sạc",
-    quantity: -40,
-    amountText: "",
-    locationCode: "Klksx",
-    locationName: "Kho Phụ tùng sản xuất",
-    picName: "Bùi Quang Đạo...",
-    checked: false,
-    sampleQty: 0,
-    failedQty: 0,
-    defectDetail: ""
-  },
-  {
-    date: "03/06/2026",
-    supplierCode: "NCC00781",
-    supplierName: "Công ty TNHH TM và SX Thành Đạt",
-    content: "PNK 0276 Thành Đạt _ lốp NOVA",
-    quantity: 271,
-    amountText: "71,502,799.00",
-    locationCode: "Klksx",
-    locationName: "Kho Phụ tùng sản xuất",
-    picName: "Hoàng Văn Xuy...",
-    checked: true,
-    sampleQty: 27,
-    failedQty: 0,
-    defectDetail: ""
-  },
-  {
-    date: "03/06/2026",
-    supplierCode: "NV194",
-    supplierName: "Hoàng Thị Thủy",
-    content: "5/5 Phiếu nhập kiểm kê kho bán 5/5->9/5 kiểm Lite 23",
-    quantity: -215,
-    amountText: "",
-    locationCode: "Kbhdk",
-    locationName: "BH - Kho Phụ tùng bảo hành công ty",
-    picName: "Hoàng Thị Thủy",
-    checked: false,
-    sampleQty: 0,
-    failedQty: 0,
-    defectDetail: ""
-  },
-  {
-    date: "03/06/2026",
-    supplierCode: "NCC02193",
-    supplierName: "Công ty TNHH LICHUANG VIỆT NAM",
-    content: "PNK 0275 LICHUANG _khung GO",
-    quantity: 1201,
-    amountText: "239,750,000.00",
-    locationCode: "Klksx",
-    locationName: "Kho Phụ tùng sản xuất",
-    picName: "Hoàng Văn Xuy...",
-    checked: true,
-    sampleQty: 120,
-    failedQty: 1,
-    defectDetail: "Xước sơn nhẹ ở sườn máy xe"
-  },
-  {
-    date: "02/06/2026",
-    supplierCode: "NCC00194",
-    supplierName: "CÔNG TY LIN HA (NHU BÌNH)",
-    content: "PNK 0277 NHU BÌNH _ căn bạc",
-    quantity: 6920,
-    amountText: "21,100,000.00",
-    locationCode: "Klksx",
-    locationName: "Kho Phụ tùng sản xuất",
-    picName: "Hoàng Văn Xuy...",
-    checked: true,
-    sampleQty: 200,
-    failedQty: 0,
-    defectDetail: ""
-  },
-  {
-    date: "02/06/2026",
-    supplierCode: "NCC00912",
-    supplierName: "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
-    content: "PNK 05033 Thiên Bình điều chỉnh hàng về thiếu Nova PNK 05033",
-    quantity: -19,
-    amountText: "-355.50",
-    locationCode: "Klksx",
-    locationName: "Kho Phụ tùng sản xuất",
-    picName: "Hà Phương Th...",
-    checked: false,
-    sampleQty: 0,
-    failedQty: 0,
-    defectDetail: ""
-  },
-  {
-    date: "02/06/2026",
-    supplierCode: "NV049",
-    supplierName: "Đinh Văn Long",
-    content: "PNK 06004 Đinh Văn Long _ nhập tem chữ Nova do sai đơn vị tính (Mến)",
-    quantity: 740,
-    amountText: "3,330.00",
-    locationCode: "Klksx",
-    locationName: "Kho Phụ tùng sản xuất",
-    picName: "Bùi Quang Đạo...",
-    checked: true,
-    sampleQty: 74,
-    failedQty: 0,
-    defectDetail: ""
-  },
-  {
-    date: "02/06/2026",
-    supplierCode: "NCC00176",
-    supplierName: "Công ty CP UNITED MOTOR Việt Nam (UMV)",
-    content: "PNK 0274 UMV _khung EZ5",
-    quantity: 2052,
-    amountText: "206,568,000.00",
-    locationCode: "Klksx",
-    locationName: "Kho Phụ tùng sản xuất",
-    picName: "Hoàng Văn Xuy...",
-    checked: true,
-    sampleQty: 125,
-    failedQty: 2,
-    defectDetail: "Sai lệch dung sai lỗ gá ắc quy"
-  },
-  {
-    date: "02/06/2026",
-    supplierCode: "DLLS00071",
-    supplierName: "Cửa hàng xe điện 21 Phái Vệ",
-    content: "2/6 Nhập LKBH, LKTL (VC)",
-    quantity: 6,
-    amountText: "",
-    locationCode: "Kbhl1",
-    locationName: "BH - Kho Phụ tùng lỗi Đại lý chuyển về",
-    picName: "Lăng Văn Trườn...",
-    checked: false,
-    sampleQty: 1,
-    failedQty: 0,
-    defectDetail: ""
-  },
-  {
-    date: "02/06/2026",
-    supplierCode: "DLTH00065",
-    supplierName: "ĐL BẰNG HƯƠNG - DOANH NGHIỆP TƯ NHÂN DỊCH VỤ THƯƠNG MẠI BẰNG HƯƠNG K&M",
-    content: "2/6 Nhập LKBH (XH)",
-    quantity: 1,
-    amountText: "",
-    locationCode: "Kbhl1",
-    locationName: "BH - Kho Phụ tùng lỗi Đại lý chuyển về",
-    picName: "Lăng Văn Trườn...",
-    checked: false,
-    sampleQty: 1,
-    failedQty: 0,
-    defectDetail: ""
-  },
-  {
-    date: "01/06/2026",
-    supplierCode: "DLHT00021",
-    supplierName: "HKD Nguyễn Văn Giang (Liêu Giang - Hà Tĩnh)",
-    content: "2/6 Nhập LKBH, LKTL (XH)",
-    quantity: 50,
-    amountText: "",
-    locationCode: "Kbhl1",
-    locationName: "BH - Kho Phụ tùng lỗi Đại lý chuyển về",
-    picName: "Lăng Văn Trườn...",
-    checked: false,
-    sampleQty: 5,
-    failedQty: 0,
-    defectDetail: ""
-  },
-  {
-    date: "02/06/2026",
-    supplierCode: "DLđN10004.11",
-    supplierName: "Trường Hiền giao Quang Luân - Đồng Nai",
-    content: "2/6 Nhập LKBH, LKTL (BĐ)",
-    quantity: 5,
-    amountText: "",
-    locationCode: "Kbhl1",
-    locationName: "BH - Kho Phụ tùng lỗi Đại lý chuyển về",
-    picName: "Lăng Văn Trườn...",
-    checked: false,
-    sampleQty: 1,
-    failedQty: 0,
-    defectDetail: ""
-  },
-  {
-    date: "02/06/2026",
-    supplierCode: "DLQB00002",
-    supplierName: "Cty TNHH Thương Mại Hùng Hồng (Hồng Quảng Bình)",
-    content: "2/6 Nhập LKBH (BĐ)",
-    quantity: 4,
-    amountText: "",
-    locationCode: "Kbhl1",
-    locationName: "BH - Kho Phụ tùng lỗi Đại lý chuyển về",
-    picName: "Lăng Văn Trườn...",
-    checked: false,
-    sampleQty: 1,
-    failedQty: 0,
-    defectDetail: ""
-  },
-  {
-    date: "02/06/2026",
-    supplierCode: "DLNA00029",
-    supplierName: "Công ty TNHH ML Đức Cường (Thảo Cửa Lò)",
-    content: "2/6 Nhập LKBH, LKTL (XH)",
-    quantity: 125,
-    amountText: "",
-    locationCode: "Kbhl1",
-    locationName: "BH - Kho Phụ tùng lỗi Đại lý chuyển về",
-    picName: "Lăng Văn Trườn...",
-    checked: false,
-    sampleQty: 12,
-    failedQty: 0,
-    defectDetail: ""
-  }
-];
-
 interface GroupedOqcRow {
   id: string;
   model: string;
@@ -4322,28 +4079,11 @@ export default function QualityInspectionRecords({
   const [editOqcEvaluation, setEditOqcEvaluation] = useState('');
   const [editOqcTreatment, setEditOqcTreatment] = useState('');
 
-  // Ecount integration states
+  // Ecount paste & Excel import modal states
   const [showEcountSyncModal, setShowEcountSyncModal] = useState(false);
   const [showBulkExcelDetailModal, setShowBulkExcelDetailModal] = useState(false);
-  const [ecountDataList, setEcountDataList] = useState<EcountRow[]>(() =>
-    ECOUNT_PRELOADED_DATA.map(item => ({ ...item }))
-  );
   const [ecountPasteText, setEcountPasteText] = useState('');
   const [ecountPasteRows, setEcountPasteRows] = useState<EcountRow[]>([]);
-  const [ecountSyncTab, setEcountSyncTab] = useState<'snapshot' | 'paste'>('snapshot');
-  const [ecountSearchQuery, setEcountSearchQuery] = useState('');
-  const [ecountConfig, setEcountConfig] = useState({
-    enabled: true,
-    comCode: "DKBIKE_CORP",
-    userId: "thaonguyen_qc",
-    apiKey: "ecount_demo_key_951f496d0acb",
-    zoneCode: "ia",
-    isSimulation: true,
-    syncInterval: "30",
-    lastSyncTime: ""
-  });
-  const [isSyncingEngine, setIsSyncingEngine] = useState(false);
-  const [syncHistory, setSyncHistory] = useState<{ time: string, count: number, source: string }[]>([]);
 
   // Export KCS Report states
   const [showExportKcsReportModal, setShowExportKcsReportModal] = useState(false);
@@ -5037,27 +4777,6 @@ export default function QualityInspectionRecords({
     XLSXStyle.writeFile(wb, filename);
   };
 
-  // Local form states for Ecount API
-  const [configComCode, setConfigComCode] = useState("DKBIKE_CORP");
-  const [configUserId, setConfigUserId] = useState("thaonguyen_qc");
-  const [configApiKey, setConfigApiKey] = useState("ecount_demo_key_951f496d0acb");
-  const [configZone, setConfigZone] = useState("ia");
-  const [configEnabled, setConfigEnabled] = useState(true);
-  const [configSimulation, setConfigSimulation] = useState(true);
-  const [configInterval, setConfigInterval] = useState("30");
-
-  React.useEffect(() => {
-    if (showEcountSyncModal) {
-      setConfigComCode(ecountConfig.comCode);
-      setConfigUserId(ecountConfig.userId);
-      setConfigApiKey(ecountConfig.apiKey);
-      setConfigZone(ecountConfig.zoneCode ?? "ia");
-      setConfigEnabled(ecountConfig.enabled);
-      setConfigSimulation(ecountConfig.isSimulation);
-      setConfigInterval(ecountConfig.syncInterval ?? "30");
-    }
-  }, [showEcountSyncModal, ecountConfig]);
-
   // Synchronized Master Model Names
   const modelNames = React.useMemo(() => {
     return models && models.length > 0
@@ -5138,20 +4857,7 @@ export default function QualityInspectionRecords({
     }
   }, [modelNames]);
 
-  // Fetch Ecount ERP integration configuration on mount
-  React.useEffect(() => {
-    fetch('/api/ecount/config')
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.comCode) {
-          setEcountConfig(data);
-        }
-      })
-      .catch(err => console.error("Error fetching Ecount integration config on mount:", err));
-  }, []);
-
-  // Mặc định không chạy quét tự động ngầm để tránh gây loạn giao diện và giật lag cho người dùng.
-  // Đồng bộ hoàn toàn chủ động bằng nút bấm tích hợp thủ công.
+  // Đồng bộ IQC từ Ecount thực hiện chủ động qua Import Excel hoặc dán bảng trực tiếp (Ctrl+V).
 
   const renderImageUploadField = (
     imageUrl: string,
