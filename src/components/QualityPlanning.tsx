@@ -6807,8 +6807,8 @@ export default function QualityPlanning({
               </div>
             ) : (
               <>
-                {/* Mobile Grouped Task Cards */}
-                <div className="md:hidden p-3 space-y-4">
+                {/* Mobile, Tablet & Narrow Window Grouped Task Cards (<1280px) */}
+                <div className="xl:hidden p-3 space-y-4">
                   {(() => {
                     const sectionLabels: Record<QualityTask['section'], string> = {
                       backlog: '1. Công việc tồn đọng',
@@ -6829,7 +6829,7 @@ export default function QualityPlanning({
                           <span>{groupTitle}</span>
                           <span className="font-mono text-blue-700">{items.length} việc</span>
                         </div>
-                        <div className="space-y-2.5">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                           {items.map(task => (
                             <TaskCard
                               key={`m-tbl-${task.id}`}
@@ -6848,20 +6848,19 @@ export default function QualityPlanning({
                   })()}
                 </div>
 
-                {/* Desktop Table */}
-                <div className="hidden md:block overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse">
+                {/* Desktop Table (>=1280px — bỏ cột Phân ban lặp lại, khóa độ rộng tối thiểu tránh bóp cột Nội dung) */}
+                <div className="hidden xl:block overflow-x-auto">
+                  <table className="w-full min-w-[860px] text-left text-xs border-collapse">
                     <thead className="bg-slate-100 border-b-2 border-slate-300 text-slate-700 text-xs font-extrabold uppercase">
                       <tr>
-                        <th className="p-3 w-10 text-center">STT</th>
-                        <th className="p-3">Nội dung công việc</th>
-                        <th className="p-3 w-64">Mục tiêu</th>
-                        <th className="p-3 w-40">Phân ban / Đối tượng</th>
-                        <th className="p-3 w-28">Phụ trách</th>
-                        <th className="p-3 w-28 text-center">Hạn chót</th>
-                        <th className="p-3 w-20 text-center">Ưu tiên</th>
-                        <th className="p-3 w-28 text-center">Trạng thái</th>
-                        <th className="p-3 w-28 text-center">Thao tác</th>
+                        <th className="px-2.5 py-3 w-10 text-center whitespace-nowrap">STT</th>
+                        <th className="px-3 py-3 min-w-[280px] w-[42%]">Nội dung công việc</th>
+                        <th className="px-3 py-3 min-w-[140px] w-[20%]">Mục tiêu</th>
+                        <th className="px-2.5 py-3 whitespace-nowrap">Phụ trách</th>
+                        <th className="px-2.5 py-3 text-center whitespace-nowrap">Hạn chót</th>
+                        <th className="px-2 py-3 w-16 text-center whitespace-nowrap">Ưu tiên</th>
+                        <th className="px-2.5 py-3 text-center whitespace-nowrap">Trạng thái</th>
+                        <th className="px-2.5 py-3 text-center whitespace-nowrap">Thao tác</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
@@ -6884,7 +6883,7 @@ export default function QualityPlanning({
                         return Object.entries(groups).map(([groupTitle, items]) => (
                           <Fragment key={`grp-wrap-${groupTitle}`}>
                             <tr className="bg-blue-50/70 border-y border-blue-200">
-                              <td colSpan={9} className="px-3 py-2 text-xs font-extrabold text-blue-900">
+                              <td colSpan={8} className="px-3 py-2 text-xs font-extrabold text-blue-900">
                                 {groupTitle} <span className="font-mono text-blue-600 ml-1">({items.length} việc)</span>
                               </td>
                             </tr>
@@ -6893,32 +6892,31 @@ export default function QualityPlanning({
                               const overdue = isTaskOverdue(task);
                               return (
                                 <tr key={task.id} className={`hover:bg-slate-50 ${overdue ? 'bg-rose-50/40' : ''}`}>
-                                  <td className="p-3 text-center font-mono font-bold text-slate-500">{rowIdx}</td>
-                                  <td className="p-3">
-                                    <div className="font-extrabold text-slate-900 leading-snug">{task.title}</div>
+                                  <td className="px-2.5 py-2.5 text-center font-mono font-bold text-slate-500 whitespace-nowrap">{rowIdx}</td>
+                                  <td className="px-3 py-2.5">
+                                    <div className="font-extrabold text-slate-900 leading-snug">
+                                      {task.title}
+                                      {task.modelOrSupplier && (
+                                        <span className="ml-2 inline-block align-middle px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-700 whitespace-nowrap">
+                                          {task.modelOrSupplier}
+                                        </span>
+                                      )}
+                                    </div>
                                     {task.notes && (
-                                      <div className="mt-1 text-[11px] text-slate-500 italic">Ghi chú: {task.notes}</div>
+                                      <div className="mt-0.5 text-[11px] text-slate-500 italic leading-snug">Ghi chú: {task.notes}</div>
                                     )}
                                   </td>
-                                  <td className="p-3 text-xs font-semibold text-blue-900 leading-snug">
+                                  <td className="px-3 py-2.5 text-xs font-semibold text-blue-900 leading-snug">
                                     {task.target ? (
                                       <span>{task.target}</span>
                                     ) : (
                                       <span className="text-slate-300 font-normal">—</span>
                                     )}
                                   </td>
-                                  <td className="p-3">
-                                    <div className="text-[11px] font-bold text-slate-700">{sectionLabels[task.section]}</div>
-                                    {task.modelOrSupplier && (
-                                      <span className="mt-1 inline-block px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-700">
-                                        {task.modelOrSupplier}
-                                      </span>
-                                    )}
-                                  </td>
-                                  <td className="p-3 font-bold text-slate-800" title={task.assignee || ''}>
+                                  <td className="px-2.5 py-2.5 font-bold text-slate-800 whitespace-nowrap" title={task.assignee || ''}>
                                     {formatShortAssignees(task.assignee) || '—'}
                                   </td>
-                                  <td className="p-3 text-center font-mono">
+                                  <td className="px-2.5 py-2.5 text-center font-mono whitespace-nowrap">
                                     <div className={`font-bold ${overdue ? 'text-rose-700' : 'text-slate-700'}`}>{task.deadline || '—'}</div>
                                     {overdue && (
                                       <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold">
@@ -6926,7 +6924,7 @@ export default function QualityPlanning({
                                       </span>
                                     )}
                                   </td>
-                                  <td className="p-3 text-center">
+                                  <td className="px-2 py-2.5 text-center whitespace-nowrap">
                                     <span
                                       title={task.priority === 'High' ? 'Mức A — Khẩn cấp' : task.priority === 'Medium' ? 'Mức B — Trung bình' : 'Mức C — Thấp'}
                                       className={`inline-flex items-center justify-center w-7 h-6 text-xs font-black uppercase rounded-md border ${
@@ -6940,11 +6938,11 @@ export default function QualityPlanning({
                                       {task.priority === 'High' ? 'A' : task.priority === 'Medium' ? 'B' : 'C'}
                                     </span>
                                   </td>
-                                  <td className="p-3 text-center">
+                                  <td className="px-2.5 py-2.5 text-center whitespace-nowrap">
                                     <button
                                       type="button"
                                       onClick={() => handleToggleTaskStatus(task.id)}
-                                      className={`px-2.5 py-1 text-[11px] font-extrabold rounded-lg border cursor-pointer transition ${
+                                      className={`px-2.5 py-1 text-[11px] font-extrabold rounded-lg border cursor-pointer transition whitespace-nowrap ${
                                         task.status === 'Completed'
                                           ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                                           : task.status === 'In_Progress'
@@ -6955,7 +6953,7 @@ export default function QualityPlanning({
                                       {task.status === 'Completed' ? 'Đã xong' : task.status === 'In_Progress' ? 'Đang làm' : 'Chưa làm'}
                                     </button>
                                   </td>
-                                  <td className="p-3">
+                                  <td className="px-2.5 py-2.5 whitespace-nowrap">
                                     <div className="flex items-center justify-center gap-1">
                                       <button
                                         type="button"
