@@ -395,6 +395,41 @@ function getCapaDueDate(c: CAPA): Date | null {
   return parseFlexibleDate(c.targetDate || c.dueDate || c.DueDate);
 }
 
+export function normalizePlanningTaskStatus(rawStatus?: string | null): 'Pending' | 'In_Progress' | 'Completed' {
+  const s = String(rawStatus || '').trim().toLowerCase();
+  if (
+    s === 'completed' ||
+    s === 'done' ||
+    s === 'đã xong' ||
+    s === 'hoàn thành' ||
+    s === 'đã hoàn thành' ||
+    s === 'đã đóng' ||
+    s === 'đóng' ||
+    s === '100%'
+  ) {
+    return 'Completed';
+  }
+  if (
+    s === 'in_progress' ||
+    s === 'in progress' ||
+    s === 'inprogress' ||
+    s === 'đang làm' ||
+    s === 'đang thực hiện' ||
+    s === 'đang xử lý' ||
+    s === '50%'
+  ) {
+    return 'In_Progress';
+  }
+  return 'Pending';
+}
+
+export function getPlanningTaskStatusLabel(rawStatus?: string | null): 'Đã xong' | 'Đang làm' | 'Chưa làm' {
+  const norm = normalizePlanningTaskStatus(rawStatus);
+  if (norm === 'Completed') return 'Đã xong';
+  if (norm === 'In_Progress') return 'Đang làm';
+  return 'Chưa làm';
+}
+
 export function isDailyLogCompleted(l: DailyLogRecord): boolean {
   if (!l) return false;
   const pctStr = String(l.statusPercent || '').trim();
@@ -851,7 +886,10 @@ export function buildReportSnapshot(
     : (ptspTotal > 0 ? Math.round(input.ptspTasks.reduce((s, t) => s + (t.progress || 0), 0) / ptspTotal) : 0);
 
   // --- 7B. TÁC VỤ TỪ LẬP KẾ HOẠCH CHẤT LƯỢNG ---
-  const allPlanningTasks = input.planningTasks || [];
+  const allPlanningTasks = (input.planningTasks || []).map((t) => ({
+    ...t,
+    status: normalizePlanningTaskStatus(t.status)
+  }));
   const getPlanWeekRange = (y: number, m: number, weekLabel?: string): { start: number; end: number } | null => {
     if (!weekLabel) return null;
     const wk = getMonthWeekOrNull(y, m, weekLabel);
@@ -862,8 +900,23 @@ export function buildReportSnapshot(
   const pStartMs = period.start.getTime();
   const pEndMs = period.end.getTime();
 
-  const seenPlanKeys = new Set<string>();
-  const planningTasksInPeriod = allPlanningTasks.filter(t => {
+  const statusRank = (st?: string) => {
+    const norm = normalizePlanningTaskStatus(st);
+    return norm === 'Completed' ? 2 : norm === 'In_Progress' ? 1 : 0;
+  };
+  const pickFresherPlanningTask = (existing: QualityTask, candidate: QualityTask): QualityTask => {
+    const tOld = existing.updatedAt ? Date.parse(existing.updatedAt) : NaN;
+    const tNew = candidate.updatedAt ? Date.parse(candidate.updatedAt) : NaN;
+    if (Number.isFinite(tNew) && Number.isFinite(tOld) && tNew !== tOld) {
+      return tNew > tOld ? candidate : existing;
+    }
+    if (Number.isFinite(tNew) && !Number.isFinite(tOld)) return candidate;
+    if (!Number.isFinite(tNew) && Number.isFinite(tOld)) return existing;
+    return statusRank(candidate.status) >= statusRank(existing.status) ? candidate : existing;
+  };
+
+  const dedupedPeriodMap = new Map<string, QualityTask>();
+  allPlanningTasks.forEach(t => {
     const dDate = parseFlexibleDate(t.deadline);
     let matches = false;
     if (dDate) {
@@ -883,34 +936,49 @@ export function buildReportSnapshot(
         matches = (t.year === startY && t.month === startM) || (t.year === endY && t.month === endM);
       }
     }
-    if (!matches) return false;
-    const dedupKey = `${t.section}|${(t.title || '').trim()}|${(t.assignee || '').trim()}|${(t.deadline || '').trim()}`;
-    if (seenPlanKeys.has(dedupKey)) return false;
-    seenPlanKeys.add(dedupKey);
-    return true;
+    if (!matches) return;
+    const dedupKey = `${t.section}|${(t.title || '').trim().toLowerCase()}|${(t.assignee || '').trim().toLowerCase()}|${(t.deadline || '').trim()}`;
+    const existing = dedupedPeriodMap.get(dedupKey);
+    dedupedPeriodMap.set(dedupKey, existing ? pickFresherPlanningTask(existing, t) : t);
   });
+  const planningTasksInPeriod = Array.from(dedupedPeriodMap.values());
+  const inPeriodIdSet = new Set(planningTasksInPeriod.map((t) => t.id));
+  const inPeriodTitleSet = new Set(
+    planningTasksInPeriod.map((t) => (t.title || '').trim().toLowerCase()).filter(Boolean)
+  );
 
   // Chỉ lấy công việc tồn quá hạn thuộc ĐÚNG kỳ liền trước (tuần trước nếu Theo tuần, tháng trước nếu Theo tháng)
+  // Tự động loại trừ tác vụ đã được "Kế thừa" sang kỳ hiện tại (trùng id hoặc trùng tiêu đề) để tránh hiện trạng thái cũ
   const prevStartMs = period.prev.start.getTime();
   const prevEndMs = period.prev.end.getTime();
-  const planningTasksOverdue = allPlanningTasks.filter(t => {
-    if (t.status === 'Completed') return false;
+  const dedupedOverdueMap = new Map<string, QualityTask>();
+  allPlanningTasks.forEach(t => {
+    if (normalizePlanningTaskStatus(t.status) === 'Completed') return;
+    if (inPeriodIdSet.has(t.id)) return;
+    const normTitle = (t.title || '').trim().toLowerCase();
+    if (normTitle && inPeriodTitleSet.has(normTitle)) return;
+
     const dDate = parseFlexibleDate(t.deadline);
+    let inPrev = false;
     if (dDate) {
       const dMs = dDate.getTime();
-      return dMs >= prevStartMs && dMs <= prevEndMs;
-    }
-    if (period.type === 'month') {
-      return t.year === period.prev.year && t.month === period.prev.value;
-    }
-    if (t.year && t.month) {
+      inPrev = dMs >= prevStartMs && dMs <= prevEndMs;
+    } else if (period.type === 'month') {
+      inPrev = t.year === period.prev.year && t.month === period.prev.value;
+    } else if (t.year && t.month) {
       const wRange = getPlanWeekRange(t.year, t.month, t.week);
-      if (wRange) return wRange.start <= prevEndMs && wRange.end >= prevStartMs;
+      if (wRange) inPrev = wRange.start <= prevEndMs && wRange.end >= prevStartMs;
     }
-    return false;
+    if (!inPrev) return;
+    const dedupKey = `${t.section}|${normTitle}|${(t.assignee || '').trim().toLowerCase()}|${(t.deadline || '').trim()}`;
+    const existing = dedupedOverdueMap.get(dedupKey);
+    dedupedOverdueMap.set(dedupKey, existing ? pickFresherPlanningTask(existing, t) : t);
   });
+  const planningTasksOverdue = Array.from(dedupedOverdueMap.values());
 
-  const planningTasksCompleted = planningTasksInPeriod.filter(t => t.status === 'Completed').length;
+  const planningTasksCompleted = planningTasksInPeriod.filter(
+    t => normalizePlanningTaskStatus(t.status) === 'Completed'
+  ).length;
 
   // --- 7C. VẤN ĐỀ MODEL PHÁT SINH TRONG KỲ TỪ PHÂN HỆ PTSP THỰC TẾ (dk_ptsp_models) ---
   const ptspIssuesInPeriod: {

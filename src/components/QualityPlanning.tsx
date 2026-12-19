@@ -1876,11 +1876,14 @@ export default function QualityPlanning({
     }
   };
 
-  // Lắng nghe dữ liệu mới được đẩy từ bên ngoài qua props (ví dụ Firestore onSnapshot từ thiết bị khác)
+  // Lắng nghe dữ liệu mới được đẩy từ bên ngoài qua props (ví dụ Firestore onSnapshot từ thiết bị khác hoặc sửa từ Báo cáo)
   useEffect(() => {
     if (Array.isArray(planningTasksProp) && planningTasksProp.length > 0) {
       const incomingStr = JSON.stringify(planningTasksProp);
       if (JSON.stringify(tasks) !== incomingStr) {
+        if (stateRef.current) {
+          stateRef.current.tasks = planningTasksProp;
+        }
         skipNextTaskSyncRef.current = true;
         setTasks(planningTasksProp);
       }
@@ -4015,6 +4018,12 @@ export default function QualityPlanning({
             const updated = parsed.map((c: any) => {
               const capID = c.CAPAID || c.id;
               if (String(capID) === realId) {
+                const mappedCapaStatus =
+                  newTaskStatus === 'Completed'
+                    ? 'Đã đóng'
+                    : newTaskStatus === 'In_Progress'
+                      ? 'Đang xử lý'
+                      : 'Mở';
                 return {
                   ...c,
                   Issue: newTaskTitle,
@@ -4024,7 +4033,9 @@ export default function QualityPlanning({
                   DueDate: newTaskDeadline,
                   targetDate: newTaskDeadline,
                   modelName: refStr,
-                  supplierName: refStr
+                  supplierName: refStr,
+                  Status: mappedCapaStatus,
+                  status: mappedCapaStatus
                 };
               }
               return c;
@@ -4045,11 +4056,14 @@ export default function QualityPlanning({
           if (Array.isArray(parsed)) {
             const updated = parsed.map((p: any) => {
               if (p.id === realId) {
+                const mappedProgress =
+                  newTaskStatus === 'Completed' ? 100 : newTaskStatus === 'In_Progress' ? 50 : 0;
                 return {
                   ...p,
                   name: newTaskTitle,
                   manager: newTaskAssignee,
-                  massProductionDate: newTaskDeadline
+                  massProductionDate: newTaskDeadline,
+                  progress: mappedProgress
                 };
               }
               return p;
@@ -4081,7 +4095,9 @@ export default function QualityPlanning({
                   date: newTaskDeadline,
                   SupplierReference: refStr,
                   modelOrSupplier: refStr,
-                  priority: newTaskPriority
+                  priority: newTaskPriority,
+                  status: newTaskStatus,
+                  Status: newTaskStatus
                 };
               }
               return t;
@@ -4102,6 +4118,14 @@ export default function QualityPlanning({
         if (Array.isArray(logsArray)) {
           const updated = logsArray.map((item: any, idx: number) => {
             if (String(idx) === indexStr || String(item.stt || idx) === indexStr) {
+              const mappedPercent =
+                newTaskStatus === 'Completed' ? '100%' : newTaskStatus === 'In_Progress' ? '50%' : '0%';
+              const mappedResult =
+                newTaskStatus === 'Completed'
+                  ? 'Hoàn thành'
+                  : newTaskStatus === 'In_Progress'
+                    ? 'Đang xử lý'
+                    : 'Chưa thực hiện';
               return {
                 ...item,
                 content: newTaskTitle,
@@ -4110,7 +4134,9 @@ export default function QualityPlanning({
                 date: newTaskDeadline.includes('-') && newTaskDeadline.split('-').length === 3
                   ? newTaskDeadline.split('-').reverse().join('/')
                   : newTaskDeadline,
-                category: refStr
+                category: refStr,
+                statusPercent: mappedPercent,
+                result: mappedResult
               };
             }
             return item;
@@ -4130,13 +4156,20 @@ export default function QualityPlanning({
           if (Array.isArray(parsed)) {
             const updated = parsed.map((e: any) => {
               if (String(e.id) === realId) {
+                const mappedEcoStatus =
+                  newTaskStatus === 'Completed'
+                    ? 'Đã áp dụng'
+                    : newTaskStatus === 'In_Progress'
+                      ? 'Đang thử nghiệm'
+                      : 'Chờ áp dụng';
                 return {
                   ...e,
                   content: newTaskTitle,
                   proposer: newTaskAssignee,
                   applyDate: newTaskDeadline,
                   ImplementationDate: newTaskDeadline,
-                  model: refStr
+                  model: refStr,
+                  status: mappedEcoStatus
                 };
               }
               return e;
@@ -7310,9 +7343,9 @@ export default function QualityPlanning({
                         onChange={(e) => setNewTaskStatus(e.target.value as any)}
                         className="w-full px-3 py-2 border rounded-lg border-slate-300 text-base sm:text-xs font-bold text-slate-800 bg-white focus:border-blue-600"
                       >
-                        <option value="Pending">Chưa làm (Pending)</option>
-                        <option value="In_Progress">Đang thực hiện (In Progress)</option>
-                        <option value="Completed">Đã hoàn thành (Completed)</option>
+                        <option value="Pending">Chưa làm</option>
+                        <option value="In_Progress">Đang làm</option>
+                        <option value="Completed">Đã xong</option>
                       </select>
                     </div>
 

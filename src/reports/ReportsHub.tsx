@@ -34,7 +34,9 @@ import {
   getIsoWeekRange,
   getIsoWeeksInYear,
   getPeriodDescriptor,
+  getPlanningTaskStatusLabel,
   isCapaClosed,
+  normalizePlanningTaskStatus,
   parseFlexibleDate,
   ReportDatasetInput,
   ReportPeriodType,
@@ -1575,18 +1577,14 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                     coordination: 'Phối hợp',
                     eco: 'ECO'
                   };
-                  const statusLabel =
-                    task.status === 'Completed'
-                      ? 'Hoàn thành'
-                      : task.status === 'In_Progress'
-                        ? 'Đang làm'
-                        : 'Chờ xử lý';
+                  const normStatus = normalizePlanningTaskStatus(task.status);
+                  const statusLabel = getPlanningTaskStatusLabel(normStatus);
                   const statusCls =
-                    task.status === 'Completed'
+                    normStatus === 'Completed'
                       ? 'bg-emerald-100 text-emerald-800'
                       : isOverduePrev
                         ? 'bg-rose-100 text-rose-800'
-                        : task.status === 'In_Progress'
+                        : normStatus === 'In_Progress'
                           ? 'bg-amber-100 text-amber-800'
                           : 'bg-slate-100 text-slate-700';
                   const shortAssignee = task.assignee
@@ -1682,18 +1680,14 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                         coordination: 'Phối hợp',
                         eco: 'ECO'
                       };
-                      const statusLabel =
-                        task.status === 'Completed'
-                          ? 'Hoàn thành'
-                          : task.status === 'In_Progress'
-                            ? 'Đang làm'
-                            : 'Chờ xử lý';
+                      const normStatus = normalizePlanningTaskStatus(task.status);
+                      const statusLabel = getPlanningTaskStatusLabel(normStatus);
                       const statusCls =
-                        task.status === 'Completed'
+                        normStatus === 'Completed'
                           ? 'bg-emerald-100 text-emerald-800'
                           : isOverduePrev
                             ? 'bg-rose-100 text-rose-800'
-                            : task.status === 'In_Progress'
+                            : normStatus === 'In_Progress'
                               ? 'bg-amber-100 text-amber-800'
                               : 'bg-slate-100 text-slate-700';
                       return (
@@ -2234,13 +2228,13 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                 <div>
                   <label className="block font-bold text-slate-600 uppercase mb-1">Trạng thái</label>
                   <select
-                    value={editingPlanningTask.status}
+                    value={normalizePlanningTaskStatus(editingPlanningTask.status)}
                     onChange={(e) => setEditingPlanningTask({ ...editingPlanningTask, status: e.target.value as QualityTask['status'] })}
                     className="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base sm:text-sm font-bold text-slate-900 focus:border-blue-600 focus:outline-none bg-white"
                   >
-                    <option value="Pending">Chờ xử lý</option>
+                    <option value="Pending">Chưa làm</option>
                     <option value="In_Progress">Đang làm</option>
-                    <option value="Completed">Hoàn thành</option>
+                    <option value="Completed">Đã xong</option>
                   </select>
                 </div>
               </div>

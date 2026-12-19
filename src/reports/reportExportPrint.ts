@@ -1,4 +1,4 @@
-import { formatDateStrVi, ReportSnapshot } from './reportEngine';
+import { formatDateStrVi, getPlanningTaskStatusLabel, ReportSnapshot } from './reportEngine';
 
 type ToastFn = (msg: string, type?: 'success' | 'error' | 'info') => void;
 
@@ -260,7 +260,7 @@ export function printReportA4(snapshot: ReportSnapshot, onToast?: ToastFn): void
               <td>${esc(t.title)}</td>
               <td>${esc(t.assignee || '--')}</td>
               <td>${esc(t.deadline ? formatDateStrVi(t.deadline) : t.week || '--')}</td>
-              <td>${esc(t.status === 'Completed' ? 'Hoàn thành' : t.status === 'In_Progress' ? 'Đang làm' : 'Chờ xử lý')}</td>
+              <td>${esc(getPlanningTaskStatusLabel(t.status))}</td>
             </tr>`
           )
           .join('')}

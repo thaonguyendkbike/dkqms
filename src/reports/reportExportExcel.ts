@@ -1,5 +1,5 @@
 import XLSXStyle from 'xlsx-js-style';
-import { formatDateStrVi, ReportSnapshot } from './reportEngine';
+import { formatDateStrVi, getPlanningTaskStatusLabel, ReportSnapshot } from './reportEngine';
 
 type ToastFn = (msg: string, type?: 'success' | 'error' | 'info') => void;
 
@@ -15,6 +15,7 @@ const TOTAL_FILL = { fgColor: { rgb: 'E2E8F0' } };
 const POSITIVE_FILL = { fgColor: { rgb: 'ECFDF5' } };
 const NEGATIVE_FILL = { fgColor: { rgb: 'FFF1F2' } };
 const WARN_FILL = { fgColor: { rgb: 'FFFBEB' } };
+const NEUTRAL_FILL = { fgColor: { rgb: 'F1F5F9' } };
 const BORDER_THIN = {
   top: { style: 'thin', color: { rgb: 'CBD5E1' } },
   bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
@@ -82,6 +83,7 @@ function getStatusBadgeStyle(val: string): { fill: { fgColor: { rgb: string } };
   const v = val.trim().toLowerCase();
   if (
     v === 'hoàn thành' ||
+    v === 'đã xong' ||
     v === 'đạt' ||
     v === 'đạt hoàn toàn' ||
     v === 'đã xử lý' ||
@@ -105,10 +107,15 @@ function getStatusBadgeStyle(val: string): { fill: { fgColor: { rgb: string } };
   if (
     v === 'đang làm' ||
     v === 'đang xử lý' ||
-    v === 'đang cải tiến' ||
-    v === 'chờ xử lý'
+    v === 'đang cải tiến'
   ) {
     return { fill: WARN_FILL, color: '92400E', bold: true };
+  }
+  if (
+    v === 'chưa làm' ||
+    v === 'chờ xử lý'
+  ) {
+    return { fill: NEUTRAL_FILL, color: '475569', bold: true };
   }
   return null;
 }
@@ -595,7 +602,7 @@ export function exportReportToExcel(snapshot: ReportSnapshot, onToast?: ToastFn)
       t.assignee || '--',
       t.deadline ? formatDateStrVi(t.deadline) : t.week || '--',
       t.priority,
-      t.status === 'Completed' ? 'Hoàn thành' : t.status === 'In_Progress' ? 'Đang làm' : 'Chờ xử lý',
+      getPlanningTaskStatusLabel(t.status),
       [t.modelOrSupplier, t.notes].filter(Boolean).join(' • ') || '--',
       t.evaluation || '--'
     ]);

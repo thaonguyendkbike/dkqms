@@ -10543,7 +10543,12 @@ export function App() {
   }, [planningTasks]);
 
   useEffect(() => {
-    if (activeTab === 'monthly_reports' || activeTab === 'weekly_reports' || activeTab === 'quality_planning') {
+    if (
+      activeTab === 'dashboard' ||
+      activeTab === 'monthly_reports' ||
+      activeTab === 'weekly_reports' ||
+      activeTab === 'quality_planning'
+    ) {
       try {
         const saved = safeStorage.getItem('dk_qms_quality_planning_tasks') || localStorage.getItem('dk_qms_quality_planning_tasks');
         if (saved) {
@@ -18114,7 +18119,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       showQmsToast("⚠️ QUYỀN HẠN: Tài khoản của bạn chỉ được cấp quyền xem (Chỉ Xem).");
                       return;
                     }
-                    const updated = planningTasks.map((t) => (t.id === updatedTask.id ? updatedTask : t));
+                    const stampedTask = { ...updatedTask, updatedAt: new Date().toISOString() };
+                    const updated = planningTasks.map((t) => (t.id === stampedTask.id ? stampedTask : t));
                     const serialized = JSON.stringify(updated);
                     setPlanningTasks(updated);
                     safeStorage.setItem('dk_qms_quality_planning_tasks', serialized);
@@ -18124,7 +18130,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                     try {
                       window.dispatchEvent(
                         new CustomEvent('dk_planning_reload_state', {
-                          detail: { key: 'dk_qms_quality_planning_tasks', value: serialized }
+                          detail: { key: 'dk_qms_quality_planning_tasks', value: serialized, skipDuplicateSync: true }
                         })
                       );
                     } catch (e) { }
