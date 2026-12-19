@@ -105,6 +105,71 @@ const OQC_TREATMENT_PRESETS = [
   'Trả NCC'
 ] as const;
 
+function inferOqcRootCauseAndTreatment(defectsOrText: string | string[]): { rootCause: string; treatment: string } {
+  const raw = Array.isArray(defectsOrText) ? defectsOrText.join(', ') : String(defectsOrText || '');
+  const text = raw.trim().toLowerCase();
+  if (!text) {
+    return { rootCause: 'Thao tác lắp ráp', treatment: 'Sửa tại chuyền' };
+  }
+  // 1. Nhóm Sơn / Màu sắc / Tem
+  if (
+    text.includes('bong tróc sơn') ||
+    text.includes('bạc màu') ||
+    text.includes('lệch màu') ||
+    text.includes('chảy sơn') ||
+    text.includes('tem')
+  ) {
+    return { rootCause: 'Sơn / Bao gói', treatment: 'Hạ xe sửa / Sơn dặm' };
+  }
+  // 2. Nhóm Xước / Móp / Va đập lưu kho vận chuyển
+  if (
+    text.includes('xước') ||
+    text.includes('trầy') ||
+    text.includes('móp') ||
+    text.includes('vỡ') ||
+    text.includes('nứt') ||
+    text.includes('sứt')
+  ) {
+    return { rootCause: 'Vận chuyển / Kho', treatment: 'Hạ xe sửa / Sơn dặm' };
+  }
+  // 3. Nhóm Linh kiện / Điện / Cảm biến từ NCC
+  if (
+    text.includes('bavia') ||
+    text.includes('đèn') ||
+    text.includes('đồng hồ') ||
+    text.includes('còi') ||
+    text.includes('pin') ||
+    text.includes('ắc quy') ||
+    text.includes('ắc-quy') ||
+    text.includes('động cơ') ||
+    text.includes('xi nhan') ||
+    text.includes('giảm xóc') ||
+    text.includes('cảm biến') ||
+    text.includes('sạc') ||
+    text.includes('kêu lạ')
+  ) {
+    return { rootCause: 'Lỗi NCC / Linh kiện', treatment: 'Thay linh kiện mới' };
+  }
+  // 4. Nhóm Lắp ráp / Cơ khí / Căn chỉnh chuyền
+  if (
+    text.includes('lỏng') ||
+    text.includes('rắc') ||
+    text.includes('giắc') ||
+    text.includes('phanh') ||
+    text.includes('cổ phốt') ||
+    text.includes('ốc') ||
+    text.includes('xích') ||
+    text.includes('khe hở') ||
+    text.includes('lệch') ||
+    text.includes('kẹt') ||
+    text.includes('cong') ||
+    text.includes('yên')
+  ) {
+    return { rootCause: 'Thao tác lắp ráp', treatment: 'Sửa tại chuyền' };
+  }
+  return { rootCause: 'Thao tác lắp ráp', treatment: 'Sửa tại chuyền' };
+}
+
 const COLOR_KEYWORDS = [
   'trắng', 'đỏ', 'đen', 'xanh', 'ghi', 'xám', 'cam', 'vàng', 'tím', 'bạc', 'hồng', 'nâu',
   'đồng', 'rêu', 'ngọc', 'xi măng', 'cửu long', 'bộ đội', 'pha lê', 'rubi', 'sần', 'bóng',
@@ -1534,7 +1599,7 @@ export default function QualityInspectionRecords({
   const [selectedModalDefects, setSelectedModalDefects] = useState<string[]>([]);
   const [selectedModalRootCause, setSelectedModalRootCause] = useState<string>('');
   const [selectedModalTreatment, setSelectedModalTreatment] = useState<string>('');
-  const [multiDefectRootError, setMultiDefectRootError] = useState<boolean>(false);
+  const [isModalRootCauseAuto, setIsModalRootCauseAuto] = useState<boolean>(false);
   const [showChassisTraceModal, setShowChassisTraceModal] = useState<boolean>(false);
 
   // High-Performance Zero-Latency Optimistic State Overrides for KCS Station
@@ -5589,12 +5654,11 @@ const handleAddOqcRecord = (e: FormEvent) => {
     showQmsToast('Vui lòng nhập số Sêri!');
     return;
   }
-  if (newOqcStatus === 'Lỗi' && !newOqcRootCause.trim()) {
-    showQmsToast('Vui lòng chọn hoặc nhập Nguyên nhân gốc cho xe lỗi (chỉ tiêu QA03)!', 'error');
-    return;
-  }
 
   const finalStatus = newOqcStatus;
+  const inferredAdd = finalStatus === 'Lỗi' ? inferOqcRootCauseAndTreatment(newOqcDefectDetail) : { rootCause: '', treatment: '' };
+  const resolvedRootCause = finalStatus === 'Lỗi' ? (newOqcRootCause.trim() || inferredAdd.rootCause) : newOqcRootCause.trim();
+  const resolvedTreatment = finalStatus === 'Lỗi' ? (newOqcTreatment.trim() || inferredAdd.treatment) : newOqcTreatment.trim();
   const stdDate = standardizeDate(newOqcDate || new Date().toLocaleDateString('vi-VN'));
   const dateParts = stdDate.split('/');
   const nowIso = new Date().toISOString();
@@ -5608,7 +5672,7 @@ const handleAddOqcRecord = (e: FormEvent) => {
     status: finalStatus,
     defectDetail: newOqcDefectDetail,
     failedCount: finalStatus === 'Đạt' ? 0 : Number(newOqcFailedCount),
-    rootCause: newOqcRootCause,
+    rootCause: resolvedRootCause,
     lsx: newOqcLsx,
     checkTime: newOqcCheckTime,
     date: stdDate,
@@ -5618,7 +5682,7 @@ const handleAddOqcRecord = (e: FormEvent) => {
     checkedBy: newOqcCheckedBy,
     imageUrl: newOqcImageUrl,
     evaluation: newOqcEvaluation,
-    treatment: newOqcTreatment,
+    treatment: resolvedTreatment,
     createdAt: nowIso,
     updatedAt: nowIso
   };
@@ -5697,10 +5761,9 @@ const handleStartEditOqc = (record: OQCRecord, groupIds: string[]) => {
   const handleSaveOqcEdit = (e: FormEvent) => {
     e.preventDefault();
     if (!editingOqcRecord) return;
-    if (editOqcStatus === 'Lỗi' && !editOqcRootCause.trim()) {
-      showQmsToast('Vui lòng chọn hoặc nhập Nguyên nhân gốc cho xe lỗi (chỉ tiêu QA03)!', 'error');
-      return;
-    }
+    const inferredEdit = editOqcStatus === 'Lỗi' ? inferOqcRootCauseAndTreatment(editOqcDefectDetail) : { rootCause: '', treatment: '' };
+    const resolvedEditRoot = editOqcStatus === 'Lỗi' ? (editOqcRootCause.trim() || inferredEdit.rootCause) : editOqcRootCause.trim();
+    const resolvedEditTreatment = editOqcStatus === 'Lỗi' ? (editOqcTreatment.trim() || inferredEdit.treatment) : editOqcTreatment.trim();
 
     commitPendingOqcOverrides(false);
     const now = new Date();
@@ -5719,9 +5782,9 @@ const handleStartEditOqc = (record: OQCRecord, groupIds: string[]) => {
           status: editOqcStatus,
           failedCount: editOqcStatus === 'Đạt' ? 0 : (r.failedCount || 1),
           defectDetail: editOqcDefectDetail,
-          rootCause: editOqcRootCause,
+          rootCause: resolvedEditRoot,
           evaluation: editOqcEvaluation,
-          treatment: editOqcTreatment,
+          treatment: resolvedEditTreatment,
           checkTime: hasOriginalDate && r.checkTime ? r.checkTime : nowTime,
           date: hasOriginalDate ? r.date : nowDate,
           month: hasOriginalDate && r.month ? r.month : nowMonth,
@@ -9380,10 +9443,12 @@ return (
             const wasUnchecked = currentEffective.status === 'Chưa kiểm tra';
             const locked = isKcsDateTimeLocked(currentEffective, nowDate);
 
+            const autoInferred = inferOqcRootCauseAndTreatment(updatedList);
             const override: Partial<OQCRecord> = {
               status: 'Lỗi' as const,
               defectDetail: updatedStr,
-              rootCause: currentEffective.rootCause || '',
+              rootCause: (currentEffective.rootCause || '').trim() || autoInferred.rootCause,
+              treatment: (currentEffective.treatment || '').trim() || autoInferred.treatment,
               failedCount: 1,
               checkTime: wasUnchecked ? nowTime : (locked ? currentEffective.checkTime : (currentEffective.checkTime || nowTime)),
               date: wasUnchecked ? nowDate : (locked ? currentEffective.date : (currentEffective.date || nowDate)),
@@ -10146,11 +10211,14 @@ return (
                                 <button
                                   type="button"
                                   onClick={() => {
+                                    const parsedDefs = parseDefects(r.defectDetail);
+                                    const existingRoot = (r.rootCause || '').trim();
+                                    const autoGuess = parsedDefs.length > 0 ? inferOqcRootCauseAndTreatment(parsedDefs) : null;
                                     setActiveMultiDefectModalRecord(r);
-                                    setSelectedModalDefects(parseDefects(r.defectDetail));
-                                    setSelectedModalRootCause(r.rootCause || '');
-                                    setSelectedModalTreatment(r.treatment || '');
-                                    setMultiDefectRootError(false);
+                                    setSelectedModalDefects(parsedDefs);
+                                    setSelectedModalRootCause(existingRoot || autoGuess?.rootCause || '');
+                                    setSelectedModalTreatment((r.treatment || '').trim() || autoGuess?.treatment || '');
+                                    setIsModalRootCauseAuto(!existingRoot);
                                   }}
                                   className="min-h-[40px] px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer active:scale-95"
                                 >
@@ -10363,11 +10431,14 @@ return (
                                     <button
                                       type="button"
                                       onClick={() => {
+                                        const parsedDefs = parseDefects(r.defectDetail);
+                                        const existingRoot = (r.rootCause || '').trim();
+                                        const autoGuess = parsedDefs.length > 0 ? inferOqcRootCauseAndTreatment(parsedDefs) : null;
                                         setActiveMultiDefectModalRecord(r);
-                                        setSelectedModalDefects(parseDefects(r.defectDetail));
-                                        setSelectedModalRootCause(r.rootCause || '');
-                                        setSelectedModalTreatment(r.treatment || '');
-                                        setMultiDefectRootError(false);
+                                        setSelectedModalDefects(parsedDefs);
+                                        setSelectedModalRootCause(existingRoot || autoGuess?.rootCause || '');
+                                        setSelectedModalTreatment((r.treatment || '').trim() || autoGuess?.treatment || '');
+                                        setIsModalRootCauseAuto(!existingRoot);
                                       }}
                                       className="px-1.5 py-1 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded border border-rose-300 text-[10.5px] font-bold transition cursor-pointer flex items-center gap-0.5 shrink-0 active:scale-95"
                                       title="Mở bảng nút chọn nhiều lỗi"
@@ -16230,9 +16301,8 @@ return (
                     type="text"
                     value={newOqcRootCause}
                     onChange={(e) => setNewOqcRootCause(e.target.value)}
-                    placeholder="Chọn nút phía trên hoặc ghi rõ nguyên nhân gốc..."
+                    placeholder="Để trống hệ thống tự điền theo lỗi — hoặc chọn nút phía trên..."
                     className="w-full bg-white border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-semibold"
-                    required
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t pt-2.5 border-red-100/50">
@@ -17486,9 +17556,8 @@ return (
                           type="text"
                           value={editOqcRootCause}
                           onChange={(e) => setEditOqcRootCause(e.target.value)}
-                          placeholder="Chọn nút phía trên hoặc ghi rõ nguyên nhân gốc..."
+                          placeholder="Để trống hệ thống tự điền theo lỗi — hoặc chọn nút phía trên..."
                           className="w-full bg-white border border-slate-200 rounded-xl sm:rounded-lg px-3 py-2.5 sm:p-2 text-base sm:text-sm font-semibold"
-                          required
                         />
                       </div>
                     </div>
@@ -20081,15 +20150,15 @@ return (
             </div>
           </div>
 
-          {/* 1-Tap Root Cause & Treatment (QA03 / GAP-03) */}
-          <div className={`space-y-2.5 p-3 rounded-xl border ${multiDefectRootError ? 'bg-rose-50/70 border-rose-400' : 'bg-indigo-50/40 border-indigo-200'}`}>
+          {/* 1-Tap Root Cause & Treatment (Tự động gợi ý theo lỗi — chạm đổi lại nếu sai) */}
+          <div className="space-y-2.5 p-3 rounded-xl border bg-indigo-50/40 border-indigo-200">
             <div className="space-y-1.5">
               <label className="text-xs font-extrabold text-slate-800 flex items-center justify-between gap-2">
-                <span>
-                  Nguyên nhân gốc <span className="text-rose-600">*</span> (Chạm 1 nút)
-                </span>
-                {multiDefectRootError && (
-                  <span className="text-[11px] font-bold text-rose-700">Bắt buộc chọn để lưu lỗi</span>
+                <span>Nguyên nhân gốc (Tự động điền theo lỗi)</span>
+                {isModalRootCauseAuto && selectedModalRootCause && (
+                  <span className="text-[11px] font-bold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">
+                    Tự động gợi ý • Chạm đổi nếu sai
+                  </span>
                 )}
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -20101,7 +20170,7 @@ return (
                       type="button"
                       onClick={() => {
                         setSelectedModalRootCause(preset);
-                        setMultiDefectRootError(false);
+                        setIsModalRootCauseAuto(false);
                       }}
                       className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer active:scale-95 ${
                         active
@@ -20119,16 +20188,16 @@ return (
                 value={selectedModalRootCause}
                 onChange={(e) => {
                   setSelectedModalRootCause(e.target.value);
-                  if (e.target.value.trim()) setMultiDefectRootError(false);
+                  setIsModalRootCauseAuto(false);
                 }}
-                placeholder="Hoặc ghi ngắn nguyên nhân khác..."
+                placeholder="Hệ thống tự gợi ý khi chọn lỗi — có thể sửa tay tại đây..."
                 className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-base sm:text-xs font-semibold text-slate-800 focus:outline-none focus:border-indigo-600"
               />
             </div>
 
             <div className="space-y-1.5 pt-2 border-t border-indigo-200/70">
               <label className="text-xs font-bold text-slate-700 block">
-                Hướng xử lý (Tùy chọn 1 chạm):
+                Hướng xử lý (Tự động gợi ý — chạm đổi nếu cần):
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {OQC_TREATMENT_PRESETS.map((preset) => {
@@ -20167,10 +20236,15 @@ return (
                         key={itemIdx}
                         type="button"
                         onClick={() => {
-                          if (isSelected) {
-                            setSelectedModalDefects(prev => prev.filter(d => d !== item));
-                          } else {
-                            setSelectedModalDefects(prev => [...prev, item]);
+                          const nextDefects = isSelected
+                            ? selectedModalDefects.filter(d => d !== item)
+                            : [...selectedModalDefects, item];
+                          setSelectedModalDefects(nextDefects);
+                          if (nextDefects.length > 0 && (!selectedModalRootCause.trim() || isModalRootCauseAuto)) {
+                            const inferred = inferOqcRootCauseAndTreatment(nextDefects);
+                            setSelectedModalRootCause(inferred.rootCause);
+                            setSelectedModalTreatment(inferred.treatment);
+                            setIsModalRootCauseAuto(true);
                           }
                         }}
                         className={`min-h-[42px] p-2.5 rounded-xl border text-left text-xs font-bold transition flex items-center justify-between gap-1.5 cursor-pointer active:scale-95 ${isSelected
@@ -20203,16 +20277,14 @@ return (
             <button
               type="button"
               onClick={() => {
-                const unique = Array.from(new Set(selectedModalDefects.filter(Boolean)));
+                const unique: string[] = Array.from(new Set<string>(selectedModalDefects.filter(Boolean)));
                 const targetRec = activeMultiDefectModalRecord;
                 const isFail = unique.length > 0 || Boolean(targetRec && targetRec.status === 'Lỗi');
-                const trimmedRoot = selectedModalRootCause.trim();
-
-                if (isFail && !trimmedRoot) {
-                  setMultiDefectRootError(true);
-                  showQmsToast('Vui lòng chạm chọn 1 Nguyên nhân gốc trước khi lưu lỗi (chỉ tiêu QA03)!', 'error');
-                  return;
-                }
+                const autoFallback = isFail ? inferOqcRootCauseAndTreatment(unique) : { rootCause: '', treatment: '' };
+                const resolvedRoot = isFail ? (selectedModalRootCause.trim() || autoFallback.rootCause) : '';
+                const resolvedTreatment = isFail
+                  ? (selectedModalTreatment.trim() || targetRec?.treatment || autoFallback.treatment)
+                  : '';
 
                 const updatedStr = unique.join(', ');
                 const now = new Date();
@@ -20223,13 +20295,13 @@ return (
                 const nowYear = Number(dateParts[2]) || now.getFullYear();
 
                 setActiveMultiDefectModalRecord(null);
-                setMultiDefectRootError(false);
+                setIsModalRootCauseAuto(false);
                 if (targetRec) {
                   const override: Partial<OQCRecord> = {
                     status: isFail ? ('Lỗi' as const) : ('Đạt' as const),
                     defectDetail: updatedStr,
-                    rootCause: isFail ? trimmedRoot : '',
-                    treatment: isFail ? (selectedModalTreatment.trim() || targetRec.treatment || '') : '',
+                    rootCause: resolvedRoot,
+                    treatment: resolvedTreatment,
                     failedCount: isFail ? 1 : 0,
                     checkTime: nowTime,
                     date: nowDate,
