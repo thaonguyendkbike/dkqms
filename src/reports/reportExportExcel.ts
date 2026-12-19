@@ -156,9 +156,9 @@ function buildMultiSectionSheet(
   ];
 
   const sectionRowMeta: { rowIdx: number; colCount: number }[] = [];
-  const headerRowMeta: { rowIdx: number; headers: string[] }[] = [];
+  const headerRowMeta: { rowIdx: number; headers: string[]; expandedTo: number }[] = [];
   const emptyRowMeta: { rowIdx: number; colCount: number }[] = [];
-  const dataRowMeta: { rowIdx: number; headers: string[]; zebra: boolean; isTotal: boolean }[] = [];
+  const dataRowMeta: { rowIdx: number; headers: string[]; expandedTo: number; zebra: boolean; isTotal: boolean }[] = [];
 
   for (const sec of sections) {
     const secColSpan = Math.max(sec.headers.length, maxCols);
@@ -168,20 +168,39 @@ function buildMultiSectionSheet(
     sectionRowMeta.push({ rowIdx: secRowIdx, colCount: secColSpan });
 
     const thRowIdx = aoa.length;
-    aoa.push(sec.headers);
-    headerRowMeta.push({ rowIdx: thRowIdx, headers: sec.headers });
+    const expandLastCol = sec.headers.length < maxCols;
+    const paddedHeaders = expandLastCol
+      ? [...sec.headers, ...new Array(maxCols - sec.headers.length).fill('')]
+      : sec.headers;
+    aoa.push(paddedHeaders);
+    if (expandLastCol) {
+      merges.push({ s: { r: thRowIdx, c: sec.headers.length - 1 }, e: { r: thRowIdx, c: maxCols - 1 } });
+    }
+    headerRowMeta.push({ rowIdx: thRowIdx, headers: sec.headers, expandedTo: expandLastCol ? maxCols : sec.headers.length });
 
     if (sec.rows.length === 0) {
       const emptyR = aoa.length;
       aoa.push(['Không phát sinh dữ liệu trong kỳ']);
-      merges.push({ s: { r: emptyR, c: 0 }, e: { r: emptyR, c: sec.headers.length - 1 } });
-      emptyRowMeta.push({ rowIdx: emptyR, colCount: sec.headers.length });
+      merges.push({ s: { r: emptyR, c: 0 }, e: { r: emptyR, c: maxCols - 1 } });
+      emptyRowMeta.push({ rowIdx: emptyR, colCount: maxCols });
     } else {
       sec.rows.forEach((row, idx) => {
         const absR = aoa.length;
-        aoa.push(row);
+        const paddedRow = expandLastCol
+          ? [...row, ...new Array(maxCols - row.length).fill('')]
+          : row;
+        aoa.push(paddedRow);
+        if (expandLastCol) {
+          merges.push({ s: { r: absR, c: sec.headers.length - 1 }, e: { r: absR, c: maxCols - 1 } });
+        }
         const isTotal = String(row[1] ?? row[0] ?? '').trim().toLowerCase() === 'tổng cộng';
-        dataRowMeta.push({ rowIdx: absR, headers: sec.headers, zebra: idx % 2 === 1, isTotal });
+        dataRowMeta.push({
+          rowIdx: absR,
+          headers: sec.headers,
+          expandedTo: expandLastCol ? maxCols : sec.headers.length,
+          zebra: idx % 2 === 1,
+          isTotal
+        });
       });
     }
 
@@ -189,10 +208,36 @@ function buildMultiSectionSheet(
   }
 
   let sigStartRow = -1;
+  const sigSpans: Array<{ start: number; end: number }> = [];
   if (signatureAuthor !== undefined) {
     sigStartRow = aoa.length;
-    aoa.push(['NGƯỜI LẬP BÁO CÁO', 'TRƯỞNG PHÒNG QLCL', 'BAN GIÁM ĐỐC']);
-    aoa.push([signatureAuthor || '(Ký và ghi rõ họ tên)', '(Ký và ghi rõ họ tên)', '(Phê duyệt / Chỉ đạo)']);
+    // Phân bố đều 3 cột chữ ký trên toàn bộ chiều ngang maxCols
+    const s1End = Math.max(0, Math.floor(maxCols / 3) - 1);
+    const s2Start = s1End + 1;
+    const s2End = Math.max(s2Start, Math.floor((maxCols * 2) / 3) - 1);
+    const s3Start = s2End + 1;
+    const s3End = Math.max(s3Start, maxCols - 1);
+    sigSpans.push(
+      { start: 0, end: s1End },
+      { start: s2Start, end: s2End },
+      { start: s3Start, end: s3End }
+    );
+    const sigRow1 = new Array(maxCols).fill('');
+    const sigRow2 = new Array(maxCols).fill('');
+    sigRow1[sigSpans[0].start] = 'NGƯỜI LẬP BÁO CÁO';
+    sigRow1[sigSpans[1].start] = 'TRƯỞNG PHÒNG QLCL';
+    sigRow1[sigSpans[2].start] = 'BAN GIÁM ĐỐC';
+    sigRow2[sigSpans[0].start] = signatureAuthor || '(Ký và ghi rõ họ tên)';
+    sigRow2[sigSpans[1].start] = '(Ký và ghi rõ họ tên)';
+    sigRow2[sigSpans[2].start] = '(Phê duyệt / Chỉ đạo)';
+    aoa.push(sigRow1);
+    aoa.push(sigRow2);
+    sigSpans.forEach((sp) => {
+      if (sp.end > sp.start) {
+        merges.push({ s: { r: sigStartRow, c: sp.start }, e: { r: sigStartRow, c: sp.end } });
+        merges.push({ s: { r: sigStartRow + 1, c: sp.start }, e: { r: sigStartRow + 1, c: sp.end } });
+      }
+    });
   }
 
   const ws = XLSXStyle.utils.aoa_to_sheet(aoa);
@@ -241,8 +286,17 @@ function buildMultiSectionSheet(
     }
   }
 
-  for (const { rowIdx, headers } of headerRowMeta) {
-    for (let c = 0; c < headers.length; c++) {
+  const getEffectiveColW = (c: number, headersLen: number, expandedTo: number) => {
+    if (c === headersLen - 1 && expandedTo > headersLen) {
+      let total = 0;
+      for (let k = c; k < expandedTo; k++) total += colWidths[k] || 16;
+      return Math.max(total - 3, 10);
+    }
+    return Math.max((colWidths[c] || 16) - 3, 8);
+  };
+
+  for (const { rowIdx, headers, expandedTo } of headerRowMeta) {
+    for (let c = 0; c < expandedTo; c++) {
       setCellStyle(rowIdx, c, {
         font: { name: 'Arial', bold: true, sz: 10, color: { rgb: 'FFFFFF' } },
         fill: TH_FILL,
@@ -273,29 +327,40 @@ function buildMultiSectionSheet(
     while (rowHeights.length <= r) rowHeights.push({ hpt: 18 });
     rowHeights[r] = { hpt: Math.max(rowHeights[r]?.hpt || 0, hpt) };
   };
-  sectionRowMeta.forEach(({ rowIdx }) => setRowHeight(rowIdx, 22));
-  headerRowMeta.forEach(({ rowIdx }) => setRowHeight(rowIdx, 26));
+  sectionRowMeta.forEach(({ rowIdx }) => setRowHeight(rowIdx, 24));
+  headerRowMeta.forEach(({ rowIdx, headers, expandedTo }) => {
+    let maxHeaderLines = 1;
+    headers.forEach((h, c) => {
+      const w = getEffectiveColW(c, headers.length, expandedTo);
+      const lines = Math.max(1, Math.ceil(String(h || '').length / Math.max(w - 1, 7)));
+      if (lines > maxHeaderLines) maxHeaderLines = lines;
+    });
+    setRowHeight(rowIdx, Math.min(54, Math.max(26, maxHeaderLines * 15 + 8)));
+  });
   emptyRowMeta.forEach(({ rowIdx }) => setRowHeight(rowIdx, 22));
 
-  for (const { rowIdx, headers, zebra, isTotal } of dataRowMeta) {
+  for (const { rowIdx, headers, expandedTo, zebra, isTotal } of dataRowMeta) {
     let maxLines = 1;
-    for (let c = 0; c < headers.length; c++) {
+    for (let c = 0; c < expandedTo; c++) {
+      const logicalCol = Math.min(c, headers.length - 1);
       const addr = XLSXStyle.utils.encode_cell({ r: rowIdx, c });
       const cell = ws[addr];
       const rawVal = cell ? String(cell.v ?? '') : '';
       const isNumber = cell && typeof cell.v === 'number';
-      const colW = Math.max((colWidths[c] || 16) - 2, 8);
-      const explicitLines = rawVal.split(/\r?\n/);
-      const wrappedCount = explicitLines.reduce((sum, part) => sum + Math.max(1, Math.ceil(part.length / colW)), 0);
-      if (wrappedCount > maxLines) maxLines = wrappedCount;
+      if (c < headers.length) {
+        const colW = getEffectiveColW(c, headers.length, expandedTo);
+        const explicitLines = rawVal.split(/\r?\n/);
+        const wrappedCount = explicitLines.reduce((sum, part) => sum + Math.max(1, Math.ceil(part.length / colW)), 0);
+        if (wrappedCount > maxLines) maxLines = wrappedCount;
+      }
 
-      const headerAlign = getHeaderAlign(headers[c] || '');
-      const horizontal = headers[c]?.trim().toLowerCase() === 'stt'
+      const headerAlign = getHeaderAlign(headers[logicalCol] || '');
+      const horizontal = headers[logicalCol]?.trim().toLowerCase() === 'stt'
         ? 'center'
         : isNumber
           ? 'right'
           : headerAlign;
-      const badge = !isTotal ? getStatusBadgeStyle(rawVal) : null;
+      const badge = !isTotal && c < headers.length ? getStatusBadgeStyle(rawVal) : null;
 
       setCellStyle(rowIdx, c, {
         font: {
@@ -313,13 +378,13 @@ function buildMultiSectionSheet(
         }
       });
     }
-    setRowHeight(rowIdx, Math.min(120, Math.max(21, maxLines * 14.5 + 6)));
+    setRowHeight(rowIdx, Math.min(180, Math.max(22, maxLines * 15.5 + 7)));
   }
 
   if (sigStartRow !== -1) {
-    setRowHeight(sigStartRow, 22);
-    setRowHeight(sigStartRow + 1, 36);
-    for (let c = 0; c < 3; c++) {
+    setRowHeight(sigStartRow, 24);
+    setRowHeight(sigStartRow + 1, 40);
+    for (let c = 0; c < maxCols; c++) {
       setCellStyle(sigStartRow, c, {
         font: { name: 'Arial', bold: true, sz: 10, color: { rgb: '0F172A' } },
         alignment: { horizontal: 'center', vertical: 'center' }
@@ -331,7 +396,8 @@ function buildMultiSectionSheet(
     }
   }
 
-  ws['!cols'] = colWidths.map((wch) => ({ wch }));
+  const finalColWidths = Array.from({ length: maxCols }, (_, idx) => ({ wch: colWidths[idx] || 16 }));
+  ws['!cols'] = finalColWidths;
   ws['!rows'] = rowHeights;
   ws['!views'] = [{ state: 'frozen', ySplit: 4 }];
   ws['!pageSetup'] = { paperSize: 9, orientation: 'landscape', fitToWidth: 1, fitToHeight: 0 };
@@ -451,7 +517,7 @@ function buildReportWorkbook(snapshot: ReportSnapshot): XLSXStyle.WorkBook {
           { title: '2. KIỂM SOÁT QUÁ TRÌNH (PQC)', headers: ['Ngày', 'LSX', 'Dòng xe', 'SL', 'Trạng thái', 'Người kiểm', 'Phát hiện', 'Hướng xử lý'], rows: pqcRows },
           { title: '3. XE LỖI THÀNH PHẨM (OQC)', headers: ['Ngày', 'LSX', 'Dòng xe', 'Màu', 'Số khung/Serial', 'Kết quả', 'Nguồn gốc lỗi', 'Mô tả lỗi', 'Xử lý'], rows: oqcRows }
         ],
-        [13, 16, 24, 28, 12, 12, 16, 26, 30]
+        [13, 18, 24, 28, 18, 16, 18, 28, 30]
       ),
       'SX & Chat luong'
     );
@@ -516,7 +582,7 @@ function buildReportWorkbook(snapshot: ReportSnapshot): XLSXStyle.WorkBook {
           { title: '3. CÔNG CỤ QC - PHIẾU KIỂM TRA (CHECK SHEET)', headers: ['STT', 'Nhóm lỗi', ...qcTools.checkSheet.columns, 'Tổng cộng'], rows: checkSheetRows },
           { title: '4. CÔNG CỤ QC - BIỂU ĐỒ PARETO LỖI (80/20)', headers: ['STT', 'Nhóm lỗi / Hạng mục', 'Số lượng', 'Tỷ trọng (%)', 'Tích lũy (%)', 'Phân loại 80/20'], rows: paretoRows }
         ],
-        [10, 26, 16, 14, 16, 18, 18, 16, 18, 16, 30]
+        [13, 24, 22, 16, 16, 18, 18, 26, 20, 18, 30]
       ),
       'Thi truong & LK'
     );
@@ -649,7 +715,7 @@ function buildReportWorkbook(snapshot: ReportSnapshot): XLSXStyle.WorkBook {
             rows: planTaskRows
           }
         ],
-        [8, 22, 42, 18, 20, 14, 16, 26, 26]
+        [8, 22, 42, 18, 22, 14, 18, 28, 28]
       ),
       'CAPA, ECO & Cong viec'
     );

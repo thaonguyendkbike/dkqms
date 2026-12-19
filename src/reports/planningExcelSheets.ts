@@ -644,7 +644,7 @@ export function appendPlanningSheetsToWorkbook(
     right: { style: 'thin', color: { rgb: COLOR_BORDER } }
   };
 
-  const styleSheet = (ws: any, rowTracker: any[], columnsCount: number) => {
+  const styleSheet = (ws: any, rowTracker: any[], columnsCount: number, rightHeaderStartCol = 4) => {
     const ref = ws['!ref'] || 'A1:A1';
     const decodedRange = XLSXStyle.utils.decode_range(ref);
     let dataStripeIdx = 0;
@@ -673,20 +673,20 @@ export function appendPlanningSheetsToWorkbook(
           cell.s = {
             fill: { fgColor: { rgb: COLOR_ACCENT } },
             font: { name: 'Arial', sz: 11, bold: true, color: { rgb: 'FFFFFF' } },
-            alignment: { horizontal: c >= 4 ? 'right' : 'left', vertical: 'center', wrapText: true }
+            alignment: { horizontal: c >= rightHeaderStartCol ? 'right' : 'left', vertical: 'center', wrapText: true }
           };
         } else if (type === 'header-slogan') {
           cell.s = {
             fill: { fgColor: { rgb: 'EFF6FF' } },
             font: { name: 'Arial', sz: 9.5, italic: true, bold: true, color: { rgb: COLOR_ACCENT } },
             border: { bottom: { style: 'thin', color: { rgb: '93C5FD' } } },
-            alignment: { horizontal: c >= 4 ? 'right' : 'left', vertical: 'center', wrapText: true }
+            alignment: { horizontal: c >= rightHeaderStartCol ? 'right' : 'left', vertical: 'center', wrapText: true }
           };
         } else if (type === 'header-meta') {
           cell.s = {
             font: { name: 'Arial', sz: 8.5, italic: true, color: { rgb: '64748B' } },
             border: { bottom: { style: 'thin', color: { rgb: COLOR_BORDER } } },
-            alignment: { horizontal: c >= 4 ? 'right' : 'left', vertical: 'center', wrapText: true }
+            alignment: { horizontal: c >= rightHeaderStartCol ? 'right' : 'left', vertical: 'center', wrapText: true }
           };
         } else if (type === 'main-title') {
           cell.s = {
@@ -746,12 +746,44 @@ export function appendPlanningSheetsToWorkbook(
         } else if (type === 'table-data-supplier-plan') {
           cell.s = {
             fill: isZebra ? { fgColor: { rgb: COLOR_BG_LIGHT } } : undefined,
-            font: { name: 'Arial', sz: 9.5, color: { rgb: '0F172A' } },
+            font: { name: 'Arial', sz: 9.5, bold: c === 1, color: { rgb: '0F172A' } },
             alignment: {
-              horizontal: c === 0 || c === 1 || c === columnsCount - 1 ? 'center' : 'left',
+              horizontal: c === 0 || c === columnsCount - 1 ? 'center' : 'left',
               vertical: 'center',
               wrapText: true
             },
+            border: cellBordersNormal
+          };
+        } else if (type === 'table-data-pqc') {
+          const isCenter = c === 1 || c === 5;
+          cell.s = {
+            fill: isZebra ? { fgColor: { rgb: COLOR_BG_LIGHT } } : undefined,
+            font: { name: 'Arial', sz: 9.5, bold: c === 0, color: { rgb: '0F172A' } },
+            alignment: { horizontal: isCenter ? 'center' : 'left', vertical: 'center', wrapText: true },
+            border: cellBordersNormal
+          };
+        } else if (type === 'table-data-oqc') {
+          const isCenter = c === 0 || c === 3 || c === 5 || c === 6;
+          cell.s = {
+            fill: isZebra ? { fgColor: { rgb: COLOR_BG_LIGHT } } : undefined,
+            font: { name: 'Arial', sz: 9.5, bold: c === 1, color: { rgb: '0F172A' } },
+            alignment: { horizontal: isCenter ? 'center' : 'left', vertical: 'center', wrapText: true },
+            border: cellBordersNormal
+          };
+        } else if (type === 'table-data-iqc') {
+          const isCenter = c === 0 || c === 3 || c === 5 || c === 6;
+          cell.s = {
+            fill: isZebra ? { fgColor: { rgb: COLOR_BG_LIGHT } } : undefined,
+            font: { name: 'Arial', sz: 9.5, bold: c === 1, color: { rgb: '0F172A' } },
+            alignment: { horizontal: isCenter ? 'center' : 'left', vertical: 'center', wrapText: true },
+            border: cellBordersNormal
+          };
+        } else if (type === 'table-data-sqc') {
+          const isCenter = c === 0 || c === 2 || c === 5 || c === 6;
+          cell.s = {
+            fill: isZebra ? { fgColor: { rgb: COLOR_BG_LIGHT } } : undefined,
+            font: { name: 'Arial', sz: 9.5, bold: c === 1, color: { rgb: '0F172A' } },
+            alignment: { horizontal: isCenter ? 'center' : 'left', vertical: 'center', wrapText: true },
             border: cellBordersNormal
           };
         } else if (type === 'table-data-plan-target') {
@@ -759,7 +791,7 @@ export function appendPlanningSheetsToWorkbook(
             fill: isZebra ? { fgColor: { rgb: COLOR_BG_LIGHT } } : undefined,
             font: { name: 'Arial', sz: 9.5, color: { rgb: '0F172A' } },
             alignment: {
-              horizontal: c === 0 || c === 1 || c === 3 || c === 4 || c === 5 || c === 6 ? 'center' : 'left',
+              horizontal: c === 0 ? 'center' : 'left',
               vertical: 'center',
               wrapText: true
             },
@@ -838,7 +870,19 @@ export function appendPlanningSheetsToWorkbook(
       else if (rType === 'main-title') heights.push({ hpt: 30 });
       else if (rType === 'main-subtitle') heights.push({ hpt: 20 });
       else if (rType === 'section-heading') heights.push({ hpt: 26 });
-      else if (rType === 'table-header') heights.push({ hpt: 28 });
+      else if (rType === 'summary-strip') heights.push({ hpt: 26 });
+      else if (rType === 'table-header') {
+        let headerMaxLines = 1;
+        const rowData = aoaData[r] || [];
+        rowData.forEach((val, cIdx) => {
+          if (val !== undefined && val !== null) {
+            const cWidth = Math.max(8, (colWidths[cIdx]?.wch || 16) - 3);
+            const lines = Math.max(1, Math.ceil(String(val).length / cWidth));
+            if (lines > headerMaxLines) headerMaxLines = lines;
+          }
+        });
+        heights.push({ hpt: Math.min(54, Math.max(28, headerMaxLines * 15 + 8)) });
+      }
       else if (rType === 'table-header-group') heights.push({ hpt: 23 });
       else if (rType === 'table-data-empty') heights.push({ hpt: 24 });
       else if (rType === 'spacer-sig') heights.push({ hpt: 48 });
@@ -850,15 +894,15 @@ export function appendPlanningSheetsToWorkbook(
         rowData.forEach((val, cIdx) => {
           if (val !== undefined && val !== null) {
             const str = String(val);
-            const cWidth = colWidths[cIdx]?.wch || 20;
+            const cWidth = Math.max(8, (colWidths[cIdx]?.wch || 20) - 3);
             let lineCount = 0;
             str.split('\n').forEach((l) => {
-              lineCount += Math.max(1, Math.ceil(l.length / Math.max(8, cWidth - 3)));
+              lineCount += Math.max(1, Math.ceil(l.length / cWidth));
             });
             if (lineCount > maxLines) maxLines = lineCount;
           }
         });
-        heights.push({ hpt: Math.min(180, Math.max(24, maxLines * 16 + 6)) });
+        heights.push({ hpt: Math.min(180, Math.max(24, maxLines * 16 + 7)) });
       }
     }
     ws['!rows'] = heights;
@@ -881,35 +925,31 @@ export function appendPlanningSheetsToWorkbook(
   const addMerge1 = (sr: number, sc: number, er: number, ec: number) =>
     merges1.push({ s: { r: sr, c: sc }, e: { r: er, c: ec } });
 
-  aoaData1.push([
-    'CÔNG TY TNHH XE ĐIỆN DK VIỆT NHẬT',
-    '',
-    '',
-    '',
-    ...new Array(Math.max(0, totalCols1 - 5)).fill(''),
-    'HỆ THỐNG QUẢN TRỊ CHẤT LƯỢNG QMS'
-  ]);
-  rowTracker1.push({ type: 'header-company' });
-  addMerge1(0, 0, 0, Math.min(3, totalCols1 - 1));
-  if (totalCols1 > 4) addMerge1(0, totalCols1 - 3, 0, totalCols1 - 1);
+  // Đặt nội dung góc phải vào ĐÚNG ô bắt đầu vùng merge phải (tránh bị Excel ẩn mất text!)
+  const rightStartCol1 = Math.max(2, totalCols1 - 3);
+  const leftEndCol1 = rightStartCol1 - 1;
+  const makeHeaderRow1 = (leftText: string, rightText: string) => {
+    const row = new Array(totalCols1).fill('');
+    row[0] = leftText;
+    row[rightStartCol1] = rightText;
+    return row;
+  };
 
-  aoaData1.push([
-    'DKBike — Xe cho cả gia đình | Phòng Quản lý chất lượng (QLCL / DK QMS)',
-    '',
-    '',
-    '',
-    ...new Array(Math.max(0, totalCols1 - 5)).fill(''),
-    'Tiêu chuẩn ISO 9001:2015'
-  ]);
+  aoaData1.push(makeHeaderRow1('CÔNG TY TNHH XE ĐIỆN DK VIỆT NHẬT', 'HỆ THỐNG QUẢN TRỊ CHẤT LƯỢNG QMS'));
+  rowTracker1.push({ type: 'header-company' });
+  addMerge1(0, 0, 0, leftEndCol1);
+  addMerge1(0, rightStartCol1, 0, totalCols1 - 1);
+
+  aoaData1.push(makeHeaderRow1('DKBike — Xe cho cả gia đình | Phòng Quản lý chất lượng (QLCL / DK QMS)', 'Tiêu chuẩn ISO 9001:2015'));
   rowTracker1.push({ type: 'header-slogan' });
-  addMerge1(1, 0, 1, Math.min(3, totalCols1 - 1));
-  if (totalCols1 > 4) addMerge1(1, totalCols1 - 3, 1, totalCols1 - 1);
+  addMerge1(1, 0, 1, leftEndCol1);
+  addMerge1(1, rightStartCol1, 1, totalCols1 - 1);
 
   const codeForm1 = `Mã kế hoạch: BM-DKB-QLCL-PLAN-${planningMode === 'weekly' ? 'W' : 'M'}-${String(selectedMonth).padStart(2, '0')}`;
-  aoaData1.push([codeForm1, '', '', '', ...new Array(Math.max(0, totalCols1 - 5)).fill(''), dateStrLoc]);
+  aoaData1.push(makeHeaderRow1(codeForm1, dateStrLoc));
   rowTracker1.push({ type: 'header-meta' });
-  addMerge1(2, 0, 2, Math.min(3, totalCols1 - 1));
-  if (totalCols1 > 4) addMerge1(2, totalCols1 - 3, 2, totalCols1 - 1);
+  addMerge1(2, 0, 2, leftEndCol1);
+  addMerge1(2, rightStartCol1, 2, totalCols1 - 1);
 
   aoaData1.push(new Array(totalCols1).fill(''));
   rowTracker1.push({ type: 'spacer' });
@@ -1028,15 +1068,16 @@ export function appendPlanningSheetsToWorkbook(
   addSigMerges1(aoaData1.length - 1);
 
   const colWidths1 = [
-    { wch: 6 },
-    { wch: 28 },
-    ...new Array(timelineKeys.length).fill({ wch: 14 }),
+    { wch: 7 },
+    { wch: 30 },
+    ...new Array(timelineKeys.length).fill({ wch: 16 }),
     { wch: 24 }
   ];
   const ws1 = XLSXStyle.utils.aoa_to_sheet(aoaData1);
-  styleSheet(ws1, rowTracker1, totalCols1);
+  styleSheet(ws1, rowTracker1, totalCols1, rightStartCol1);
   ws1['!merges'] = merges1;
   ws1['!cols'] = colWidths1;
+  ws1['!views'] = [{ state: 'frozen', ySplit: 4 }];
   setRowHeights(ws1, rowTracker1, aoaData1, colWidths1);
 
   // =========================================================================
@@ -1103,10 +1144,10 @@ export function appendPlanningSheetsToWorkbook(
         plan.prodQty,
         plan.defectAlert || 'Không phát hiện tích lũy lỗi OQC kỳ trước.'
       ]);
-      rowTracker2.push({ type: 'table-data-plan-target' });
+      rowTracker2.push({ type: 'table-data-pqc' });
       nextCtrls.forEach((ctrl) => {
         aoaData2.push(['', '', ctrl.name, ctrl.frequencyDesc, ctrl.explanation || '', '', '']);
-        rowTracker2.push({ type: 'table-data-plan-target' });
+        rowTracker2.push({ type: 'table-data-pqc' });
       });
     });
   }
@@ -1129,7 +1170,7 @@ export function appendPlanningSheetsToWorkbook(
   } else {
     generatedOqcPlan.forEach((plan, idx) => {
       aoaData2.push([idx + 1, plan.model, plan.assignee, plan.prodQty, plan.auditCriteria, plan.fpyTarget, plan.oqcTestQty]);
-      rowTracker2.push({ type: 'table-data-plan-target' });
+      rowTracker2.push({ type: 'table-data-oqc' });
     });
   }
 
@@ -1153,7 +1194,7 @@ export function appendPlanningSheetsToWorkbook(
       const compositeKey = `${iqc.supplier}||${iqc.material}`;
       const noteVal = customIqcNotes[compositeKey] || 'Đo kiểm QMS dung sai mẫu / Bavia rỉ sét';
       aoaData2.push([iqc.id, iqc.supplier, iqc.material, iqc.qty, noteVal, iqc.assignee, iqc.timeline]);
-      rowTracker2.push({ type: 'table-data-plan-target' });
+      rowTracker2.push({ type: 'table-data-iqc' });
     });
   }
 
@@ -1187,7 +1228,7 @@ export function appendPlanningSheetsToWorkbook(
         'Dung sai đúc khuôn ±0.05mm',
         'Tuần tra hiện trường định kỳ hằng tuần'
       ]);
-      rowTracker2.push({ type: 'table-data-plan-target' });
+      rowTracker2.push({ type: 'table-data-sqc' });
     });
   }
 
@@ -1231,6 +1272,7 @@ export function appendPlanningSheetsToWorkbook(
   styleSheet(ws2, rowTracker2, 7);
   ws2['!merges'] = merges2;
   ws2['!cols'] = colWidths2;
+  ws2['!views'] = [{ state: 'frozen', ySplit: 4 }];
   setRowHeights(ws2, rowTracker2, aoaData2, colWidths2);
 
   // =========================================================================
@@ -1627,6 +1669,7 @@ export function appendPlanningSheetsToWorkbook(
   styleSheet(ws3, rowTracker3, COLS3);
   ws3['!merges'] = merges3;
   ws3['!cols'] = colWidths3;
+  ws3['!views'] = [{ state: 'frozen', ySplit: 4 }];
   setRowHeights(ws3, rowTracker3, aoaData3, colWidths3);
 
   XLSXStyle.utils.book_append_sheet(wb, ws1, 'KH - Lắp ráp & Cung ứng');
