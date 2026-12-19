@@ -2031,6 +2031,16 @@ export default function QualityPlanning({
 
   // Trạng thái chế độ hiển thị: mặc định Bảng giao ban (nhóm theo Phân ban) hoặc 5 cột
   const [boardLayout, setBoardLayout] = useState<'table' | 'grid'>('table');
+
+  // Khi ở chế độ Kế hoạch Tuần (ẩn thanh lọc), đảm bảo không bị dính bộ lọc cũ làm ẩn tác vụ
+  useEffect(() => {
+    if (planningMode === 'weekly') {
+      setTaskFilterSearch('');
+      setTaskFilterAssignee('All');
+      setTaskFilterStatus('All');
+      setTaskFilterPriority('All');
+    }
+  }, [planningMode]);
   const [zoomedColumn, setZoomedColumn] = useState<'backlog' | 'capa' | 'ptsp' | 'coordination' | 'eco' | null>(null);
   const [taskFilterSearch, setTaskFilterSearch] = useState('');
   const [taskFilterAssignee, setTaskFilterAssignee] = useState<string>('All');
@@ -3366,7 +3376,10 @@ export default function QualityPlanning({
     rowTracker3.push({ type: 'spacer' });
 
     // Main Title & Subtitle
-    aoaData3.push(["KHU VỰC PHÂN BAN & QUẢN LÝ TÁC VỤ HÀNH ĐỘNG CHẤT LƯỢNG (QUALITY ACTIONS TRACKER)", "", "", "", "", "", "", "", ""]);
+    aoaData3.push([
+      planningMode === 'weekly' ? "CÁC CÔNG VIỆC TRONG TUẦN" : "CÁC CÔNG VIỆC TRONG THÁNG",
+      "", "", "", "", "", "", "", ""
+    ]);
     rowTracker3.push({ type: 'main-title' });
     addMerge3(4, 0, 4, 8);
 
@@ -3794,7 +3807,7 @@ export default function QualityPlanning({
     const wb = XLSXStyle.utils.book_new();
     XLSXStyle.utils.book_append_sheet(wb, ws1, "Lắp ráp & Cung ứng");
     XLSXStyle.utils.book_append_sheet(wb, ws2, "Kế hoạch QMS Auto");
-    XLSXStyle.utils.book_append_sheet(wb, ws3, "Bảng Tác vụ QMS");
+    XLSXStyle.utils.book_append_sheet(wb, ws3, planningMode === 'weekly' ? "Công việc trong tuần" : "Công việc trong tháng");
     XLSXStyle.writeFile(wb, `DKBike_KE_HOACH_QMS_${planningMode === 'weekly' ? `TUAN_${selectedWeek}` : `THANG_${selectedMonth}`}_${selectedYear}.xlsx`);
   };
 
@@ -5228,8 +5241,7 @@ export default function QualityPlanning({
               Công ty TNHH Xe điện DK Việt Nhật
             </span>
           </div>
-          <h1 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-            <CalendarRange className="w-5 h-5 text-blue-600 shrink-0" />
+          <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">
             Lập Kế Hoạch Chất Lượng Tổng Thể (Quality Planning)
           </h1>
           <p className="text-xs text-slate-500 max-w-3xl">
@@ -5250,7 +5262,7 @@ export default function QualityPlanning({
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
           >
-            <Calendar className="w-4 h-4" /> Kế hoạch Tuần (Weekly)
+            Kế hoạch Tuần (Weekly)
           </button>
           <button
             onClick={() => setPlanningMode('monthly')}
@@ -5259,7 +5271,7 @@ export default function QualityPlanning({
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
           >
-            <CalendarRange className="w-4 h-4" /> Kế hoạch Tháng (Monthly)
+            Kế hoạch Tháng (Monthly)
           </button>
         </div>
 
@@ -5364,14 +5376,9 @@ export default function QualityPlanning({
         {/* GRIDS A: KẾ HOẠCH SẢN XUẤT - LẮP RÁP (ASSEMBLE PRODUCTION PLAN) */}
         <div className="bg-white rounded-2xl border-2 border-slate-300 overflow-hidden shadow-sm flex flex-col">
           <div className="bg-slate-100 border-b-2 border-slate-300 text-slate-900 p-4 flex justify-between items-center">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 bg-blue-50 rounded-lg shrink-0 border border-blue-200">
-                <Cpu className="w-5 h-5 text-blue-600" />
-              </div>
-              <div>
-                <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-900">Kế Hoạch Lắp Ráp Xe Thành Phẩm</h2>
-                <p className="text-[11px] text-slate-500">Timeline: {planningMode === 'weekly' ? `Từng ngày trong tuần (${getWeekDates(selectedYear, selectedMonth, selectedWeek)})` : `Từng tuần trong tháng (T1 - T${weeksInSelectedMonth.length})`}</p>
-              </div>
+            <div>
+              <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-900">Kế Hoạch Lắp Ráp Xe Thành Phẩm</h2>
+              <p className="text-[11px] text-slate-500">Timeline: {planningMode === 'weekly' ? `Từng ngày trong tuần (${getWeekDates(selectedYear, selectedMonth, selectedWeek)})` : `Từng tuần trong tháng (T1 - T${weeksInSelectedMonth.length})`}</p>
             </div>
             <div className="text-xs font-mono font-bold bg-blue-50 px-2.5 py-1 text-blue-700 border border-blue-200 rounded-md">
               Mã Biểu: MP-PROD-01
@@ -5612,14 +5619,9 @@ export default function QualityPlanning({
         {/* GRIDS B: KẾ HOẠCH CUNG ỨNG - NHẬP HÀNG (IMPORT SUPPLIES PLAN) */}
         <div className="bg-white rounded-2xl border-2 border-slate-300 overflow-hidden shadow-sm flex flex-col">
           <div className="bg-slate-100 border-b-2 border-slate-300 text-slate-900 p-4 flex justify-between items-center">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 bg-emerald-50 rounded-lg shrink-0 border border-emerald-200">
-                <Truck className="w-5 h-5 text-emerald-600" />
-              </div>
-              <div>
-                <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-900">Kế Hoạch Nhập Hàng - Vật Tư NCC</h2>
-                <p className="text-[11px] text-slate-500">Định dạng ô: [Tên vật tư] / [Số lượng] (e.g. Khung sườn / 100)</p>
-              </div>
+            <div>
+              <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-900">Kế Hoạch Nhập Hàng - Vật Tư NCC</h2>
+              <p className="text-[11px] text-slate-500">Định dạng ô: [Tên vật tư] / [Số lượng] (e.g. Khung sườn / 100)</p>
             </div>
             <div className="text-xs font-mono font-bold bg-emerald-50 px-2.5 py-1 text-emerald-700 border border-emerald-200 rounded-md">
               Mã Biểu: MP-SUPP-02
@@ -5827,19 +5829,14 @@ export default function QualityPlanning({
       {/* ========================================================== */}
       <div className="bg-slate-50/60 p-6 rounded-2xl border border-slate-200 space-y-6" id="thanh_phan_2_auto_generation">
         <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center border-b border-slate-200 pb-4 gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2.5 bg-gradient-to-tr from-indigo-500 to-indigo-600 rounded-xl text-white shadow-sm shadow-indigo-100">
-              <Sparkles className="w-5 h-5 animate-pulse" />
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-lg font-black text-slate-800 tracking-tight">Kế Hoạch Chất Lượng Tự Động Sinh (Auto-Generated QMS)</h2>
+              <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-300 rounded font-black text-[10px]">
+                SL CHÉO DỮ LIỆU LIVE
+              </span>
             </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-lg font-black text-slate-800 tracking-tight">Kế Hoạch Chất Lượng Tự Động Sinh (Auto-Generated QMS)</h2>
-                <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-300 rounded font-black text-[10px] animate-pulse">
-                  SL CHÉO DỮ LIỆU LIVE ⚡
-                </span>
-              </div>
-              <p className="text-xs text-slate-500">Cơ chế QSM tự động liên kết: Trích xuất lỗi KCS thực tế tại phân hệ <strong className="text-rose-600 font-semibold">OQC</strong> để tự động lập chốt chặn phòng ngừa <strong className="text-rose-600 font-semibold">PQC trong chuyền</strong>, đồng thời lên lực <strong className="text-indigo-600 font-semibold">IQC / SQC</strong> theo mốc nhập linh kiện.</p>
-            </div>
+            <p className="text-xs text-slate-500">Cơ chế QMS tự động liên kết: Trích xuất lỗi KCS thực tế tại phân hệ <strong className="text-rose-600 font-semibold">OQC</strong> để tự động lập chốt chặn phòng ngừa <strong className="text-rose-600 font-semibold">PQC trong chuyền</strong>, đồng thời lên lực <strong className="text-indigo-600 font-semibold">IQC / SQC</strong> theo mốc nhập linh kiện.</p>
           </div>
         </div>
 
@@ -6557,33 +6554,22 @@ export default function QualityPlanning({
       {/* ========================================================== */}
       <div className="space-y-4" id="thanh_phan_3_task_management">
 
-        {/* Thanh Tiêu đề, Thao tác nhanh, Thống kê tiến độ & Bộ lọc — Đồng bộ phong cách Báo cáo & Phản ánh KH */}
+        {/* Thanh Tiêu đề, Thao tác nhanh, Thống kê tiến độ & Bộ lọc — Gọn sạch */}
         <div className="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-sm space-y-4">
-          <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3 pb-3 border-b border-slate-200">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-blue-50 border border-blue-200 rounded-xl text-blue-600 shrink-0">
-                <Layers className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
-                  Khu Vực Phân Ban &amp; Quản Lý Tác Vụ Hành Động
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Lập mục tiêu, phân công cán bộ, theo dõi quá hạn và đồng bộ trực tiếp sang Báo cáo ngày QLCL.
-                </p>
-              </div>
-            </div>
+          <div className={`flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3 ${planningMode !== 'weekly' ? 'pb-3 border-b border-slate-200' : ''}`}>
+            <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+              {planningMode === 'weekly' ? 'Các công việc trong tuần' : 'Các công việc trong tháng'}
+            </h2>
 
             <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto">
               {/* Kế thừa việc chưa xong từ kỳ trước */}
               <button
                 type="button"
                 onClick={handleCarryOverUnfinishedTasks}
-                className="bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-300 font-extrabold text-xs px-3 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+                className="bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-300 font-extrabold text-xs px-3 py-2 rounded-xl transition cursor-pointer"
                 title={`Chuyển toàn bộ việc chưa hoàn thành của ${planningMode === 'weekly' ? 'tuần trước' : 'tháng trước'} sang cột Tồn đọng kỳ này`}
               >
-                <History className="w-3.5 h-3.5 text-blue-600" />
-                <span>Kế thừa {planningMode === 'weekly' ? 'tuần trước' : 'tháng trước'}</span>
+                Kế thừa {planningMode === 'weekly' ? 'tuần trước' : 'tháng trước'}
               </button>
 
               {/* Kéo đầu việc từ các phân hệ khác */}
@@ -6594,11 +6580,10 @@ export default function QualityPlanning({
                   setImportSystemTab('capa');
                   setShowImportSystemModal(true);
                 }}
-                className="bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-300 font-extrabold text-xs px-3 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+                className="bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-300 font-extrabold text-xs px-3 py-2 rounded-xl transition cursor-pointer"
                 title="Lấy nhanh các đầu việc đang mở từ CAPA, PTSP, ECO và Phản ánh khách hàng"
               >
-                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                <span>Lấy việc từ hệ thống</span>
+                Lấy việc từ hệ thống
               </button>
 
               {/* Chuyển chế độ hiển thị: Bảng giao ban (mặc định) / 5 cột lưới */}
@@ -6606,24 +6591,22 @@ export default function QualityPlanning({
                 <button
                   type="button"
                   onClick={() => setBoardLayout('table')}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1 transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${
                     boardLayout === 'table' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                   title="Hiển thị dạng bảng họp giao ban theo Phân ban"
                 >
-                  <List className="w-3.5 h-3.5" />
-                  <span>Bảng giao ban</span>
+                  Bảng giao ban
                 </button>
                 <button
                   type="button"
                   onClick={() => setBoardLayout('grid')}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1 transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${
                     boardLayout === 'grid' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                   title="Hiển thị 5 cột dạng lưới"
                 >
-                  <LayoutGrid className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">5 cột</span>
+                  5 cột
                 </button>
               </div>
 
@@ -6640,182 +6623,181 @@ export default function QualityPlanning({
           {/* Thông báo phản hồi nhanh */}
           {taskActionNotice && (
             <div className="px-3.5 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold flex items-center justify-between gap-2">
-              <span className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
-                {taskActionNotice}
-              </span>
+              <span>{taskActionNotice}</span>
               <button type="button" onClick={() => setTaskActionNotice(null)} className="text-blue-600 hover:text-blue-900 cursor-pointer">
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
           )}
 
-          {/* Thanh Tổng kết tiến độ kỳ & Tải công việc theo nhân sự */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-extrabold text-slate-700">Tiến độ kỳ:</span>
-                <div className="w-24 h-2 bg-slate-200 rounded-full overflow-hidden">
-                  <div className="h-full bg-blue-600 rounded-full transition-all" style={{ width: `${periodTaskStats.pct}%` }} />
+          {/* Chỉ hiển thị thanh Tổng kết tiến độ kỳ, Tải nhân sự & Bộ lọc ở chế độ Kế hoạch Tháng */}
+          {planningMode !== 'weekly' && (
+            <>
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-extrabold text-slate-700">Tiến độ kỳ:</span>
+                    <div className="w-24 h-2 bg-slate-200 rounded-full overflow-hidden">
+                      <div className="h-full bg-blue-600 rounded-full transition-all" style={{ width: `${periodTaskStats.pct}%` }} />
+                    </div>
+                    <span className="text-xs font-black font-mono text-blue-700">{periodTaskStats.pct}%</span>
+                  </div>
+                  <span className="text-slate-300 hidden sm:inline">|</span>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setTaskFilterStatus('All')}
+                      className={`px-2 py-0.5 rounded-md border cursor-pointer transition ${
+                        taskFilterStatus === 'All' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                      }`}
+                    >
+                      Tổng: {periodTaskStats.total}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTaskFilterStatus(taskFilterStatus === 'Completed' ? 'All' : 'Completed')}
+                      className={`px-2 py-0.5 rounded-md border cursor-pointer transition ${
+                        taskFilterStatus === 'Completed' ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                      }`}
+                    >
+                      Đã xong: {periodTaskStats.completed}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTaskFilterStatus(taskFilterStatus === 'In_Progress' ? 'All' : 'In_Progress')}
+                      className={`px-2 py-0.5 rounded-md border cursor-pointer transition ${
+                        taskFilterStatus === 'In_Progress' ? 'bg-amber-600 text-white border-amber-700' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                      }`}
+                    >
+                      Đang làm: {periodTaskStats.inProgress}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTaskFilterStatus(taskFilterStatus === 'Pending' ? 'All' : 'Pending')}
+                      className={`px-2 py-0.5 rounded-md border cursor-pointer transition ${
+                        taskFilterStatus === 'Pending' ? 'bg-slate-700 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'
+                      }`}
+                    >
+                      Chưa làm: {periodTaskStats.pending}
+                    </button>
+                    {periodTaskStats.overdue > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setTaskFilterStatus(taskFilterStatus === 'Overdue' ? 'All' : 'Overdue')}
+                        className={`px-2 py-0.5 rounded-md border cursor-pointer transition ${
+                          taskFilterStatus === 'Overdue' ? 'bg-rose-600 text-white border-rose-700' : 'bg-rose-50 text-rose-700 border-rose-300 hover:bg-rose-100'
+                        }`}
+                      >
+                        Quá hạn: {periodTaskStats.overdue}
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <span className="text-xs font-black font-mono text-blue-700">{periodTaskStats.pct}%</span>
-              </div>
-              <span className="text-slate-300 hidden sm:inline">|</span>
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                <button
-                  type="button"
-                  onClick={() => setTaskFilterStatus('All')}
-                  className={`px-2 py-0.5 rounded-md border cursor-pointer transition ${
-                    taskFilterStatus === 'All' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
-                  }`}
-                >
-                  Tổng: {periodTaskStats.total}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTaskFilterStatus(taskFilterStatus === 'Completed' ? 'All' : 'Completed')}
-                  className={`px-2 py-0.5 rounded-md border cursor-pointer transition ${
-                    taskFilterStatus === 'Completed' ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                  }`}
-                >
-                  Đã xong: {periodTaskStats.completed}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTaskFilterStatus(taskFilterStatus === 'In_Progress' ? 'All' : 'In_Progress')}
-                  className={`px-2 py-0.5 rounded-md border cursor-pointer transition ${
-                    taskFilterStatus === 'In_Progress' ? 'bg-amber-600 text-white border-amber-700' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
-                  }`}
-                >
-                  Đang làm: {periodTaskStats.inProgress}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTaskFilterStatus(taskFilterStatus === 'Pending' ? 'All' : 'Pending')}
-                  className={`px-2 py-0.5 rounded-md border cursor-pointer transition ${
-                    taskFilterStatus === 'Pending' ? 'bg-slate-700 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'
-                  }`}
-                >
-                  Chưa làm: {periodTaskStats.pending}
-                </button>
-                {periodTaskStats.overdue > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setTaskFilterStatus(taskFilterStatus === 'Overdue' ? 'All' : 'Overdue')}
-                    className={`px-2 py-0.5 rounded-md border cursor-pointer transition ${
-                      taskFilterStatus === 'Overdue' ? 'bg-rose-600 text-white border-rose-700' : 'bg-rose-50 text-rose-700 border-rose-300 hover:bg-rose-100'
-                    }`}
-                  >
-                    Quá hạn: {periodTaskStats.overdue}
-                  </button>
+
+                {/* Phân bổ tải công việc theo Nhân sự (bấm vào tên để lọc nhanh) */}
+                {periodTaskStats.assigneeList.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] font-bold text-slate-500">Tải nhân sự:</span>
+                    {periodTaskStats.assigneeList.map(st => {
+                      const isActive = taskFilterAssignee === st.name;
+                      return (
+                        <button
+                          key={st.name}
+                          type="button"
+                          onClick={() => setTaskFilterAssignee(isActive ? 'All' : st.name)}
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition cursor-pointer flex items-center gap-1 ${
+                            isActive
+                              ? 'bg-blue-600 text-white border-blue-700 shadow-2xs'
+                              : 'bg-white text-slate-700 border-slate-300 hover:border-blue-400 hover:bg-blue-50/60'
+                          }`}
+                          title={`Bấm để lọc công việc của ${st.name} (Đã xong ${st.done}/${st.total})`}
+                        >
+                          <span>{st.shortName}</span>
+                          <span className={`font-mono font-black ${isActive ? 'text-blue-100' : 'text-blue-700'}`}>({st.total})</span>
+                          {st.overdue > 0 && (
+                            <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-amber-300' : 'bg-rose-500'}`} title={`${st.overdue} việc quá hạn`} />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
-            </div>
 
-            {/* Phân bổ tải công việc theo Nhân sự (bấm vào tên để lọc nhanh) */}
-            {periodTaskStats.assigneeList.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-bold text-slate-500">Tải nhân sự:</span>
-                {periodTaskStats.assigneeList.map(st => {
-                  const isActive = taskFilterAssignee === st.name;
-                  return (
-                    <button
-                      key={st.name}
-                      type="button"
-                      onClick={() => setTaskFilterAssignee(isActive ? 'All' : st.name)}
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold border transition cursor-pointer flex items-center gap-1 ${
-                        isActive
-                          ? 'bg-blue-600 text-white border-blue-700 shadow-2xs'
-                          : 'bg-white text-slate-700 border-slate-300 hover:border-blue-400 hover:bg-blue-50/60'
-                      }`}
-                      title={`Bấm để lọc công việc của ${st.name} (Đã xong ${st.done}/${st.total})`}
-                    >
-                      <User className="w-3 h-3" />
-                      <span>{st.shortName}</span>
-                      <span className={`font-mono font-black ${isActive ? 'text-blue-100' : 'text-blue-700'}`}>({st.total})</span>
-                      {st.overdue > 0 && (
-                        <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-amber-300' : 'bg-rose-500'}`} title={`${st.overdue} việc quá hạn`} />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+              {/* Thanh Bộ lọc nhanh */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2">
+                <div className="relative lg:col-span-5">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={taskFilterSearch}
+                    onChange={(e) => setTaskFilterSearch(e.target.value)}
+                    placeholder="Tìm nội dung, mục tiêu, người phụ trách, dòng xe / NCC..."
+                    className="w-full pl-8 pr-3 py-2 sm:py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-base sm:text-xs font-medium text-slate-800 focus:bg-white focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
 
-          {/* Thanh Bộ lọc nhanh */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2">
-            <div className="relative lg:col-span-5">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={taskFilterSearch}
-                onChange={(e) => setTaskFilterSearch(e.target.value)}
-                placeholder="Tìm nội dung, mục tiêu, người phụ trách, dòng xe / NCC..."
-                className="w-full pl-8 pr-3 py-2 sm:py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-base sm:text-xs font-medium text-slate-800 focus:bg-white focus:border-blue-600 focus:outline-none"
-              />
-            </div>
-
-            <select
-              value={taskFilterAssignee}
-              onChange={(e) => setTaskFilterAssignee(e.target.value)}
-              className="lg:col-span-3 px-2.5 py-2 sm:py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-base sm:text-xs font-bold text-slate-700 focus:bg-white focus:border-blue-600"
-            >
-              <option value="All">Tất cả cán bộ phụ trách</option>
-              {masterStaff.map(s => (
-                <option key={s.id} value={s.name}>{getShortPersonName(s.name)} ({s.name})</option>
-              ))}
-            </select>
-
-            <select
-              value={taskFilterStatus}
-              onChange={(e) => setTaskFilterStatus(e.target.value as any)}
-              className="lg:col-span-2 px-2.5 py-2 sm:py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-base sm:text-xs font-bold text-slate-700 focus:bg-white focus:border-blue-600"
-            >
-              <option value="All">Trạng thái: Tất cả</option>
-              <option value="Pending">Chưa làm</option>
-              <option value="In_Progress">Đang làm</option>
-              <option value="Completed">Đã xong</option>
-              <option value="Overdue">Quá hạn</option>
-            </select>
-
-            <div className="lg:col-span-2 flex items-center gap-1.5">
-              <select
-                value={taskFilterPriority}
-                onChange={(e) => setTaskFilterPriority(e.target.value as any)}
-                className="flex-1 px-2.5 py-2 sm:py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-base sm:text-xs font-bold text-slate-700 focus:bg-white focus:border-blue-600"
-              >
-                <option value="All">Ưu tiên: Tất cả</option>
-                <option value="High">Mức A (Khẩn cấp)</option>
-                <option value="Medium">Mức B (Trung bình)</option>
-                <option value="Low">Mức C (Thấp)</option>
-              </select>
-              {hasActiveTaskFilters && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTaskFilterSearch('');
-                    setTaskFilterAssignee('All');
-                    setTaskFilterStatus('All');
-                    setTaskFilterPriority('All');
-                  }}
-                  className="min-h-[40px] sm:min-h-0 px-3 sm:px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer shrink-0"
-                  title="Xóa toàn bộ bộ lọc"
+                <select
+                  value={taskFilterAssignee}
+                  onChange={(e) => setTaskFilterAssignee(e.target.value)}
+                  className="lg:col-span-3 px-2.5 py-2 sm:py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-base sm:text-xs font-bold text-slate-700 focus:bg-white focus:border-blue-600"
                 >
-                  Xóa lọc
-                </button>
-              )}
-            </div>
-          </div>
+                  <option value="All">Tất cả cán bộ phụ trách</option>
+                  {masterStaff.map(s => (
+                    <option key={s.id} value={s.name}>{getShortPersonName(s.name)} ({s.name})</option>
+                  ))}
+                </select>
+
+                <select
+                  value={taskFilterStatus}
+                  onChange={(e) => setTaskFilterStatus(e.target.value as any)}
+                  className="lg:col-span-2 px-2.5 py-2 sm:py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-base sm:text-xs font-bold text-slate-700 focus:bg-white focus:border-blue-600"
+                >
+                  <option value="All">Trạng thái: Tất cả</option>
+                  <option value="Pending">Chưa làm</option>
+                  <option value="In_Progress">Đang làm</option>
+                  <option value="Completed">Đã xong</option>
+                  <option value="Overdue">Quá hạn</option>
+                </select>
+
+                <div className="lg:col-span-2 flex items-center gap-1.5">
+                  <select
+                    value={taskFilterPriority}
+                    onChange={(e) => setTaskFilterPriority(e.target.value as any)}
+                    className="flex-1 px-2.5 py-2 sm:py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-base sm:text-xs font-bold text-slate-700 focus:bg-white focus:border-blue-600"
+                  >
+                    <option value="All">Ưu tiên: Tất cả</option>
+                    <option value="High">Mức A (Khẩn cấp)</option>
+                    <option value="Medium">Mức B (Trung bình)</option>
+                    <option value="Low">Mức C (Thấp)</option>
+                  </select>
+                  {hasActiveTaskFilters && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTaskFilterSearch('');
+                        setTaskFilterAssignee('All');
+                        setTaskFilterStatus('All');
+                        setTaskFilterPriority('All');
+                      }}
+                      className="min-h-[40px] sm:min-h-0 px-3 sm:px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer shrink-0"
+                      title="Xóa toàn bộ bộ lọc"
+                    >
+                      Xóa lọc
+                    </button>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
         </div>
 
         {/* CHẾ ĐỘ HIỂN THỊ BẢNG GIAO BAN (NHÓM THEO PHÂN BAN) */}
         {boardLayout === 'table' ? (
           <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden">
             <div className="px-4 py-3 bg-slate-100 border-b-2 border-slate-300 flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-extrabold text-slate-900 uppercase flex items-center gap-2">
-                <List className="w-4 h-4 text-blue-600" />
-                <span>Bảng Tác Vụ Giao Ban ({filteredAllVisibleTasks.length} đầu việc)</span>
+              <div className="text-xs font-extrabold text-slate-900 uppercase">
+                {planningMode === 'weekly' ? 'Các công việc trong tuần' : 'Các công việc trong tháng'} ({filteredAllVisibleTasks.length} đầu việc)
               </div>
             </div>
 
@@ -7029,7 +7011,6 @@ export default function QualityPlanning({
                 key: 'backlog' as const,
                 title: '1. Công việc tồn đọng',
                 emptyText: 'Không còn công việc tồn đọng.',
-                icon: <Clock className="w-4 h-4 text-blue-600 shrink-0" />,
                 dotClass: 'bg-blue-600',
                 list: filteredBacklogTasks
               },
@@ -7037,7 +7018,6 @@ export default function QualityPlanning({
                 key: 'capa' as const,
                 title: '2. Biên bản CAPA mở',
                 emptyText: 'Tuyệt vời! Toàn bộ CAPA đã được xử lý khắc phục dứt điểm.',
-                icon: <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />,
                 dotClass: 'bg-rose-600',
                 list: filteredOpenCapaTasks
               },
@@ -7045,7 +7025,6 @@ export default function QualityPlanning({
                 key: 'ptsp' as const,
                 title: '3. Phát triển xe mới',
                 emptyText: 'Chưa ghi nhận tác vụ chất lượng PTSP nào.',
-                icon: <Cpu className="w-4 h-4 text-blue-600 shrink-0" />,
                 dotClass: 'bg-blue-600',
                 list: filteredPtspTasks
               },
@@ -7053,7 +7032,6 @@ export default function QualityPlanning({
                 key: 'coordination' as const,
                 title: '4. Phối hợp liên ban',
                 emptyText: 'Không ghi nhận công việc phối hợp liên phòng.',
-                icon: <ArrowRightLeft className="w-4 h-4 text-emerald-600 shrink-0" />,
                 dotClass: 'bg-emerald-600',
                 list: filteredCoordinationTasks
               },
@@ -7061,7 +7039,6 @@ export default function QualityPlanning({
                 key: 'eco' as const,
                 title: '5. Cải tiến kỹ thuật (ECO)',
                 emptyText: 'Chưa ghi nhận tác vụ thay đổi kỹ thuật ECO nào.',
-                icon: <Wrench className="w-4 h-4 text-amber-600 shrink-0" />,
                 dotClass: 'bg-amber-600',
                 list: filteredEcoTasks
               }
@@ -7072,7 +7049,6 @@ export default function QualityPlanning({
               >
                 <div className="flex justify-between items-center gap-1.5 bg-slate-100 border border-slate-300 text-slate-900 p-2.5 rounded-xl tracking-tight">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    {col.icon}
                     <h3 className="text-xs font-extrabold uppercase truncate">{col.title}</h3>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
