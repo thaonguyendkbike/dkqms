@@ -10396,6 +10396,55 @@ export function App() {
     } catch (e) { }
     return 'staff';
   });
+  const [masterSearchQuery, setMasterSearchQuery] = useState<string>('');
+  const [masterStaffPermissionFilter, setMasterStaffPermissionFilter] = useState<'all' | 'edit' | 'view'>('all');
+  const [masterSupplierRatingFilter, setMasterSupplierRatingFilter] = useState<'all' | 'A' | 'B' | 'C' | 'D'>('all');
+  const [masterDealerPhoneFilter, setMasterDealerPhoneFilter] = useState<'all' | 'has_phone' | 'no_phone'>('all');
+
+  const normalizeMasterSearch = (text: string | undefined | null) =>
+    String(text || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'd')
+      .toLowerCase()
+      .trim();
+
+  const filteredMasterStaff = useMemo(() => {
+    const tokens = normalizeMasterSearch(masterSearchQuery).split(/\s+/).filter(Boolean);
+    return staff.filter((member) => {
+      const perm = member.permission === 'edit' ? 'edit' : 'view';
+      if (masterStaffPermissionFilter !== 'all' && perm !== masterStaffPermissionFilter) return false;
+      if (tokens.length === 0) return true;
+      const haystack = normalizeMasterSearch([member.id, member.name, member.role, member.email].join(' '));
+      return tokens.every((tok) => haystack.includes(tok));
+    });
+  }, [staff, masterSearchQuery, masterStaffPermissionFilter]);
+
+  const filteredMasterSuppliers = useMemo(() => {
+    const tokens = normalizeMasterSearch(masterSearchQuery).split(/\s+/).filter(Boolean);
+    return computedSuppliers.filter((s) => {
+      const rating = String(s.QualityRating || s.qualityRating || 'B').trim().toUpperCase();
+      if (masterSupplierRatingFilter !== 'all' && rating !== masterSupplierRatingFilter) return false;
+      if (tokens.length === 0) return true;
+      const haystack = normalizeMasterSearch(
+        [s.id, s.name, s.SupplierName, s.ComponentType, s.address, s.phone, `hang ${rating}`].join(' ')
+      );
+      return tokens.every((tok) => haystack.includes(tok));
+    });
+  }, [computedSuppliers, masterSearchQuery, masterSupplierRatingFilter]);
+
+  const filteredMasterDealers = useMemo(() => {
+    const tokens = normalizeMasterSearch(masterSearchQuery).split(/\s+/).filter(Boolean);
+    return dealers.filter((d) => {
+      const hasPhone = Boolean(d.phone && d.phone.trim());
+      if (masterDealerPhoneFilter === 'has_phone' && !hasPhone) return false;
+      if (masterDealerPhoneFilter === 'no_phone' && hasPhone) return false;
+      if (tokens.length === 0) return true;
+      const haystack = normalizeMasterSearch([d.id, d.name, d.phone, d.address].join(' '));
+      return tokens.every((tok) => haystack.includes(tok));
+    });
+  }, [dealers, masterSearchQuery, masterDealerPhoneFilter]);
 
   useEffect(() => {
     try {
@@ -10574,6 +10623,7 @@ export function App() {
     try {
       localStorage.setItem('dk_master_sub_tab', masterSubTab);
     } catch (e) { }
+    setMasterSearchQuery('');
   }, [masterSubTab]);
 
   // Date and week helper function
@@ -21491,12 +21541,78 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
                   {/* Listings Grid */}
                   <div className="lg:col-span-2 bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm">
-                    <h3 className="font-extrabold text-slate-900 text-sm uppercase tracking-tight mb-4 border-b border-slate-200 pb-2 flex items-center justify-between">
-                      <span>Bảng Đối Chiếu Nhân Sự Hiện Hàng ({staff.length})</span>
+                    <h3 className="font-extrabold text-slate-900 text-sm uppercase tracking-tight mb-3 border-b border-slate-200 pb-2 flex flex-wrap items-center justify-between gap-2">
+                      <span>
+                        Bảng Đối Chiếu Nhân Sự Hiện Hàng (
+                        {filteredMasterStaff.length === staff.length
+                          ? staff.length
+                          : `${filteredMasterStaff.length}/${staff.length}`}
+                        )
+                      </span>
                       <span className="text-[11px] text-slate-500 font-normal italic">Có thể bấm để Sửa hoặc Xóa trực tiếp</span>
                     </h3>
+                    <div className="flex flex-col sm:flex-row gap-2 mb-4">
+                      <div className="relative flex-1">
+                        <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={masterSearchQuery}
+                          onChange={(e) => setMasterSearchQuery(e.target.value)}
+                          placeholder="Tìm theo mã, họ tên, chức vụ, email..."
+                          className="w-full min-h-[38px] pl-9 pr-8 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-blue-500 focus:outline-none"
+                        />
+                        {masterSearchQuery && (
+                          <button
+                            type="button"
+                            onClick={() => setMasterSearchQuery('')}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer p-0.5"
+                            title="Xóa từ khóa"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                      <select
+                        value={masterStaffPermissionFilter}
+                        onChange={(e) => setMasterStaffPermissionFilter(e.target.value as 'all' | 'edit' | 'view')}
+                        className="min-h-[38px] px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 focus:bg-white focus:border-blue-500 focus:outline-none cursor-pointer"
+                      >
+                        <option value="all">Phân quyền: Tất cả</option>
+                        <option value="edit">Biên tập (Full Edit)</option>
+                        <option value="view">Chỉ xem (View-only)</option>
+                      </select>
+                      {(masterSearchQuery || masterStaffPermissionFilter !== 'all') && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMasterSearchQuery('');
+                            setMasterStaffPermissionFilter('all');
+                          }}
+                          className="min-h-[38px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold border border-slate-300 cursor-pointer whitespace-nowrap"
+                        >
+                          Xóa lọc
+                        </button>
+                      )}
+                    </div>
+                    {filteredMasterStaff.length === 0 ? (
+                      <div className="text-center py-8 px-4 bg-slate-50 border border-dashed border-slate-300 rounded-xl space-y-2">
+                        <p className="text-xs font-bold text-slate-600">Không tìm thấy nhân sự phù hợp với bộ lọc hiện tại.</p>
+                        {(masterSearchQuery || masterStaffPermissionFilter !== 'all') && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMasterSearchQuery('');
+                              setMasterStaffPermissionFilter('all');
+                            }}
+                            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg cursor-pointer"
+                          >
+                            Xóa bộ lọc
+                          </button>
+                        )}
+                      </div>
+                    ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {staff.map((member) => (
+                      {filteredMasterStaff.map((member) => (
                         <div key={member.id} className="p-3.5 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition flex items-start gap-3 relative group">
                           <div className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center font-bold text-indigo-700 text-xs shrink-0 mt-0.5 shadow-xs">
                             {member.name.split(' ').slice(-1)[0]?.[0] || 'ST'}
@@ -21535,6 +21651,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         </div>
                       ))}
                     </div>
+                    )}
                   </div>
 
                 </div>
@@ -21695,12 +21812,80 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
                   {/* Listings Grid */}
                   <div className="lg:col-span-2 bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm">
-                    <h3 className="font-extrabold text-slate-900 text-sm uppercase tracking-tight mb-4 border-b border-slate-200 pb-2 flex items-center justify-between">
-                      <span>Hồ Sơ Nhà Cung Cấp ({computedSuppliers.length})</span>
+                    <h3 className="font-extrabold text-slate-900 text-sm uppercase tracking-tight mb-3 border-b border-slate-200 pb-2 flex flex-wrap items-center justify-between gap-2">
+                      <span>
+                        Hồ Sơ Nhà Cung Cấp (
+                        {filteredMasterSuppliers.length === computedSuppliers.length
+                          ? computedSuppliers.length
+                          : `${filteredMasterSuppliers.length}/${computedSuppliers.length}`}
+                        )
+                      </span>
                       <span className="text-[11px] text-slate-500 font-normal italic">Đã nạp tự động vào bảng phân tích chất lượng</span>
                     </h3>
+                    <div className="flex flex-col sm:flex-row gap-2 mb-4">
+                      <div className="relative flex-1">
+                        <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={masterSearchQuery}
+                          onChange={(e) => setMasterSearchQuery(e.target.value)}
+                          placeholder="Tìm theo mã NCC, tên NCC, linh kiện, địa chỉ, SĐT..."
+                          className="w-full min-h-[38px] pl-9 pr-8 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-blue-500 focus:outline-none"
+                        />
+                        {masterSearchQuery && (
+                          <button
+                            type="button"
+                            onClick={() => setMasterSearchQuery('')}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer p-0.5"
+                            title="Xóa từ khóa"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                      <select
+                        value={masterSupplierRatingFilter}
+                        onChange={(e) => setMasterSupplierRatingFilter(e.target.value as 'all' | 'A' | 'B' | 'C' | 'D')}
+                        className="min-h-[38px] px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 focus:bg-white focus:border-blue-500 focus:outline-none cursor-pointer"
+                      >
+                        <option value="all">Xếp hạng: Tất cả</option>
+                        <option value="A">Hạng A</option>
+                        <option value="B">Hạng B</option>
+                        <option value="C">Hạng C</option>
+                        <option value="D">Hạng D</option>
+                      </select>
+                      {(masterSearchQuery || masterSupplierRatingFilter !== 'all') && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMasterSearchQuery('');
+                            setMasterSupplierRatingFilter('all');
+                          }}
+                          className="min-h-[38px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold border border-slate-300 cursor-pointer whitespace-nowrap"
+                        >
+                          Xóa lọc
+                        </button>
+                      )}
+                    </div>
+                    {filteredMasterSuppliers.length === 0 ? (
+                      <div className="text-center py-8 px-4 bg-slate-50 border border-dashed border-slate-300 rounded-xl space-y-2">
+                        <p className="text-xs font-bold text-slate-600">Không tìm thấy nhà cung cấp phù hợp với bộ lọc hiện tại.</p>
+                        {(masterSearchQuery || masterSupplierRatingFilter !== 'all') && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMasterSearchQuery('');
+                              setMasterSupplierRatingFilter('all');
+                            }}
+                            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg cursor-pointer"
+                          >
+                            Xóa bộ lọc
+                          </button>
+                        )}
+                      </div>
+                    ) : (
                     <div className="space-y-3">
-                      {computedSuppliers.map((s) => (
+                      {filteredMasterSuppliers.map((s) => (
                         <div key={s.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/40 hover:bg-slate-50/80 transition flex flex-col sm:flex-row justify-between sm:items-center gap-3 relative group">
                           <div>
                             <span className="text-[9px] bg-indigo-150 text-indigo-800 border border-indigo-200 px-1.5 py-0.2 rounded font-mono font-bold uppercase">{s.id}</span>
@@ -21744,6 +21929,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         </div>
                       ))}
                     </div>
+                    )}
                   </div>
 
                 </div>
@@ -21879,9 +22065,15 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
                   {/* Listings Grid */}
                   <div className="lg:col-span-2 bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm">
-                    <h3 className="font-extrabold text-slate-900 text-sm uppercase tracking-tight mb-4 border-b border-slate-200 pb-2 flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-extrabold text-slate-900 text-sm uppercase tracking-tight mb-3 border-b border-slate-200 pb-2 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span>Danh bạ Đại lý / Khách hàng ({dealers.length})</span>
+                        <span>
+                          Danh bạ Đại lý / Khách hàng (
+                          {filteredMasterDealers.length === dealers.length
+                            ? dealers.length
+                            : `${filteredMasterDealers.length}/${dealers.length}`}
+                          )
+                        </span>
                         <span className="text-[11px] text-slate-500 font-normal italic hidden sm:inline">(Có thể bấm để Sửa hoặc Xóa trực tiếp)</span>
                       </div>
                       <button
@@ -21896,6 +22088,52 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         Khôi phục mặc định ⟲
                       </button>
                     </h3>
+
+                    {dealers.length > 0 && (
+                      <div className="flex flex-col sm:flex-row gap-2 mb-4">
+                        <div className="relative flex-1">
+                          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            type="text"
+                            value={masterSearchQuery}
+                            onChange={(e) => setMasterSearchQuery(e.target.value)}
+                            placeholder="Tìm theo mã đại lý, tên đại lý/khách hàng, SĐT, địa chỉ..."
+                            className="w-full min-h-[38px] pl-9 pr-8 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-blue-500 focus:outline-none"
+                          />
+                          {masterSearchQuery && (
+                            <button
+                              type="button"
+                              onClick={() => setMasterSearchQuery('')}
+                              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer p-0.5"
+                              title="Xóa từ khóa"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                        <select
+                          value={masterDealerPhoneFilter}
+                          onChange={(e) => setMasterDealerPhoneFilter(e.target.value as 'all' | 'has_phone' | 'no_phone')}
+                          className="min-h-[38px] px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 focus:bg-white focus:border-blue-500 focus:outline-none cursor-pointer"
+                        >
+                          <option value="all">SĐT liên hệ: Tất cả</option>
+                          <option value="has_phone">Đã có SĐT</option>
+                          <option value="no_phone">Chưa có SĐT</option>
+                        </select>
+                        {(masterSearchQuery || masterDealerPhoneFilter !== 'all') && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMasterSearchQuery('');
+                              setMasterDealerPhoneFilter('all');
+                            }}
+                            className="min-h-[38px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold border border-slate-300 cursor-pointer whitespace-nowrap"
+                          >
+                            Xóa lọc
+                          </button>
+                        )}
+                      </div>
+                    )}
 
                     {dealers.length === 0 ? (
                       <div className="text-center py-10 px-4 bg-slate-50 border border-dashed border-slate-200 rounded-2xl space-y-4">
@@ -21918,9 +22156,23 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           Tải danh bạ mặc định ⚡
                         </button>
                       </div>
+                    ) : filteredMasterDealers.length === 0 ? (
+                      <div className="text-center py-8 px-4 bg-slate-50 border border-dashed border-slate-300 rounded-xl space-y-2">
+                        <p className="text-xs font-bold text-slate-600">Không tìm thấy đại lý / khách hàng phù hợp với bộ lọc hiện tại.</p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMasterSearchQuery('');
+                            setMasterDealerPhoneFilter('all');
+                          }}
+                          className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg cursor-pointer"
+                        >
+                          Xóa bộ lọc
+                        </button>
+                      </div>
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {dealers.map((d) => (
+                        {filteredMasterDealers.map((d) => (
                           <div key={d.id} className="p-3.5 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition flex items-start gap-3 relative group">
                             <div className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center font-bold text-indigo-700 text-xs shrink-0 mt-0.5 shadow-xs">
                               {d.name.split(' ').slice(-1)[0]?.[0] || 'DL'}
