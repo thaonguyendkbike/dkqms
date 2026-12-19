@@ -43,7 +43,7 @@ import {
   stepPeriod
 } from './reportEngine';
 import { ParetoSvgChart, PChartSvg, QIndexGauge } from './reportCharts';
-import { exportReportToExcel } from './reportExportExcel';
+import { exportReportAndPlanningToExcel, exportReportToExcel } from './reportExportExcel';
 import { buildSummaryCopyText, printReportA4 } from './reportExportPrint';
 
 type ReportSubTab = 'overview' | 'production' | 'market' | 'capa_eco' | 'work' | 'qc_tools';
@@ -545,7 +545,7 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
               </button>
 
               {showExportMenu && (
-                <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl border-2 border-slate-200 shadow-lg py-1.5 z-50">
+                <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl border-2 border-slate-200 shadow-lg py-1.5 z-50">
                   <button
                     type="button"
                     onClick={() => {
@@ -554,8 +554,24 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                     }}
                     className="w-full px-3.5 py-2 text-left text-sm font-bold text-slate-800 hover:bg-slate-100 flex items-center gap-2 cursor-pointer"
                   >
-                    <Download className="w-4 h-4 text-emerald-600" />
-                    <span>Xuất Excel</span>
+                    <Download className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>Xuất Excel (Báo cáo)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowExportMenu(false);
+                      exportReportAndPlanningToExcel(snapshot, dataset, onToast);
+                    }}
+                    className="w-full px-3.5 py-2 text-left hover:bg-blue-50 flex items-start gap-2 cursor-pointer border-y border-slate-100"
+                  >
+                    <FileText className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-sm font-extrabold text-blue-800">Excel Báo cáo + Kế hoạch</div>
+                      <div className="text-[11px] font-medium text-slate-500">
+                        4 sheet BC + 3 sheet KH {periodType === 'week' ? 'tuần tới' : 'tháng tới'}
+                      </div>
+                    </div>
                   </button>
                   <button
                     type="button"
@@ -565,7 +581,7 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                     }}
                     className="w-full px-3.5 py-2 text-left text-sm font-bold text-slate-800 hover:bg-slate-100 flex items-center gap-2 cursor-pointer"
                   >
-                    <Printer className="w-4 h-4 text-blue-600" />
+                    <Printer className="w-4 h-4 text-blue-600 shrink-0" />
                     <span>In / PDF</span>
                   </button>
                   <button
@@ -576,7 +592,7 @@ const ReportsHubInner: React.FC<ReportsHubProps> = ({
                     }}
                     className="w-full px-3.5 py-2 text-left text-sm font-bold text-slate-800 hover:bg-slate-100 flex items-center gap-2 cursor-pointer"
                   >
-                    <Copy className="w-4 h-4 text-slate-600" />
+                    <Copy className="w-4 h-4 text-slate-600 shrink-0" />
                     <span>Copy</span>
                   </button>
                 </div>

@@ -1,5 +1,16 @@
 import XLSXStyle from 'xlsx-js-style';
-import { formatDateStrVi, getPlanningTaskStatusLabel, ReportSnapshot } from './reportEngine';
+import {
+  formatDateStrVi,
+  getPlanningTaskStatusLabel,
+  ReportDatasetInput,
+  ReportSnapshot
+} from './reportEngine';
+import {
+  getLocalYmd,
+  getMonthWeeks,
+  getWeekAndMonthFromDate
+} from '../utils/dateUtils';
+import { appendPlanningSheetsToWorkbook } from './planningExcelSheets';
 
 type ToastFn = (msg: string, type?: 'success' | 'error' | 'info') => void;
 
@@ -327,12 +338,11 @@ function buildMultiSectionSheet(
   return ws;
 }
 
-export function exportReportToExcel(snapshot: ReportSnapshot, onToast?: ToastFn): void {
-  try {
-    const wb = XLSXStyle.utils.book_new();
-    const { period, qIndex, kpis, production, market, capaEco, work, qcTools, note, warnings, highlights } = snapshot;
-    const pLabel = period.label;
-    const rLabel = period.rangeLabel;
+function buildReportWorkbook(snapshot: ReportSnapshot): XLSXStyle.WorkBook {
+  const wb = XLSXStyle.utils.book_new();
+  const { period, qIndex, kpis, production, market, capaEco, work, qcTools, note, warnings, highlights } = snapshot;
+  const pLabel = period.label;
+  const rLabel = period.rangeLabel;
 
     // =========================================================
     // SHEET 1: TỔNG QUAN & KPI
@@ -644,13 +654,96 @@ export function exportReportToExcel(snapshot: ReportSnapshot, onToast?: ToastFn)
       'CAPA, ECO & Cong viec'
     );
 
-    const safeFileName = `Bao_cao_QLCL_${period.id}.xlsx`.replace(/[^a-zA-Z0-9._-]/g, '_');
+    return wb;
+}
+
+export function exportReportToExcel(snapshot: ReportSnapshot, onToast?: ToastFn): void {
+  try {
+    const wb = buildReportWorkbook(snapshot);
+    const safeFileName = `Bao_cao_QLCL_${snapshot.period.id}.xlsx`.replace(/[^a-zA-Z0-9._-]/g, '_');
     XLSXStyle.writeFile(wb, safeFileName);
     onToast?.(`Đã xuất file Excel (4 sheet): ${safeFileName}`, 'success');
   } catch (err) {
     console.error('Excel export failed:', err);
     onToast?.(
       `Lỗi khi xuất file Excel: ${err instanceof Error ? err.message : 'Không xác định'}`,
+      'error'
+    );
+  }
+}
+
+export function exportReportAndPlanningToExcel(
+  snapshot: ReportSnapshot,
+  dataset: ReportDatasetInput,
+  onToast?: ToastFn
+): void {
+  try {
+    const wb = buildReportWorkbook(snapshot);
+    const { period } = snapshot;
+
+    let fileName = '';
+    if (period.type === 'week') {
+      // Dùng ngày Thứ 5 (start + 3 ngày) theo chuẩn ISO 8601 để xác định đúng tuần trong tháng của kỳ báo cáo
+      const midDate = new Date(period.start);
+      midDate.setDate(midDate.getDate() + 3);
+      const bcInfo = getWeekAndMonthFromDate(getLocalYmd(midDate));
+      const bcWeekNum = parseInt(String(bcInfo.week || 'T1').replace(/\D/g, ''), 10) || 1;
+      const bcMonth = bcInfo.month;
+      const bcYear = bcInfo.year;
+
+      const curMonthWeeks = getMonthWeeks(bcYear, bcMonth);
+      let khWeekNum = bcWeekNum + 1;
+      let khMonth = bcMonth;
+      let khYear = bcYear;
+      if (khWeekNum > curMonthWeeks.length) {
+        khWeekNum = 1;
+        khMonth = bcMonth === 12 ? 1 : bcMonth + 1;
+        khYear = bcMonth === 12 ? bcYear + 1 : bcYear;
+      }
+
+      appendPlanningSheetsToWorkbook(wb, {
+        mode: 'weekly',
+        year: khYear,
+        month: khMonth,
+        week: `W${khWeekNum}`,
+        oqcRecords: dataset.oqcRecords,
+        planningTasks: dataset.planningTasks,
+        capas: dataset.capas,
+        dailyLogs: dataset.dailyLogs,
+        ecos: dataset.ecos
+      });
+
+      fileName =
+        bcMonth === khMonth
+          ? `QLCL - BC tuần ${bcWeekNum} - KH tuần ${khWeekNum} - Tháng ${bcMonth}.xlsx`
+          : `QLCL - BC tuần ${bcWeekNum} Tháng ${bcMonth} - KH tuần ${khWeekNum} Tháng ${khMonth}.xlsx`;
+    } else {
+      const bcMonth = period.value;
+      const bcYear = period.year;
+      const khMonth = bcMonth === 12 ? 1 : bcMonth + 1;
+      const khYear = bcMonth === 12 ? bcYear + 1 : bcYear;
+
+      appendPlanningSheetsToWorkbook(wb, {
+        mode: 'monthly',
+        year: khYear,
+        month: khMonth,
+        oqcRecords: dataset.oqcRecords,
+        planningTasks: dataset.planningTasks,
+        capas: dataset.capas,
+        dailyLogs: dataset.dailyLogs,
+        ecos: dataset.ecos
+      });
+
+      fileName = `QLCL - BC tháng ${bcMonth} - KH tháng ${khMonth}.xlsx`;
+    }
+
+    const safeFileName = fileName.replace(/[\\/:*?"<>|]/g, '-');
+    XLSXStyle.writeFile(wb, safeFileName);
+    onToast?.(`Đã xuất file Excel gộp (7 sheet): ${safeFileName}`, 'success');
+  } catch (err) {
+    console.error('Combined Report + Planning Excel export failed:', err);
+    onToast?.(
+      `Lỗi khi xuất Excel Báo cáo + Kế hoạch: ${err instanceof Error ? err.message : 'Không xác định'}`,
       'error'
     );
   }
