@@ -2029,9 +2029,8 @@ export default function QualityPlanning({
   const [newTaskStatus, setNewTaskStatus] = useState<'Pending' | 'In_Progress' | 'Completed'>('Pending');
   const saveAndContinueRef = useRef(false);
 
-  // Trạng thái mở rộng bảng KanBan, chế độ Bảng giao ban, lọc nhanh & kéo việc hệ thống
-  const [boardLayout, setBoardLayout] = useState<'grid' | 'scroll' | 'table'>('grid');
-  const [tableGroupBy, setTableGroupBy] = useState<'section' | 'assignee'>('assignee');
+  // Trạng thái chế độ hiển thị: mặc định Bảng giao ban (nhóm theo Phân ban) hoặc 5 cột
+  const [boardLayout, setBoardLayout] = useState<'table' | 'grid'>('table');
   const [zoomedColumn, setZoomedColumn] = useState<'backlog' | 'capa' | 'ptsp' | 'coordination' | 'eco' | null>(null);
   const [taskFilterSearch, setTaskFilterSearch] = useState('');
   const [taskFilterAssignee, setTaskFilterAssignee] = useState<string>('All');
@@ -6602,8 +6601,19 @@ export default function QualityPlanning({
                 <span>Lấy việc từ hệ thống</span>
               </button>
 
-              {/* Chuyển chế độ hiển thị: 5 cột lưới / Cuộn ngang / Bảng giao ban */}
+              {/* Chuyển chế độ hiển thị: Bảng giao ban (mặc định) / 5 cột lưới */}
               <div className="inline-flex bg-slate-100 border-2 border-slate-300 p-0.5 rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => setBoardLayout('table')}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1 transition cursor-pointer ${
+                    boardLayout === 'table' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                  title="Hiển thị dạng bảng họp giao ban theo Phân ban"
+                >
+                  <List className="w-3.5 h-3.5" />
+                  <span>Bảng giao ban</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => setBoardLayout('grid')}
@@ -6614,28 +6624,6 @@ export default function QualityPlanning({
                 >
                   <LayoutGrid className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">5 cột</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBoardLayout('scroll')}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1 transition cursor-pointer ${
-                    boardLayout === 'scroll' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                  title="Hiển thị 5 cột cuộn ngang rộng rãi"
-                >
-                  <ArrowRightLeft className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Cuộn ngang</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBoardLayout('table')}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1 transition cursor-pointer ${
-                    boardLayout === 'table' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                  title="Hiển thị dạng bảng họp giao ban theo Nhân sự hoặc Phân ban"
-                >
-                  <List className="w-3.5 h-3.5" />
-                  <span>Bảng giao ban</span>
                 </button>
               </div>
 
@@ -6821,33 +6809,13 @@ export default function QualityPlanning({
           </div>
         </div>
 
-        {/* CHẾ ĐỘ HIỂN THỊ BẢNG GIAO BAN (NHÓM THEO NHÂN SỰ HOẶC PHÂN BAN) */}
+        {/* CHẾ ĐỘ HIỂN THỊ BẢNG GIAO BAN (NHÓM THEO PHÂN BAN) */}
         {boardLayout === 'table' ? (
           <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden">
             <div className="px-4 py-3 bg-slate-100 border-b-2 border-slate-300 flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs font-extrabold text-slate-900 uppercase flex items-center gap-2">
                 <List className="w-4 h-4 text-blue-600" />
                 <span>Bảng Tác Vụ Giao Ban ({filteredAllVisibleTasks.length} đầu việc)</span>
-              </div>
-              <div className="inline-flex bg-white border border-slate-300 p-0.5 rounded-lg text-[11px] font-extrabold">
-                <button
-                  type="button"
-                  onClick={() => setTableGroupBy('assignee')}
-                  className={`px-2.5 py-1 rounded-md cursor-pointer transition ${
-                    tableGroupBy === 'assignee' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Nhóm theo Nhân sự
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTableGroupBy('section')}
-                  className={`px-2.5 py-1 rounded-md cursor-pointer transition ${
-                    tableGroupBy === 'section' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Nhóm theo Phân ban
-                </button>
               </div>
             </div>
 
@@ -6869,9 +6837,7 @@ export default function QualityPlanning({
                     };
                     const groups: Record<string, QualityTask[]> = {};
                     filteredAllVisibleTasks.forEach(t => {
-                      const key = tableGroupBy === 'assignee'
-                        ? (formatShortAssignees(t.assignee) || 'Chưa phân công')
-                        : sectionLabels[t.section];
+                      const key = sectionLabels[t.section];
                       if (!groups[key]) groups[key] = [];
                       groups[key].push(t);
                     });
@@ -6927,9 +6893,7 @@ export default function QualityPlanning({
                         };
                         const groups: Record<string, QualityTask[]> = {};
                         filteredAllVisibleTasks.forEach(t => {
-                          const key = tableGroupBy === 'assignee'
-                            ? (formatShortAssignees(t.assignee) || 'Chưa phân công')
-                            : sectionLabels[t.section];
+                          const key = sectionLabels[t.section];
                           if (!groups[key]) groups[key] = [];
                           groups[key].push(t);
                         });
@@ -7059,10 +7023,7 @@ export default function QualityPlanning({
           </div>
         ) : (
           /* 5 COLUMNS SECTION LAYOUT — ĐỒNG BỘ HOÀN TOÀN ĐẦU SÁNG, VIỀN RÕ */
-          <div className={boardLayout === 'scroll'
-            ? "flex overflow-x-auto pb-4 gap-5 scrollbar-thin scrollbar-thumb-blue-500/30 scrollbar-track-slate-100 w-full"
-            : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4"
-          }>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
             {([
               {
                 key: 'backlog' as const,
@@ -7107,7 +7068,7 @@ export default function QualityPlanning({
             ]).map(col => (
               <div
                 key={col.key}
-                className={`${boardLayout === 'scroll' ? 'w-84 shrink-0' : ''} bg-white rounded-2xl border-2 border-slate-300 p-3.5 space-y-3 shadow-sm flex flex-col`}
+                className="bg-white rounded-2xl border-2 border-slate-300 p-3.5 space-y-3 shadow-sm flex flex-col"
               >
                 <div className="flex justify-between items-center gap-1.5 bg-slate-100 border border-slate-300 text-slate-900 p-2.5 rounded-xl tracking-tight">
                   <div className="flex items-center gap-1.5 min-w-0">
