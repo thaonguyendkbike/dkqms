@@ -122,7 +122,7 @@ import {
   INITIAL_EQUIPMENT_INCIDENTS,
   INITIAL_DEALERS
 } from './initialData';
-import { Task, KPI, Supplier, CAPA, PTSPProject, PTSPTask, MarketDefect, ECOChange, COPQMetric, CustomForm, QualityStaff, DKBikeModel, PlanTarget, WeeklyPlan, MonthlyPlan, EquipmentItem, MaintenanceLog, EquipmentIncident, FabricationRepairJob, SupplierProductionAudit, Dealer, ImprovementAction, PartEvaluation, ReportNote, QmsBmSyncRecord, PtspModelWorkspaceRecord, PtspSamplePartEvaluation } from './types';
+import { Task, KPI, Supplier, CAPA, PTSPProject, PTSPTask, MarketDefect, ECOChange, COPQMetric, CustomForm, QualityStaff, DKBikeModel, PlanTarget, WeeklyPlan, MonthlyPlan, EquipmentItem, MaintenanceLog, EquipmentIncident, FabricationRepairJob, SupplierProductionAudit, Dealer, ImprovementAction, PartEvaluation, ReportNote, QmsBmSyncRecord, PtspModelWorkspaceRecord, PtspSamplePartEvaluation, HomologationBatchRecord, HomologationModelProject } from './types';
 import { DAILY_LOG_DATA, DailyLogRecord } from './dailyLogsData';
 import { INITIAL_PTSP_TASKS } from './ptspTasksData';
 import {
@@ -163,6 +163,7 @@ const PartEvaluationsTab = lazy(() => import('./components/PartEvaluationsTab').
 import CopqSpreadsheetEntry, { ACCOUNTING_OPTIONS, exportCopqListToExcel, suggestAccountingCode } from './components/CopqSpreadsheetEntry';
 import { DEFAULT_PTSP_MODELS } from './data/ptspDefaults';
 const PtspWorkspace = lazy(() => import('./components/PtspWorkspace'));
+const HomologationWorkspace = lazy(() => import('./components/HomologationWorkspace'));
 import { compressBase64String, compressImageFile } from './imageCompressor';
 
 // Firebase Integrations
@@ -2052,6 +2053,7 @@ const MemoQualityPlanning = memo(QualityPlanning);
 const MemoKPIDashboard = memo(KPIDashboard);
 const MemoMachineryMaintenance = memo(MachineryMaintenance);
 const MemoPtspWorkspace = memo(PtspWorkspace);
+const MemoHomologationWorkspace = memo(HomologationWorkspace);
 const MemoPartEvaluationsTab = memo(PartEvaluationsTab);
 const MemoQMSWorkflowTab = memo(QMSWorkflowTab);
 
@@ -4703,7 +4705,7 @@ export function App() {
         'dk_capas', 'dk_ecos', 'dk_daily_logs', 'dk_iqc_records',
         'dk_pqc_records', 'dk_oqc_records', 'dk_staff', 'dk_dealers',
         'dk_defects', 'dk_part_evaluations', 'dk_report_notes', 'dk_qms_bm_records', 'dk_fmea', 'dk_improvement_actions', 'dk_oqc_handover_list',
-        'dk_oqc_color_changes', 'dk_copqs', 'dk_ptsp_models', 'dk_equipments', 'dk_maintenance_logs', 'dk_equipment_incidents', 'dk_fabrication_jobs'
+        'dk_oqc_color_changes', 'dk_copqs', 'dk_ptsp_models', 'dk_homologation_batches', 'dk_homologation_models', 'dk_equipments', 'dk_maintenance_logs', 'dk_equipment_incidents', 'dk_fabrication_jobs'
       ];
       localKeys.forEach(k => {
         // dk_oqc_records và dk_part_evaluations ưu tiên đọc từ safeStorage (memoryStore/IndexedDB)
@@ -4741,6 +4743,8 @@ export function App() {
             else if (k === 'dk_improvement_actions') setImprovementActions(sanitizedParsed);
             else if (k === 'dk_copqs') setCopqs(sanitizedParsed);
             else if (k === 'dk_ptsp_models') setPtspModels(sanitizedParsed);
+            else if (k === 'dk_homologation_batches') setHomologationBatches(sanitizedParsed);
+            else if (k === 'dk_homologation_models') setHomologationModels(sanitizedParsed);
             else if (k === 'dk_equipments') setEquipments(ensureUniqueIds(sanitizedParsed, 'EQP'));
             else if (k === 'dk_maintenance_logs') setMaintenanceLogs(ensureUniqueIds(sanitizedParsed, 'MNL'));
             else if (k === 'dk_equipment_incidents') setEquipmentIncidents(ensureUniqueIds(sanitizedParsed, 'EQI'));
@@ -4811,6 +4815,8 @@ export function App() {
           'dk_staff',
           ...EQUIPMENT_SYNC_KEYS,
           'dk_ptsp_models',
+          'dk_homologation_batches',
+          'dk_homologation_models',
           'dk_qc_detailed_tasks',
           'dk_staff_kpi_evaluations'
         ];
@@ -5232,6 +5238,12 @@ export function App() {
       }
       if (serverData.dk_ptsp_models !== undefined && Array.isArray(serverData.dk_ptsp_models)) {
         setPtspModels(resolveStartupArrayState('dk_ptsp_models', serverData.dk_ptsp_models));
+      }
+      if (serverData.dk_homologation_batches !== undefined && Array.isArray(serverData.dk_homologation_batches)) {
+        setHomologationBatches(resolveStartupArrayState('dk_homologation_batches', serverData.dk_homologation_batches));
+      }
+      if (serverData.dk_homologation_models !== undefined && Array.isArray(serverData.dk_homologation_models)) {
+        setHomologationModels(resolveStartupArrayState('dk_homologation_models', serverData.dk_homologation_models));
       }
       if (serverData.dk_ptsp_sample_evaluations !== undefined && Array.isArray(serverData.dk_ptsp_sample_evaluations)) {
         setPtspSampleEvaluations(resolveStartupArrayState('dk_ptsp_sample_evaluations', serverData.dk_ptsp_sample_evaluations));
@@ -6119,6 +6131,10 @@ export function App() {
             setCopqs(finalList);
           } else if (key === 'dk_ptsp_models') {
             setPtspModels(finalList);
+          } else if (key === 'dk_homologation_batches') {
+            setHomologationBatches(finalList);
+          } else if (key === 'dk_homologation_models') {
+            setHomologationModels(finalList);
           } else if (key === 'dk_qc_detailed_tasks') {
             setQcDetailedTasks(finalList);
           } else if (key === 'dk_kpis') {
@@ -6261,6 +6277,8 @@ export function App() {
   const [projects, setProjects] = useState<PTSPProject[]>(() => getSavedState('dk_projects', INITIAL_PROJECTS));
   const [ptspTasks, setPtspTasks] = useState<PTSPTask[]>(() => resequencePtspTasks(getSavedState('dk_ptsp_tasks', [])));
   const [ptspModels, setPtspModels] = useState<PtspModelWorkspaceRecord[]>(() => getSavedState('dk_ptsp_models', DEFAULT_PTSP_MODELS));
+  const [homologationBatches, setHomologationBatches] = useState<HomologationBatchRecord[]>(() => getSavedState('dk_homologation_batches', []));
+  const [homologationModels, setHomologationModels] = useState<HomologationModelProject[]>(() => getSavedState('dk_homologation_models', []));
   const [ptspSampleEvaluations, setPtspSampleEvaluations] = useState<PtspSamplePartEvaluation[]>(() => getSavedState('dk_ptsp_sample_evaluations', []));
   const handleSavePtspSampleEvaluation = (item: PtspSamplePartEvaluation, isEdit: boolean): boolean => {
     if (!isUserAuthorized()) {
@@ -9817,6 +9835,14 @@ export function App() {
   }, [ptspModels]);
 
   useEffect(() => {
+    persistAndSyncStateIfChanged('dk_homologation_batches', homologationBatches);
+  }, [homologationBatches]);
+
+  useEffect(() => {
+    persistAndSyncStateIfChanged('dk_homologation_models', homologationModels);
+  }, [homologationModels]);
+
+  useEffect(() => {
     persistAndSyncStateIfChanged('dk_ptsp_sample_evaluations', ptspSampleEvaluations);
   }, [ptspSampleEvaluations]);
 
@@ -10335,6 +10361,26 @@ export function App() {
     try { localStorage.setItem('dk_ptsp_models_is_dirty', 'true'); } catch (e) { }
     if (localDirtyKeys.current) localDirtyKeys.current.add('dk_ptsp_models');
     syncToServer('dk_ptsp_models', nextList);
+  }, []);
+  const handleSaveHomologationBatches = useCallback((nextList: HomologationBatchRecord[]) => {
+    setHomologationBatches(nextList);
+    safeStorage.setItem('dk_homologation_batches', JSON.stringify(nextList));
+    try { localStorage.setItem('dk_homologation_batches_is_dirty', 'true'); } catch (e) { }
+    if (localDirtyKeys.current) localDirtyKeys.current.add('dk_homologation_batches');
+    syncToServer('dk_homologation_batches', nextList);
+  }, []);
+  const handleSaveHomologationModels = useCallback((nextList: HomologationModelProject[]) => {
+    setHomologationModels(nextList);
+    safeStorage.setItem('dk_homologation_models', JSON.stringify(nextList));
+    try { localStorage.setItem('dk_homologation_models_is_dirty', 'true'); } catch (e) { }
+    if (localDirtyKeys.current) localDirtyKeys.current.add('dk_homologation_models');
+    syncToServer('dk_homologation_models', nextList);
+  }, []);
+  const handleDeleteHomologationBatch = useCallback((id: string) => {
+    trackDeletedId('dk_homologation_batches', id);
+  }, []);
+  const handleDeleteHomologationModel = useCallback((id: string) => {
+    trackDeletedId('dk_homologation_models', id);
   }, []);
 
   const handleTabChange = (tab: string) => {
@@ -14759,6 +14805,7 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
     if (activeTab === 'quality_inspection_records') return 'IQC - PQC - OQC';
     if (activeTab === 'suppliers') return 'Nhà cung cấp';
     if (activeTab === 'ptsp') return 'PTSP';
+    if (activeTab === 'homologation') return 'Đăng kiểm';
     if (activeTab === 'defects') return 'Phản ánh KH';
     if (activeTab === 'ecos') return 'ECO / Cải tiến';
     if (activeTab === 'machinery_maintenance') return 'Thiết bị';
@@ -15272,6 +15319,16 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
             </button>
 
             <button
+              onClick={() => handleTabChange('homologation')}
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'homologation' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
+                }`}
+              id="nav_homologation"
+            >
+              <FileText className={`w-5 h-5 shrink-0 ${activeTab === 'homologation' ? 'text-white' : 'text-blue-600'}`} />
+              Đăng kiểm (DK01–05)
+            </button>
+
+            <button
               onClick={() => handleTabChange('defects')}
               className={`w-full flex items-center gap-3 p-3 rounded-xl text-base md:text-[15px] font-medium transition-all text-left cursor-pointer ${activeTab === 'defects' ? 'bg-blue-600 text-white font-extrabold shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-blue-600'
                 }`}
@@ -15392,6 +15449,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                 copqs={copqs}
                 partEvaluations={partEvaluations}
                 ptspModels={ptspModels}
+                homologationBatches={homologationBatches}
+                homologationModels={homologationModels}
                 equipments={equipments}
                 maintenanceLogs={maintenanceLogs}
                 equipmentIncidents={equipmentIncidents}
@@ -18226,6 +18285,25 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                   allModels={modelNameList}
                   defaultEvaluator={currentUser?.name || 'Nguyễn Xuân Thao'}
                   triggerToast={triggerToast}
+                />
+              </Suspense>
+            </div>
+          )}
+
+          {(activeTab === 'homologation' || visitedTabs.homologation) && (
+            <div className={activeTab === 'homologation' ? '' : 'hidden'}>
+              <Suspense fallback={<TabLoadingFallback label="Đang tải phân hệ Đăng kiểm..." />}>
+                <MemoHomologationWorkspace
+                  batches={homologationBatches}
+                  modelsProjects={homologationModels}
+                  onSaveBatches={handleSaveHomologationBatches}
+                  onSaveModelProjects={handleSaveHomologationModels}
+                  onDeleteBatch={handleDeleteHomologationBatch}
+                  onDeleteModelProject={handleDeleteHomologationModel}
+                  modelNames={modelNameList}
+                  staffNames={staff.map(s => s.name)}
+                  canEdit={isUserAuthorized()}
+                  defaultOwner={currentUser?.name || 'Đoàn Minh Cương'}
                 />
               </Suspense>
             </div>

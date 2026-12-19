@@ -67,6 +67,8 @@ interface KPIDashboardProps {
   copqs?: any[];
   partEvaluations?: any[];
   ptspModels?: any[];
+  homologationBatches?: any[];
+  homologationModels?: any[];
   equipments?: any[];
   maintenanceLogs?: any[];
   equipmentIncidents?: any[];
@@ -279,6 +281,8 @@ export default function KPIDashboard({
   copqs = [],
   partEvaluations = [],
   ptspModels = [],
+  homologationBatches = [],
+  homologationModels = [],
   equipments = [],
   maintenanceLogs = [],
   equipmentIncidents = [],
@@ -1363,6 +1367,118 @@ export default function KPIDashboard({
           isPass: String(j?.status || '').toLowerCase().includes('hoàn thành') || String(j?.status || '').toLowerCase().includes('bàn giao')
         }));
 
+        // DK01 - DK05: Dữ liệu trực tiếp từ phân hệ Đăng kiểm (dk_homologation_batches & dk_homologation_models)
+        const allHomBatches = Array.isArray(homologationBatches) ? homologationBatches : [];
+        const curHomBatches = allHomBatches.filter((b: any) => {
+          const d = parseFlexibleDate(b?.date || b?.requestDate || b?.createdAt);
+          if (!d) return false;
+          const ms = d.getTime();
+          return ms >= periodInfo.startMs && ms <= periodInfo.endMs;
+        });
+        const allHomModels = Array.isArray(homologationModels) ? homologationModels : [];
+
+        const calcDaysBetween = (s?: string, e?: string): number | null => {
+          const sd = parseFlexibleDate(s);
+          const ed = parseFlexibleDate(e);
+          if (!sd || !ed) return null;
+          const diff = Math.round((ed.getTime() - sd.getTime()) / (1000 * 3600 * 24));
+          return diff >= 0 ? diff : 0;
+        };
+
+        const dk01Req = curHomBatches.reduce((s: number, b: any) => s + Math.max(0, Number(b?.requestedQty || 0)), 0);
+        const dk01Issued = curHomBatches.reduce((s: number, b: any) => s + Math.max(0, Number(b?.issuedQty || 0)), 0);
+        const dk01Rate = dk01Req > 0 ? Number(((dk01Issued / dk01Req) * 100).toFixed(1)) : 0;
+        const dk01Rows: DrilldownRecordRow[] = curHomBatches.slice(0, 40).map((b: any) => ({
+          id: b.orderCode || b.id || '--',
+          date: formatDateStrVi(b.date) || label,
+          title: `[${b.recordType}] ${b.model || '--'}${b.lsx ? ` (LSX ${b.lsx})` : ''} • Cấp ${b.issuedQty}/${b.requestedQty} phiếu`,
+          actor: b.owner || 'Đoàn Minh Cương',
+          resultText: b.status || 'Hoàn thành',
+          isPass: Number(b.issuedQty || 0) >= Number(b.requestedQty || 0) && b.status !== 'Chậm tiến độ'
+        }));
+
+        const dk02Batches = curHomBatches.filter(
+          (b: any) => b?.recordType === 'Cấp/Trả phiếu đơn hàng' && Number(b?.processingMinutes || 0) > 0
+        );
+        const dk02AvgMin =
+          dk02Batches.length > 0
+            ? Number((dk02Batches.reduce((s: number, b: any) => s + Number(b.processingMinutes || 0), 0) / dk02Batches.length).toFixed(1))
+            : 0;
+        const dk02Rows: DrilldownRecordRow[] = dk02Batches.slice(0, 40).map((b: any) => ({
+          id: b.orderCode || b.id || '--',
+          date: formatDateStrVi(b.date) || label,
+          title: `[Đơn hàng] ${b.model || '--'} (${b.issuedQty || b.requestedQty || 0} xe) • ${b.processingMinutes} phút`,
+          actor: b.owner || 'Đoàn Minh Cương',
+          resultText: `${b.processingMinutes} phút`,
+          isPass: Number(b.processingMinutes || 0) <= 30
+        }));
+
+        const dk03Entries = curHomBatches
+          .filter((b: any) => b?.recordType === 'Xin phôi phiếu Cục ĐK')
+          .map((b: any) => ({
+            b,
+            days:
+              typeof b?.leadTimeDays === 'number' && !Number.isNaN(b.leadTimeDays)
+                ? b.leadTimeDays
+                : calcDaysBetween(b?.requestDate || b?.date, b?.receivedDate)
+          }))
+          .filter((x: any) => typeof x.days === 'number' && x.days >= 0);
+        const dk03AvgDays =
+          dk03Entries.length > 0
+            ? Number((dk03Entries.reduce((s: number, x: any) => s + Number(x.days), 0) / dk03Entries.length).toFixed(1))
+            : 0;
+        const dk03Rows: DrilldownRecordRow[] = dk03Entries.slice(0, 40).map(({ b, days }: any) => ({
+          id: b.orderCode || b.id || '--',
+          date: formatDateStrVi(b.requestDate || b.date) || label,
+          title: `[Xin phôi] ${b.model || '--'} (${b.requestedQty || 0} phôi) • ${days} ngày`,
+          actor: b.owner || 'Đoàn Minh Cương',
+          resultText: `${days} ngày`,
+          isPass: days <= 3
+        }));
+
+        const dk04OnTime = allHomModels.filter((m: any) => {
+          if (m?.status !== 'Đã cấp GCN') return false;
+          if (m?.certReceivedDate && m?.plannedCompleteDate) {
+            const rec = parseFlexibleDate(m.certReceivedDate);
+            const plan = parseFlexibleDate(m.plannedCompleteDate);
+            if (rec && plan) return rec.getTime() <= plan.getTime();
+          }
+          return true;
+        }).length;
+        const dk04Rate = allHomModels.length > 0 ? Number(((dk04OnTime / allHomModels.length) * 100).toFixed(1)) : 0;
+        const dk04SealedStored = allHomModels.reduce((s: number, m: any) => s + Math.max(0, Number(m?.sealedSamplesStored || 0)), 0);
+        const dk04SealedReq = allHomModels.reduce((s: number, m: any) => s + Math.max(0, Number(m?.sealedSamplesRequired || 0)), 0);
+        const dk04Rows: DrilldownRecordRow[] = allHomModels.slice(0, 40).map((m: any) => ({
+          id: m.code || m.id || '--',
+          date: formatDateStrVi(m.certReceivedDate || m.plannedCompleteDate) || label,
+          title: `${m.modelName || '--'} (${m.projectType}) • Lưu ${m.sealedSamplesStored || 0}/${m.sealedSamplesRequired || 0} mẫu`,
+          actor: m.owner || 'Đoàn Minh Cương',
+          resultText: m.status || 'Đang thử nghiệm',
+          isPass: m.status === 'Đã cấp GCN'
+        }));
+
+        const dk05Entries = allHomModels
+          .map((m: any) => ({
+            m,
+            days:
+              typeof m?.testDurationDays === 'number' && !Number.isNaN(m.testDurationDays)
+                ? m.testDurationDays
+                : calcDaysBetween(m?.sampleSentDate, m?.certReceivedDate)
+          }))
+          .filter((x: any) => typeof x.days === 'number' && x.days > 0);
+        const dk05AvgDays =
+          dk05Entries.length > 0
+            ? Number((dk05Entries.reduce((s: number, x: any) => s + Number(x.days), 0) / dk05Entries.length).toFixed(1))
+            : 0;
+        const dk05Rows: DrilldownRecordRow[] = dk05Entries.slice(0, 40).map(({ m, days }: any) => ({
+          id: m.code || m.id || '--',
+          date: formatDateStrVi(m.sampleSentDate || m.certReceivedDate) || label,
+          title: `${m.modelName || '--'} • Thời gian thử nghiệm: ${days} ngày${m.certNo ? ` • GCN: ${m.certNo}` : ''}`,
+          actor: m.owner || 'Đoàn Minh Cương',
+          resultText: `${days} ngày`,
+          isPass: days <= 25
+        }));
+
         return {
           PTSP_7GATE_RATE: {
             key: 'PTSP_7GATE_RATE',
@@ -1480,11 +1596,76 @@ export default function KPIDashboard({
             targetTab: 'machinery_maintenance',
             targetTabLabel: 'Thiết bị & Gia công dưỡng kiểm',
             sourceRecords: jigRows
+          },
+          HOMOLOGATION_ISSUANCE_RATE: {
+            key: 'HOMOLOGATION_ISSUANCE_RATE',
+            actualText: dk01Req > 0 ? `${dk01Rate}%` : 'Chưa có dữ liệu (0)',
+            numericValue: dk01Rate,
+            evidenceText:
+              dk01Req > 0
+                ? `Dữ liệu ${label}: Đã cấp/trả đủ ${dk01Issued.toLocaleString('vi-VN')}/${dk01Req.toLocaleString('vi-VN')} phiếu đăng kiểm (${dk01Rate}%)`
+                : `Chưa có bản ghi cấp/trả phiếu trong phân hệ Đăng kiểm cho ${label}`,
+            hasData: dk01Req > 0,
+            targetTab: 'homologation',
+            targetTabLabel: 'Đăng kiểm (DK01–05)',
+            sourceRecords: dk01Rows
+          },
+          HOMOLOGATION_ORDER26_MINUTES: {
+            key: 'HOMOLOGATION_ORDER26_MINUTES',
+            actualText: dk02Batches.length > 0 ? `${dk02AvgMin} Phút` : 'Chưa có dữ liệu (0)',
+            numericValue: dk02AvgMin,
+            evidenceText:
+              dk02Batches.length > 0
+                ? `Dữ liệu ${label}: Trung bình ${dk02AvgMin} phút/đơn hàng (${dk02Batches.length} lượt bàn giao • Mục tiêu ≤ 30 phút)`
+                : `Chưa ghi nhận thời gian bàn giao phiếu đơn hàng trong ${label}`,
+            hasData: dk02Batches.length > 0,
+            targetTab: 'homologation',
+            targetTabLabel: 'Đăng kiểm (DK01–05)',
+            sourceRecords: dk02Rows
+          },
+          HOMOLOGATION_BLANK_LEADTIME_DAYS: {
+            key: 'HOMOLOGATION_BLANK_LEADTIME_DAYS',
+            actualText: dk03Entries.length > 0 ? `${dk03AvgDays} Ngày` : 'Chưa có dữ liệu (0)',
+            numericValue: dk03AvgDays,
+            evidenceText:
+              dk03Entries.length > 0
+                ? `Dữ liệu ${label}: Trung bình ${dk03AvgDays} ngày làm việc (${dk03Entries.length} đợt xin phôi • Mục tiêu ≤ 3 ngày)`
+                : `Chưa ghi nhận đợt xin phôi phiếu Cục Đăng kiểm trong ${label}`,
+            hasData: dk03Entries.length > 0,
+            targetTab: 'homologation',
+            targetTabLabel: 'Đăng kiểm (DK01–05)',
+            sourceRecords: dk03Rows
+          },
+          HOMOLOGATION_NEW_MODEL_ON_TIME: {
+            key: 'HOMOLOGATION_NEW_MODEL_ON_TIME',
+            actualText: allHomModels.length > 0 ? `${dk04Rate}% (${dk04OnTime}/${allHomModels.length})` : 'Chưa có dữ liệu (0)',
+            numericValue: dk04Rate,
+            evidenceText:
+              allHomModels.length > 0
+                ? `Dữ liệu hệ thống: ${dk04OnTime}/${allHomModels.length} dự án đạt GCN đúng hạn (${dk04Rate}%) • Mẫu lưu niêm phong: ${dk04SealedStored}/${dk04SealedReq || 70} mẫu`
+                : `Chưa khai báo dự án đăng kiểm kiểu loại xe mới trong phân hệ Đăng kiểm`,
+            hasData: allHomModels.length > 0,
+            targetTab: 'homologation',
+            targetTabLabel: 'Đăng kiểm (DK01–05)',
+            sourceRecords: dk04Rows
+          },
+          HOMOLOGATION_TEST_DURATION_DAYS: {
+            key: 'HOMOLOGATION_TEST_DURATION_DAYS',
+            actualText: dk05Entries.length > 0 ? `${dk05AvgDays} Ngày` : 'Chưa có dữ liệu (0)',
+            numericValue: dk05AvgDays,
+            evidenceText:
+              dk05Entries.length > 0
+                ? `Dữ liệu hệ thống: Trung bình ${dk05AvgDays} ngày thử nghiệm toàn xe (${dk05Entries.length} hồ sơ • Mục tiêu ≤ 25 ngày)`
+                : `Chưa có dữ liệu ngày gửi mẫu & ngày cấp GCN để tính thời gian thử nghiệm`,
+            hasData: dk05Entries.length > 0,
+            targetTab: 'homologation',
+            targetTabLabel: 'Đăng kiểm (DK01–05)',
+            sourceRecords: dk05Rows
           }
         };
       })()
     };
-  }, [periodInfo, periodMode, periodDataset, suppliers, capas, equipments, ptspModels, fabricationJobs, todayStartMs]);
+  }, [periodInfo, periodMode, periodDataset, suppliers, capas, equipments, ptspModels, homologationBatches, homologationModels, fabricationJobs, todayStartMs]);
 
   // ============================================================================
   // 10-MODULE LIVE DATA TRANSFER STRIP SUMMARY

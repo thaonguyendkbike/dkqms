@@ -922,6 +922,49 @@ export interface QmsBmSyncRecord {
   updatedAt: string;
 }
 
+// ==========================================
+// 19. HOMOLOGATION / ĐĂNG KIỂM (DK01 - DK05)
+// ==========================================
+export interface HomologationBatchRecord {
+  id: string;
+  recordType: 'Cấp/Trả phiếu đơn hàng' | 'Xin phôi phiếu Cục ĐK';
+  date: string;                    // YYYY-MM-DD (ngày phát sinh / ngày nhận lệnh)
+  model: string;
+  lsx?: string;
+  orderCode?: string;              // Mã đơn hàng / Số phiếu xuất kho / Mã hồ sơ Cục ĐK
+  requestedQty: number;            // SL phiếu cần cấp / SL phôi đề nghị xin
+  issuedQty: number;               // SL phiếu đã cấp/trả đủ khớp KH (DK01)
+  processingMinutes?: number;      // Thời gian trả phiếu đơn 26 xe (phút — DK02, mục tiêu ≤ 30p)
+  requestDate?: string;            // Ngày gửi hồ sơ xin phôi (YYYY-MM-DD)
+  receivedDate?: string;           // Ngày nhận phôi về nhà máy (YYYY-MM-DD)
+  leadTimeDays?: number;           // Số ngày xin phôi phiếu (DK03, mục tiêu ≤ 3 ngày)
+  owner: string;                   // Đoàn Minh Cương | Mông Văn Tiến
+  status: 'Đang xử lý' | 'Hoàn thành' | 'Chậm tiến độ';
+  notes?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface HomologationModelProject {
+  id: string;
+  code: string;                    // Mã hồ sơ / Số kiểu loại
+  modelName: string;
+  projectType: 'Đăng kiểm mới toàn xe' | 'Mở rộng / Sửa đổi kiểu loại' | 'Hậu kiểm định kỳ';
+  sampleSentDate?: string;         // Ngày gửi mẫu đi thử nghiệm (YYYY-MM-DD)
+  certReceivedDate?: string;       // Ngày nhận kết quả / GCN toàn xe (YYYY-MM-DD)
+  plannedCompleteDate: string;     // Ngày kế hoạch hoàn thành (YYYY-MM-DD)
+  testDurationDays?: number;       // Số ngày thử nghiệm toàn xe (DK05, mục tiêu ≤ 25 ngày)
+  sealedSamplesRequired: number;   // Số mẫu linh kiện phải niêm phong lưu (VD: 10 mẫu/xe)
+  sealedSamplesStored: number;     // Số mẫu đã niêm phong lưu kho đăng kiểm
+  certNo?: string;                 // Số Giấy chứng nhận chất lượng kiểu loại
+  owner: string;                   // Đoàn Minh Cương | Mông Văn Tiến
+  status: 'Đang chuẩn bị hồ sơ' | 'Đang thử nghiệm' | 'Đã cấp GCN' | 'Quá hạn';
+  notes?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+
 
 
 

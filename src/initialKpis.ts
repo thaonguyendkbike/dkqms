@@ -736,10 +736,11 @@ export const DEFAULT_DETAILED_KPIS: DetailedKPI[] = [
     target: '100%',
     targetValue: 100,
     direction: 'higher_is_better',
-    sourceType: 'manual',
+    sourceType: 'auto',
+    autoMetricKey: 'HOMOLOGATION_ISSUANCE_RATE',
     actual: '',
     status: 'Chờ dữ liệu',
-    details: 'Theo dõi đối soát phiếu đăng kiểm khớp kế hoạch lắp ráp (33.349 xe) và bán hàng (35.000 xe).'
+    details: 'Tự động tính từ phân hệ Đăng kiểm (dk_homologation_batches): tỷ lệ cấp và trả phiếu khớp kế hoạch lắp ráp & bán hàng.'
   },
   {
     id: 'DK02',
@@ -763,10 +764,11 @@ export const DEFAULT_DETAILED_KPIS: DetailedKPI[] = [
     target: '≤ 30 Phút',
     targetValue: 30,
     direction: 'lower_is_better',
-    sourceType: 'manual',
+    sourceType: 'auto',
+    autoMetricKey: 'HOMOLOGATION_ORDER26_MINUTES',
     actual: '',
     status: 'Chờ dữ liệu',
-    details: 'Cập nhật thời gian trung bình bàn giao phiếu đăng kiểm mỗi đơn hàng 26 xe trong kỳ.'
+    details: 'Tự động tính thời gian trung bình bàn giao phiếu đăng kiểm mỗi đơn hàng 26 xe từ phân hệ Đăng kiểm.'
   },
   {
     id: 'DK03',
@@ -790,10 +792,11 @@ export const DEFAULT_DETAILED_KPIS: DetailedKPI[] = [
     target: '≤ 3 Ngày',
     targetValue: 3,
     direction: 'lower_is_better',
-    sourceType: 'manual',
+    sourceType: 'auto',
+    autoMetricKey: 'HOMOLOGATION_BLANK_LEADTIME_DAYS',
     actual: '',
     status: 'Chờ dữ liệu',
-    details: 'Cập nhật số ngày bình quân xin phôi phiếu từ Cục Đăng kiểm trong kỳ.'
+    details: 'Tự động tính số ngày bình quân xin phôi phiếu Cục Đăng kiểm từ phân hệ Đăng kiểm.'
   },
   {
     id: 'DK04',
@@ -818,10 +821,11 @@ export const DEFAULT_DETAILED_KPIS: DetailedKPI[] = [
     target: '100%',
     targetValue: 100,
     direction: 'higher_is_better',
-    sourceType: 'manual',
+    sourceType: 'auto',
+    autoMetricKey: 'HOMOLOGATION_NEW_MODEL_ON_TIME',
     actual: '',
     status: 'Chờ dữ liệu',
-    details: 'Theo dõi hoàn thành giấy chứng nhận đăng kiểm cho 6 dự án xe mới và đủ 70 mẫu lưu.'
+    details: 'Tự động tính tỷ lệ hoàn thành GCN đăng kiểm mới toàn xe đúng tiến độ và tổng mẫu lưu từ phân hệ Đăng kiểm.'
   },
   {
     id: 'DK05',
@@ -845,10 +849,11 @@ export const DEFAULT_DETAILED_KPIS: DetailedKPI[] = [
     target: '≤ 25 Ngày',
     targetValue: 25,
     direction: 'lower_is_better',
-    sourceType: 'manual',
+    sourceType: 'auto',
+    autoMetricKey: 'HOMOLOGATION_TEST_DURATION_DAYS',
     actual: '',
     status: 'Chờ dữ liệu',
-    details: 'Rút ngắn thời gian thử nghiệm đăng kiểm toàn xe từ 27 ngày xuống ≤ 25 ngày.'
+    details: 'Tự động tính thời gian trung bình thử nghiệm đăng kiểm toàn xe từ phân hệ Đăng kiểm (mục tiêu ≤ 25 ngày).'
   },
 
   // =========================================================================
