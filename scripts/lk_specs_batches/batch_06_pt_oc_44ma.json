@@ -1,0 +1,228 @@
+{
+  "batchId": "batch_06_pt_oc_44ma",
+  "createdAt": "2026-12-23",
+  "description": "Lô #06: Hoàn tất toàn bộ 44 mã PT ốc trên /lk (tổng PT ốc đạt 44/44 = 100%, không NCC)",
+  "totalItems": 44,
+  "items": [
+    {
+      "partCode": "LEMNOV010502",
+      "partName": "Bộ bi bát phốt Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bộ bi bát phốt Nova\n- Số lượng chi tiết: 08 chi tiết (01 đai ốc hãm có rãnh, 01 đai ốc lục giác, 01 bát lớn, 01 bát nhỏ, 01 côn cổ phốt, 01 vòng đệm phẳng, 02 rế bi gồm 01 rế lớn 20 viên bi và 01 rế nhỏ 16 viên bi)\n- Kích thước đo thực tế:\n  + Đường kính trong bát/côn nhỏ: 25,68 mm\n  + Đường kính ngoài bát/côn nhỏ: 39,53 mm\n  + Đường kính ngoài rế bi nhỏ (16 viên): 39,18 mm\n  + Đường kính ngoài bát/chén trung: 44,98 mm\n  + Đường kính ngoài rế bi lớn (20 viên): 48,91 mm\n  + Đường kính ngoài bát/chén lớn: 53,98 mm\n- Vật liệu & bề mặt: Thép; đai ốc có rãnh và đai ốc lục giác mạ kẽm bảy màu, các bát bi, côn, vòng đệm và rế bi mạ kẽm trắng sáng.\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & đủ bộ: Kiểm tra đủ số lượng chi tiết trong bộ (bát/chén bi, côn, rế bi đủ số viên, đai ốc hãm, long-đen, trục nếu có); bề mặt mạ kẽm/nhuộm sáng đều, không rỉ sét hay sứt mẻ rãnh lăn bi.\n2. Kích thước & độ cứng: Đường kính trong/ngoài các chén bi, rế bi đúng dung sai lắp ép với ống cổ phốt/trục giữa; rãnh bi nhẵn mịn, ren đai ốc trơn tru không trờn."
+    },
+    {
+      "partCode": "LEBDS1010505",
+      "partName": "Bộ bi bát trục giữa S1, S2, V1, V2",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bộ bi bát trục giữa S1, S2, V1, V2\n- Số lượng chi tiết: 06 chi tiết chính (01 trục giữa đặc hai đầu ren ngoài vát phẳng lắp đùi đĩa, 02 bát bi, 01 vòng hãm có rãnh, 02 rế bi mỗi rế 09 viên bi)\n- Ký hiệu dập trên thân trục: HC105-66-105\n- Kích thước đo thực tế:\n  + Đường kính ngoài bát bi 1: 34,98 mm\n  + Đường kính ngoài bát bi 2: 34,07 mm\n- Vật liệu & bề mặt: Thép; trục, 02 bát bi và vòng hãm sơn/nhuộm đen; 02 rế bi 09 viên màu kim loại sáng.\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & đủ bộ: Kiểm tra đủ số lượng chi tiết trong bộ (bát/chén bi, côn, rế bi đủ số viên, đai ốc hãm, long-đen, trục nếu có); bề mặt mạ kẽm/nhuộm sáng đều, không rỉ sét hay sứt mẻ rãnh lăn bi.\n2. Kích thước & độ cứng: Đường kính trong/ngoài các chén bi, rế bi đúng dung sai lắp ép với ống cổ phốt/trục giữa; rãnh bi nhẵn mịn, ren đai ốc trơn tru không trờn."
+    },
+    {
+      "partCode": "LEBMMC7052030",
+      "partName": "Bạc căn M12x20x30",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bạc căn M12x20x30\n- Kết cấu: Ống bạc trụ tròn rỗng lắp trục ren M12 (ảnh mẫu gồm 02 ống bạc dài/ngắn)\n- Kích thước đo thực tế:\n  + Đường kính lỗ trong: 11,97 mm\n  + Đường kính ngoài: 19,92 mm\n  + Chiều dài bạc dài: 29,82 mm\n  + Chiều dài bạc ngắn đi kèm trong ảnh: 21,07 mm\n- Vật liệu & bề mặt: Thép trụ tròn, mạ kẽm trắng sáng.\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & mạ phủ: Lớp mạ kẽm sáng đều không rỉ sét hay bong tróc; thân trục thẳng không cong vênh; hai đầu bạc căn vát mép sạch bavia.\n2. Kích thước & ren: Kiểm tra chính xác đường kính lỗ trong, đường kính ngoài, chiều dài (theo đúng mã quy cách) và ren ngoài M12/M10 sắc nét, vặn ê-cu êm không sượng; đạt cấp bền tiêu chuẩn (8.8 với bu-lông trục)."
+    },
+    {
+      "partCode": "LEBDS1010504",
+      "partName": "Bộ bi bát phốt S1, S2, V1, V2, EZ (5 loại)",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bộ bi bát phốt S1, S2, V1, V2, EZ (5 loại)\n- Số lượng chi tiết: 08 chi tiết (01 đai ốc côn hãm lục giác, 01 đai ốc khóa lục giác, 01 vòng đệm phẳng có cựa hãm, 01 côn cổ phốt, 02 bát/chén bi, 02 rế bi)\n- Kích thước đo thực tế:\n  + Đường kính trong bát/chén bi: 26,35 mm\n  + Đường kính ngoài bát/côn nhỏ: 29,52 mm\n  + Đường kính ngoài bát/chén bi lớn: 42,45 mm\n- Vật liệu & bề mặt: Thép; 02 đai ốc lục giác và vòng đệm mạ kẽm bảy màu, côn và các bát bi nhuộm đen kết hợp mạ trắng sáng.\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & đủ bộ: Kiểm tra đủ số lượng chi tiết trong bộ (bát/chén bi, côn, rế bi đủ số viên, đai ốc hãm, long-đen, trục nếu có); bề mặt mạ kẽm/nhuộm sáng đều, không rỉ sét hay sứt mẻ rãnh lăn bi.\n2. Kích thước & độ cứng: Đường kính trong/ngoài các chén bi, rế bi đúng dung sai lắp ép với ống cổ phốt/trục giữa; rãnh bi nhẵn mịn, ren đai ốc trơn tru không trờn."
+    },
+    {
+      "partCode": "LEBMMC7052013",
+      "partName": "Bạc căn M12x20x13",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bạc căn M12x20x13\n- Kết cấu: Ống bạc trụ tròn rỗng lắp trục ren M12\n- Kích thước đo thực tế:\n  + Đường kính lỗ trong: 12,00 mm\n  + Đường kính ngoài: 19,60 mm\n  + Chiều dài: 13,00 mm\n- Vật liệu & bề mặt: Thép trụ tròn, mạ kẽm trắng sáng.\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & mạ phủ: Lớp mạ kẽm sáng đều không rỉ sét hay bong tróc; thân trục thẳng không cong vênh; hai đầu bạc căn vát mép sạch bavia.\n2. Kích thước & ren: Kiểm tra chính xác đường kính lỗ trong, đường kính ngoài, chiều dài (theo đúng mã quy cách) và ren ngoài M12/M10 sắc nét, vặn ê-cu êm không sượng; đạt cấp bền tiêu chuẩn (8.8 với bu-lông trục)."
+    },
+    {
+      "partCode": "LEBMMC7052015",
+      "partName": "Bạc căn M12x20x15",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bạc căn M12x20x15\n- Kết cấu: Ống bạc trụ tròn rỗng lắp trục ren M12 (ảnh mẫu gồm 02 ống bạc ngắn/dài)\n- Kích thước đo thực tế:\n  + Đường kính lỗ trong: 12,41 mm\n  + Chiều dài bạc ngắn: 15,16 mm\n  + Chiều dài bạc dài đi kèm trong ảnh: 24,83 mm\n- Vật liệu & bề mặt: Thép trụ tròn, mạ kẽm trắng sáng.\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & mạ phủ: Lớp mạ kẽm sáng đều không rỉ sét hay bong tróc; thân trục thẳng không cong vênh; hai đầu bạc căn vát mép sạch bavia.\n2. Kích thước & ren: Kiểm tra chính xác đường kính lỗ trong, đường kính ngoài, chiều dài (theo đúng mã quy cách) và ren ngoài M12/M10 sắc nét, vặn ê-cu êm không sượng; đạt cấp bền tiêu chuẩn (8.8 với bu-lông trục)."
+    },
+    {
+      "partCode": "LEBMMC7052033",
+      "partName": "Bạc căn M12x20x33",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bạc căn M12x20x33\n- Kết cấu: Ống bạc trụ tròn rỗng lắp trục ren M12 (ảnh mẫu gồm 02 ống bạc ngắn/dài)\n- Kích thước đo thực tế:\n  + Đường kính lỗ trong: 12,11 mm\n  + Đường kính ngoài: 19,85 mm\n  + Chiều dài bạc dài đo thực tế: 30,01 mm\n- Vật liệu & bề mặt: Thép trụ tròn, mạ kẽm trắng sáng.\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & mạ phủ: Lớp mạ kẽm sáng đều không rỉ sét hay bong tróc; thân trục thẳng không cong vênh; hai đầu bạc căn vát mép sạch bavia.\n2. Kích thước & ren: Kiểm tra chính xác đường kính lỗ trong, đường kính ngoài, chiều dài (theo đúng mã quy cách) và ren ngoài M12/M10 sắc nét, vặn ê-cu êm không sượng; đạt cấp bền tiêu chuẩn (8.8 với bu-lông trục)."
+    },
+    {
+      "partCode": "LEBMMC7052065",
+      "partName": "Trục càng M12x065mm",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Trục càng M12x065mm\n- Kết cấu: Bu lông lục giác liền vành bích (flange), thân có đoạn trơn và đoạn ren ngoài M12\n- Ký hiệu trên đầu bu lông: Cấp bền 8.8\n- Kích thước đo thực tế:\n  + Kích thước giác lục giác (cờ lê): 13,92 mm\n  + Đường kính thân/ren M12: 11,72 mm\n  + Chiều dài thân dưới mũ: 64,23 mm\n- Vật liệu & bề mặt: Thép cấp bền 8.8, mạ kẽm trắng xanh sáng.\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & hoàn thiện: Chi tiết kim loại/nhựa/in ấn sắc nét không nứt vỡ, rỉ sét, thiếu liệu hay bavia sắc cạnh; logo/chữ in (biển số, sổ bảo hành) rõ đẹp không nhòe.\n2. Kích thước & lắp ghép: Đúng quy cách kích thước, lỗ bắt ốc/ngàm gài/ren van không sứt mẻ; thử lắp ghép đúng vị trí ăn khớp chắc chắn (van hơi PVR50 đảm bảo kín khí không rò rỉ)."
+    },
+    {
+      "partCode": "LEMMC0070501",
+      "partName": "Biển xe máy DKBike",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Biển xe máy DKBike\n- Kết cấu: Tấm biển chữ nhật bo góc, dập 02 khe lỗ bắt vít dạng rãnh dài nằm ngang; mặt trước in logo \"DKBike®\" và khẩu hiệu \"XE CHO CẢ GIA ĐÌNH\"\n- Kích thước đo thực tế:\n  + Chiều dài tấm biển: 184,70 mm\n  + Chiều rộng (cao) tấm biển: 99,64 mm\n  + Khoảng cách tâm giữa 02 rãnh bắt vít: 97,49 mm\n- Màu sắc & hoàn thiện: Nền đen nhám, chữ và logo màu bạc phay xước.\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & hoàn thiện: Chi tiết kim loại/nhựa/in ấn sắc nét không nứt vỡ, rỉ sét, thiếu liệu hay bavia sắc cạnh; logo/chữ in (biển số, sổ bảo hành) rõ đẹp không nhòe.\n2. Kích thước & lắp ghép: Đúng quy cách kích thước, lỗ bắt ốc/ngàm gài/ren van không sứt mẻ; thử lắp ghép đúng vị trí ăn khớp chắc chắn (van hơi PVR50 đảm bảo kín khí không rò rỉ)."
+    },
+    {
+      "partCode": "LEMNOV010503",
+      "partName": "Cao su lót sàn Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Cao su lót sàn Nova\n- Vật liệu & màu sắc: Cao su đúc màu đen\n- Đặc điểm bề mặt: Họa tiết chữ thập và đường chéo nhám mịn kết hợp các ô vân chấm chóp vuông chống trượt\n- Kích thước đo thực tế (thước dây):\n  + Chiều dài tổng thể (tính đến đỉnh mũi): ~412 mm\n  + Chiều rộng đầu trên (giữa 2 tai bo): ~370 mm\n  + Chiều rộng đầu dưới (giữa 2 mũi nhọn): ~420 mm\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & vật liệu: Cao su đúc đặc đồng nhất, dẻo dai đàn hồi tốt, không nứt rạn, bọt khí, thiếu liệu hay bavia thừa quanh mép; hoa văn chống trượt sắc nét đều.\n2. Lắp ghép & kích thước: Đúng biên dạng, chiều dài/rộng theo đúng model xe để lót phẳng khít sàn; đối với đệm chân chống kiểm tra đúng đường kính ngoài, độ dày và ren bu-lông/lõi ống thép ép chắc không lỏng."
+    },
+    {
+      "partCode": "LEMROM010511",
+      "partName": "Cao su đệm chân chống giữa các dòng xe",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Cao su đệm chân chống giữa các dòng xe\n- Cấu tạo & vật liệu: Cục đệm cao su đen đúc liền bu-lông ren ngoài thép mạ kẽm trắng bạc, kèm 1 đai ốc hãm\n- Ký hiệu dập nổi: Mặt cao su quanh chân bu-lông có ký hiệu dập nổi (LX, L)\n- Kích thước đo thực tế (thước kẹp điện tử):\n  + Đường kính ngoài phần cao su: 24.43 mm\n  + Chiều cao (độ dày) phần cao su: 18.55 mm\n  + Đường kính ngoài phần ren bu-lông: 7.70 mm\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & vật liệu: Cao su đúc đặc đồng nhất, dẻo dai đàn hồi tốt, không nứt rạn, bọt khí, thiếu liệu hay bavia thừa quanh mép; hoa văn chống trượt sắc nét đều.\n2. Lắp ghép & kích thước: Đúng biên dạng, chiều dài/rộng theo đúng model xe để lót phẳng khít sàn; đối với đệm chân chống kiểm tra đúng đường kính ngoài, độ dày và ren bu-lông/lõi ống thép ép chắc không lỏng."
+    },
+    {
+      "partCode": "LEMXME010501",
+      "partName": "Cao su đệm chân chống giữa Nova (TB), Xmen",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Cao su đệm chân chống giữa Nova (TB), Xmen\n- Cấu tạo & vật liệu: Đệm cao su tròn màu đen, lõi ống thép ở tâm mạ kẽm màu vàng nhạt/bảy màu\n- Kích thước đo thực tế (thước kẹp điện tử):\n  + Đường kính ngoài cao su: 30.32 mm\n  + Đường kính trong lỗ lõi kim loại: 6.03 mm\n  + Chiều dày (chiều cao) cục cao su: 14.29 mm\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & vật liệu: Cao su đúc đặc đồng nhất, dẻo dai đàn hồi tốt, không nứt rạn, bọt khí, thiếu liệu hay bavia thừa quanh mép; hoa văn chống trượt sắc nét đều.\n2. Lắp ghép & kích thước: Đúng biên dạng, chiều dài/rộng theo đúng model xe để lót phẳng khít sàn; đối với đệm chân chống kiểm tra đúng đường kính ngoài, độ dày và ren bu-lông/lõi ống thép ép chắc không lỏng."
+    },
+    {
+      "partCode": "LEBDS1010506",
+      "partName": "Trục giữa S1, S2, V1, V2, EZ, D1",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Trục giữa S1, S2, V1, V2, EZ, D1\n- Cấu tạo & vật liệu: Trục bu-lông đầu bích lục giác, thân trơn dài, tiện ren một đầu; thép mạ kẽm trắng bạc\n- Kích thước đo thực tế:\n  + Đường kính thân trục (thước kẹp): 9.69 mm\n  + Chiều dài thân trục dưới mũ bích (thước dây): ~182 mm\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & mạ phủ: Lớp mạ kẽm sáng đều không rỉ sét hay bong tróc; thân trục thẳng không cong vênh; hai đầu bạc căn vát mép sạch bavia.\n2. Kích thước & ren: Kiểm tra chính xác đường kính lỗ trong, đường kính ngoài, chiều dài (theo đúng mã quy cách) và ren ngoài M12/M10 sắc nét, vặn ê-cu êm không sượng; đạt cấp bền tiêu chuẩn (8.8 với bu-lông trục)."
+    },
+    {
+      "partCode": "LEBMMC7052011",
+      "partName": "Bạc căn M12x20x11",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bạc căn M12x20x11\n- Cấu tạo & vật liệu: Ống bạc trụ tròn rỗng vát mép nhẹ hai đầu; thép mạ kẽm trắng bạc\n- Kích thước đo thực tế (thước kẹp điện tử):\n  + Chiều dài: 10.91 mm\n  + Đường kính ngoài: 20.04 mm\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & mạ phủ: Lớp mạ kẽm sáng đều không rỉ sét hay bong tróc; thân trục thẳng không cong vênh; hai đầu bạc căn vát mép sạch bavia.\n2. Kích thước & ren: Kiểm tra chính xác đường kính lỗ trong, đường kính ngoài, chiều dài (theo đúng mã quy cách) và ren ngoài M12/M10 sắc nét, vặn ê-cu êm không sượng; đạt cấp bền tiêu chuẩn (8.8 với bu-lông trục)."
+    },
+    {
+      "partCode": "LEBMMC7052024",
+      "partName": "Bạc căn M12x20x24",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bạc căn M12x20x24\n- Cấu tạo & vật liệu: Ống bạc trụ tròn rỗng; thép mạ kẽm trắng bạc\n- Kích thước đo thực tế (thước kẹp điện tử):\n  + Chiều dài: 24.90 mm\n  + Đường kính ngoài (đo thực tế trên mẫu): 15.03 mm\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & mạ phủ: Lớp mạ kẽm sáng đều không rỉ sét hay bong tróc; thân trục thẳng không cong vênh; hai đầu bạc căn vát mép sạch bavia.\n2. Kích thước & ren: Kiểm tra chính xác đường kính lỗ trong, đường kính ngoài, chiều dài (theo đúng mã quy cách) và ren ngoài M12/M10 sắc nét, vặn ê-cu êm không sượng; đạt cấp bền tiêu chuẩn (8.8 với bu-lông trục)."
+    },
+    {
+      "partCode": "LEBMMC7052190",
+      "partName": "Trục càng M12x190mm",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Trục càng M12x190mm\n- Cấu tạo & vật liệu: Trục bu-lông đầu bích lục giác, thân trơn dài, tiện ren một đầu; thép mạ kẽm trắng bạc\n- Kích thước đo thực tế (thước kẹp điện tử):\n  + Đường kính thân trục: 11.89 mm\n  + Chiều dài thân trục dưới mũ bích: 190.12 mm\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & mạ phủ: Lớp mạ kẽm sáng đều không rỉ sét hay bong tróc; thân trục thẳng không cong vênh; hai đầu bạc căn vát mép sạch bavia.\n2. Kích thước & ren: Kiểm tra chính xác đường kính lỗ trong, đường kính ngoài, chiều dài (theo đúng mã quy cách) và ren ngoài M12/M10 sắc nét, vặn ê-cu êm không sượng; đạt cấp bền tiêu chuẩn (8.8 với bu-lông trục)."
+    },
+    {
+      "partCode": "LEMDV1010503",
+      "partName": "Tấm để chân (cao su lót sàn) V1, V2",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Tấm để chân (cao su lót sàn) V1, V2\n- Vật liệu & màu sắc: Cao su đúc màu đen\n- Đặc điểm bề mặt: Một đầu bo tròn, đầu còn lại khoét hõm chữ U ở giữa; họa tiết chữ thập/đường chéo nhám mịn kết hợp vân chấm chóp vuông chống trượt\n- Kích thước đo thực tế (thước dây):\n  + Chiều dài: ~465 mm\n  + Chiều rộng: ~363 mm\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & vật liệu: Cao su đúc đặc đồng nhất, dẻo dai đàn hồi tốt, không nứt rạn, bọt khí, thiếu liệu hay bavia thừa quanh mép; hoa văn chống trượt sắc nét đều.\n2. Lắp ghép & kích thước: Đúng biên dạng, chiều dài/rộng theo đúng model xe để lót phẳng khít sàn; đối với đệm chân chống kiểm tra đúng đường kính ngoài, độ dày và ren bu-lông/lõi ống thép ép chắc không lỏng."
+    },
+    {
+      "partCode": "LEMROM010505",
+      "partName": "Bộ bi bát phốt Roma SX, SX50CC, Xmen, Roma Lite (7 chi tiết)",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bộ bi bát phốt Roma SX, SX50CC, Xmen, Roma Lite (7 chi tiết)\n- Cấu tạo & vật liệu: Bộ 7 chi tiết thép mạ kẽm cầu vồng (bảy màu) gồm: 1 đai ốc bát giác có gờ, 2 chén bát phốt (lớn/nhỏ), 2 vòng bi rế (lớn/nhỏ), 1 long-đen phẳng, 1 đai ốc lục giác\n- Kích thước đo thực tế (thước kẹp điện tử):\n  + Đường kính ngoài chén nhỏ: 30.18 mm\n  + Đường kính ngoài chén lớn: 50.03 mm\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & đủ bộ: Kiểm tra đủ số lượng chi tiết trong bộ (bát/chén bi, côn, rế bi đủ số viên, đai ốc hãm, long-đen, trục nếu có); bề mặt mạ kẽm/nhuộm sáng đều, không rỉ sét hay sứt mẻ rãnh lăn bi.\n2. Kích thước & độ cứng: Đường kính trong/ngoài các chén bi, rế bi đúng dung sai lắp ép với ống cổ phốt/trục giữa; rãnh bi nhẵn mịn, ren đai ốc trơn tru không trờn."
+    },
+    {
+      "partCode": "LEBDS2010504",
+      "partName": "Kẹp nhựa chữ R 6.4",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Kẹp nhựa chữ R 6.4\n- Cấu tạo & vật liệu: Kẹp giữ dây dạng chữ R có 1 lỗ tròn bắt vít/ốc; nhựa đúc màu trắng đục (bán trong)\n- Ký hiệu dập nổi: Số \"6.4\" dập nổi trên bề mặt thân kẹp gần lỗ bắt vít\n- Kích thước: Quy cách kẹp ống/dây 6.4 (không có số đo thước kẹp/thước dây kèm theo ảnh)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & hoàn thiện: Chi tiết kim loại/nhựa/in ấn sắc nét không nứt vỡ, rỉ sét, thiếu liệu hay bavia sắc cạnh; logo/chữ in (biển số, sổ bảo hành) rõ đẹp không nhòe.\n2. Kích thước & lắp ghép: Đúng quy cách kích thước, lỗ bắt ốc/ngàm gài/ren van không sứt mẻ; thử lắp ghép đúng vị trí ăn khớp chắc chắn (van hơi PVR50 đảm bảo kín khí không rò rỉ)."
+    },
+    {
+      "partCode": "LEBEMMC70503",
+      "partName": "Van PVR 50 Van sau (dùng chung các dòng xe)",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Van PVR 50 Van sau (dùng chung các dòng xe)\n- Cấu tạo & vật liệu: Van hơi không săm dáng cong góc, thân đồng thau màu vàng đồng có ren ngoài đầu vòi, đế cao su đúc màu đen\n- Chữ/ký hiệu dập nổi, dập chìm:\n  + Đế cao su dập nổi chữ \"PVR50\"\n  + Thân đồng thau có ký hiệu dập chìm mờ (chữ \"...X\")\n- Kích thước: Không có số đo thước kẹp/thước dây kèm theo ảnh\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & hoàn thiện: Chi tiết kim loại/nhựa/in ấn sắc nét không nứt vỡ, rỉ sét, thiếu liệu hay bavia sắc cạnh; logo/chữ in (biển số, sổ bảo hành) rõ đẹp không nhòe.\n2. Kích thước & lắp ghép: Đúng quy cách kích thước, lỗ bắt ốc/ngàm gài/ren van không sứt mẻ; thử lắp ghép đúng vị trí ăn khớp chắc chắn (van hơi PVR50 đảm bảo kín khí không rò rỉ)."
+    },
+    {
+      "partCode": "LEBMMC7052185",
+      "partName": "Trục càng M12x185mm",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Trục càng M12x185mm\n- Cấu tạo & vật liệu: Trục bu-lông đầu bích lục giác, thân trơn dài, tiện ren một đầu; thép mạ kẽm trắng bạc\n- Kích thước đo thực tế (thước dây):\n  + Chiều dài thân trục dưới mũ bích: ~185 mm\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & mạ phủ: Lớp mạ kẽm sáng đều không rỉ sét hay bong tróc; thân trục thẳng không cong vênh; hai đầu bạc căn vát mép sạch bavia.\n2. Kích thước & ren: Kiểm tra chính xác đường kính lỗ trong, đường kính ngoài, chiều dài (theo đúng mã quy cách) và ren ngoài M12/M10 sắc nét, vặn ê-cu êm không sượng; đạt cấp bền tiêu chuẩn (8.8 với bu-lông trục)."
+    },
+    {
+      "partCode": "LEBMMC7052205",
+      "partName": "Trục càng M12x205mm",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Trục càng M12x205mm\n- Cấu tạo & vật liệu: Trục bu-lông đầu bích lục giác, thân trơn dài, tiện ren một đầu; thép mạ kẽm trắng bạc\n- Kích thước đo thực tế (thước dây):\n  + Chiều dài thân trục dưới mũ bích: ~205 mm\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & mạ phủ: Lớp mạ kẽm sáng đều không rỉ sét hay bong tróc; thân trục thẳng không cong vênh; hai đầu bạc căn vát mép sạch bavia.\n2. Kích thước & ren: Kiểm tra chính xác đường kính lỗ trong, đường kính ngoài, chiều dài (theo đúng mã quy cách) và ren ngoài M12/M10 sắc nét, vặn ê-cu êm không sượng; đạt cấp bền tiêu chuẩn (8.8 với bu-lông trục)."
+    },
+    {
+      "partCode": "LEBMMC7052225",
+      "partName": "Trục càng M12x225mm",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Trục càng M12x225mm\n- Cấu tạo & vật liệu: Trục bu-lông đầu bích lục giác, thân trơn dài, tiện ren một đầu; thép mạ kẽm trắng bạc\n- Kích thước đo thực tế (thước dây):\n  + Chiều dài thân trục dưới mũ bích: ~225 mm\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & mạ phủ: Lớp mạ kẽm sáng đều không rỉ sét hay bong tróc; thân trục thẳng không cong vênh; hai đầu bạc căn vát mép sạch bavia.\n2. Kích thước & ren: Kiểm tra chính xác đường kính lỗ trong, đường kính ngoài, chiều dài (theo đúng mã quy cách) và ren ngoài M12/M10 sắc nét, vặn ê-cu êm không sượng; đạt cấp bền tiêu chuẩn (8.8 với bu-lông trục)."
+    },
+    {
+      "partCode": "LEMDD1010502",
+      "partName": "Cao su lót sàn D1",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Cao su lót sàn D1\n- Vật liệu & màu sắc: Cao su đúc màu đen\n- Đặc điểm bề mặt: Dạng đối xứng, khoét hõm hai đầu, eo thắt nhẹ hai bên hông; họa tiết chữ thập/đường chéo nhám mịn kết hợp vân chấm chóp vuông chống trượt\n- Kích thước đo thực tế (thước dây):\n  + Chiều dài phần giữa (từ mép lõm trên đến mép lõm dưới): ~432 mm\n  + Chiều dài tính đến đỉnh mũi dưới: ~460 mm\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & vật liệu: Cao su đúc đặc đồng nhất, dẻo dai đàn hồi tốt, không nứt rạn, bọt khí, thiếu liệu hay bavia thừa quanh mép; hoa văn chống trượt sắc nét đều.\n2. Lắp ghép & kích thước: Đúng biên dạng, chiều dài/rộng theo đúng model xe để lót phẳng khít sàn; đối với đệm chân chống kiểm tra đúng đường kính ngoài, độ dày và ren bu-lông/lõi ống thép ép chắc không lỏng."
+    },
+    {
+      "partCode": "LEMDV1010504",
+      "partName": "Lò xo chân chống giữa 85mm - V1, Roma SX",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Lò xo chân chống giữa 85mm - V1, Roma SX\n- Cấu tạo & vật liệu: Lò xo kéo trụ xoắn đều gồm 14 vòng xoắn, hai đầu uốn móc hở (1 móc ngắn, 1 móc dài); thép mạ kẽm trắng bạc\n- Kích thước đo thực tế (thước kẹp điện tử):\n  + Chiều dài đo tại lòng hai đầu móc: 94.71 mm\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & bề mặt: Thép lò xo mạ kẽm sáng đều, không rỉ sét hay nứt gãy tại vị trí uốn móc; các vòng xoắn sít đều không biến dạng.\n2. Kích thước & đàn hồi: Đúng chiều dài lòng 2 đầu móc, số vòng xoắn và kiểu uốn móc theo đúng loại chân chống giữa/cạnh; kiểm tra lực kéo hồi vị tốt, không bị giãn dão sau khi thử tải."
+    },
+    {
+      "partCode": "LEMEZ1010502",
+      "partName": "Lò xo chân chống cạnh 95mm - EZ, V2, V3",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Lò xo chân chống cạnh 95mm - EZ, V2, V3\n- Chiều dài tổng thể (đo thước kẹp điện tử trong lòng 2 đầu móc): 94.60 mm (quy cách danh nghĩa 95 mm)\n- Cấu tạo: Lò xo kéo gồm 12 vòng xoắn sít; một đầu uốn móc khuyên tròn ngắn, đầu còn lại kéo chân thẳng dài uốn móc hở\n- Vật liệu & Bề mặt: Thép lò xo mạ kẽm sáng màu trắng bạc\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & bề mặt: Thép lò xo mạ kẽm sáng đều, không rỉ sét hay nứt gãy tại vị trí uốn móc; các vòng xoắn sít đều không biến dạng.\n2. Kích thước & đàn hồi: Đúng chiều dài lòng 2 đầu móc, số vòng xoắn và kiểu uốn móc theo đúng loại chân chống giữa/cạnh; kiểm tra lực kéo hồi vị tốt, không bị giãn dão sau khi thử tải."
+    },
+    {
+      "partCode": "LEMEZ1010504",
+      "partName": "Cao su lót sàn EZ1",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Cao su lót sàn EZ1\n- Chiều dài dọc tâm (đo thước dây thực tế từ mép lõm đầu tới mép bo đuôi): ~328 mm (32.8 cm)\n- Cấu tạo & Kiểu dáng: Tấm lót sàn khoét lõm chữ U ở mép trước, bo tròn ở mép sau; bề mặt đúc họa tiết cờ Anh kết hợp các hạt gai chóp vuông nhỏ chống trượt\n- Vật liệu & Màu sắc: Cao su đúc nguyên khối màu đen\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & vật liệu: Cao su đúc đặc đồng nhất, dẻo dai đàn hồi tốt, không nứt rạn, bọt khí, thiếu liệu hay bavia thừa quanh mép; hoa văn chống trượt sắc nét đều.\n2. Lắp ghép & kích thước: Đúng biên dạng, chiều dài/rộng theo đúng model xe để lót phẳng khít sàn; đối với đệm chân chống kiểm tra đúng đường kính ngoài, độ dày và ren bu-lông/lõi ống thép ép chắc không lỏng."
+    },
+    {
+      "partCode": "LEMGOG040503",
+      "partName": "Lò xo chân chống cạnh 100mm Gogo, Nov, S5",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Lò xo chân chống cạnh 100mm Gogo, Nov, S5\n- Chiều dài tổng thể (đo thước kẹp điện tử trong lòng 2 đầu móc): 99.13 mm (quy cách danh nghĩa 100 mm)\n- Cấu tạo: Lò xo kéo gồm 14 vòng xoắn sít; một đầu uốn móc khuyên tròn ngắn, đầu còn lại kéo chân thẳng dài uốn móc hở\n- Vật liệu & Bề mặt: Thép lò xo mạ kẽm sáng màu trắng bạc\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & bề mặt: Thép lò xo mạ kẽm sáng đều, không rỉ sét hay nứt gãy tại vị trí uốn móc; các vòng xoắn sít đều không biến dạng.\n2. Kích thước & đàn hồi: Đúng chiều dài lòng 2 đầu móc, số vòng xoắn và kiểu uốn móc theo đúng loại chân chống giữa/cạnh; kiểm tra lực kéo hồi vị tốt, không bị giãn dão sau khi thử tải."
+    },
+    {
+      "partCode": "LEMGOG040504",
+      "partName": "Lò xo chân chống giữa 100mm - Gogo, Roma, V2, S2, Nov, V1, EZ5, V3",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Lò xo chân chống giữa 100mm - Gogo, Roma, V2, S2, Nov, V1, EZ5, V3\n- Chiều dài tổng thể (đo thước kẹp điện tử trong lòng 2 đầu móc): 94.81 mm (quy cách danh nghĩa 100 mm)\n- Cấu tạo: Lò xo kéo thân dày gồm 14 vòng xoắn sít; hai đầu uốn móc hở đối xứng (một đầu chân ngắn, một đầu chân dài hơn)\n- Vật liệu & Bề mặt: Thép lò xo mạ kẽm sáng màu trắng bạc\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & bề mặt: Thép lò xo mạ kẽm sáng đều, không rỉ sét hay nứt gãy tại vị trí uốn móc; các vòng xoắn sít đều không biến dạng.\n2. Kích thước & đàn hồi: Đúng chiều dài lòng 2 đầu móc, số vòng xoắn và kiểu uốn móc theo đúng loại chân chống giữa/cạnh; kiểm tra lực kéo hồi vị tốt, không bị giãn dão sau khi thử tải."
+    },
+    {
+      "partCode": "LEMXME010503",
+      "partName": "Lò xo chân chống cạnh 105mm - Xmen, D1, Nova (TB)",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Lò xo chân chống cạnh 105mm - Xmen, D1, Nova (TB)\n- Chiều dài tổng thể (đo thước kẹp điện tử trong lòng 2 đầu móc): 100.06 mm (quy cách danh nghĩa 105 mm)\n- Cấu tạo: Lò xo kéo gồm 13 vòng xoắn sít; một đầu uốn móc khuyên ngắn, đầu còn lại kéo chân thẳng dài uốn móc hở ở cuối\n- Vật liệu & Bề mặt: Thép lò xo mạ kẽm sáng màu trắng bạc\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & bề mặt: Thép lò xo mạ kẽm sáng đều, không rỉ sét hay nứt gãy tại vị trí uốn móc; các vòng xoắn sít đều không biến dạng.\n2. Kích thước & đàn hồi: Đúng chiều dài lòng 2 đầu móc, số vòng xoắn và kiểu uốn móc theo đúng loại chân chống giữa/cạnh; kiểm tra lực kéo hồi vị tốt, không bị giãn dão sau khi thử tải."
+    },
+    {
+      "partCode": "LEBDS101021201",
+      "partName": "Bộ vít nở nhựa (2) S2, EZ, V2, D2, Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bộ vít nở nhựa (2) S2, EZ, V2, D2, Nova\n- Cấu tạo: Bộ gồm 2 chi tiết rời dạng chốt nở nhựa đẩy (1 thân nở mũ tròn có lỗ tâm và cánh xẻ rãnh; 1 chốt ty cài hình trụ đầu nhọn có gờ hãm)\n- Vật liệu & Màu sắc: Nhựa kỹ thuật màu đen\n- Ghi chú đo kiểm: Chưa có số đo kích thước kèm thước trên ảnh mẫu\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & hoàn thiện: Chi tiết kim loại/nhựa/in ấn sắc nét không nứt vỡ, rỉ sét, thiếu liệu hay bavia sắc cạnh; logo/chữ in (biển số, sổ bảo hành) rõ đẹp không nhòe.\n2. Kích thước & lắp ghép: Đúng quy cách kích thước, lỗ bắt ốc/ngàm gài/ren van không sứt mẻ; thử lắp ghép đúng vị trí ăn khớp chắc chắn (van hơi PVR50 đảm bảo kín khí không rò rỉ)."
+    },
+    {
+      "partCode": "LEBDS1010503",
+      "partName": "Nẹp dây phanh S3, EZ",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Nẹp dây phanh S3, EZ\n- Cấu tạo: Thanh thép dẹt dập thẳng, một đầu uốn cuộn tròn tạo vòng kẹp ôm dây phanh, đầu còn lại vát nhẹ hai góc và đột 1 lỗ tròn bắt ốc cố định\n- Vật liệu & Bề mặt: Thép dập mạ/nhuộm màu đen\n- Ghi chú đo kiểm: Chưa có số đo kích thước kèm thước trên ảnh mẫu\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & hoàn thiện: Chi tiết kim loại/nhựa/in ấn sắc nét không nứt vỡ, rỉ sét, thiếu liệu hay bavia sắc cạnh; logo/chữ in (biển số, sổ bảo hành) rõ đẹp không nhòe.\n2. Kích thước & lắp ghép: Đúng quy cách kích thước, lỗ bắt ốc/ngàm gài/ren van không sứt mẻ; thử lắp ghép đúng vị trí ăn khớp chắc chắn (van hơi PVR50 đảm bảo kín khí không rò rỉ)."
+    },
+    {
+      "partCode": "LEBEMMC70506",
+      "partName": "Sổ bảo hành xe DKBike (dùng SBH điện tử)",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Sổ bảo hành xe DKBike (dùng SBH điện tử)\n- Quy cách trình bày: Sổ giấy khổ ngang; bìa in nhận diện \"DK Bike® - XE CHO CẢ GIA ĐÌNH\" và tiêu đề \"SỔ BẢO HÀNH & HƯỚNG DẪN SỬ DỤNG\"\n- Thông tin in chân trang: Hotline +84 901 580 208 / +84 985 211 388; Email hotro@dkbike.vn / mkt@dkbike.vn; Website dkbike.vn / facebook.com/DKBike.vn\n- Vật liệu & Màu sắc: Giấy bìa cán bóng màu trắng - xanh dương, chữ in màu đen\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & hoàn thiện: Chi tiết kim loại/nhựa/in ấn sắc nét không nứt vỡ, rỉ sét, thiếu liệu hay bavia sắc cạnh; logo/chữ in (biển số, sổ bảo hành) rõ đẹp không nhòe.\n2. Kích thước & lắp ghép: Đúng quy cách kích thước, lỗ bắt ốc/ngàm gài/ren van không sứt mẻ; thử lắp ghép đúng vị trí ăn khớp chắc chắn (van hơi PVR50 đảm bảo kín khí không rò rỉ)."
+    },
+    {
+      "partCode": "LEBMMC7052021",
+      "partName": "Bạc căn M12x20x21",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bạc căn M12x20x21\n- Kích thước đo thực tế: Chiều dài bạc đo bằng thước kẹp điện tử là 21.13 mm (quy cách danh nghĩa lỗ trong Ø12 mm × đường kính ngoài Ø20 mm × dài 21 mm; ghi chú dòng xe S5 trên ảnh)\n- Cấu tạo: Ống trụ tròn rỗng tâm, gia công vát mép nhẹ hai đầu\n- Vật liệu & Bề mặt: Thép mạ kẽm sáng màu trắng bạc\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & mạ phủ: Lớp mạ kẽm sáng đều không rỉ sét hay bong tróc; thân trục thẳng không cong vênh; hai đầu bạc căn vát mép sạch bavia.\n2. Kích thước & ren: Kiểm tra chính xác đường kính lỗ trong, đường kính ngoài, chiều dài (theo đúng mã quy cách) và ren ngoài M12/M10 sắc nét, vặn ê-cu êm không sượng; đạt cấp bền tiêu chuẩn (8.8 với bu-lông trục)."
+    },
+    {
+      "partCode": "LEBMMC7052022",
+      "partName": "Bạc căn M12x20x22",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bạc căn M12x20x22\n- Kích thước đo thực tế: Chiều dài bạc đo bằng thước kẹp điện tử là 21.92 mm (quy cách danh nghĩa lỗ trong Ø12 mm × đường kính ngoài Ø20 mm × dài 22 mm)\n- Cấu tạo: Ống trụ tròn rỗng tâm, gia công vát mép nhẹ hai đầu\n- Vật liệu & Bề mặt: Thép mạ kẽm sáng màu trắng bạc\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & mạ phủ: Lớp mạ kẽm sáng đều không rỉ sét hay bong tróc; thân trục thẳng không cong vênh; hai đầu bạc căn vát mép sạch bavia.\n2. Kích thước & ren: Kiểm tra chính xác đường kính lỗ trong, đường kính ngoài, chiều dài (theo đúng mã quy cách) và ren ngoài M12/M10 sắc nét, vặn ê-cu êm không sượng; đạt cấp bền tiêu chuẩn (8.8 với bu-lông trục)."
+    },
+    {
+      "partCode": "LEBMMC7052025",
+      "partName": "Bạc căn M12x20x25",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bạc căn M12x20x25\n- Kích thước đo thực tế: Chiều dài bạc đo bằng thước kẹp điện tử là 24.71 mm (quy cách danh nghĩa lỗ trong Ø12 mm × đường kính ngoài Ø20 mm × dài 25 mm)\n- Cấu tạo: Ống trụ tròn rỗng tâm, vát mép nhẹ hai đầu\n- Vật liệu & Bề mặt: Thép mạ kẽm sáng màu trắng bạc\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & mạ phủ: Lớp mạ kẽm sáng đều không rỉ sét hay bong tróc; thân trục thẳng không cong vênh; hai đầu bạc căn vát mép sạch bavia.\n2. Kích thước & ren: Kiểm tra chính xác đường kính lỗ trong, đường kính ngoài, chiều dài (theo đúng mã quy cách) và ren ngoài M12/M10 sắc nét, vặn ê-cu êm không sượng; đạt cấp bền tiêu chuẩn (8.8 với bu-lông trục)."
+    },
+    {
+      "partCode": "LEBMMC7052235",
+      "partName": "Trục càng M12x235mm",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Trục càng M12x235mm\n- Kích thước đo thực tế: Chiều dài thân trục dưới mũ bu lông đo bằng thước dây thép đạt ~235 mm / 23.5 cm (quy cách danh nghĩa ren M12 × dài 235 mm; ghi chú trên ảnh: trục càng sau SX, V2)\n- Cấu tạo: Trục bu lông thân trụ trơn dài, một đầu cán ren ngoài M12, đầu kia mũ lục giác liền vành đệm\n- Vật liệu & Bề mặt: Thép mạ kẽm sáng màu trắng bạc\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & mạ phủ: Lớp mạ kẽm sáng đều không rỉ sét hay bong tróc; thân trục thẳng không cong vênh; hai đầu bạc căn vát mép sạch bavia.\n2. Kích thước & ren: Kiểm tra chính xác đường kính lỗ trong, đường kính ngoài, chiều dài (theo đúng mã quy cách) và ren ngoài M12/M10 sắc nét, vặn ê-cu êm không sượng; đạt cấp bền tiêu chuẩn (8.8 với bu-lông trục)."
+    },
+    {
+      "partCode": "LEM007070310",
+      "partName": "Túi Zipper số 6: 12x17",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Túi Zipper số 6: 12x17\n- Quy cách danh nghĩa: Túi số 6, kích thước 12 × 17 cm (dạng chữ nhật đứng)\n- Cấu tạo: Túi ni-lông miệng khóa miết zipper chạy ngang có viền chỉ đỏ phía trên đường khóa\n- Vật liệu & Màu sắc: Nhựa PE trong suốt, viền chỉ đỏ\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & hoàn thiện: Chi tiết kim loại/nhựa/in ấn sắc nét không nứt vỡ, rỉ sét, thiếu liệu hay bavia sắc cạnh; logo/chữ in (biển số, sổ bảo hành) rõ đẹp không nhòe.\n2. Kích thước & lắp ghép: Đúng quy cách kích thước, lỗ bắt ốc/ngàm gài/ren van không sứt mẻ; thử lắp ghép đúng vị trí ăn khớp chắc chắn (van hơi PVR50 đảm bảo kín khí không rò rỉ)."
+    },
+    {
+      "partCode": "LEMDV1010502",
+      "partName": "Nẹp dây phanh V1, V2, S5",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Nẹp dây phanh V1, V2, S5\n- Cấu tạo: Thanh thép dẹt dập uốn góc 90° dạng chữ L có gân dập nổi tăng cứng dọc thân; một đầu uốn cuộn tròn tạo vòng kẹp ôm dây phanh, đầu kia đột 1 lỗ tròn bắt ốc cố định\n- Vật liệu & Bề mặt: Thép dập sơn/mạ màu đen bóng\n- Ghi chú đo kiểm: Chưa có số đo kích thước kèm thước trên ảnh mẫu\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & hoàn thiện: Chi tiết kim loại/nhựa/in ấn sắc nét không nứt vỡ, rỉ sét, thiếu liệu hay bavia sắc cạnh; logo/chữ in (biển số, sổ bảo hành) rõ đẹp không nhòe.\n2. Kích thước & lắp ghép: Đúng quy cách kích thước, lỗ bắt ốc/ngàm gài/ren van không sứt mẻ; thử lắp ghép đúng vị trí ăn khớp chắc chắn (van hơi PVR50 đảm bảo kín khí không rò rỉ)."
+    },
+    {
+      "partCode": "LEMEZ1010503",
+      "partName": "Lò xo chân chống giữa 95mm - EZ1, Xmen, Nova (dùng tạm của Roma LEMGOG040504)",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Lò xo chân chống giữa 95mm - EZ1, Xmen, Nova\n- Chiều dài tổng thể (đo thước kẹp điện tử trong lòng 2 đầu móc): 99.52 mm (quy cách danh nghĩa 95 mm)\n- Cấu tạo: Lò xo kéo gồm 14 vòng xoắn sít; hai đầu uốn móc hở đối xứng (một đầu chân ngắn, một đầu chân kéo dài hơn)\n- Vật liệu & Bề mặt: Thép lò xo mạ kẽm sáng màu trắng bạc\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & bề mặt: Thép lò xo mạ kẽm sáng đều, không rỉ sét hay nứt gãy tại vị trí uốn móc; các vòng xoắn sít đều không biến dạng.\n2. Kích thước & đàn hồi: Đúng chiều dài lòng 2 đầu móc, số vòng xoắn và kiểu uốn móc theo đúng loại chân chống giữa/cạnh; kiểm tra lực kéo hồi vị tốt, không bị giãn dão sau khi thử tải."
+    },
+    {
+      "partCode": "LEMNOV010504",
+      "partName": "Sắt nẹp dây phanh Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Sắt nẹp dây phanh Nova\n- Cấu tạo: Thanh thép dẹt dập uốn góc chữ L bo cong nhẹ tại góc uốn, có gân dập nổi tăng cứng dọc thân; một đầu uốn cuộn tròn tạo vòng kẹp ôm dây phanh, đầu kia đột 1 lỗ tròn bắt ốc\n- Vật liệu & Bề mặt: Thép dập sơn/mạ màu đen bóng\n- Ghi chú đo kiểm: Chưa có số đo kích thước kèm thước trên ảnh mẫu\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & hoàn thiện: Chi tiết kim loại/nhựa/in ấn sắc nét không nứt vỡ, rỉ sét, thiếu liệu hay bavia sắc cạnh; logo/chữ in (biển số, sổ bảo hành) rõ đẹp không nhòe.\n2. Kích thước & lắp ghép: Đúng quy cách kích thước, lỗ bắt ốc/ngàm gài/ren van không sứt mẻ; thử lắp ghép đúng vị trí ăn khớp chắc chắn (van hơi PVR50 đảm bảo kín khí không rò rỉ)."
+    },
+    {
+      "partCode": "LEMROM010502",
+      "partName": "Lẫy khóa ốp đầu đèn Roma SX (màu hồng)",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Lẫy khóa ốp đầu đèn Roma SX (màu hồng)\n- Cấu tạo: Ngàm cài nhựa đúc liền khối dạng chữ V có hai tai chân gập ngang ở đáy và hai ngạnh khóa đàn hồi hướng vào trong ở phần thân trên\n- Vật liệu & Màu sắc: Nhựa đàn hồi màu hồng nhạt / trắng hồng (trên ảnh mẫu có sắc trắng ngả hồng nhạt)\n- Ghi chú đo kiểm: Chưa có số đo kích thước kèm thước trên ảnh mẫu\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & hoàn thiện: Chi tiết kim loại/nhựa/in ấn sắc nét không nứt vỡ, rỉ sét, thiếu liệu hay bavia sắc cạnh; logo/chữ in (biển số, sổ bảo hành) rõ đẹp không nhòe.\n2. Kích thước & lắp ghép: Đúng quy cách kích thước, lỗ bắt ốc/ngàm gài/ren van không sứt mẻ; thử lắp ghép đúng vị trí ăn khớp chắc chắn (van hơi PVR50 đảm bảo kín khí không rò rỉ)."
+    },
+    {
+      "partCode": "LEMROM010506",
+      "partName": "Cao su lót sàn để chân Đen Roma SX, 50CC, Lite S",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Cao su lót sàn để chân Đen Roma SX, 50CC, Lite S\n- Cấu tạo & Kiểu dáng: Tấm lót sàn vát cạnh mở rộng ở hai đầu, bề mặt đúc họa tiết cờ Anh kết hợp các hạt gai chóp vuông nhỏ chống trượt\n- Vật liệu & Màu sắc: Cao su đúc nguyên khối màu đen\n- Ghi chú đo kiểm: Chưa có số đo kích thước kèm thước trên ảnh mẫu\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & vật liệu: Cao su đúc đặc đồng nhất, dẻo dai đàn hồi tốt, không nứt rạn, bọt khí, thiếu liệu hay bavia thừa quanh mép; hoa văn chống trượt sắc nét đều.\n2. Lắp ghép & kích thước: Đúng biên dạng, chiều dài/rộng theo đúng model xe để lót phẳng khít sàn; đối với đệm chân chống kiểm tra đúng đường kính ngoài, độ dày và ren bu-lông/lõi ống thép ép chắc không lỏng."
+    },
+    {
+      "partCode": "LEMROM010508",
+      "partName": "Sắt khóa khay cốp các dòng xe Roma (L)",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Sắt khóa khay cốp các dòng xe Roma (L)\n- Cấu tạo: Bản thép tấm phẳng cắt dập hình chữ L, cạnh dài đột 1 lỗ tròn bắt ốc định vị, cạnh ngắn vuông góc làm tai gài khóa khay cốp\n- Vật liệu & Bề mặt: Thép tấm dập mạ kẽm bảy màu (vàng ánh xanh)\n- Ghi chú đo kiểm: Chưa có số đo kích thước kèm thước trên ảnh mẫu\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & hoàn thiện: Chi tiết kim loại/nhựa/in ấn sắc nét không nứt vỡ, rỉ sét, thiếu liệu hay bavia sắc cạnh; logo/chữ in (biển số, sổ bảo hành) rõ đẹp không nhòe.\n2. Kích thước & lắp ghép: Đúng quy cách kích thước, lỗ bắt ốc/ngàm gài/ren van không sứt mẻ; thử lắp ghép đúng vị trí ăn khớp chắc chắn (van hơi PVR50 đảm bảo kín khí không rò rỉ)."
+    }
+  ]
+}

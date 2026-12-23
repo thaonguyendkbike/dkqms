@@ -1,0 +1,283 @@
+{
+  "batchId": "batch_05_pt_dien_55ma",
+  "createdAt": "2026-12-23",
+  "description": "Lô #05: Hoàn tất 55 mã PT điện còn lại trên /lk (tổng PT điện đạt 110/110 = 100%, không NCC)",
+  "totalItems": 55,
+  "items": [
+    {
+      "partCode": "LEBDS1010305",
+      "partName": "Đổi nguồn 6A - S2, S1, EZ, V2",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đổi nguồn 6A - S2, S1, EZ, V2\n- Ký hiệu trên tem/vỏ: DK Bike LLDC48/72V-DC12V, EMC 6A, ngày 2025/11/06; mặt trên vỏ dập nổi ký hiệu \"LL\"\n- Điện áp vào/ra: 48V / 72V DC xuống 12V DC, dòng định mức 6A\n- Sơ đồ dây in trên vỏ: Red+ (Output), Black- (Gnd / Input)\n- Dây & giắc kết nối: 1 đầu giắc nhựa màu cam đúc liền thân; 1 đầu dây bọc ống gen đen gồm 2 dây (Đỏ, Đen) ra giắc nhựa đen 2 chân (có lẫy gài)\n- Vật liệu & màu sắc: Vỏ hợp kim nhôm đúc màu bạc có rãnh tản nhiệt và 1 tai bắt ốc phía trên\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & tem thông số: Vỏ nhôm tản nhiệt không móp méo hay gãy tai; cọc nguồn/pha ren tốt; các chân giắc thẳng đều không cong gãy; tem thông số (Model, điện áp DC, dòng giới hạn A, ngắt thấp áp V, góc pha 120°) rõ nét đúng quy cách.\n2. Kiểm tra chức năng: Test chạy tải kiểm tra khởi động êm, đáp ứng tay ga 1.1–4.2V mượt, đúng giới hạn dòng & ngưỡng cắt thấp áp, ngắt phanh High Level ổn định (hoặc đúng áp ra 12V DC với đổi nguồn)."
+    },
+    {
+      "partCode": "LEBDS3010302",
+      "partName": "IC 250W S3, EZ3, EZ5, D2, V3",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: IC 250W S3, EZ3, EZ5, D2, V3 (DC Brushless Motor Controller)\n- Model trên tem: ZWK048025A TB013 (Batch: MBNAS/2026.04)\n- Điện áp làm việc (Working Voltage): DC48VB-C\n- Bảo vệ sụt áp (Under-Voltage): 39±1V\n- Tín hiệu phanh (Brake Level): High Level\n- Điện áp tay ga (Accelerator Voltage): 1.1–4.2V\n- Giới hạn dòng (Current Limiter): 25±1A\n- Góc pha (Phase Angle): 120°\n- Kết nối cọc bắt vít: 2 cọc nguồn (+ / -) bên trái, 3 cọc pha động cơ bên phải\n- Giắc cắm tín hiệu: 3 hốc giắc màu đen (từ trái sang phải: 8 chân [2x4], 14 chân [2x7], 6 chân [2x3])\n- Vật liệu & màu sắc: Vỏ nhôm đúc sơn đen có cánh tản nhiệt, 4 tai bắt ốc dạng lỗ oval; nắp đáy kim loại màu bạc bắt 4 vít\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & tem thông số: Vỏ nhôm tản nhiệt không móp méo hay gãy tai; cọc nguồn/pha ren tốt; các chân giắc thẳng đều không cong gãy; tem thông số (Model, điện áp DC, dòng giới hạn A, ngắt thấp áp V, góc pha 120°) rõ nét đúng quy cách.\n2. Kiểm tra chức năng: Test chạy tải kiểm tra khởi động êm, đáp ứng tay ga 1.1–4.2V mượt, đúng giới hạn dòng & ngưỡng cắt thấp áp, ngắt phanh High Level ổn định (hoặc đúng áp ra 12V DC với đổi nguồn)."
+    },
+    {
+      "partCode": "LEM007070304",
+      "partName": "Sạc 48V-20A (xe máy) - 2025",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Sạc 48V-20A (xe máy) - 2025\n- Model trên tem: JYZ-48 (Tem kiểm tra: PASS QC 01, 2026-04 83C19C20)\n- Thông số đầu vào (Input): AC220V~50Hz, công suất 180W\n- Thông số đầu ra (Output): DC48V - 3.0A\n- Cấp bảo vệ & tiêu chuẩn trên tem: CE, IP20, cách điện cấp II, sử dụng trong nhà\n- Giắc sạc đầu ra: Phích cắm nhựa đen 3 chân chuyên dụng (2 chân tròn, 1 chân dẹt kèm khe khóa định vị)\n- Vật liệu & màu sắc: Vỏ nhựa cứng màu đen nhám, mặt trên dập nổi logo \"DK Bike\"\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & tem nhãn: Vỏ sạc, dây nguồn AC/DC và phích/giắc cắm nguyên vẹn; tem thông số (Model, Input/Output V/A/W, CE/IP20) và ký hiệu cực tính sắc nét.\n2. Thông số sạc & an toàn: Test điện áp không tải, dòng sạc định mức (3.0A), ngưỡng tự ngắt chuyển đèn LED Đỏ → Xanh, quạt tản nhiệt êm; với ổ sạc kiểm tra tiếp xúc 3 cực chắc chắn, không chạm chập."
+    },
+    {
+      "partCode": "LEM007070308",
+      "partName": "Rắc sạc xe máy 2025",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Rắc sạc xe máy 2025\n- Đầu ổ cắm sạc: Nhựa đen có nắp đậy bản lề lò xo chống bụi/nước, 2 tai bắt vít hai bên; mặt trong có 3 cực tiếp xúc (1 cực dẹt bên trái, 2 lỗ tròn ở giữa, kèm khe định vị bên phải)\n- Dây dẫn: Bọc ống gen bảo vệ màu cam, gồm 3 dây màu: Cam, Tím, Đen\n- Giắc nối dây: Giắc nhựa màu trắng 3 chân (kiểu chữ T: dây Cam và Đen hàng dưới, dây Tím khe trên)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & tem nhãn: Vỏ sạc, dây nguồn AC/DC và phích/giắc cắm nguyên vẹn; tem thông số (Model, Input/Output V/A/W, CE/IP20) và ký hiệu cực tính sắc nét.\n2. Thông số sạc & an toàn: Test điện áp không tải, dòng sạc định mức (3.0A), ngưỡng tự ngắt chuyển đèn LED Đỏ → Xanh, quạt tản nhiệt êm; với ổ sạc kiểm tra tiếp xúc 3 cực chắc chắn, không chạm chập."
+    },
+    {
+      "partCode": "LEMDD1010311",
+      "partName": "Bộ khoá điện D1",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bộ khoá điện D1\n- Cấu tạo & vật liệu: Thân hợp kim đúc màu bạc có 2 tai bắt ốc, chốt khóa cổ kim loại màu vàng đồng; mặt ổ khóa vành nhựa đen in chữ trắng \"IGNITION\", \"OPEN PUSH\" và các biểu tượng khóa/nguồn\n- Số đo thực tế (thước kẹp): Chiều dài chốt khóa cổ nhô ra 26.33 mm\n- Dây & giắc kết nối: Dây bọc ống gen màu cam, gồm 2 dây màu Đỏ và Cam; đầu giắc nhựa trắng 2 chân\n- Phụ kiện đi kèm: 02 chìa khóa cơ phay rãnh, chuôi nhựa đen dập nổi logo \"DK Bike\"\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & cơ khí: Thân ổ khóa và mặt khóa sạch đẹp, không nứt vỡ, trầy xước hay rỉ sét; chìa khóa phay sắc nét, tra chìa xoay qua mọi nấc êm mượt; chốt khóa cổ/cáp mở yên vận hành đúng hành trình không kẹt.\n2. Tiếp điểm điện & dây dẫn: Đo thông mạch từng nấc khóa ổn định không chập chờn; dây điện, ống gen bọc và giắc cắm đúng số chân/màu dây.\n3. Lắp ghép & phụ kiện: Đủ số lượng chìa khóa/ổ phụ đi kèm và đúng khoảng cách tâm lỗ bắt vít."
+    },
+    {
+      "partCode": "LEMDV1010302",
+      "partName": "Bộ khóa điện V1",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bộ khóa điện V1\n- Cấu tạo & vật liệu: Thân trụ nhựa màu đen có ngàm gài nhựa hai bên (không có chốt khóa cổ); mặt ổ khóa vành nhựa đen dập nổi chữ \"IGNITION\" và các biểu tượng trạng thái khóa/nguồn\n- Dây & giắc kết nối: Dây bọc ống gen màu cam, gồm 2 dây màu Cam / Đỏ cam ra giắc nhựa trắng 2 chân\n- Phụ kiện đi kèm: 02 chìa khóa cơ phay rãnh, chuôi nhựa đen dập nổi logo \"DK Bike\"\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & cơ khí: Thân ổ khóa và mặt khóa sạch đẹp, không nứt vỡ, trầy xước hay rỉ sét; chìa khóa phay sắc nét, tra chìa xoay qua mọi nấc êm mượt; chốt khóa cổ/cáp mở yên vận hành đúng hành trình không kẹt.\n2. Tiếp điểm điện & dây dẫn: Đo thông mạch từng nấc khóa ổn định không chập chờn; dây điện, ống gen bọc và giắc cắm đúng số chân/màu dây.\n3. Lắp ghép & phụ kiện: Đủ số lượng chìa khóa/ổ phụ đi kèm và đúng khoảng cách tâm lỗ bắt vít."
+    },
+    {
+      "partCode": "LEMDV2010302",
+      "partName": "Dây khóa yên (1800x30) V2, EZ, D1, Gogo",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Dây khóa yên (1800x30) V2, EZ, D1, Gogo\n- Cấu tạo & vật liệu: Ruột cáp thép xoắn bọc vỏ nhựa màu đen; một đầu có ống thép uốn cong ~90° kèm bát/tai bắt cố định và đầu chì thép; đầu còn lại có ống bọc kim loại, nút định vị nhựa màu trắng đục và đầu chì trụ\n- Số đo thực tế trên ảnh: Mép đầu bọc vỏ dây tại vạch ~170 cm (1700 mm) trên thước dây; đoạn ruột cáp nhô ra từ nút nhựa trắng đến đầu chì trụ đo bằng thước kẹp đạt 24.82 mm\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & cơ khí: Thân ổ khóa và mặt khóa sạch đẹp, không nứt vỡ, trầy xước hay rỉ sét; chìa khóa phay sắc nét, tra chìa xoay qua mọi nấc êm mượt; chốt khóa cổ/cáp mở yên vận hành đúng hành trình không kẹt.\n2. Tiếp điểm điện & dây dẫn: Đo thông mạch từng nấc khóa ổn định không chập chờn; dây điện, ống gen bọc và giắc cắm đúng số chân/màu dây.\n3. Lắp ghép & phụ kiện: Đủ số lượng chìa khóa/ổ phụ đi kèm và đúng khoảng cách tâm lỗ bắt vít."
+    },
+    {
+      "partCode": "LEMEZ1010301",
+      "partName": "Đèn pha EZ, D1",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn pha EZ, D1\n- Cấu tạo & vật liệu: Cụm đèn pha hình bầu dục ngang, mặt kính nhựa trong suốt, chóa phản xạ mạ bạc bên trong gồm 2 thấu kính bi cầu và dải viền định vị; thân sau nhựa đen có 2 tai gài hai bên, 2 vấu định vị trên/dưới và núm chỉnh góc chiếu\n- Dây & giắc kết nối: Dây bọc ống đen gồm 4 dây màu (Trắng, Nâu, Đen, Xanh dương); đầu giắc nhựa trắng 4 chân (2x2) có lẫy khóa gài\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMEZ1010312",
+      "partName": "Dây phanh sau (1830x55) EZ3-5, D1-2, S3-5, V1-2, Nova, Roma",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Dây phanh sau (1830x55) EZ3-5, D1-2, S3-5, V1-2, Nova, Roma\n- Cấu tạo & vật liệu: Ruột cáp thép xoắn bọc vỏ nhựa màu đen; một đầu gắn đầu chì trụ nhỏ; đầu còn lại gồm ống kim loại chặn vỏ, ống cao su ruột gà màu đen chống bụi, đai ốc chỉnh và ty ren thép dài\n- Số đo thực tế (thước kẹp): Chiều dài cụm đầu sau (từ vai ống chặn vỏ đến hết đầu ty ren) đạt 140.27 mm; chiều dài đoạn ống cao su ruột gà đạt 56.60 mm\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & bảo vệ: Ống ruột gà, ống gen PVC, băng dính bọc hoặc vỏ cáp thép nguyên vẹn không rách dập; đầu cos/đầu chì/ty ren bấm chắc chắn.\n2. Thông mạch & cơ khí: Với dây điện tổng, kiểm tra đủ số nhánh, đúng màu giắc & test thông mạch 100% không đứt ngầm/chạm chập; với dây phanh/khóa yên, kéo trượt lõi cáp nhẹ nhàng không kẹt, đúng chiều dài tiêu chuẩn."
+    },
+    {
+      "partCode": "LEMEZ1010315",
+      "partName": "Đèn trang trí mặt nạ EZ2",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn trang trí mặt nạ EZ2\n- Cấu tạo & vật liệu: Dạng thanh chữ nhật đứng, mặt kính nhựa trong suốt có các thanh dẫn sáng dọc bên trong; thân sau nhựa màu xám/đen có 4 tai bắt ốc hai bên và 2 chốt định vị trên/dưới\n- Dây & giắc kết nối: Dây bọc ống đen gồm 2 dây màu Nâu và Đen; đầu giắc nhựa trắng 2 chân có lẫy khóa gài\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMEZ5010308",
+      "partName": "Đèn trang trí sườn trái EZ5",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn trang trí sườn trái EZ5\n- Vị trí lắp đặt: Bên trái (L)\n- Cấu tạo & vật liệu: Thanh đèn cong hình lưỡi liềm; mặt trước kính nhựa màu hổ phách (nâu cam) trong suốt có hoa văn vát, viền đen; thân sau nhựa màu đen có 3 tai bắt ốc (trên, giữa, dưới)\n- Dây & giắc kết nối: 2 dây màu Nâu và Xanh lá; đầu giắc nhựa trắng đục 2 chân có lẫy khóa gài\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMEZ5010309",
+      "partName": "Đèn trang trí sườn phải EZ5",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn trang trí sườn phải EZ5\n- Vị trí lắp đặt: Bên phải (R)\n- Cấu tạo & vật liệu: Thanh đèn cong hình lưỡi liềm đối xứng bên trái; mặt trước kính nhựa màu hổ phách (nâu cam) trong suốt có hoa văn vát, viền đen; thân sau nhựa màu đen có 3 tai bắt ốc (trên, giữa, dưới)\n- Dây & giắc kết nối: 2 dây màu Nâu và Xanh lá; đầu giắc nhựa trắng đục 2 chân có lẫy khóa gài\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMNOV010306",
+      "partName": "Hạt công tắc - Còi Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Hạt công tắc - Còi Nova\n- Chức năng & mặt nút: Công tắc nhấn nhả màu đen, mặt nút in biểu tượng còi màu trắng\n- Ký hiệu trên thân: Dập nổi \"JN2D LB\"\n- Chân giắc & cấu tạo: Vỏ nhựa đen có ngàm gài âm hai bên; hốc giắc cắm chữ nhật phía sau gồm 2 chân kim loại dẹt\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & ký hiệu: Vỏ nhựa/cao su sắc nét không bavia hay nứt vỡ; các biểu tượng chức năng in rõ nét không bay màu; tay nắm cao su đàn hồi tốt, vân chống trượt sắc nét.\n2. Thao tác & điện: Công tắc bập bênh/gạt/nhấn nảy chắc, đo thông mạch chính xác mọi nấc; tay ga xoay mượt và hồi vị nhanh (tín hiệu Hall chuẩn); đúng màu giắc, số chân và màu dây."
+    },
+    {
+      "partCode": "LEMNOV010308",
+      "partName": "Hạt công tắc - Cốt/pha Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Hạt công tắc - Cốt/pha Nova\n- Chức năng & mặt nút: Công tắc bập bênh 2 vị trí màu đen, mặt nút in biểu tượng đèn chiếu xa (Pha) và chiếu gần (Cốt) màu trắng\n- Ký hiệu trên thân: Dập nổi \"S-DW 1003-101\", \"2001-03 2\"\n- Chân giắc & cấu tạo: Vỏ nhựa đen có ngàm gài hai bên; hốc giắc cắm chữ nhật phía sau gồm 3 chân kim loại dẹt\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & ký hiệu: Vỏ nhựa/cao su sắc nét không bavia hay nứt vỡ; các biểu tượng chức năng in rõ nét không bay màu; tay nắm cao su đàn hồi tốt, vân chống trượt sắc nét.\n2. Thao tác & điện: Công tắc bập bênh/gạt/nhấn nảy chắc, đo thông mạch chính xác mọi nấc; tay ga xoay mượt và hồi vị nhanh (tín hiệu Hall chuẩn); đúng màu giắc, số chân và màu dây."
+    },
+    {
+      "partCode": "LEMNOV010310",
+      "partName": "Hạt công tắc - Đèn pha Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Hạt công tắc - Đèn pha Nova\n- Chức năng & mặt nút: Công tắc gạt/trượt 3 vị trí màu đen, mặt nút in 3 biểu tượng màu trắng (Đèn pha, Đèn định vị, Tắt \"O\")\n- Ký hiệu trên thân: Dập nổi \"JN-DPDD6D\" và mã \"201921164498.X\"\n- Cấu tạo & màu sắc: Vỏ nhựa đen thiết kế thân gấp khúc có ngàm gài lắp âm cụm tay lái\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & ký hiệu: Vỏ nhựa/cao su sắc nét không bavia hay nứt vỡ; các biểu tượng chức năng in rõ nét không bay màu; tay nắm cao su đàn hồi tốt, vân chống trượt sắc nét.\n2. Thao tác & điện: Công tắc bập bênh/gạt/nhấn nảy chắc, đo thông mạch chính xác mọi nấc; tay ga xoay mượt và hồi vị nhanh (tín hiệu Hall chuẩn); đúng màu giắc, số chân và màu dây."
+    },
+    {
+      "partCode": "LEMNOV010311",
+      "partName": "Hạt công tắc - S Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Hạt công tắc - S Nova\n- Kiểu loại: Công tắc đơn dạng bập bênh gắn mặt nạ/tay lái, in ký hiệu chữ \"S\" màu trắng trên mặt nút\n- Vật liệu & màu sắc: Nhựa kỹ thuật màu đen, thân dập nổi ký hiệu vật liệu >PA6-GF30<, tích hợp ngàm gài nhựa hai bên thân\n- Kết nối điện: Đế giắc cắm liền thân gồm 2 chân đồng bên trong hốc giắc (không kèm dây rời)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & ký hiệu: Vỏ nhựa/cao su sắc nét không bavia hay nứt vỡ; các biểu tượng chức năng in rõ nét không bay màu; tay nắm cao su đàn hồi tốt, vân chống trượt sắc nét.\n2. Thao tác & điện: Công tắc bập bênh/gạt/nhấn nảy chắc, đo thông mạch chính xác mọi nấc; tay ga xoay mượt và hồi vị nhanh (tín hiệu Hall chuẩn); đúng màu giắc, số chân và màu dây."
+    },
+    {
+      "partCode": "LEMNOV010312",
+      "partName": "Tay ga Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Tay ga Nova\n- Vị trí lắp đặt: Tay lái bên phải (R)\n- Thiết kế & vật liệu: Bao tay cao su màu đen vân rãnh chéo chống trượt, đầu gù bọc vòng kim loại sáng màu crom kèm vít đầu tay lái, cùm nhựa màu đen\n- Kết nối điện: Dây bọc vỏ PVC màu đen đi ra từ cụm cảm biến, đầu giắc cắm nhựa màu trắng loại 3 chân có lẫy gài\n- Màu dây: 3 dây (Đỏ, Xanh lá, Đen)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & ký hiệu: Vỏ nhựa/cao su sắc nét không bavia hay nứt vỡ; các biểu tượng chức năng in rõ nét không bay màu; tay nắm cao su đàn hồi tốt, vân chống trượt sắc nét.\n2. Thao tác & điện: Công tắc bập bênh/gạt/nhấn nảy chắc, đo thông mạch chính xác mọi nấc; tay ga xoay mượt và hồi vị nhanh (tín hiệu Hall chuẩn); đúng màu giắc, số chân và màu dây."
+    },
+    {
+      "partCode": "LEMNOV010316",
+      "partName": "Dây khóa yên (1855x25) Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Dây khóa yên (1855x25) Nova\n- Kích thước danh định: Tổng chiều dài 1855 mm, hành trình đầu dây 25 mm\n- Số đo thực tế (thước cặp điện tử): Chiều dài phần lõi cáp thép lòi ra từ đầu nhựa trắng đến hết đầu chì trụ đo được 31.23 mm (và 22.98 mm ở trạng thái đo thu/đầu đối diện)\n- Kết cấu & vật liệu: Lõi cáp thép xoắn đầu bấm chì hình trụ, vỏ bọc nhựa PVC màu đen, hai đầu bấm ống kim loại kết hợp đầu dẫn hướng nhựa màu trắng\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & cơ khí: Thân ổ khóa và mặt khóa sạch đẹp, không nứt vỡ, trầy xước hay rỉ sét; chìa khóa phay sắc nét, tra chìa xoay qua mọi nấc êm mượt; chốt khóa cổ/cáp mở yên vận hành đúng hành trình không kẹt.\n2. Tiếp điểm điện & dây dẫn: Đo thông mạch từng nấc khóa ổn định không chập chờn; dây điện, ống gen bọc và giắc cắm đúng số chân/màu dây.\n3. Lắp ghép & phụ kiện: Đủ số lượng chìa khóa/ổ phụ đi kèm và đúng khoảng cách tâm lỗ bắt vít."
+    },
+    {
+      "partCode": "LEMNOV010318",
+      "partName": "Đèn hậu Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn hậu Nova\n- Mã ký hiệu dập mặt sau: XS-YK-HZHD\n- Thông số điện áp & công suất (in mặt sau): SL: 12V 1.8W; RPL: 12V 0.7W; RDL(L): 12V 1.7W; RDL(R): 12V 1.7W\n- Thiết kế & màu sắc: Mặt kính ngoài trong suốt, chóa phản quang kết hợp chóa đỏ trung tâm, vỏ sau nhựa màu đen có gioăng cao su luồn dây chống nước\n- Kết nối điện: Giắc cắm nhựa màu trắng loại 6 lỗ (2x3 chân) có lẫy gài, lắp 5 dây (1 vị trí trống)\n- Màu dây: 5 dây (Nâu, Cam, Xanh lá, Vàng, Xanh dương)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMNOV010321",
+      "partName": "IC (72v-40A) Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: IC điều tốc động cơ không chổi than (72V-40A) Nova\n- Mã model trên tem: ZWK072045A | TB016 | F-E/B [II]\n- Điện áp làm việc: DC60V / 72V\n- Dòng giới hạn (Current Limiter): 45±1A (theo tem thông số; tên mã ghi 72V-40A)\n- Điện áp tay ga (Accelerator Voltage): 1.1 - 4.2V\n- Ngưỡng bảo vệ thấp áp (Under-Voltage): 52 / 63±1V\n- Mức tín hiệu phanh (Brake Level): High Level (phanh mức cao)\n- Góc pha (Phase Angle): 120° | Số lô: CF/MCVATS/20260412\n- Vỏ & kết nối: Vỏ hợp kim nhôm sơn đen tĩnh điện có rãnh tản nhiệt dọc và 4 lỗ bắt vít; 2 cọc nguồn (+ / -) và 3 cọc pha động cơ bắt vít ren trong; 3 cụm giắc tín hiệu liền vỏ tổng 34 chân (giắc trái 8 chân 2x4, giắc giữa 20 chân 2x10, giắc phải 6 chân 2x3)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & tem thông số: Vỏ nhôm tản nhiệt không móp méo hay gãy tai; cọc nguồn/pha ren tốt; các chân giắc thẳng đều không cong gãy; tem thông số (Model, điện áp DC, dòng giới hạn A, ngắt thấp áp V, góc pha 120°) rõ nét đúng quy cách.\n2. Kiểm tra chức năng: Test chạy tải kiểm tra khởi động êm, đáp ứng tay ga 1.1–4.2V mượt, đúng giới hạn dòng & ngưỡng cắt thấp áp, ngắt phanh High Level ổn định (hoặc đúng áp ra 12V DC với đổi nguồn)."
+    },
+    {
+      "partCode": "LEMROM010301",
+      "partName": "Đèn trang trí yếm Roma SX",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn trang trí yếm Roma SX\n- Thiết kế & màu sắc: Dạng chữ V bo cong mặt kính màu đen khói, mặt trước có logo chữ \"DK Bike\" phát sáng, mặt sau nhựa đen có 2 chốt định vị và gioăng cao su luồn dây\n- Số đo thực tế: Khoảng cách tâm 2 lỗ bắt vít cố định mặt sau là 68.08 mm\n- Kết nối điện: Dây bọc vỏ đen, đầu giắc cắm nhựa màu trắng loại 2 chân có lẫy gài\n- Màu dây: 2 dây (Xanh lá, Nâu)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMROM010303",
+      "partName": "Xi nhan sau phải Roma SX",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Xi nhan sau phải Roma SX\n- Vị trí lắp đặt: Sau bên phải (R)\n- Thiết kế & màu sắc: Dạng thanh thon dài, mặt kính màu khói tối với 3 khoang LED bên trong; thân vỏ sau nhựa đen có 2 tai bắt vít và 4 chốt định vị\n- Số đo thực tế: Khoảng cách tâm 2 lỗ tai bắt vít là 155.08 mm\n- Kết nối điện: Dây bọc vỏ đen, đầu giắc cắm nhựa màu trắng loại 2 chân có lẫy gài\n- Màu dây: 2 dây (Xanh dương nhạt, Xanh lá)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMROM010305",
+      "partName": "Xi nhan trước phải Roma SX",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Xi nhan trước phải Roma SX\n- Vị trí lắp đặt: Trước bên phải (R)\n- Ký hiệu dập trên mặt kính: E32 (trong vòng tròn), 11 12, mã 50R-000153\n- Thiết kế & màu sắc: Mặt kính màu khói tối với 3 dải LED bên trong, vỏ sau nhựa màu đen có tai bắt vít\n- Kết nối điện: Dây bọc vỏ đen, đầu giắc cắm nhựa màu trắng loại 3 chân có lẫy gài\n- Màu dây: 3 dây (Xanh dương nhạt, Nâu, Xanh lá)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMROM010306",
+      "partName": "Xi nhan trước trái Roma SX",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Xi nhan trước trái Roma SX\n- Vị trí lắp đặt: Trước bên trái (L)\n- Ký hiệu dập trên mặt kính: E32 (trong vòng tròn), 11 12, mã 50R-000153\n- Thiết kế & màu sắc: Đối xứng bên trái, mặt kính màu khói tối với 3 dải LED bên trong, vỏ sau nhựa màu đen có tai bắt vít\n- Kết nối điện: Dây bọc vỏ đen, đầu giắc cắm nhựa màu trắng loại 3 chân có lẫy gài\n- Màu dây: 3 dây (Cam, Nâu, Xanh lá)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMROM010319",
+      "partName": "Đèn soi cốp Roma SX new",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn soi cốp tích hợp cổng sạc USB Roma SX new\n- Thông số điện (dập mặt sau): Input DC30-120V | Output DC5V 1A (ký hiệu số 2 trên nắp lưng)\n- Thiết kế & chức năng: Viền nhựa trắng nền đen, gồm 1 bóng đèn LED thấu kính tròn phía dưới, 1 cổng sạc USB có nắp cao su che màu cam (chữ USB) ở giữa, 1 nút bấm công tắc màu đỏ phía trên; 2 tai bắt vít hai bên\n- Kết nối điện: Dây bọc vỏ đen, đầu giắc cắm nhựa màu đen loại 2 chân có lẫy gài\n- Màu dây: 2 dây (Đỏ, Đen)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMROM010323",
+      "partName": "Đổi nguồn Roma SX, Xmen, GT, Z-MTP, Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đổi nguồn Roma SX, Xmen, GT, Z-MTP, Nova\n- Thông số khắc laser trên thân: DKBike | Input: DC48V-72V | Dòng tải: 8A | Sơ đồ chân: Output / Ground / Input | Ngày/lô: 2026.05\n- Thiết kế & vật liệu: Vỏ hợp kim nhôm màu bạc có gân tản nhiệt ngang, mặt lưng dập nổi chữ \"FET\", 2 tai bắt vít lỗ oval đối xứng chéo, mặt đáy đổ keo epoxy đen chống nước\n- Kết nối điện: Giắc cắm nhựa màu cam đúc liền thân có lẫy gài trên, gồm 3 chân dẹt bố trí hình chữ L\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & định mức: Vỏ cách điện/kim loại không nứt móp hay rỉ sét; chữ in thông số định mức (12V, 63A, 8A, CCC...) sắc nét rõ ràng.\n2. Chức năng điện: Test cấp nguồn kiểm tra đúng chức năng — Còi 12V kêu vang đều không rè; Aptomat đóng/ngắt ON-OFF dứt khoát tiếp điểm tốt; Đổi nguồn ra chuẩn 12V DC chịu tải ổn định không quá nhiệt."
+    },
+    {
+      "partCode": "LEMROM010326",
+      "partName": "Cụm công tắc trái Roma SX v2, GT (màu đen)",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Cụm công tắc trái Roma SX v2, GT (màu đen)\n- Vị trí lắp đặt: Tay lái bên trái (L)\n- Chức năng nút: Công tắc đèn Pha / Cốt, công tắc gạt xi nhan Trái / Phải kèm nút nhấn tắt ở giữa, nút nhấn còi phía dưới\n- Vật liệu & màu sắc: Vỏ nhựa màu đen nhám, dây bọc ống gen bảo vệ màu đen\n- Kết nối điện: Đầu giắc cắm nhựa màu đỏ loại 9 lỗ (3x3) có lẫy gài, lắp 8 dây (1 vị trí trống)\n- Màu dây: 8 dây (Xanh dương sọc trắng, Trắng, Đen, Xanh dương đậm, Xanh dương nhạt, Xanh ngọc, Xám, Cam)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & ký hiệu: Vỏ nhựa/cao su sắc nét không bavia hay nứt vỡ; các biểu tượng chức năng in rõ nét không bay màu; tay nắm cao su đàn hồi tốt, vân chống trượt sắc nét.\n2. Thao tác & điện: Công tắc bập bênh/gạt/nhấn nảy chắc, đo thông mạch chính xác mọi nấc; tay ga xoay mượt và hồi vị nhanh (tín hiệu Hall chuẩn); đúng màu giắc, số chân và màu dây."
+    },
+    {
+      "partCode": "LEMROM010327",
+      "partName": "Cụm công tắc phải Roma SX v2, GT (màu đen)",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Cụm công tắc phải Roma SX v2, GT (màu đen)\n- Vị trí lắp đặt: Tay lái bên phải (R)\n- Chức năng nút: Nút nhấn SPEED bên trái, công tắc đèn cảnh báo nguy hiểm (Hazard), công tắc bật/tắt đèn chiếu sáng\n- Vật liệu & màu sắc: Vỏ nhựa màu đen nhám, dây bọc ống gen bảo vệ màu đen\n- Kết nối điện: Đầu giắc cắm nhựa màu xanh dương loại 9 lỗ (3x3) có lẫy gài, lắp 8 dây (1 vị trí trống)\n- Màu dây: 8 dây (Xám, Đen, Xanh dương đậm, Cam, Nâu, Xanh dương nhạt, Vàng sọc xanh lá, Đỏ)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & ký hiệu: Vỏ nhựa/cao su sắc nét không bavia hay nứt vỡ; các biểu tượng chức năng in rõ nét không bay màu; tay nắm cao su đàn hồi tốt, vân chống trượt sắc nét.\n2. Thao tác & điện: Công tắc bập bênh/gạt/nhấn nảy chắc, đo thông mạch chính xác mọi nấc; tay ga xoay mượt và hồi vị nhanh (tín hiệu Hall chuẩn); đúng màu giắc, số chân và màu dây."
+    },
+    {
+      "partCode": "LEMROM280306",
+      "partName": "Tay ga Roma SX v2, GT",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Tay ga Roma SX v2, GT\n- Vị trí lắp đặt: Tay lái bên phải (R)\n- Thiết kế & vật liệu: Bao tay cao su màu đen họa tiết nhám chống trượt, cùm nhựa màu đen có dập ký hiệu nút chức năng/sóng ở phần cổ ra dây\n- Kết nối điện: Dây bọc vỏ PVC màu đen, đầu giắc cắm nhựa màu đen loại 3 chân phẳng có 2 tai gài bên hông\n- Màu dây: 3 dây (Xanh ngọc/Xanh lá, Đỏ, Đen)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & ký hiệu: Vỏ nhựa/cao su sắc nét không bavia hay nứt vỡ; các biểu tượng chức năng in rõ nét không bay màu; tay nắm cao su đàn hồi tốt, vân chống trượt sắc nét.\n2. Thao tác & điện: Công tắc bập bênh/gạt/nhấn nảy chắc, đo thông mạch chính xác mọi nấc; tay ga xoay mượt và hồi vị nhanh (tín hiệu Hall chuẩn); đúng màu giắc, số chân và màu dây."
+    },
+    {
+      "partCode": "LEMROM280310",
+      "partName": "Đệm tay nắm tích hợp nút sửa chữa Roma SX v2, GT",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đệm tay nắm tích hợp nút sửa chữa Roma SX v2, GT\n- Thiết kế & chức năng: Vòng cùm nhựa màu đen lắp trên ghi-đông (cố định 2 vít), thân đúc nổi biểu tượng sóng/cứu hộ và tích hợp 1 nút nhấn chức năng sửa chữa màu đen nhô bên hông\n- Kết nối điện: Dây bọc vỏ PVC màu đen, đầu giắc cắm nhựa màu trắng loại 2 chân có lẫy gài\n- Màu dây: 2 dây (Vàng, Đen)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & ký hiệu: Vỏ nhựa/cao su sắc nét không bavia hay nứt vỡ; các biểu tượng chức năng in rõ nét không bay màu; tay nắm cao su đàn hồi tốt, vân chống trượt sắc nét.\n2. Thao tác & điện: Công tắc bập bênh/gạt/nhấn nảy chắc, đo thông mạch chính xác mọi nấc; tay ga xoay mượt và hồi vị nhanh (tín hiệu Hall chuẩn); đúng màu giắc, số chân và màu dây."
+    },
+    {
+      "partCode": "LEMROM280315",
+      "partName": "Đèn pha Roma SX v2 - vuông 4 bi cầu",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn pha LED 4 bi cầu vuông Roma SX v2\n- Điện áp & Công suất (khắc mặt sau): DBL: 12V - 30W; PBL: 12V - 12W\n- Thiết kế quang học: Cụm 4 bi cầu vuông bên trong choá phản xạ kèm dải LED định vị viền ngoài, mặt kính nhựa trong suốt, vỏ nhựa đen có 2 chốt gài hông và bu-lông chỉnh góc chiếu phía dưới\n- Giắc kết nối: Giắc nhựa trắng 4 chân (4 dây: xanh dương, đen, trắng, nâu)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEBDS2010301",
+      "partName": "IC 25A - S2, V1, EZ",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bộ điều khiển động cơ không chổi than (IC 25A - S2, V1, EZ)\n- Model / Mã tem: ZWK048025A | TB009 | Batch No.: CF/MBNAS/2026.04\n- Điện áp làm việc (Working Voltage): DC 48V (DC48VB-C)\n- Ngưỡng bảo vệ thấp áp (Under-Voltage): 39 ± 1V\n- Mức phanh (Brake Level): High Level\n- Điện áp tay ga (Accelerator Voltage): 1.1 – 4.2V\n- Giới hạn dòng (Current Limiter): 25 ± 1A\n- Góc pha (Phase Angle): 120°\n- Kết cấu & Đầu nối: Vỏ hợp kim nhôm đen có rãnh tản nhiệt, mặt đáy nắp thép dập gân; 2 cọc bắt vít nguồn (+/-), 3 cọc bắt vít pha động cơ, 3 ổ giắc cắm tích hợp trên thân (8 chân, 14 chân, 6 chân)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & tem thông số: Vỏ nhôm tản nhiệt không móp méo hay gãy tai; cọc nguồn/pha ren tốt; các chân giắc thẳng đều không cong gãy; tem thông số (Model, điện áp DC, dòng giới hạn A, ngắt thấp áp V, góc pha 120°) rõ nét đúng quy cách.\n2. Kiểm tra chức năng: Test chạy tải kiểm tra khởi động êm, đáp ứng tay ga 1.1–4.2V mượt, đúng giới hạn dòng & ngưỡng cắt thấp áp, ngắt phanh High Level ổn định (hoặc đúng áp ra 12V DC với đổi nguồn)."
+    },
+    {
+      "partCode": "LEBEMMC70304",
+      "partName": "Còi 12V (dùng chung các dòng xe)",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Còi điện 12V (dùng chung các dòng xe)\n- Ký hiệu dập nổi: LVCE DL70 - II | CQC V030849 | 26/I\n- Điện áp & Dòng định mức: 12V - 1.5A\n- Giắc kết nối: 2 chân ghim dẹt bằng đồng\n- Vật liệu & Kết cấu: Thân tròn kim loại sơn đen, pát bắt thép sơn đen có 2 lỗ lắp tròn, có vít chỉnh âm mặt sau\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & định mức: Vỏ cách điện/kim loại không nứt móp hay rỉ sét; chữ in thông số định mức (12V, 63A, 8A, CCC...) sắc nét rõ ràng.\n2. Chức năng điện: Test cấp nguồn kiểm tra đúng chức năng — Còi 12V kêu vang đều không rè; Aptomat đóng/ngắt ON-OFF dứt khoát tiếp điểm tốt; Đổi nguồn ra chuẩn 12V DC chịu tải ổn định không quá nhiệt."
+    },
+    {
+      "partCode": "LEM007070309",
+      "partName": "Sạc 72V-20A (Xe máy)",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bộ sạc ắc quy xe máy điện 72V-20Ah (logo DKBike)\n- Model / Mã tem: 72V 20Ah | CQ7230101MH | 260424\n- Điện áp đầu vào (Input): AC 200V ~ 240V\n- Đầu ra (Output): DC 72V - 3.0A (Max 88.5V)\n- Đặc điểm kết cấu: Vỏ nhựa đen có khe tản nhiệt và đèn LED báo trạng thái; dây nguồn AC phích cắm 2 chấu dẹt, dây ra DC giắc vuông 3 lỗ (cực N/P theo sơ đồ tem)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & tem nhãn: Vỏ sạc, dây nguồn AC/DC và phích/giắc cắm nguyên vẹn; tem thông số (Model, Input/Output V/A/W, CE/IP20) và ký hiệu cực tính sắc nét.\n2. Thông số sạc & an toàn: Test điện áp không tải, dòng sạc định mức (3.0A), ngưỡng tự ngắt chuyển đèn LED Đỏ → Xanh, quạt tản nhiệt êm; với ổ sạc kiểm tra tiếp xúc 3 cực chắc chắn, không chạm chập."
+    },
+    {
+      "partCode": "LEMDD1010302",
+      "partName": "Xi nhan trước yếm trái D1",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn xi nhan trước yếm trái (L) D1\n- Loại đèn & Thiết kế: Đèn LED mặt chụp nhựa trong suốt dạng thoi dọc, đế nhựa đen có 2 tai bắt vít\n- Giắc kết nối: Giắc nhựa trắng 3 chân (3 dây: xanh lá, nâu, cam)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMDD1010303",
+      "partName": "Xi nhan trước yếm phải D1",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn xi nhan trước yếm phải (R) D1\n- Loại đèn & Thiết kế: Đèn LED mặt chụp nhựa trong suốt dạng thoi dọc, đế nhựa đen có 2 tai bắt vít\n- Giắc kết nối: Giắc nhựa trắng 3 chân (3 dây: xanh lá, nâu, xanh dương nhạt)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMDD1010304",
+      "partName": "Cụm đèn hậu D1 (gồm xi nhan)",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Cụm đèn hậu tích hợp xi nhan D1\n- Loại đèn & Thiết kế: Đèn LED dải cong ôm đuôi xe, mặt chụp nhựa đỏ kết hợp trong suốt\n- Giắc kết nối: Giắc nhựa trắng 6 lỗ cắm 5 dây (5 dây: cam, nâu, xanh lá, vàng, xanh dương nhạt)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMDD1010305",
+      "partName": "Đèn soi biển số D1",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn soi biển số D1\n- Loại đèn & Thiết kế: Mạch LED 3 chip SMD, vỏ nhựa đen chữ nhật nhỏ có 2 tai bắt vít\n- Giắc kết nối: Giắc nhựa trắng 2 chân, dây bọc ống gen đen dài (2 dây: xanh lá, nâu)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMDD1010306",
+      "partName": "Đèn trang trí yếm D1",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn trang trí yếm D1\n- Thiết kế: Mặt kính nhựa trong suốt chữ nhật đứng, phần trên nền đen in logo DKBike, phần dưới 3 thanh LED sọc dọc, vỏ nhựa đen có ngàm cài hông và 2 tai bắt vít trên/dưới\n- Giắc kết nối: Giắc nhựa trắng 2 chân (2 dây: xanh lá, nâu)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMDD1010312",
+      "partName": "Đèn trang trí ốp đầu trái D1",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn trang trí ốp đầu trái (L) D1\n- Thiết kế: Cụm đèn LED nhỏ mặt chụp nhựa trong suốt, vỏ nhựa đen có tai bắt vít\n- Giắc kết nối: Giắc nhựa màu cam 2 chân, dây bọc ống gen đen (2 dây: cam, đen)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMDD1010313",
+      "partName": "Đèn trang trí ốp đầu Phải D1",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn trang trí ốp đầu phải (R) D1\n- Thiết kế: Cụm đèn LED nhỏ mặt chụp nhựa trong suốt, vỏ nhựa đen có tai bắt vít\n- Giắc kết nối: Giắc nhựa màu xanh dương 2 chân, dây bọc ống gen đen (2 dây: xanh dương, đen)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMDV1010309",
+      "partName": "Xi nhan sau trái V1",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn xi nhan sau trái (L) V1\n- Loại đèn & Thiết kế: Đèn LED 5 mắt dạng thanh cong dọc, mặt chụp màu khói tối, vỏ nhựa đen có 2 tai bắt vít\n- Giắc kết nối: Giắc nhựa đen dẹt nhỏ 2 chân có ngàm cài (2 dây: cam, đen)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMDV1010310",
+      "partName": "Xi nhan sau phải V1",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn xi nhan sau phải (R) V1\n- Loại đèn & Thiết kế: Đèn LED 5 mắt dạng thanh cong dọc, mặt chụp màu khói tối, vỏ nhựa đen có 2 tai bắt vít\n- Giắc kết nối: Giắc nhựa đen dẹt nhỏ 2 chân có ngàm cài (2 dây: xanh dương nhạt, đen)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMEZ1010302",
+      "partName": "Đèn Logo EZ2",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn Logo EZ2\n- Thiết kế: Đèn LED mặt chụp nhựa trong suốt hình chữ nhật ngang hiển thị chữ \"DK\", vỏ nhựa đen có 2 tai bắt vít\n- Giắc kết nối: Giắc nhựa trắng 2 chân (2 dây: nâu, đen)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMNOV010302",
+      "partName": "Đèn xi nhan trước trái Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn xi nhan trước trái (L) Nova\n- Thông số khắc mặt sau: Ký hiệu L | Mã XS-YK-SH-QZXD | 12V - 3W\n- Thiết kế: Choá nhựa trong suốt kéo dài, thân nhựa đen nhiều ngàm/lỗ bắt, dây cố định bằng kẹp và vít\n- Giắc kết nối: Giắc nhựa trắng 2 chân (2 dây: cam, xanh lá)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMNOV010303",
+      "partName": "Đèn xi nhan trước phải Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn xi nhan trước phải (R) Nova\n- Thông số khắc mặt sau: Ký hiệu R | Mã XS-YK-SH-QZXD | 12V - 3W\n- Thiết kế: Choá nhựa trong suốt kéo dài, thân nhựa đen nhiều ngàm/lỗ bắt, dây cố định bằng kẹp và vít\n- Giắc kết nối: Giắc nhựa trắng 2 chân (2 dây: xanh dương nhạt, xanh lá)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMNOV010304",
+      "partName": "Đèn trang trí mặt nạ Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn trang trí mặt nạ Nova\n- Thông số khắc mặt sau: Mã XS-YK-SH-QWD | 12V - 5W\n- Thiết kế: Cụm ốp nhựa đen kèm dải LED trang trí họa tiết lưới tổ ong và chữ \"DKBike\" ở giữa mặt trước\n- Giắc kết nối: Giắc nhựa trắng 2 chân (2 dây: xanh lá, nâu)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMROM010304",
+      "partName": "Xi nhan sau trái Roma SX",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn xi nhan sau trái (L) Roma SX\n- Thiết kế: Dạng tam giác bo cong, mặt chụp khói tối màu gồm 3 ô LED bên trong, vỏ nhựa đen\n- Giắc kết nối: Giắc nhựa trắng 2 chân, dây bọc ống gen đen (2 dây: cam, xanh lá)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMROM010311",
+      "partName": "Đèn soi biển Roma SX",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn soi biển số Roma SX\n- Thông số khắc trên vỏ: W5W 12V\n- Thiết kế: Bóng đèn chân cắm W5W 12V bên trong choá nhựa trong suốt, vỏ nhựa đen nhám dạng vòm cong có 2 ngàm cài dưới\n- Giắc kết nối: Giắc nhựa trắng 2 chân (2 dây: xanh lá, đen)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMROM280307",
+      "partName": "Tay nắm Roma SX v2, GT",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Tay nắm (bao tay lái) Roma SX v2, GT\n- Kích thước đo thực tế (thước kẹp điện tử): Chiều dài tổng thể 123.27 mm\n- Vật liệu & Thiết kế: Cao su màu đen bề mặt vân caro/quả trám chống trượt, đầu trong loe vành chắn, đầu ngoài bo viền tối màu\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & ký hiệu: Vỏ nhựa/cao su sắc nét không bavia hay nứt vỡ; các biểu tượng chức năng in rõ nét không bay màu; tay nắm cao su đàn hồi tốt, vân chống trượt sắc nét.\n2. Thao tác & điện: Công tắc bập bênh/gạt/nhấn nảy chắc, đo thông mạch chính xác mọi nấc; tay ga xoay mượt và hồi vị nhanh (tín hiệu Hall chuẩn); đúng màu giắc, số chân và màu dây."
+    },
+    {
+      "partCode": "LEBEMMC70306",
+      "partName": "Attomat (63A) xe điện loại to",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Aptomat (CB) 63A xe điện loại to\n- Model trên thân: DZ47-63\n- Dòng định mức: 63A | Dòng cắt ngắn mạch: 4000A\n- Tiêu chuẩn & Chứng nhận: GB/T10963.1, GB/T10963.2 | CCC\n- Kết cấu: 1 cực (1P), vỏ nhựa trắng, cần gạt xanh dương (đẩy lên ON / gạt xuống OFF), 2 đầu đấu dây siết vít\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & định mức: Vỏ cách điện/kim loại không nứt móp hay rỉ sét; chữ in thông số định mức (12V, 63A, 8A, CCC...) sắc nét rõ ràng.\n2. Chức năng điện: Test cấp nguồn kiểm tra đúng chức năng — Còi 12V kêu vang đều không rè; Aptomat đóng/ngắt ON-OFF dứt khoát tiếp điểm tốt; Đổi nguồn ra chuẩn 12V DC chịu tải ổn định không quá nhiệt."
+    },
+    {
+      "partCode": "LEMDD1010309",
+      "partName": "Dây tổng D1",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bộ dây điện tổng D1\n- Kết cấu & Vỏ bọc: Bó dây nhiều nhánh bọc ống ruột gà nhựa đen và băng dính cách điện đen\n- Đầu nối & Dây dẫn: Tập hợp nhiều giắc nhựa đa chân (trắng 2–9 chân, đen, cam, xanh dương), đầu cos tròn bắt mass/nguồn (dây đỏ, xanh lá) và dây nhánh nhiều màu\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & bảo vệ: Ống ruột gà, ống gen PVC, băng dính bọc hoặc vỏ cáp thép nguyên vẹn không rách dập; đầu cos/đầu chì/ty ren bấm chắc chắn.\n2. Thông mạch & cơ khí: Với dây điện tổng, kiểm tra đủ số nhánh, đúng màu giắc & test thông mạch 100% không đứt ngầm/chạm chập; với dây phanh/khóa yên, kéo trượt lõi cáp nhẹ nhàng không kẹt, đúng chiều dài tiêu chuẩn."
+    },
+    {
+      "partCode": "LEMNOV010313",
+      "partName": "Tay nắm Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Tay nắm (bao tay lái) Nova\n- Vật liệu & Thiết kế: Cao su màu đen bề mặt vân sọc chéo chống trượt, đầu trong loe vành chắn, đầu ngoài có vòng đệm kim loại màu bạc\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & ký hiệu: Vỏ nhựa/cao su sắc nét không bavia hay nứt vỡ; các biểu tượng chức năng in rõ nét không bay màu; tay nắm cao su đàn hồi tốt, vân chống trượt sắc nét.\n2. Thao tác & điện: Công tắc bập bênh/gạt/nhấn nảy chắc, đo thông mạch chính xác mọi nấc; tay ga xoay mượt và hồi vị nhanh (tín hiệu Hall chuẩn); đúng màu giắc, số chân và màu dây."
+    },
+    {
+      "partCode": "LEMNOV010319",
+      "partName": "Đèn soi biển Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Đèn soi biển số Nova\n- Thiết kế: Vỏ nhựa đen dạng tròn/oval có 2 tai bắt vít 2 bên, mặt chụp nhựa trong suốt\n- Giắc kết nối: Giắc nhựa trắng 2 chân, dây bọc ống gen đen (2 dây: xanh lá, nâu)\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & kín khít: Chóa kính trong suốt không trầy xước, nứt rạn hay dị vật bên trong; viền ghép giữa chóa và đế kín nước; đủ tai bắt vít, ngàm gài và chụp cao su luồn dây.\n2. Quang học & điện: Cấp nguồn đúng điện áp chuẩn (12V DC / theo xe) kiểm tra sáng đều tất cả chip LED/bi cầu/bóng W5W, đúng màu ánh sáng (trắng/vàng/đỏ), không chết mắt LED hay nhấp nháy.\n3. Lắp ghép: Đúng ký hiệu Trái/Phải (L/R), loại giắc, số chân và màu dây theo mẫu chuẩn."
+    },
+    {
+      "partCode": "LEMNOV010322",
+      "partName": "Dây tổng Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Bộ dây điện tổng Nova\n- Kết cấu & Vỏ bọc: Bó dây chính bọc ống ruột gà nhựa đen, các nhánh bọc ống gen đen và ống màu cam/trắng\n- Đầu nối & Dây dẫn: Tập hợp nhiều giắc nhựa trắng đa chân, đầu cos khuyên tròn màu đỏ và đen đấu cọc nguồn/mass, dây nhánh nhiều màu\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & bảo vệ: Ống ruột gà, ống gen PVC, băng dính bọc hoặc vỏ cáp thép nguyên vẹn không rách dập; đầu cos/đầu chì/ty ren bấm chắc chắn.\n2. Thông mạch & cơ khí: Với dây điện tổng, kiểm tra đủ số nhánh, đúng màu giắc & test thông mạch 100% không đứt ngầm/chạm chập; với dây phanh/khóa yên, kéo trượt lõi cáp nhẹ nhàng không kẹt, đúng chiều dài tiêu chuẩn."
+    }
+  ]
+}
