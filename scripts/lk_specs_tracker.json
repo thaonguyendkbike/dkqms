@@ -9,9 +9,9 @@
   },
   "summary": {
     "totalToProcess": 582,
-    "readyToImport": 6,
+    "readyToImport": 56,
     "doneOnCloud": 0,
-    "pending": 576
+    "pending": 526
   },
   "items": [
     {
@@ -22,9 +22,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 22,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDV1010413",
@@ -34,9 +34,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 14,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDV2010401",
@@ -46,9 +46,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 14,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMEZ1010419",
@@ -58,9 +58,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 14,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMEZ1010401",
@@ -70,9 +70,9 @@
       "priority": 1,
       "supplierName": "Công ty CP UNITED MOTOR Việt Nam (UMV)",
       "imageCount": 13,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMGOG040422",
@@ -82,9 +82,9 @@
       "priority": 1,
       "supplierName": "Công ty TNHH LICHUANG VIỆT NAM",
       "imageCount": 13,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDV1010407",
@@ -94,9 +94,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 12,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDD1010416",
@@ -106,9 +106,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 11,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDD1010405",
@@ -118,9 +118,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 9,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDS5010408",
@@ -130,9 +130,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 9,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDV2010407",
@@ -142,9 +142,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 9,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDV2010409",
@@ -154,9 +154,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 9,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMEZ1010402",
@@ -166,9 +166,9 @@
       "priority": 1,
       "supplierName": "Công ty CP UNITED MOTOR Việt Nam (UMV)",
       "imageCount": 9,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMNOV010407",
@@ -178,9 +178,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 9,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMNOV020401",
@@ -190,9 +190,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 9,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMROM280413",
@@ -202,9 +202,9 @@
       "priority": 1,
       "supplierName": "Công ty Hảo Vương (GN - khung)",
       "imageCount": 9,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMEZ1010406",
@@ -214,9 +214,9 @@
       "priority": 1,
       "supplierName": "Công ty CP UNITED MOTOR Việt Nam (UMV)",
       "imageCount": 8,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMEZ5010402",
@@ -226,9 +226,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 8,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMROM28040202",
@@ -238,9 +238,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 8,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMROM280410",
@@ -250,9 +250,9 @@
       "priority": 1,
       "supplierName": "Công ty Hảo Vương (GN - khung)",
       "imageCount": 8,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEBDS2010403",
@@ -262,9 +262,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 7,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEBDS201040301",
@@ -274,9 +274,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 7,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDS5010401",
@@ -286,9 +286,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 7,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDS5010402",
@@ -298,9 +298,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 7,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDV2010402",
@@ -310,9 +310,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 7,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDV2010405",
@@ -322,9 +322,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 7,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDV201041401",
@@ -346,9 +346,9 @@
       "priority": 1,
       "supplierName": "Công ty CP UNITED MOTOR Việt Nam (UMV)",
       "imageCount": 7,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMEZ101041602",
@@ -370,9 +370,9 @@
       "priority": 1,
       "supplierName": "Công ty Cao Su KENDA Việt Nam",
       "imageCount": 7,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMROM280401",
@@ -382,9 +382,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 7,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMROM28040201",
@@ -394,9 +394,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 7,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMROM280404",
@@ -406,9 +406,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 7,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMROM28040601",
@@ -418,9 +418,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 7,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMROM280407",
@@ -430,9 +430,9 @@
       "priority": 1,
       "supplierName": "Cty CP Đúc CNC Việt Nam",
       "imageCount": 7,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEBDS3010404",
@@ -442,9 +442,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 6,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDV1010411",
@@ -454,9 +454,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 6,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDV101041401",
@@ -466,9 +466,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 6,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDV2010403",
@@ -478,9 +478,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 6,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDV2010404",
@@ -490,9 +490,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 6,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDV2010410",
@@ -502,9 +502,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 6,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMNOV010408",
@@ -514,9 +514,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 6,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMROM020405",
@@ -526,9 +526,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 6,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMROM280412",
@@ -538,9 +538,9 @@
       "priority": 1,
       "supplierName": "Công ty Hảo Vương (GN - khung)",
       "imageCount": 6,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEBDS1010417",
@@ -550,9 +550,9 @@
       "priority": 1,
       "supplierName": "CTY TNHH SX VA TM CƠ KHÍ HOÀNG ĐIỆN",
       "imageCount": 5,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDD1010402",
@@ -562,9 +562,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 5,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDD1010403",
@@ -574,9 +574,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 5,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDD1010419",
@@ -586,9 +586,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 5,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDV2010406",
@@ -598,9 +598,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 5,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMDV2010408",
@@ -610,9 +610,9 @@
       "priority": 1,
       "supplierName": "Zhejiang Miheng Technology Co., Ltd. (Thiên Bình)",
       "imageCount": 5,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMEZ1010405",
@@ -622,9 +622,9 @@
       "priority": 1,
       "supplierName": "Công ty CP UNITED MOTOR Việt Nam (UMV)",
       "imageCount": 5,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMEZ1010409",
@@ -634,9 +634,9 @@
       "priority": 1,
       "supplierName": "Công ty CP UNITED MOTOR Việt Nam (UMV)",
       "imageCount": 5,
-      "status": "pending",
-      "batchId": null,
-      "updatedDate": null
+      "status": "ready_to_import",
+      "batchId": "batch_01_pt_khung_50ma",
+      "updatedDate": "2026-12-23"
     },
     {
       "docId": "LEMEZ101041603",
