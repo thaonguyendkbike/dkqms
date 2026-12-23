@@ -645,6 +645,51 @@ export async function saveBomPartRecord(part: BomPartMasterItem): Promise<void> 
   );
 }
 
+/**
+ * Cập nhật hàng loạt trường `techSpecs` (Thông số kỹ thuật chi tiết) cho các mã linh kiện
+ * đã tồn tại trên `/lk`, giữ nguyên 100% ảnh và các trường dữ liệu khác.
+ */
+export async function batchUpdateBomPartTechSpecs(params: {
+  entries: Array<{ partCode: string; techSpecs: string }>;
+  existingPartsMap: Map<string, BomPartMasterItem>;
+  updatedBy: string;
+}): Promise<{ updatedCount: number; skippedCodes: string[] }> {
+  const now = new Date().toISOString();
+  const ops: Array<{ ref: ReturnType<typeof doc>; data: BomPartMasterItem }> = [];
+  const skippedCodes: string[] = [];
+
+  for (const entry of params.entries) {
+    const code = String(entry.partCode || '').trim().toUpperCase();
+    const specText = String(entry.techSpecs || '').trim();
+    if (!code || !specText) continue;
+
+    const existing = params.existingPartsMap.get(code);
+    if (!existing) {
+      skippedCodes.push(code);
+      continue;
+    }
+
+    const docId = existing.id || toSafeDocId(code);
+    ops.push({
+      ref: doc(db, 'dk_db_sync', BOM_PARTS_COLLECTION, 'records', docId),
+      data: {
+        ...existing,
+        id: docId,
+        partCode: code,
+        techSpecs: specText,
+        updatedAt: now,
+        updatedBy: params.updatedBy || 'Admin'
+      }
+    });
+  }
+
+  if (ops.length > 0) {
+    await commitWriteBatches(ops);
+  }
+
+  return { updatedCount: ops.length, skippedCodes };
+}
+
 export async function deleteBomPartRecord(partId: string): Promise<void> {
   const ref = doc(db, 'dk_db_sync', BOM_PARTS_COLLECTION, 'records', partId);
   await deleteDoc(ref);

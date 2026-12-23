@@ -48,6 +48,7 @@ import {
   PartQualityStatus
 } from '../types/bomCatalog';
 import {
+  batchUpdateBomPartTechSpecs,
   bulkImportModelBom,
   deleteBomPartRecord,
   deleteBomPartsBatch,
@@ -326,6 +327,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
     replaceExistingLines: boolean;
   } | null>(null);
   const [importingExcel, setImportingExcel] = useState(false);
+  const [importingTechSpecs, setImportingTechSpecs] = useState(false);
   const [larkSyncModalOpen, setLarkSyncModalOpen] = useState(false);
   const [cameraCaptureOpen, setCameraCaptureOpen] = useState(false);
   const [cameraSaving, setCameraSaving] = useState(false);
@@ -341,6 +343,7 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
   const modelPhotoTargetRef = useRef<string | null>(null);
   const excelInputRef = useRef<HTMLInputElement>(null);
   const backupRestoreInputRef = useRef<HTMLInputElement>(null);
+  const techSpecsJsonInputRef = useRef<HTMLInputElement>(null);
   const partImageInputRef = useRef<HTMLInputElement>(null);
 
   // Đồng bộ 1:1 Nhà cung cấp từ App chính (dk_suppliers) & Lịch sử chất lượng QMS của linh kiện
@@ -883,6 +886,63 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
       showToast(`Lỗi lưu dữ liệu BOM: ${err?.message || err}`, 'error');
     } finally {
       setImportingExcel(false);
+    }
+  };
+
+  const handleImportTechSpecsJson = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || readOnly || !isLoggedIn) return;
+
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const rawList: any[] = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray(parsed?.items)
+          ? parsed.items
+          : [];
+
+      const entries = rawList
+        .map((item) => ({
+          partCode: String(item?.partCode || '').trim().toUpperCase(),
+          techSpecs: String(item?.techSpecs || '').trim()
+        }))
+        .filter((item) => item.partCode && item.techSpecs);
+
+      if (entries.length === 0) {
+        showToast('File JSON không có mục nào hợp lệ (cần trường partCode và techSpecs).', 'error');
+        return;
+      }
+
+      const matchedCount = entries.filter((it) => partsByCode.has(it.partCode)).length;
+      if (matchedCount === 0) {
+        showToast(`Không tìm thấy mã linh kiện nào khớp trên /lk trong ${entries.length} dòng JSON.`, 'error');
+        return;
+      }
+
+      const ok = window.confirm(
+        `Tìm thấy ${matchedCount}/${entries.length} mã linh kiện khớp trên /lk.\n\n` +
+        `Bạn xác nhận cập nhật hàng loạt trường "Thông số kỹ thuật chi tiết" cho ${matchedCount} mã này lên Cloud?\n` +
+        `(Toàn bộ ảnh và các trường dữ liệu khác được giữ nguyên 100%.)`
+      );
+      if (!ok) return;
+
+      setImportingTechSpecs(true);
+      const res = await batchUpdateBomPartTechSpecs({
+        entries,
+        existingPartsMap: partsByCode,
+        updatedBy: currentUserName
+      });
+
+      const skippedNote =
+        res.skippedCodes.length > 0 ? ` (bỏ qua ${res.skippedCodes.length} mã chưa có trong kho)` : '';
+      showToast(`Đã cập nhật Thông số kỹ thuật cho ${res.updatedCount} mã linh kiện${skippedNote}!`, 'success');
+    } catch (err: any) {
+      console.error('[Import TechSpecs JSON Error]:', err);
+      showToast(`Lỗi nhập JSON Thông số kỹ thuật: ${err?.message || err}`, 'error');
+    } finally {
+      setImportingTechSpecs(false);
     }
   };
 
@@ -1475,6 +1535,13 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
         accept="application/json,.json"
         className="hidden"
         onChange={handleRestoreBackupJson}
+      />
+      <input
+        ref={techSpecsJsonInputRef}
+        type="file"
+        accept="application/json,.json"
+        className="hidden"
+        onChange={handleImportTechSpecsJson}
       />
 
       {/* Toast Notification */}
@@ -2918,15 +2985,31 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                   {!readOnly && (
                     <>
                       {isLoggedIn && (
-                        <button
-                          type="button"
-                          onClick={() => setLarkSyncModalOpen(true)}
-                          className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
-                          title="Đồng bộ ảnh hàng loạt từ Lark Base sang Kho LK"
-                        >
-                          <CloudDownload className="w-3.5 h-3.5" />
-                          Lark Base
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            disabled={importingTechSpecs}
+                            onClick={() => techSpecsJsonInputRef.current?.click()}
+                            className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                            title="Nhập hàng loạt trường Thông số kỹ thuật chi tiết từ file JSON (giữ nguyên ảnh & dữ liệu khác)"
+                          >
+                            {importingTechSpecs ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Upload className="w-3.5 h-3.5" />
+                            )}
+                            Nhập JSON TSKT
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setLarkSyncModalOpen(true)}
+                            className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+                            title="Đồng bộ ảnh hàng loạt từ Lark Base sang Kho LK"
+                          >
+                            <CloudDownload className="w-3.5 h-3.5" />
+                            Lark Base
+                          </button>
+                        </>
                       )}
                       <button
                         type="button"
