@@ -1,8 +1,8 @@
 {
   "batchId": "batch_09_bo_sung_khoi_luong_lk_sat_va_dong_co",
   "createdAt": "2026-12-24T05:22:41Z",
-  "description": "Bổ sung khối lượng tịnh cho 61 mã linh kiện sắt (33 mã đã có TSKT + 28 mã mới) và thông số điện-từ/nam châm/khối lượng cho 8 mã động cơ trên /lk (0% tên NCC)",
-  "totalItems": 69,
+  "description": "Bổ sung khối lượng tịnh cho trọn bộ 62/62 mã linh kiện sắt (33 mã đã có TSKT + 29 mã mới, gồm Khung Nova 18 kg) và thông số điện-từ/nam châm/khối lượng cho 8 mã động cơ trên /lk (0% tên NCC)",
+  "totalItems": 70,
   "items": [
     {
       "partCode": "LEMDV2010401",
@@ -348,6 +348,12 @@
       "partCode": "LEMNOV010401",
       "partName": "Động cơ Nova",
       "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Động cơ hub bánh sau DK Nova (Bản 1200W)\n- Thông số điện – từ định mức: Công suất định mức 1200W (Công suất tối đa 2100W); Tốc độ định mức: 530 r/min; Momen xoắn định mức: 21.6 Nm (điện áp bảng thông số 72V — đối chiếu thực tế tem khắc 60V/72V)\n- Cỡ vành đúc liền động cơ: 14 inch\n- Vật liệu & bề mặt: Hợp kim nhôm đúc sơn tĩnh điện đen\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & nhận diện: Vỏ động cơ, vành đúc và nắp ốp không nứt vỡ, móp méo hay tróc sơn; logo \"DK\", mã khắc laser công suất/điện áp sắc nét đúng model.\n2. Cơ khí & trục: Trục quay tay êm nhẹ, không rơ lắc bạc đạn, không cọ sát bên trong; đúng cỡ ren trục, mặt vát chống xoay và đủ phụ kiện long-đen hãm/đai ốc.\n3. Điện & độ kín: Dây pha bọc ống cam và giắc cảm biến Hall nguyên vẹn, không dập/hở lõi; kiểm tra điện trở 3 pha cân bằng, cảm biến Hall hoạt động đúng và cách điện an toàn."
+    },
+    {
+      "partCode": "LEMNOV010413",
+      "partName": "Khung Nova",
+      "techSpecs": "I. THÔNG SỐ KỸ THUẬT:\n- Tên linh kiện: Khung Nova\n- Khối lượng tịnh: 18 kg\n- Vật liệu & bề mặt: Thép ống / thép tấm hàn tổ hợp, sơn tĩnh điện màu đen chống gỉ\n\nII. YÊU CẦU KỸ THUẬT (TIÊU CHUẨN IQC):\n1. Ngoại quan & bề mặt: Bề mặt sơn tĩnh điện đồng đều, bám chắc, không bong tróc, trầy xước sâu, rỉ sét hay ba-via.\n2. Mối hàn & kết cấu: Mối hàn ngấu đều, liền mạch, không rỗ khí, nứt mối hàn hay xỉ hàn/bavia sắc cạnh; không cong vênh, biến dạng.\n3. Kích thước & khối lượng: Đảm bảo độ đồng trục ống cổ phốt, đúng vị trí các tai bắt vỏ nhựa, khay ắc quy và lỗ ren không trờn; kiểm tra đối chiếu khối lượng tịnh đạt chuẩn (18 kg ±3%). Dung sai kích thước chung theo ISO 2768-mK."
     }
-  ]
+  ],
+  "updatedAt": "2026-12-24T05:55:44Z"
 }
