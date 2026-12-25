@@ -45,14 +45,35 @@ function toSortMs(dateStr?: string): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+const DATASET_CACHE_TTL_MS = 60_000;
+const datasetCache = new Map<string, { rawRef: string | null; parsed: any[]; fetchedAt: number }>();
+
 async function readDatasetArray(key: string): Promise<any[]> {
+  const now = Date.now();
+  const cached = datasetCache.get(key);
+
   try {
     const raw = await safeStorage.getItemAsync(key);
     if (raw) {
+      if (cached && cached.rawRef === raw && now - cached.fetchedAt < DATASET_CACHE_TTL_MS) {
+        return cached.parsed;
+      }
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed)) {
+        // Riêng OQC (30.000+ bản ghi): chỉ lưu sẵn các xe có status === 'Lỗi' để không tốn CPU duyệt lại
+        const optimized =
+          key === 'dk_oqc_records'
+            ? parsed.filter((r: any) => r && r.status === 'Lỗi')
+            : parsed;
+        datasetCache.set(key, { rawRef: raw, parsed: optimized, fetchedAt: now });
+        return optimized;
+      }
     }
   } catch {}
+
+  if (cached && cached.rawRef === null && now - cached.fetchedAt < DATASET_CACHE_TTL_MS) {
+    return cached.parsed;
+  }
 
   // Fallback đọc từ Firestore nếu mở standalone /lk trên trình duyệt mới chưa có cache cục bộ
   if (auth.currentUser && key !== 'dk_oqc_records') {
@@ -61,11 +82,14 @@ async function readDatasetArray(key: string): Promise<any[]> {
       if (snap.exists()) {
         const d = snap.data();
         if (d && Array.isArray(d.data)) {
-          return restoreFirestorePayload(d.data);
+          const restored = restoreFirestorePayload(d.data);
+          datasetCache.set(key, { rawRef: null, parsed: restored, fetchedAt: now });
+          return restored;
         }
       }
     } catch {}
   }
+  datasetCache.set(key, { rawRef: null, parsed: [], fetchedAt: now });
   return [];
 }
 

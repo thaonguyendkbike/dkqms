@@ -358,25 +358,32 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!partModalOpen || partModalMode === 'create' || (!partForm.partCode.trim() && !partForm.partName.trim())) {
+    // Mục "Lịch sử Chất lượng & Nhật ký" chỉ hiển thị trong chế độ Chỉnh sửa (edit).
+    // Không chạy quét 7 tập dữ liệu QMS (30.000+ bản ghi OQC) khi chỉ đang Xem chi tiết (view) để mở modal tức thì.
+    if (!partModalOpen || partModalMode !== 'edit' || (!partForm.partCode.trim() && !partForm.partName.trim())) {
       setPartHistory([]);
+      setPartHistoryLoading(false);
       return;
     }
     let cancelled = false;
     setPartHistoryLoading(true);
     setPartHistoryFilter('ALL');
-    loadPartQmsHistory(partForm.partCode, partForm.partName)
-      .then((evts) => {
-        if (!cancelled) setPartHistory(evts);
-      })
-      .catch(() => {
-        if (!cancelled) setPartHistory([]);
-      })
-      .finally(() => {
-        if (!cancelled) setPartHistoryLoading(false);
-      });
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      loadPartQmsHistory(partForm.partCode, partForm.partName)
+        .then((evts) => {
+          if (!cancelled) setPartHistory(evts);
+        })
+        .catch(() => {
+          if (!cancelled) setPartHistory([]);
+        })
+        .finally(() => {
+          if (!cancelled) setPartHistoryLoading(false);
+        });
+    }, 0);
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
   }, [partModalOpen, partModalMode, partForm.partCode, partForm.partName]);
 
@@ -3693,6 +3700,8 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                               <img
                                 src={activeImage.url}
                                 alt={activeImage.caption || partForm.partName}
+                                decoding="async"
+                                fetchPriority="high"
                                 onClick={() =>
                                   openLightbox(
                                     `${codeUpper} - ${partForm.partName}`,
@@ -3828,6 +3837,8 @@ export const PartsBomCenter: React.FC<PartsBomCenterProps> = ({
                                 <img
                                   src={img.url}
                                   alt={img.caption || `Ảnh ${idx + 1}`}
+                                  loading="lazy"
+                                  decoding="async"
                                   className="w-full h-full object-cover"
                                 />
                               </button>
