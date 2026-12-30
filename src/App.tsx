@@ -5,7 +5,7 @@
 
 import { useState, useMemo, memo, lazy, Suspense, useCallback, useDeferredValue, startTransition, FormEvent, useEffect, useRef, Fragment, Dispatch, SetStateAction } from 'react';
 import { showQmsToast } from './utils/qmsToast';
-import { safeStorage, safeStorage as localStorage, sanitizeFirestorePayload, restoreFirestorePayload, onSafeStorageReady, waitForSafeStoragePreload } from './safeStorage';
+import { safeStorage, safeStorage as localStorage, sanitizeFirestorePayload, restoreFirestorePayload, onSafeStorageReady, waitForSafeStoragePreload, flushSafeStorageWrites } from './safeStorage';
 import { calculateAQLSample } from './utils/aqlUtils';
 import { exportIqcRecordToExcel, getAqlGroupName } from './utils/iqcLineItems';
 import {
@@ -3533,9 +3533,41 @@ export function App() {
         if (shouldWriteChunked) {
           // Process dataset into byte-bounded chunked documents (<= 700KB per chunk, bypassing 1MB single-doc limit)
           const rawList = Array.isArray(finalVal) ? finalVal : [];
-          if (key === 'dk_oqc_records' && lastKnownCloudOqcCount.current > 1000 && rawList.length < lastKnownCloudOqcCount.current - 500) {
-            console.warn(`[OQC Mass-Shrink Guard]: Chặn ghi đè ${rawList.length} bản ghi lên Cloud (Cloud đang có ${lastKnownCloudOqcCount.current}).`);
-            continue;
+          if (key === 'dk_oqc_records') {
+            // Chốt chặn đọc trực tiếp meta Cloud trước khi ghi OQC để không bao giờ bị ghi đè tụt bản ghi khi mạng chậm/timeout khởi động
+            let liveCloudCount = lastKnownCloudOqcCount.current;
+            let liveCloudChunks = lastKnownChunkCounts.current[key] || 0;
+            try {
+              const liveMetaSnap = await getDoc(docRef);
+              if (liveMetaSnap.exists()) {
+                const liveMeta = liveMetaSnap.data();
+                const metaTotal = Number(liveMeta?.totalRecords) || 0;
+                const metaChunks = Number(liveMeta?.chunkCount) || 0;
+                if (metaTotal > liveCloudCount) liveCloudCount = metaTotal;
+                if (metaChunks > liveCloudChunks) liveCloudChunks = metaChunks;
+                if (metaTotal > lastKnownCloudOqcCount.current) {
+                  lastKnownCloudOqcCount.current = metaTotal;
+                }
+                if (metaChunks > (lastKnownChunkCounts.current[key] || 0)) {
+                  lastKnownChunkCounts.current[key] = metaChunks;
+                }
+              }
+            } catch (metaCheckErr) {
+              console.warn('[OQC Pre-Write Meta Check Warning]:', metaCheckErr);
+            }
+            let explicitLocalDeleteCount = 0;
+            try {
+              const delRaw = localStorage.getItem('dk_oqc_records_deleted_ids');
+              const delArr = delRaw ? JSON.parse(delRaw) : [];
+              if (Array.isArray(delArr)) explicitLocalDeleteCount = delArr.length;
+            } catch { }
+            const allowedDrop = Math.max(500, explicitLocalDeleteCount + 100);
+            if (liveCloudCount > 1000 && rawList.length < liveCloudCount - allowedDrop) {
+              console.warn(`[OQC Mass-Shrink Guard]: Chặn ghi đè ${rawList.length} bản ghi lên Cloud (Cloud đang có ${liveCloudCount}, xóa cục bộ: ${explicitLocalDeleteCount}).`);
+              showQmsToast(`⚠️ Đã chặn tự động ghi đè dữ liệu OQC bị thiếu (${rawList.length.toLocaleString('vi-VN')} < ${liveCloudCount.toLocaleString('vi-VN')} xe trên Cloud) để bảo vệ dữ liệu!`);
+              inFlightSyncKeysRef.current.delete(key);
+              continue;
+            }
           }
           const currentList = key === 'dk_oqc_records' ? rawList.map(minifyOqcChunkRecord) : rawList;
           lastLocalWriteTimestamps.current[key] = timestamp;
@@ -3871,6 +3903,11 @@ export function App() {
             }
 
             if ((isExplicitlyDirty || hasUnsyncedData) && !conflictKeys.includes(key)) {
+              // Tuyệt đối không đẩy sớm mảng khổng lồ CHUNKED_KEYS (dk_oqc_records) khi tải Cloud ban đầu chưa xong (tránh startupTimeout 15s đẩy cache cũ đè Cloud)
+              if (CHUNKED_KEYS.includes(key) && !hasCompletedInitialCloudLoad.current) {
+                console.warn(`[Startup Sync Guard]: Tạm hoãn đẩy '${key}' vì chưa hoàn tất tải dữ liệu gốc từ Cloud.`);
+                return;
+              }
               dirtyKeysList.push(key);
               localStorage.setItem(`${key}_is_dirty`, 'true');
               if (localDirtyKeys.current) localDirtyKeys.current.add(key);
@@ -4304,6 +4341,28 @@ export function App() {
         localKeys = [...ALL_SYNC_KEYS];
       }
 
+      // Kiểm tra trước số lượng OQC thực tế trên Cloud để chặn Force Push ghi đè bản thiếu
+      let liveCloudOqcTotalForForce = lastKnownCloudOqcCount.current;
+      let liveCloudOqcChunksForForce = lastKnownChunkCounts.current['dk_oqc_records'] || 0;
+      if (localKeys.includes('dk_oqc_records')) {
+        try {
+          const oqcMetaSnap = await getDoc(doc(db, 'dk_db_sync', 'dk_oqc_records'));
+          if (oqcMetaSnap.exists()) {
+            const md = oqcMetaSnap.data();
+            const mt = Number(md?.totalRecords) || 0;
+            const mc = Number(md?.chunkCount) || 0;
+            if (mt > liveCloudOqcTotalForForce) liveCloudOqcTotalForForce = mt;
+            if (mc > liveCloudOqcChunksForForce) liveCloudOqcChunksForForce = mc;
+            if (mt > lastKnownCloudOqcCount.current) lastKnownCloudOqcCount.current = mt;
+            if (mc > (lastKnownChunkCounts.current['dk_oqc_records'] || 0)) {
+              lastKnownChunkCounts.current['dk_oqc_records'] = mc;
+            }
+          }
+        } catch (metaErr) {
+          console.warn('[Force Sync OQC Meta Check Warning]:', metaErr);
+        }
+      }
+
       // 2. Chuyển đổi dữ liệu và đóng gói thao tác theo từng khóa để cách ly lỗi
       const keyOpsGroups: {
         key: string;
@@ -4333,15 +4392,32 @@ export function App() {
 
         if (shouldForceChunk) {
           const rawList = Array.isArray(parsed) ? parsed : [];
+          if (key === 'dk_oqc_records') {
+            let explicitLocalDeleteCount = 0;
+            try {
+              const delRaw = localStorage.getItem('dk_oqc_records_deleted_ids');
+              const delArr = delRaw ? JSON.parse(delRaw) : [];
+              if (Array.isArray(delArr)) explicitLocalDeleteCount = delArr.length;
+            } catch { }
+            const allowedDrop = Math.max(500, explicitLocalDeleteCount + 100);
+            if (liveCloudOqcTotalForForce > 1000 && rawList.length < liveCloudOqcTotalForForce - allowedDrop) {
+              console.warn(`[Force Sync OQC Mass-Shrink Guard]: Chặn ghi đè ${rawList.length} xe OQC lên Cloud (Cloud đang có ${liveCloudOqcTotalForForce}).`);
+              showQmsToast(`⚠️ Force Push đã tự động bỏ qua OQC vì bản máy này (${rawList.length.toLocaleString('vi-VN')} xe) ít hơn Cloud (${liveCloudOqcTotalForForce.toLocaleString('vi-VN')} xe). Hãy tải lại hoặc khôi phục từ Cloud!`);
+              return;
+            }
+          }
           const currentList = key === 'dk_oqc_records' ? rawList.map(minifyOqcChunkRecord) : rawList;
           const maxItemsPerChunk = key === 'dk_part_evaluations' ? 8 : (key === 'dk_oqc_records' ? 500 : 250);
           const chunks = splitArrayIntoByteChunks(currentList, MAX_FIRESTORE_SAFE_CHUNK_BYTES, maxItemsPerChunk);
           totalChunks = chunks.length || 1;
 
+          const chunkFingerprints: string[] = [];
           for (let cIdx = 0; cIdx < totalChunks; cIdx++) {
             const chunkData = chunks[cIdx] || [];
             const chunkKey = `${key}_chunk_${cIdx}`;
             const chunkHash = JSON.stringify(chunkData);
+            const chunkFp = fastChunkFingerprint(chunkHash);
+            chunkFingerprints.push(chunkFp);
             const chunkRef = doc(db, 'dk_db_sync', chunkKey);
             keyOps.push({
               type: 'set',
@@ -4350,13 +4426,17 @@ export function App() {
                 chunkIndex: cIdx,
                 parentKey: key,
                 data: chunkData,
+                chunkHash: chunkFp,
                 updatedAt: timestamp
               },
               chunkHashEntry: { chunkKey, chunkHash }
             });
           }
 
-          const prevChunkCount = lastKnownChunkCounts.current[key] || 0;
+          const prevChunkCount = Math.max(
+            lastKnownChunkCounts.current[key] || 0,
+            key === 'dk_oqc_records' ? liveCloudOqcChunksForForce : 0
+          );
           for (let oldIdx = totalChunks; oldIdx < prevChunkCount; oldIdx++) {
             keyOps.push({
               type: 'delete',
@@ -4376,6 +4456,7 @@ export function App() {
             data: {
               isChunked: true,
               chunkCount: totalChunks,
+              chunkHashes: chunkFingerprints,
               totalRecords: currentList.length,
               ...(key === 'dk_oqc_records' ? { deletedIds: mergedDeletedIds } : {}),
               updatedBy: email,
@@ -25747,6 +25828,268 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                       }}
                     />
                   </label>
+
+                  <button
+                    type="button"
+                    disabled={backupBusy || forcingSync}
+                    onClick={async () => {
+                      if (!auth.currentUser) {
+                        showQmsToast('Anh Thao vui lòng đăng nhập tài khoản Google Quản trị trước khi khôi phục OQC trên Cloud.');
+                        return;
+                      }
+                      setBackupBusy(true);
+                      setBackupStatusText('Đang quét toàn bộ các gói dữ liệu OQC (chunks) trên Cloud Firestore...');
+                      try {
+                        const metaRef = doc(db, 'dk_db_sync', 'dk_oqc_records');
+                        const metaSnap = await getDoc(metaRef);
+                        if (!metaSnap.exists()) {
+                          throw new Error('Không tìm thấy tài liệu mục lục dk_oqc_records trên Firestore.');
+                        }
+                        const metaData = metaSnap.data();
+                        const activeChunkCount = Number(metaData?.chunkCount) || 0;
+                        const maxProbe = Math.max(activeChunkCount + 30, 100);
+                        const existingChunks: { idx: number; data: any[]; chunkHash?: string }[] = [];
+                        let consecutiveMissing = 0;
+
+                        for (let start = 0; start < maxProbe; start += 15) {
+                          const end = Math.min(start + 15, maxProbe);
+                          const batchSnaps = await Promise.all(
+                            Array.from({ length: end - start }, (_, k) => start + k).map(async (cIdx) => {
+                              const s = await getDoc(doc(db, 'dk_db_sync', `dk_oqc_records_chunk_${cIdx}`));
+                              return { cIdx, s };
+                            })
+                          );
+                          let stopProbe = false;
+                          for (const { cIdx, s } of batchSnaps) {
+                            if (s.exists()) {
+                              const d = s.data();
+                              if (Array.isArray(d?.data)) {
+                                existingChunks.push({
+                                  idx: cIdx,
+                                  data: restoreFirestorePayload(d.data),
+                                  chunkHash: typeof d?.chunkHash === 'string' ? d.chunkHash : undefined,
+                                });
+                              }
+                              consecutiveMissing = 0;
+                            } else if (cIdx >= activeChunkCount) {
+                              consecutiveMissing++;
+                              if (consecutiveMissing >= 10) {
+                                stopProbe = true;
+                                break;
+                              }
+                            }
+                          }
+                          if (stopProbe) break;
+                        }
+
+                        existingChunks.sort((a, b) => a.idx - b.idx);
+                        const activeChunks = existingChunks.filter((c) => c.idx < activeChunkCount);
+                        const orphanChunks = existingChunks.filter((c) => c.idx >= activeChunkCount);
+
+                        if (activeChunks.length < activeChunkCount) {
+                          throw new Error(`Thiếu gói dữ liệu hiện hành (${activeChunks.length}/${activeChunkCount}). Hủy khôi phục để bảo toàn dữ liệu.`);
+                        }
+
+                        const activeRecords: any[] = [];
+                        const seenSerials = new Set<string>();
+                        const getSerialKey = (r: any, fallbackIdx: number) => {
+                          const s = String(r?.serialNo || '').trim().toUpperCase();
+                          return s || String(r?.id || `NO_SERIAL_${fallbackIdx}`);
+                        };
+
+                        activeChunks.forEach((c) => {
+                          c.data.forEach((r, rIdx) => {
+                            if (!r) return;
+                            const k = getSerialKey(r, rIdx);
+                            if (!seenSerials.has(k)) {
+                              seenSerials.add(k);
+                              activeRecords.push(r);
+                            }
+                          });
+                        });
+
+                        const recoveredFromOrphans: any[] = [];
+                        // Bổ sung 500 xe gốc của chunk_68 (26DK08480..26DK08979) đã được chụp dự phòng sáng 28/12
+                        // trước khi máy khác ghi đè chunk_68 lúc 16:15 chiều 28/12
+                        let rescuedChunk68Count = 0;
+                        try {
+                          const rescueRes = await fetch('/oqc_recovery_chunk68_500.json', { cache: 'no-store' });
+                          if (rescueRes.ok) {
+                            const rescueArr = await rescueRes.json();
+                            if (Array.isArray(rescueArr)) {
+                              rescueArr.forEach((r, rIdx) => {
+                                if (!r) return;
+                                const k = getSerialKey(r, rIdx);
+                                if (!seenSerials.has(k)) {
+                                  seenSerials.add(k);
+                                  recoveredFromOrphans.push(r);
+                                  rescuedChunk68Count++;
+                                }
+                              });
+                            }
+                          }
+                        } catch (rescueErr) {
+                          console.warn('[OQC Chunk68 Rescue File Optional Notice]:', rescueErr);
+                        }
+
+                        orphanChunks.forEach((c) => {
+                          c.data.forEach((r, rIdx) => {
+                            if (!r) return;
+                            const k = getSerialKey(r, rIdx);
+                            if (!seenSerials.has(k)) {
+                              seenSerials.add(k);
+                              recoveredFromOrphans.push(r);
+                            }
+                          });
+                        });
+
+                        if (recoveredFromOrphans.length === 0) {
+                          setBackupStatusText(`✓ Đã quét ${existingChunks.length} gói chunk trên Cloud (${activeRecords.length.toLocaleString('vi-VN')} xe). Không phát hiện bản ghi OQC nào bị ẩn.`);
+                          showQmsToast(`Không có bản ghi OQC bị ẩn nào thêm trên Cloud (hiện đủ ${activeRecords.length.toLocaleString('vi-VN')} xe).`);
+                          return;
+                        }
+
+                        const mergedAll = deduplicateOqcRecords([...activeRecords, ...recoveredFromOrphans]);
+                        const maxFoundChunkIdx = existingChunks.length > 0 ? existingChunks[existingChunks.length - 1].idx : activeChunkCount - 1;
+                        const cloudOrphanNewCount = recoveredFromOrphans.length - rescuedChunk68Count;
+
+                        const ok = confirm(
+                          `Kính gửi anh Thao!\n\nHệ thống tìm thấy tổng cộng +${recoveredFromOrphans.length.toLocaleString('vi-VN')} xe OQC bị ẩn/ghi đè:\n` +
+                          `• Hiện hành trên Cloud: ${activeRecords.length.toLocaleString('vi-VN')} xe (${activeChunkCount} chunks)\n` +
+                          `• Từ gói chunk bị bỏ rơi trên Cloud: +${cloudOrphanNewCount.toLocaleString('vi-VN')} xe\n` +
+                          (rescuedChunk68Count > 0 ? `• Từ bản chụp dự phòng sáng 28/12 (chunk_68: 26DK08480→26DK08979): +${rescuedChunk68Count.toLocaleString('vi-VN')} xe\n` : '') +
+                          `• Tổng sau khôi phục (không trùng lặp): ${mergedAll.length.toLocaleString('vi-VN')} xe\n\n` +
+                          `Anh Thao xác nhận hợp nhất và khôi phục đủ ${mergedAll.length.toLocaleString('vi-VN')} xe lên Cloud ngay bây giờ không?`
+                        );
+                        if (!ok) {
+                          setBackupStatusText('Đã hủy thao tác khôi phục OQC theo yêu cầu của anh Thao.');
+                          return;
+                        }
+
+                        isAuthoritativeRestoreRef.current = true;
+                        const timestamp = new Date().toISOString();
+                        const email = auth.currentUser.email || currentUser?.email || 'thaonguyendkbike@gmail.com';
+                        const minifiedList = mergedAll.map(minifyOqcChunkRecord);
+                        const newChunks = splitArrayIntoByteChunks(minifiedList, MAX_FIRESTORE_SAFE_CHUNK_BYTES, 500);
+                        const totalNewChunks = newChunks.length || 1;
+                        const existingChunkMap = new Map(existingChunks.map((c) => [c.idx, c]));
+                        const ops: { type: 'set' | 'delete'; ref: any; data?: any; chunkKey?: string; chunkHashStr?: string }[] = [];
+                        const newFingerprints: string[] = [];
+
+                        for (let cIdx = 0; cIdx < totalNewChunks; cIdx++) {
+                          const cData = newChunks[cIdx] || [];
+                          const cHashStr = JSON.stringify(cData);
+                          const cFp = fastChunkFingerprint(cHashStr);
+                          newFingerprints.push(cFp);
+                          const existingC = existingChunkMap.get(cIdx);
+                          // Giữ nguyên chunk chưa thay đổi fingerprint để ghi siêu nhanh, chỉ ghi các chunk mới/thay đổi
+                          if (!existingC || existingC.chunkHash !== cFp) {
+                            ops.push({
+                              type: 'set',
+                              ref: doc(db, 'dk_db_sync', `dk_oqc_records_chunk_${cIdx}`),
+                              data: {
+                                chunkIndex: cIdx,
+                                parentKey: 'dk_oqc_records',
+                                data: cData,
+                                chunkHash: cFp,
+                                updatedAt: timestamp,
+                              },
+                              chunkKey: `dk_oqc_records_chunk_${cIdx}`,
+                              chunkHashStr: cHashStr,
+                            });
+                          }
+                        }
+
+                        // Dọn sạch các chunk thừa cũ vượt quá totalNewChunks (ví dụ chunk_76 cũ sau khi gom chuẩn 76 chunks 0..75)
+                        for (let oldIdx = totalNewChunks; oldIdx <= maxFoundChunkIdx; oldIdx++) {
+                          if (existingChunkMap.has(oldIdx)) {
+                            ops.push({
+                              type: 'delete',
+                              ref: doc(db, 'dk_db_sync', `dk_oqc_records_chunk_${oldIdx}`),
+                              chunkKey: `dk_oqc_records_chunk_${oldIdx}`,
+                              chunkHashStr: '',
+                            });
+                          }
+                        }
+
+                        const preservedDeletedIds = Array.isArray(metaData?.deletedIds)
+                          ? metaData.deletedIds.map((x: any) => String(x)).slice(-2000)
+                          : [];
+
+                        ops.push({
+                          type: 'set',
+                          ref: metaRef,
+                          data: {
+                            isChunked: true,
+                            chunkCount: totalNewChunks,
+                            chunkHashes: newFingerprints,
+                            totalRecords: minifiedList.length,
+                            deletedIds: preservedDeletedIds,
+                            updatedBy: email,
+                            updatedAt: timestamp,
+                            recoveredOrphanCount: recoveredFromOrphans.length,
+                          },
+                        });
+
+                        const BATCH_LIMIT = 4;
+                        const totalBatches = Math.ceil(ops.length / BATCH_LIMIT);
+                        lastLocalWriteTimestamps.current['dk_oqc_records'] = timestamp;
+                        serverTimestamps.current['dk_oqc_records'] = timestamp;
+
+                        for (let i = 0; i < ops.length; i += BATCH_LIMIT) {
+                          const batchIdx = Math.floor(i / BATCH_LIMIT) + 1;
+                          setBackupStatusText(`Đang ghi khôi phục OQC lên Cloud (gói ${batchIdx}/${totalBatches})...`);
+                          const slice = ops.slice(i, i + BATCH_LIMIT);
+                          const batch = writeBatch(db);
+                          slice.forEach((op) => {
+                            if (op.type === 'set') {
+                              batch.set(op.ref, sanitizeFirestorePayload(op.data));
+                            } else {
+                              batch.delete(op.ref);
+                            }
+                          });
+                          await batch.commit();
+                          slice.forEach((op) => {
+                            if (op.chunkKey) {
+                              if (op.chunkHashStr) {
+                                lastSyncedChunkHashes.current[op.chunkKey] = op.chunkHashStr;
+                              } else {
+                                delete lastSyncedChunkHashes.current[op.chunkKey];
+                              }
+                            }
+                          });
+                        }
+
+                        const serializedRecovered = JSON.stringify(mergedAll);
+                        lastKnownCloudOqcCount.current = mergedAll.length;
+                        lastKnownChunkCounts.current['dk_oqc_records'] = totalNewChunks;
+                        lastSyncedValues.current['dk_oqc_records'] = serializedRecovered;
+                        lastSeenValues.current['dk_oqc_records'] = serializedRecovered;
+                        safeStorage.setItem('dk_oqc_records', serializedRecovered);
+                        localStorage.setItem('dk_oqc_records_is_dirty', 'false');
+                        localStorage.setItem('dk_oqc_records_deleted_ids', JSON.stringify([]));
+                        localStorage.setItem('dk_oqc_records_last_synced_at', timestamp);
+                        if (localDirtyKeys.current) localDirtyKeys.current.delete('dk_oqc_records');
+                        await flushSafeStorageWrites();
+                        setOqcRecords(mergedAll);
+                        isAuthoritativeRestoreRef.current = false;
+
+                        setBackupStatusText(`✓ Khôi phục thành công! Đã lấy lại +${recoveredFromOrphans.length.toLocaleString('vi-VN')} xe OQC → Tổng ${mergedAll.length.toLocaleString('vi-VN')} xe (${totalNewChunks} chunks) trên Cloud.`);
+                        showQmsToast(`🎉 Khôi phục thành công +${recoveredFromOrphans.length.toLocaleString('vi-VN')} xe OQC bị ẩn! Tổng hiện tại: ${mergedAll.length.toLocaleString('vi-VN')} xe đã đồng bộ lên Cloud.`);
+                      } catch (err: any) {
+                        isAuthoritativeRestoreRef.current = false;
+                        console.error('[OQC Orphan Recovery Error]:', err);
+                        setBackupStatusText(`Lỗi khôi phục OQC: ${err?.message || String(err)}`);
+                        showQmsToast('Lỗi khôi phục gói OQC bị ẩn: ' + (err?.message || String(err)));
+                      } finally {
+                        setBackupBusy(false);
+                      }
+                    }}
+                    className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold py-2 px-3.5 rounded-xl text-[11px] transition cursor-pointer flex items-center gap-1.5"
+                    title="Quét các gói chunk OQC còn lưu trên Cloud Firestore ngoài mục lục hiện hành và gộp khôi phục nguyên vẹn"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${backupBusy ? 'animate-spin' : ''}`} /> Khôi phục gói OQC bị ẩn trên Cloud
+                  </button>
                 </div>
 
                 {/* 7-Day Automated Firestore Backup Snapshots */}

@@ -3703,9 +3703,12 @@ export default function QualityInspectionRecords({
     });
 
     if (hasDirtyModel) {
-      saveOqcRecordsOptimized(cleaned, true);
+      // Chỉ chuẩn hóa tên Model/partCode hiển thị trong RAM cục bộ — TUYỆT ĐỐI không tự động đặt cờ dirty
+      // hay đẩy đè 25+ chunks lên Cloud Firestore chỉ vì người dùng vừa mở tab OQC!
+      latestOqcRecordsRef.current = cleaned;
+      setOqcRecords(cleaned);
     }
-  }, [oqcRecords, getCleanModelName, saveOqcRecordsOptimized]);
+  }, [oqcRecords, getCleanModelName, setOqcRecords]);
 
   const uniqueOqcModels = useMemo(() => Array.from(new Set(oqcRecords.map(r => getCleanModelName(r)).filter(Boolean))).sort(), [oqcRecords, getCleanModelName]);
 
