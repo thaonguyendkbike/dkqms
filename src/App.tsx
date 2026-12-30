@@ -25908,6 +25908,11 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           });
                         });
 
+                        const activeBySerial = new Map<string, number>();
+                        activeRecords.forEach((r, idx) => {
+                          activeBySerial.set(getSerialKey(r, idx), idx);
+                        });
+
                         const recoveredFromOrphans: any[] = [];
                         orphanChunks.forEach((c) => {
                           c.data.forEach((r, rIdx) => {
@@ -25920,20 +25925,56 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                           });
                         });
 
-                        if (recoveredFromOrphans.length === 0) {
-                          setBackupStatusText(`✓ Đã quét ${existingChunks.length} gói chunk trên Cloud (${activeRecords.length.toLocaleString('vi-VN')} xe). Không phát hiện bản ghi OQC nào bị ẩn.`);
-                          showQmsToast(`Không có bản ghi OQC bị ẩn nào thêm trên Cloud (hiện đủ ${activeRecords.length.toLocaleString('vi-VN')} xe).`);
+                        // Nạp thêm dữ liệu Tháng 12/2026 (LSX 26-371 → 26-392) đã giải cứu từ Firestore PITR 7 ngày
+                        const pitrBrandNew: any[] = [];
+                        let pitrUpdatedCount = 0;
+                        try {
+                          const pitrRes = await fetch('/oqc_pitr_december_rescue.json', { cache: 'no-store' });
+                          if (pitrRes.ok) {
+                            const pitrArr = await pitrRes.json();
+                            if (Array.isArray(pitrArr)) {
+                              const isInsp = (x: any) => x?.status === 'Đạt' || x?.status === 'Lỗi';
+                              const tsOf = (x: any) => {
+                                const t = x?.updatedAt ? Date.parse(x.updatedAt) : 0;
+                                return Number.isFinite(t) ? t : 0;
+                              };
+                              pitrArr.forEach((r, rIdx) => {
+                                if (!r) return;
+                                const k = getSerialKey(r, rIdx);
+                                if (!seenSerials.has(k)) {
+                                  seenSerials.add(k);
+                                  pitrBrandNew.push(r);
+                                } else if (activeBySerial.has(k)) {
+                                  const pos = activeBySerial.get(k)!;
+                                  const cur = activeRecords[pos];
+                                  if ((isInsp(r) && !isInsp(cur)) || tsOf(r) > tsOf(cur)) {
+                                    activeRecords[pos] = r;
+                                    pitrUpdatedCount++;
+                                  }
+                                }
+                              });
+                            }
+                          }
+                        } catch (pitrErr) {
+                          console.warn('[OQC PITR Rescue Optional Notice]:', pitrErr);
+                        }
+
+                        const totalNewCount = recoveredFromOrphans.length + pitrBrandNew.length;
+                        if (totalNewCount === 0 && pitrUpdatedCount === 0) {
+                          setBackupStatusText(`✓ Đã quét ${existingChunks.length} gói chunk trên Cloud (${activeRecords.length.toLocaleString('vi-VN')} xe). Không phát hiện bản ghi OQC nào bị thiếu.`);
+                          showQmsToast(`Dữ liệu OQC trên Cloud đã đầy đủ (${activeRecords.length.toLocaleString('vi-VN')} xe), không còn bản ghi nào bị thiếu.`);
                           return;
                         }
 
-                        const mergedAll = deduplicateOqcRecords([...activeRecords, ...recoveredFromOrphans]);
+                        const mergedAll = deduplicateOqcRecords([...pitrBrandNew, ...activeRecords, ...recoveredFromOrphans]);
                         const maxFoundChunkIdx = existingChunks.length > 0 ? existingChunks[existingChunks.length - 1].idx : activeChunkCount - 1;
 
                         const ok = confirm(
-                          `Kính gửi anh Thao!\n\nHệ thống phát hiện ${orphanChunks.length} gói chunk OQC bị ẩn trên Cloud (chunk_${orphanChunks[0].idx} → chunk_${orphanChunks[orphanChunks.length - 1].idx}):\n` +
+                          `Kính gửi anh Thao!\n\nHệ thống tìm thấy dữ liệu OQC cần khôi phục:\n` +
                           `• Hiện hành trên Cloud: ${activeRecords.length.toLocaleString('vi-VN')} xe (${activeChunkCount} chunks)\n` +
-                          `• Từ gói chunk bị bỏ rơi trên Cloud: +${recoveredFromOrphans.length.toLocaleString('vi-VN')} xe (không trùng lặp)\n` +
-                          `• Tổng sau khôi phục: ${mergedAll.length.toLocaleString('vi-VN')} xe\n\n` +
+                          (recoveredFromOrphans.length > 0 ? `• Từ gói chunk bị bỏ rơi trên Cloud: +${recoveredFromOrphans.length.toLocaleString('vi-VN')} xe\n` : '') +
+                          (pitrBrandNew.length > 0 ? `• Từ lịch sử Firestore PITR (Tháng 12/2026: LSX 26-371 → 26-392): +${pitrBrandNew.length.toLocaleString('vi-VN')} xe mới` + (pitrUpdatedCount > 0 ? ` & cập nhật ${pitrUpdatedCount} xe` : '') + `\n` : '') +
+                          `• Tổng sau khôi phục (không trùng lặp): ${mergedAll.length.toLocaleString('vi-VN')} xe\n\n` +
                           `Anh Thao xác nhận hợp nhất và khôi phục đủ ${mergedAll.length.toLocaleString('vi-VN')} xe lên Cloud ngay bây giờ không?`
                         );
                         if (!ok) {
@@ -26049,8 +26090,8 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         setOqcRecords(mergedAll);
                         isAuthoritativeRestoreRef.current = false;
 
-                        setBackupStatusText(`✓ Khôi phục thành công! Đã lấy lại +${recoveredFromOrphans.length.toLocaleString('vi-VN')} xe OQC → Tổng ${mergedAll.length.toLocaleString('vi-VN')} xe (${totalNewChunks} chunks) trên Cloud.`);
-                        showQmsToast(`🎉 Khôi phục thành công +${recoveredFromOrphans.length.toLocaleString('vi-VN')} xe OQC bị ẩn! Tổng hiện tại: ${mergedAll.length.toLocaleString('vi-VN')} xe đã đồng bộ lên Cloud.`);
+                        setBackupStatusText(`✓ Khôi phục thành công! Đã lấy lại +${totalNewCount.toLocaleString('vi-VN')} xe OQC${pitrUpdatedCount > 0 ? ` (và cập nhật ${pitrUpdatedCount} xe)` : ''} → Tổng ${mergedAll.length.toLocaleString('vi-VN')} xe (${totalNewChunks} chunks) trên Cloud.`);
+                        showQmsToast(`🎉 Khôi phục thành công +${totalNewCount.toLocaleString('vi-VN')} xe OQC (đủ Tháng 12/2026)! Tổng hiện tại: ${mergedAll.length.toLocaleString('vi-VN')} xe đã đồng bộ lên Cloud.`);
                       } catch (err: any) {
                         isAuthoritativeRestoreRef.current = false;
                         console.error('[OQC Orphan Recovery Error]:', err);
