@@ -17,6 +17,12 @@ rules_version = '2';
 //
 // 3. Collection: dk_db_sync
 //    Document ID: {key} (30+ heterogeneous QMS sync keys, chunked keys *_chunk_N, and dk_staff)
+//    Special Protected Path: dk_db_sync/dk_oqc_records (OQC meta doc) & dk_db_sync/dk_oqc_records_chunk_{N}
+//      - Meta doc fields: isChunked (bool == true), chunkCount (int > 0), totalRecords (int >= 0),
+//        chunkHashes (list), deletedIds (list), updatedBy (string), updatedAt (string), optional restoredAt (string)
+//      - Chunk doc fields: chunkIndex (int), parentKey ('dk_oqc_records'), data (list), chunkHash (string), updatedAt (string)
+//      - Server-side Mass-Shrink Lock prevents deleting meta doc or dropping >500 records / >1 chunk
+//        when existing totalRecords > 1000 (even for admins), unless explicit Admin restore (restoredAt).
 //    Subcollection: dk_db_sync/{key}/records/{recId} (item-per-doc sync modules & BOM records)
 //    Note: dk_db_sync/dk_staff stores allowedEmails and allowedEditorEmails arrays for staff RBAC.
 //    Access: Public read only for explicitly allowlisted /lk (BOM) and /tv (OQC TV) keys;
@@ -90,15 +96,90 @@ service cloud.firestore {
              key == 'dk_oqc_takt_break_minutes';
     }
 
+    // OQC Server-Side Mass-Shrink Protection Helpers
+    function oqcMetaDoc() {
+      return get(/databases/$(database)/documents/dk_db_sync/dk_oqc_records);
+    }
+
+    function isOqcChunkKey(key) {
+      return key.matches('^dk_oqc_records_chunk_[0-9]+$');
+    }
+
+    function isValidOqcMeta(data) {
+      return 'isChunked' in data &&
+             data.isChunked == true &&
+             'chunkCount' in data &&
+             data.chunkCount is int &&
+             data.chunkCount > 0 &&
+             'totalRecords' in data &&
+             data.totalRecords is int &&
+             data.totalRecords >= 0;
+    }
+
+    function isValidOqcChunk(data) {
+      return 'data' in data &&
+             data.data is list &&
+             'parentKey' in data &&
+             data.parentKey == 'dk_oqc_records';
+    }
+
+    function isAuthoritativeOqcRestore(data) {
+      return isAdmin() &&
+             'restoredAt' in data &&
+             data.restoredAt is string &&
+             data.restoredAt.size() > 0 &&
+             data.restoredAt.size() <= 100;
+    }
+
+    function passesOqcMassShrinkLock(prevData, nextData) {
+      return !('totalRecords' in prevData) ||
+             !(prevData.totalRecords is int) ||
+             prevData.totalRecords <= 1000 ||
+             (
+               nextData.totalRecords >= prevData.totalRecords - 500 &&
+               (
+                 !('chunkCount' in prevData) ||
+                 !(prevData.chunkCount is int) ||
+                 nextData.chunkCount >= prevData.chunkCount - 1
+               )
+             ) ||
+             isAuthoritativeOqcRestore(nextData);
+    }
+
+    function canDeleteOqcChunk() {
+      return isStaffEditor() && (
+        isAdmin() ||
+        !exists(/databases/$(database)/documents/dk_db_sync/dk_oqc_records) ||
+        !('chunkCount' in oqcMetaDoc().data) ||
+        !(oqcMetaDoc().data.chunkCount is int) ||
+        !('chunkIndex' in resource.data) ||
+        !(resource.data.chunkIndex is int) ||
+        resource.data.chunkIndex >= oqcMetaDoc().data.chunkCount - 1
+      );
+    }
+
     // Server-managed admin registry (referenced via exists() in isAdmin(); never client-accessible)
     match /admins/{uid} {
       allow read, write: if false;
     }
 
+    // OQC meta document with server-side mass-shrink lock (applies to ALL users including admins)
+    match /dk_db_sync/dk_oqc_records {
+      allow read: if true;
+      allow create: if isStaffEditor() && isValidOqcMeta(request.resource.data);
+      allow update: if isStaffEditor() &&
+                       isValidOqcMeta(request.resource.data) &&
+                       passesOqcMassShrinkLock(resource.data, request.resource.data);
+      allow delete: if false;
+    }
+
     // Unified QMS sync store (standard docs, chunked docs, subcollection records, and dk_staff)
     match /dk_db_sync/{key} {
       allow read: if isPublicReadKey(key) || isStaffMember();
-      allow write: if isStaffEditor();
+      allow create, update: if (isOqcChunkKey(key) && isStaffEditor() && isValidOqcChunk(request.resource.data)) ||
+                               (!isOqcChunkKey(key) && key != 'dk_oqc_records' && isStaffEditor());
+      allow delete: if (isOqcChunkKey(key) && canDeleteOqcChunk()) ||
+                       (!isOqcChunkKey(key) && key != 'dk_oqc_records' && isStaffEditor());
 
       match /records/{recId} {
         allow read: if isPublicReadKey(key) || isStaffMember();

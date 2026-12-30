@@ -25909,29 +25909,6 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
                         });
 
                         const recoveredFromOrphans: any[] = [];
-                        // Bổ sung 500 xe gốc của chunk_68 (26DK08480..26DK08979) đã được chụp dự phòng sáng 28/12
-                        // trước khi máy khác ghi đè chunk_68 lúc 16:15 chiều 28/12
-                        let rescuedChunk68Count = 0;
-                        try {
-                          const rescueRes = await fetch('/oqc_recovery_chunk68_500.json', { cache: 'no-store' });
-                          if (rescueRes.ok) {
-                            const rescueArr = await rescueRes.json();
-                            if (Array.isArray(rescueArr)) {
-                              rescueArr.forEach((r, rIdx) => {
-                                if (!r) return;
-                                const k = getSerialKey(r, rIdx);
-                                if (!seenSerials.has(k)) {
-                                  seenSerials.add(k);
-                                  recoveredFromOrphans.push(r);
-                                  rescuedChunk68Count++;
-                                }
-                              });
-                            }
-                          }
-                        } catch (rescueErr) {
-                          console.warn('[OQC Chunk68 Rescue File Optional Notice]:', rescueErr);
-                        }
-
                         orphanChunks.forEach((c) => {
                           c.data.forEach((r, rIdx) => {
                             if (!r) return;
@@ -25951,14 +25928,12 @@ Hãy phân tích và xuất bản báo cáo thiết kế biểu mẫu chi tiết
 
                         const mergedAll = deduplicateOqcRecords([...activeRecords, ...recoveredFromOrphans]);
                         const maxFoundChunkIdx = existingChunks.length > 0 ? existingChunks[existingChunks.length - 1].idx : activeChunkCount - 1;
-                        const cloudOrphanNewCount = recoveredFromOrphans.length - rescuedChunk68Count;
 
                         const ok = confirm(
-                          `Kính gửi anh Thao!\n\nHệ thống tìm thấy tổng cộng +${recoveredFromOrphans.length.toLocaleString('vi-VN')} xe OQC bị ẩn/ghi đè:\n` +
+                          `Kính gửi anh Thao!\n\nHệ thống phát hiện ${orphanChunks.length} gói chunk OQC bị ẩn trên Cloud (chunk_${orphanChunks[0].idx} → chunk_${orphanChunks[orphanChunks.length - 1].idx}):\n` +
                           `• Hiện hành trên Cloud: ${activeRecords.length.toLocaleString('vi-VN')} xe (${activeChunkCount} chunks)\n` +
-                          `• Từ gói chunk bị bỏ rơi trên Cloud: +${cloudOrphanNewCount.toLocaleString('vi-VN')} xe\n` +
-                          (rescuedChunk68Count > 0 ? `• Từ bản chụp dự phòng sáng 28/12 (chunk_68: 26DK08480→26DK08979): +${rescuedChunk68Count.toLocaleString('vi-VN')} xe\n` : '') +
-                          `• Tổng sau khôi phục (không trùng lặp): ${mergedAll.length.toLocaleString('vi-VN')} xe\n\n` +
+                          `• Từ gói chunk bị bỏ rơi trên Cloud: +${recoveredFromOrphans.length.toLocaleString('vi-VN')} xe (không trùng lặp)\n` +
+                          `• Tổng sau khôi phục: ${mergedAll.length.toLocaleString('vi-VN')} xe\n\n` +
                           `Anh Thao xác nhận hợp nhất và khôi phục đủ ${mergedAll.length.toLocaleString('vi-VN')} xe lên Cloud ngay bây giờ không?`
                         );
                         if (!ok) {
